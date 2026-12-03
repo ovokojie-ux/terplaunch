@@ -89,7 +89,8 @@ export function build(snap) {
       lep: t.has('Limited Enrollment Program'),
       colleges: memberOf('colleges', e.name).map(l => codeOf[l]).concat(memberOf('colleges', e.name).length ? [] : COLLEGE_FIXES[slug(e.name)] || []),
       interests: memberOf('interests', e.name),
-      campus: loc.includes('Both Campuses') ? 'both' : loc.includes('Shady Grove') ? 'shady-grove' : 'college-park',
+      // UMD's "Shady Grove" filter also lists majors offered at College Park, so this only means "offered there".
+      shadyGrove: loc.length > 0,
       url: e.url,
     };
   });
@@ -110,7 +111,7 @@ export const INTERESTS = ${JSON.stringify(Object.keys(snap.filters.interests))};
 /**
  * Every undergraduate program. kinds: major, minor, certificate, pre-professional.
  * lep: Limited Enrollment Program. colleges: codes above (empty for campus-wide programs).
- * campus: college-park, shady-grove (Universities at Shady Grove), or both.
+ * shadyGrove: offered at the Universities at Shady Grove (many are offered at College Park too).
  */
 export const PROGRAMS = [
 ${programs.map(p => '  ' + JSON.stringify(p)).join(',\n')},

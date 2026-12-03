@@ -13,7 +13,7 @@ One route through UMD, in three modes:
 ## Where we are (checklist)
 
 **Round 0, Foundations**
-- [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings
+- [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
 - [~] 0.6 Data layer: [review] programs · [review] courses · [ ] grades · [ ] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
@@ -113,6 +113,12 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - **School objects:** grid paper with a red margin line, index cards with a red header rule, sticky notes with tape, gold-star skill stickers, dashed pencil outlines for missing skills, a highlighter on the one next step, folder tabs for Find it / Plan it / Launch, and the squiggly road map with numbered stops.
   - **Motion rules:** nothing animates when a page loads. Checking a box draws a red-pen check and crosses the task off; cards lift slightly under the pointer; a quick sticky-note loader ("Opening Find it…") shows only when switching sections. The "Motion: Off" setting or the device's reduce-motion setting turns it all off.
 - [x] **0.3c UMD touches (decoration only, Dec 3).** A small Maryland-flag sticker next to the logo, and a pen doodle of a diamondback terrapin in the notebook margin (hidden on phones). No official UMD logos or marks, since the site is unofficial.
+- [review] **0.3d Drop-downs (your ask, Dec 3).** The browser's plain menus are replaced with notebook ones that follow Appearance (paper or chalkboard, color palette, text size).
+  - Opens with a quick unroll (upward when there's no room below); none when Motion is off.
+  - The current choice has a red pen check; the hovered or arrowed-to choice is highlighted.
+  - Long lists (majors, minors, graduation terms) have a filter box: type "engineering" to see that college, or part of a name. Limited Enrollment majors carry a small note.
+  - Keyboard: Enter, Space, or arrows open; arrows, Home/End, Page Up/Down move; Enter picks; Esc closes. Screen readers hear it as a standard combo box. On phones the keyboard doesn't pop up until you tap the filter.
+  - The real menu stays underneath, so saving works exactly as before. Screenshots: `docs/design/dropdown/`.
 - [x] **0.3b Appearance settings.** Built (`public/js/appearance-boot.js`, `public/js/ui/appearance.js`); the theme is set before the page draws, so it never flashes the wrong one. List approved Dec 3, no additions. First-time visitors get **Match system** (chalkboard if their device is in dark mode). Opened from an "Appearance" button in the header; changes apply instantly; saved on the device, and synced when signed in.
   - Paper: grid / lined / dots / plain
   - Theme: paper (light) / chalkboard (dark) / match device (default)
@@ -160,8 +166,8 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Screenshots: `docs/design/tour/`.
 - [~] **0.6 Data layer**, split into parts. Every import keeps a dated snapshot in `datasets/` and can be re-run.
   - [review] **0.6a UMD programs.** All 203 undergraduate programs from UMD Admissions' "All programs" page (Dec 3): 104 majors, 104 minors, 8 certificates, 13 pre-professional tracks.
-    - Each has its college, Limited Enrollment flag, campus (College Park or Shady Grove), UMD's interest areas, link, and UMD's short description.
-    - The major menus now list all 104 majors by college, marking Limited Enrollment and Shady Grove-only majors. The minor menu is a real list of minors and certificates.
+    - Each has its college, Limited Enrollment flag, whether it's offered at the Universities at Shady Grove, UMD's interest areas, link, and UMD's short description.
+    - The major menus now list all 104 majors by college, marking Limited Enrollment majors. The minor menu is a real list of minors and certificates.
     - Saved profiles keep their major when its name changed (for example Family Science is now Family Health).
     - Refresh: `npm run data:programs` (opens the page in a headless browser and reads it; about a minute).
     - Programs without a college on UMD's page are grouped under "Other programs" (pre-professional tracks, ROTC, ACES, Individual Studies, Asian American Studies).

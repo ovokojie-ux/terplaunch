@@ -138,7 +138,7 @@ const toEntry = p => ({
 });
 
 export const PROGRAM_BY_ID = Object.fromEntries(PROGRAMS.map(p => [p.id, toEntry(p)]));
-/** Majors, A to Z. Each has id, name, college (short name), colleges, lep, campus, url, roleFamilies, keywords. */
+/** Majors, A to Z. Each has id, name, college (short name), colleges, lep, shadyGrove, url, roleFamilies, keywords. */
 export const MAJORS = PROGRAMS.filter(p => p.kinds.includes('major')).map(p => PROGRAM_BY_ID[p.id]);
 /** Minors and certificates, A to Z. */
 export const MINORS = PROGRAMS.filter(p => p.kinds.includes('minor') || p.kinds.includes('certificate')).map(p => PROGRAM_BY_ID[p.id]);

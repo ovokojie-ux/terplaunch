@@ -13,6 +13,7 @@ import { renderStart } from './pages/start.js';
 import { renderHome } from './pages/home.js';
 import { renderSection } from './pages/section.js';
 import { renderMe } from './pages/me.js';
+import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
 
@@ -149,3 +150,4 @@ render();
     else if (r.changed) render();
   });
 }
+autoEnhance();

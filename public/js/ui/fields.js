@@ -4,17 +4,17 @@ import { escapeHtml as esc } from '/shared/text.js';
 
 // Colleges A to Z, with campus-wide programs ("Other programs") last.
 const groups = list => [...new Set(list.map(m => m.college))].sort((a, b) => (a === 'Other programs') - (b === 'Other programs') || a.localeCompare(b));
-const note = m => [m.lep && 'Limited Enrollment', m.campus === 'shady-grove' && 'at Shady Grove'].filter(Boolean).join(', ');
+const note = m => (m.lep ? 'Limited Enrollment' : '');
 
 function programSelect(list, { name, id, selected = '', placeholder }) {
   const sel = programId(selected);
   return `<select class="blank" name="${name}" id="${id || name}">
     <option value="">${esc(placeholder)}</option>
-    ${groups(list).map(c => `<optgroup label="${esc(c)}">${list.filter(m => m.college === c).map(m => `<option value="${m.id}" ${m.id === sel ? 'selected' : ''}>${esc(m.name)}${note(m) ? ` (${esc(note(m))})` : ''}</option>`).join('')}</optgroup>`).join('')}
+    ${groups(list).map(c => `<optgroup label="${esc(c)}">${list.filter(m => m.college === c).map(m => `<option value="${m.id}" ${m.id === sel ? 'selected' : ''} data-label="${esc(m.name)}"${note(m) ? ` data-note="${esc(note(m))}"` : ''}>${esc(m.name)}${note(m) ? ` (${esc(note(m))})` : ''}</option>`).join('')}</optgroup>`).join('')}
   </select>`;
 }
 
-/** All UMD majors, grouped by college. Limited Enrollment and Shady Grove-only majors are marked. */
+/** All UMD majors, grouped by college. Limited Enrollment majors are marked. */
 export const majorSelect = ({ placeholder = 'Choose a major…', ...o }) => programSelect(MAJORS, { placeholder, ...o });
 /** All UMD minors and certificates, grouped by college. */
 export const minorSelect = ({ placeholder = 'None', ...o }) => programSelect(MINORS, { placeholder, ...o });
