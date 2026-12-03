@@ -5,6 +5,9 @@ import { toast } from './ui/toast.js';
 import { openSignIn, openAccount } from './ui/signin.js';
 import { loadAccount, signedInUser } from './state/account.js';
 import { currentProfile } from './state/profile.js';
+import { openModal, closeModal } from './ui/modal.js';
+import { startTour, stopTour, tourSeen, tipsOff, setTipsOff, tourActive } from './ui/tour.js';
+import { TOURS, pageTour } from './tours.js';
 import { SECTIONS } from './features.js';
 import { renderStart } from './pages/start.js';
 import { renderHome } from './pages/home.js';
@@ -23,8 +26,11 @@ const ROUTES = [
 const sectionOf = path => (path.match(/^\/(find|plan|launch)(\/|$)/) || [])[1] || null;
 let first = true;
 
+const currentPath = () => location.pathname.replace(/\/+$/, '') || '/';
+
 function render() {
-  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const path = currentPath();
+  if (tourActive()) stopTour('skipped'); // the page changed underneath the tour
   for (const r of ROUTES) {
     const m = path.match(r.re);
     if (!m) continue;
@@ -40,6 +46,7 @@ function render() {
     if (me) { if (path === '/me') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
     if (!first) { main.querySelector('h1')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     first = false;
+    scheduleTour(path);
     return;
   }
   main.innerHTML = `<div class="empty"><h1 class="t-head2" tabindex="-1">This page isn’t in the notebook</h1><p style="margin-top:.6rem"><a href="/" data-link>Go to My route</a></p></div>`;
@@ -62,6 +69,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (e.target.closest('[data-open-appearance]')) openAppearance();
+  if (e.target.closest('[data-help]')) openHelp();
   if (e.target.closest('[data-sign-in]')) {
     if (signedInUser()) openAccount({ navigate });
     else openSignIn({ onSignedIn: afterSignIn });
@@ -71,6 +79,40 @@ document.addEventListener('click', e => {
 window.addEventListener('popstate', () => {
   render();
 });
+
+// ---- guided tours: the welcome tour plus this page's tour, the first time each is seen
+let tourTimer;
+function scheduleTour(path) {
+  clearTimeout(tourTimer);
+  if (path === '/start') return; // the start page explains itself; the tour begins on the next page
+  tourTimer = setTimeout(() => {
+    if (document.querySelector('.loader:not([hidden])')) return scheduleTour(path);
+    if (currentPath() !== path || tourActive() || document.querySelector('.modal') || tipsOff()) return;
+    const parts = [];
+    if (!tourSeen('site')) parts.push({ id: 'site', steps: TOURS.site });
+    const page = pageTour(path);
+    if (page && !tourSeen(page.id)) parts.push(page);
+    if (parts.length) startTour(parts);
+  }, 150);
+}
+
+function openHelp() {
+  const page = pageTour(currentPath());
+  openModal(`<div class="head"><span class="label">Help</span><button type="button" class="btn small line" data-close>Close</button></div>
+    <div class="body stack">
+      <p>Take the tour again anytime.</p>
+      <div class="row"><button type="button" class="btn" data-tour-site>Tour of TerpLaunch</button>${page ? '<button type="button" class="btn line" data-tour-page>Tour this page</button>' : ''}</div>
+      <label class="check"><input type="checkbox" data-tips ${tipsOff() ? '' : 'checked'}><span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span>Show a short tour the first time I open a page</span></label>
+      <p class="muted" style="font-size:.9rem">For official help, visit the <a href="https://careers.umd.edu" target="_blank" rel="noopener">University Career Center</a> or your academic advisor. TerpLaunch is a student project, not run by UMD.</p>
+    </div>`, {
+    label: 'Help',
+    onMount: box => {
+      box.querySelector('[data-tips]').addEventListener('change', e => setTipsOff(!e.target.checked));
+      box.querySelector('[data-tour-site]').addEventListener('click', () => { closeModal(); startTour([{ id: 'site', steps: TOURS.site }]); });
+      box.querySelector('[data-tour-page]')?.addEventListener('click', () => { closeModal(); startTour([page]); });
+    },
+  });
+}
 
 // After signing in, the account's saved profile may have replaced this browser's: redraw the page,
 // and skip "Where are you right now?" if the account already knows.

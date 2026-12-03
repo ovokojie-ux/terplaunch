@@ -230,8 +230,24 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 .modal { position: fixed; z-index: 61; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(calc(-.4deg * var(--tilt))); width: min(34rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
 .toast { position: fixed; z-index: 70; bottom: 1.25rem; left: 50%; transform: translateX(-50%) rotate(calc(-1deg * var(--tilt))); background: var(--sticky); color: var(--sticky-ink); padding: .8rem 1.1rem; box-shadow: 2px 6px 10px -4px rgba(0,0,0,.3); font-weight: 700; max-width: calc(100vw - 2rem); }
 
-.tour-note { position: absolute; z-index: 65; width: min(20rem, calc(100vw - 2rem)); }
+.tour-note { position: absolute; z-index: 66; width: min(21rem, calc(100vw - 1.5rem)); --r: -1deg; }
 .tour-note .steps { display: flex; gap: .3rem; margin: .6rem 0; } .tour-note .steps i { width: .55rem; height: .55rem; border-radius: 50%; border: 1.5px solid #22304F; } .tour-note .steps i.on { background: #22304F; }
+.tour-note .t-head3 { margin: .25rem 0 .35rem; color: var(--sticky-ink); outline: none; }
+.tour-note .row { margin-top: .85rem; }
+.tour-note .tour-skip { margin-left: auto; font-size: .88rem; color: var(--sticky-ink); text-decoration-color: currentColor; }
+.tour-note.centered { width: min(25rem, calc(100vw - 1.5rem)); padding-top: 1.6rem; }
+.tour-arrow { position: absolute; width: 26px; height: 30px; left: calc(var(--arrow-x, 50%) - 13px); stroke: var(--pen); display: none; }
+.tour-note.below .tour-arrow { display: block; top: -32px; }
+.tour-note:not(.below):not(.centered) .tour-arrow { display: block; bottom: -32px; transform: rotate(180deg); }
+.tour-mark { position: absolute; z-index: 64; pointer-events: none; }
+.tour-mark[hidden] { display: none; }
+.tour-mark svg { position: absolute; left: -4px; top: -4px; overflow: visible; }
+.tour-mark path { stroke: var(--pen); }
+/* a light dim around the circled item (or the whole page for the welcome note) */
+:root { --tour-dim: rgba(30, 38, 56, .24); }
+:root[data-theme="chalk"] { --tour-dim: rgba(0, 0, 0, .38); }
+.tour-mark { border-radius: 16px; box-shadow: 0 0 0 200vmax var(--tour-dim); }
+.tour-mark.full { position: fixed; inset: 0; width: auto !important; height: auto !important; border-radius: 0; box-shadow: none; background: var(--tour-dim); }
 
 .loader { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: var(--paper), var(--bg); }
 .loader[hidden] { display: none; }

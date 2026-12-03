@@ -106,7 +106,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Motion: on / off
   - Reset to default
   - To fix when building: at "bigger" text, the circled grade can overlap its card's label.
-- [~] **0.4 App shell**, split into three parts:
+- [x] **0.4 App shell**, split into three parts:
   - [x] **0.4a Site structure.** Built, tested, and approved Dec 3 (screenshots in `docs/design/shell/`).
     - Find it / Plan it / Launch tabs with real page addresses (/find, /plan, /launch), so the browser's back button works.
     - The sticky-note loader shows only when switching sections.
@@ -120,7 +120,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - The jobs board and resume check (older pages) read and write the same profile.
     - On phones, the long interest and city lists show the first few plus anything you picked, with "Show all".
     - Screenshots: `docs/design/profile/`. Saved routes get added when Plan it's road map is built (Round 2).
-  - [review] **0.4c Optional sign-in.** "Sign in with Google" or an emailed 6-digit code. Syncs the profile, appearance settings, and routes across devices, and carries a high schooler's plan into college. Needs your one-time free setup for each method (walkthrough provided).
+  - [x] **0.4c Optional sign-in.** "Sign in with Google" or an emailed 6-digit code. Syncs the profile, appearance settings, and routes across devices, and carries a high schooler's plan into college. Needs your one-time free setup for each method (walkthrough provided).
     - Header button reads **Sign in**, then **Account** once signed in. The Me page has an Account card: sign out, or delete the account.
     - Email codes: 6 digits, expire in 10 minutes, 5 tries, one new code every 30 seconds. Until email is set up, the code prints in the PowerShell window.
     - Google: standard redirect sign-in (no Google scripts on our pages). A Google account with the same email joins the same TerpLaunch account.
@@ -128,10 +128,17 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Signing out asks whether to also remove the profile from this browser (for shared or school computers).
     - **Your setup:** `docs/SIGN_IN_SETUP.md` (Google keys + a Gmail app password, both free).
     - Screenshots: `docs/design/signin/`.
-- [ ] **0.5 Guided tour engine.**
+- [review] **0.5 Guided tour engine.**
   - Spotlight walkthrough of every section on first visit, skippable, replayable from Help.
   - A short tour on each page the first time you open it.
   - Built so every later feature adds its own tour steps.
+  - Look (your pick): a sticky note with a red pen circle and arrow, plus a light dim around the circled item.
+  - First visit: a welcome note, 6 tips about the header, then this page's tips (10 total on a section page). Starts after "Where are you right now?", never on that page itself.
+  - Each other page (My route, Me, each section) gets its own 3-tip tour the first time it's opened.
+  - **Not now / Skip tour / Esc** close it for good; **Help** (new header button and footer link) replays the full tour or this page's, and has a switch to turn first-visit tours off.
+  - Steps whose item isn't on screen (for example on a phone) are skipped automatically. No animation.
+  - Tour wording lives in `public/js/tours.js`; new features add their tips there.
+  - Screenshots: `docs/design/tour/`.
 - [ ] **0.6 Data layer.** Import majors, courses, GPA data, careers and skills, the major-to-career crosswalk, AP chart, and 4-year plan links. Pay and outlook data from CareerOneStop once you have the free key. Refreshed on a schedule.
   - Also: a real UMD **minors** list (the Me page's minor menu uses the majors list for now).
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
