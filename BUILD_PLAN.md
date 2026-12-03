@@ -136,7 +136,9 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - First visit: a welcome note, 6 tips about the header, then this page's tips (10 total on a section page). Starts after "Where are you right now?", never on that page itself.
   - Each other page (My route, Me, each section) gets its own 3-tip tour the first time it's opened.
   - **Not now / Skip tour / Esc** close it for good; **Help** (new header button and footer link) replays the full tour or this page's, and has a switch to turn first-visit tours off.
-  - Steps whose item isn't on screen (for example on a phone) are skipped automatically. No animation.
+  - Steps whose item isn't on screen (for example on a phone) are skipped automatically.
+  - Motion (your ask): on the same page the spotlight glides from one item to the next (scrolling along when needed), then the pen circle draws itself, then the note pops up. About 0.9 seconds per step. The first tip opens out from the middle of the screen.
+  - With Motion off in Appearance, or "reduce motion" on the device, every step appears at once.
   - Tour wording lives in `public/js/tours.js`; new features add their tips there.
   - Screenshots: `docs/design/tour/`.
 - [ ] **0.6 Data layer.** Import majors, courses, GPA data, careers and skills, the major-to-career crosswalk, AP chart, and 4-year plan links. Pay and outlook data from CareerOneStop once you have the free key. Refreshed on a schedule.

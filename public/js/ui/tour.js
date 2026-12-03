@@ -4,8 +4,13 @@
 //
 // A step is { target: 'css selector' or null (centered note), title, text }. Steps whose target
 // isn't on the page (or is hidden, e.g. on a phone) are skipped.
+//
+// Motion (only while the tour runs, and only if motion is on): the note fades, the spotlight glides
+// to the next item (scrolling along with it), the pen circle draws itself, then the note pops up.
 const KEY = 'tl.tours'; // { seen: { tourId: 'done' | 'skipped' }, off: true }
+const GLIDE = 400, DRAW = 420, POP = 220, FADE = 110;
 let active = null;
+let seq = 0; // bumps on every step change so an older, unfinished animation stops early
 
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
 const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: tours may repeat */ } };
@@ -20,6 +25,11 @@ function markSeen(ids, how) {
   write(s);
 }
 
+const motionOn = () => {
+  const m = document.documentElement.dataset.motion;
+  return m === 'on' || (m !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
 const visible = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 const findTarget = sel => [...document.querySelectorAll(sel)].find(visible) || null;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -42,6 +52,89 @@ function penLoop(w, h) {
   return d;
 }
 
+function noteHtml(s, i, total) {
+  const last = i === total - 1;
+  return `${s.target ? '' : '<div class="tape"></div>'}
+    <svg class="tour-arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M22 42 C 12 30, 26 18, 18 4" fill="none" stroke-width="2.6" stroke-linecap="round"/><path d="M10 11 L18 3 L24 12" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="label">Tip ${i + 1} of ${total}</span>
+    <p class="t-head3" id="tour-title" tabindex="-1">${s.title}</p>
+    <p class="t-sticky">${s.text}</p>
+    <div class="row">
+      ${i > 0 ? '<button type="button" class="btn small line" data-back>Back</button>' : ''}
+      <button type="button" class="btn small" data-next>${last ? 'Done' : i === 0 && !s.target ? 'Show me around' : 'Next'}</button>
+      ${last ? '' : `<button type="button" class="linkish tour-skip" data-skip>${i === 0 ? 'Not now' : 'Skip tour'}</button>`}
+    </div>`;
+}
+
+/** Measure a note with this content without showing it. */
+function measure(html, centered) {
+  const probe = document.createElement('div');
+  probe.className = `tour-note sticky${centered ? ' centered' : ''}`;
+  probe.style.cssText = 'visibility:hidden;left:-9999px;top:0;position:absolute';
+  probe.innerHTML = html;
+  document.body.append(probe);
+  const size = { w: probe.offsetWidth, h: probe.offsetHeight };
+  probe.remove();
+  return size;
+}
+
+/** Where everything goes for a step: page scroll, spotlight box (page coordinates), and the note. */
+function layout(el, size) {
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const { w: nw, h: nh } = size;
+  const gap = 30, pad = 9;
+  if (!el) {
+    return {
+      scroll: null,
+      box: { left: window.scrollX + vw / 2, top: window.scrollY + vh / 2, width: 0, height: 0, radius: 0 },
+      note: { fixed: true, left: Math.round((vw - nw) / 2), top: Math.round(Math.max(16, (vh - nh) / 2.4)) },
+    };
+  }
+  const rv = el.getBoundingClientRect();
+  const docLeft = rv.left + window.scrollX, docTop = rv.top + window.scrollY;
+  let sy = window.scrollY;
+  if (rv.top < 12 || rv.bottom + gap + nh > vh - 12) {
+    sy = docTop - Math.max(12, (vh - (rv.height + gap + nh)) / 2);
+    sy = clamp(sy, 0, Math.max(0, document.documentElement.scrollHeight - vh));
+  }
+  const top = docTop - sy, left = docLeft - window.scrollX, bottom = top + rv.height;
+  const below = bottom + gap + nh <= vh - 8 || top - gap - nh < 8;
+  const nLeft = clamp(left + rv.width / 2 - nw / 2, 12, vw - nw - 12);
+  const nTop = below ? bottom + gap : top - gap - nh;
+  return {
+    scroll: Math.abs(sy - window.scrollY) > 1 ? sy : null,
+    box: { left: docLeft - pad, top: docTop - pad, width: rv.width + pad * 2, height: rv.height + pad * 2, radius: 16 },
+    note: { fixed: false, left: Math.round(nLeft + window.scrollX), top: Math.round(nTop + sy), below, arrowX: Math.round(clamp(left + rv.width / 2 - nLeft, 26, nw - 26)) },
+  };
+}
+
+function setBox(mark, b) {
+  mark.style.left = `${Math.round(b.left)}px`;
+  mark.style.top = `${Math.round(b.top)}px`;
+  mark.style.width = `${Math.round(b.width)}px`;
+  mark.style.height = `${Math.round(b.height)}px`;
+  mark.style.borderRadius = `${b.radius}px`;
+}
+
+function drawLoop(mark, b, animate) {
+  const w = Math.round(b.width), h = Math.round(b.height);
+  mark.innerHTML = `<svg viewBox="-4 -4 ${w + 8} ${h + 8}" width="${w + 8}" height="${h + 8}"><path d="${penLoop(w, h)}" fill="none" stroke-width="3" stroke-linecap="round"/></svg>`;
+  if (!animate) return null;
+  const path = mark.querySelector('path');
+  const len = Math.ceil(path.getTotalLength());
+  path.style.strokeDasharray = `${len}`;
+  return path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: DRAW, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' }).finished.catch(() => {});
+}
+
+function placeNote(note, n) {
+  note.style.position = n.fixed ? 'fixed' : 'absolute';
+  note.style.left = `${n.left}px`;
+  note.style.top = `${n.top}px`;
+  note.classList.toggle('below', !!n.below);
+  if (n.arrowX != null) note.style.setProperty('--arrow-x', `${n.arrowX}px`);
+  note.style.transformOrigin = n.fixed ? '50% 50%' : `${n.arrowX}px ${n.below ? '0' : '100%'}`;
+}
+
 /**
  * Run one or more tours as a single walkthrough.
  * parts: [{ id, steps: [...] }]. onEnd(how) runs after it closes ('done' or 'skipped').
@@ -55,16 +148,21 @@ export function startTour(parts, { onEnd } = {}) {
   note.setAttribute('role', 'dialog');
   note.setAttribute('aria-modal', 'false');
   note.setAttribute('aria-labelledby', 'tour-title');
+  note.style.visibility = 'hidden';
   const mark = document.createElement('div');
   mark.className = 'tour-mark';
   mark.setAttribute('aria-hidden', 'true');
+  // The spotlight starts as a point in the middle of the screen, so it opens out toward the first item.
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  setBox(mark, { left: window.scrollX + vw / 2, top: window.scrollY + vh / 2, width: 0, height: 0, radius: 0 });
   document.body.append(mark, note);
-  active = { steps, i: 0, ids: [...new Set(parts.map(p => p.id))], note, mark, onEnd, lastFocus: document.activeElement };
+  active = { steps, i: 0, ids: [...new Set(parts.map(p => p.id))], note, mark, onEnd, lastFocus: document.activeElement, fresh: true };
 
   note.addEventListener('click', e => {
+    if (e.target.closest('[data-skip]')) return stopTour('skipped');
+    if (!note.dataset.ready) return; // mid-animation: ignore extra clicks
     if (e.target.closest('[data-next]')) go(1);
     else if (e.target.closest('[data-back]')) go(-1);
-    else if (e.target.closest('[data-skip]')) stopTour('skipped');
   });
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
@@ -74,7 +172,7 @@ export function startTour(parts, { onEnd } = {}) {
 
 function onKey(e) { if (e.key === 'Escape' && active && !document.querySelector('.modal')) stopTour('skipped'); }
 let resizeTimer;
-function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => active && place(), 80); }
+function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => active && show({ instant: true }), 80); }
 
 function go(delta) {
   if (!active) return;
@@ -85,63 +183,58 @@ function go(delta) {
   show();
 }
 
-function show() {
-  const { steps, i, note } = active;
-  const s = steps[i];
-  const last = i === steps.length - 1;
-  note.innerHTML = `${s.target ? '' : '<div class="tape"></div>'}
-    <svg class="tour-arrow" viewBox="0 0 40 44" aria-hidden="true"><path d="M22 42 C 12 30, 26 18, 18 4" fill="none" stroke-width="2.6" stroke-linecap="round"/><path d="M10 11 L18 3 L24 12" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span class="label">Tip ${i + 1} of ${steps.length}</span>
-    <p class="t-head3" id="tour-title" tabindex="-1">${s.title}</p>
-    <p class="t-sticky">${s.text}</p>
-    <div class="row">
-      ${i > 0 ? '<button type="button" class="btn small line" data-back>Back</button>' : ''}
-      <button type="button" class="btn small" data-next>${last ? 'Done' : i === 0 && !s.target ? 'Show me around' : 'Next'}</button>
-      ${last ? '' : `<button type="button" class="linkish tour-skip" data-skip>${i === 0 ? 'Not now' : 'Skip tour'}</button>`}
-    </div>`;
-  place();
-  note.querySelector('#tour-title').focus({ preventScroll: true });
-}
-
-function place() {
+async function show({ instant = false } = {}) {
+  const token = ++seq;
   const { steps, i, note, mark } = active;
   const s = steps[i];
   const el = s.target && findTarget(s.target);
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  note.classList.toggle('centered', !el);
-  mark.classList.toggle('full', !el);
-  if (!el) {
-    mark.innerHTML = '';
-    mark.removeAttribute('style');
-    note.style.position = 'fixed';
-    note.style.left = `${Math.round((vw - note.offsetWidth) / 2)}px`;
-    note.style.top = `${Math.round(Math.max(16, (vh - note.offsetHeight) / 2.4))}px`;
-    return;
-  }
-  note.style.position = 'absolute';
-  const nh = note.offsetHeight, nw = note.offsetWidth, gap = 30;
-  // Scroll so the item and the note both fit, without smooth scrolling.
-  let r = el.getBoundingClientRect();
-  if (r.top < 12 || r.bottom + gap + nh > vh - 12) {
-    const want = r.top - Math.max(12, (vh - (r.height + gap + nh)) / 2);
-    window.scrollTo({ top: window.scrollY + want, behavior: 'instant' });
-    r = el.getBoundingClientRect();
-  }
-  const below = r.bottom + gap + nh <= vh - 8 || r.top - gap - nh < 8;
-  const left = clamp(r.left + r.width / 2 - nw / 2, 12, vw - nw - 12);
-  const top = below ? r.bottom + gap : r.top - gap - nh;
-  note.style.left = `${Math.round(left + window.scrollX)}px`;
-  note.style.top = `${Math.round(top + window.scrollY)}px`;
-  note.classList.toggle('below', below);
-  note.style.setProperty('--arrow-x', `${Math.round(clamp(r.left + r.width / 2 - left, 26, nw - 26))}px`);
+  const anim = motionOn() && !instant;
+  const html = noteHtml(s, i, steps.length);
+  const geo = layout(el, measure(html, !el));
+  const first = active.fresh;
+  active.fresh = false;
+  delete note.dataset.ready;
 
-  const pad = 9;
-  const w = r.width + pad * 2, h = r.height + pad * 2;
-  mark.style.left = `${Math.round(r.left - pad + window.scrollX)}px`;
-  mark.style.top = `${Math.round(r.top - pad + window.scrollY)}px`;
-  mark.style.width = `${Math.round(w)}px`;
-  mark.style.height = `${Math.round(h)}px`;
-  mark.innerHTML = `<svg viewBox="-4 -4 ${Math.round(w + 8)} ${Math.round(h + 8)}" width="${Math.round(w + 8)}" height="${Math.round(h + 8)}"><path d="${penLoop(w, h)}" fill="none" stroke-width="3" stroke-linecap="round"/></svg>`;
+  // 1. The old note fades out while the spotlight glides (and the page scrolls) to the new item.
+  if (anim && !first && note.style.visibility !== 'hidden') {
+    note.getAnimations().forEach(a => a.cancel());
+    note.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, fill: 'forwards' });
+  }
+  mark.innerHTML = '';
+  if (geo.scroll != null) window.scrollTo({ top: geo.scroll, behavior: anim ? 'smooth' : 'instant' });
+  mark.classList.toggle('gliding', anim);
+  if (anim && first) mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  setBox(mark, geo.box);
+  if (anim) {
+    await Promise.all([wait(GLIDE), geo.scroll != null ? scrollSettled() : null]);
+    if (token !== seq || !active) return;
+  }
+  mark.classList.remove('gliding');
+
+  // 2. The pen circle draws itself around the item.
+  if (el) {
+    const drawn = drawLoop(mark, geo.box, anim);
+    if (drawn) { await drawn; if (token !== seq || !active) return; }
+  }
+
+  // 3. The note pops up next to it.
+  note.innerHTML = html;
+  note.classList.toggle('centered', !el);
+  placeNote(note, geo.note);
+  note.getAnimations().forEach(a => a.cancel());
+  note.style.visibility = '';
+  if (anim) note.animate([{ opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1 }], { duration: POP, easing: 'cubic-bezier(.2,.9,.3,1.3)' });
+  if (!instant) note.querySelector('#tour-title').focus({ preventScroll: true });
+  note.dataset.ready = '1';
+}
+
+function scrollSettled() {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; window.removeEventListener('scrollend', finish); resolve(); } };
+    window.addEventListener('scrollend', finish, { once: true });
+    setTimeout(finish, 700);
+  });
 }
 
 /** Close the tour. how: 'done' | 'skipped' marks its tours as seen; omit to close silently. */
@@ -149,9 +242,17 @@ export function stopTour(how) {
   if (!active) return;
   const { note, mark, ids, onEnd, lastFocus } = active;
   active = null;
-  note.remove(); mark.remove();
+  seq++;
   document.removeEventListener('keydown', onKey);
   window.removeEventListener('resize', onResize);
+  delete note.dataset.ready;
+  note.style.pointerEvents = 'none'; // a closing note can't be clicked while it fades
+  if (motionOn() && how) {
+    const out = [{ opacity: 1 }, { opacity: 0 }];
+    note.getAnimations().forEach(a => a.cancel());
+    Promise.all([note.animate(out, { duration: 140, fill: 'forwards' }).finished, mark.animate(out, { duration: 180, fill: 'forwards' }).finished])
+      .catch(() => {}).finally(() => { note.remove(); mark.remove(); });
+  } else { note.remove(); mark.remove(); }
   if (how) markSeen(ids, how);
   const back = lastFocus && lastFocus !== document.body && lastFocus.isConnected ? lastFocus : document.querySelector('main h1');
   back?.focus?.({ preventScroll: true });
