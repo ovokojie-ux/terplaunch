@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 41 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses
+npm test                # 45 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades
 ```
 
 ### Preview the interface with fictional data
@@ -169,6 +169,7 @@ Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONT
 - `config/sources.json`: entries marked `"verify": true` are best-guess board names that couldn't be confirmed when written. Run `npm run sources:check`, then fix or disable failures.
 - **UMD programs** (every major, minor, certificate, and pre-professional track) come from UMD Admissions' public "All programs" page. The snapshot lives in `datasets/umd/programs.json` and the site reads `shared/data/programs.js`, which is generated from it. Refresh with `npm run data:programs` (needs Playwright with Chromium, because the page builds its list in the browser), or rebuild from the saved snapshot with `npm run data:programs -- --build-only`. A test fails if the generated file and the snapshot disagree.
 - **UMD courses** come from the public Schedule of Classes (app.testudo.umd.edu/soc). About 15 seconds after TerpLaunch starts, it imports the term Testudo shows by default (about 4,500 courses and 7,500 sections; roughly 5 minutes, 2 requests at a time). It then refreshes open seats daily and re-imports the term weekly, which also picks up a new term when registration opens. Run it by hand with `npm run data:courses` (`-- --term 202708` for a specific term, `-- --seats-only` for seats). Set `UMD_COURSES=0` to turn it off. The API is `/api/courses?q=&dept=&gened=&open=1`, `/api/courses/:id`, and `/api/courses/meta`.
+- **Grades and professor ratings** come from PlanetTerp (planetterp.com), a student-run site, and are always labeled unofficial with a link back. Average GPAs and professor ratings are imported monthly (about 400 requests, roughly 8 minutes); a course's grade breakdown is fetched only the first time someone opens that course and kept 30 days. Run it by hand with `npm run data:grades`. API: `/api/courses/:id` includes `planetTerp.avgGpa` and each section's instructor ratings; `/api/courses/:id/grades` gives the breakdown for the last 4 years, overall and per professor.
 - `shared/umd.js` (career tags for each major, clubs, offices, employer ties) is curated reference data. Review it each semester. Where a deep link wasn't certain, it points to a TerpLink or umd.edu search instead of guessing. "Terp-heavy employer" means a large UMD alumni network or frequent campus recruiting. Students can check it with the linked LinkedIn alumni search.
 - Scheduling respects sources: per-host concurrency of 2, about 350 ms spacing, retries with backoff, and an identifying User-Agent.
 

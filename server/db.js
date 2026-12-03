@@ -247,6 +247,29 @@ CREATE TABLE IF NOT EXISTS course_sections (
   meetings_json TEXT NOT NULL,     -- [{"days":"MWF","start":"1:00pm","end":"1:50pm","building":"IRB","room":"0324","type":""}]
   PRIMARY KEY (term, course_id, section)
 );
+
+-- PlanetTerp (student-run, unofficial): average GPA per course, professor ratings, grade breakdowns.
+CREATE TABLE IF NOT EXISTS pt_courses (
+  id TEXT PRIMARY KEY,             -- CMSC131
+  avg_gpa REAL,
+  fetched_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pt_professors (
+  name TEXT PRIMARY KEY,
+  slug TEXT NOT NULL,
+  rating REAL,                     -- 1-5 average review rating, or null
+  fetched_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pt_grades (
+  course_id TEXT PRIMARY KEY,
+  summary_json TEXT NOT NULL,      -- see summarizeGrades() in server/data/planetterp.js
+  fetched_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS data_runs (
+  name TEXT PRIMARY KEY,           -- planetterp, ...
+  finished_at TEXT NOT NULL,
+  detail TEXT
+);
 `;
 
 export function getDb() {

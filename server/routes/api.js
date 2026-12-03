@@ -22,6 +22,7 @@ import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
 import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseTerms, latestTerm } from '../data/testudo.js';
+import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 
 export const api = express.Router();
 
@@ -296,7 +297,25 @@ api.get('/courses/:id', wrap(async (req, res) => {
   if (!/^[A-Z]{4}\d{3}[A-Z]?$/.test(id)) return res.status(400).json({ error: 'That isn’t a UMD course code (like CMSC131).' });
   const c = getCourse(id, termParam(req.query.term));
   if (!c) return res.status(404).json({ error: `${id} isn’t offered in this term’s schedule.` });
+  // PlanetTerp (unofficial): the course's average GPA and each instructor's average rating.
+  c.planetTerp = { avgGpa: courseGpa(id), url: courseUrl(id), updated: lastPlanetTerpRun()?.at || null };
+  for (const s of c.sections) s.instructorInfo = s.instructors.map(n => professor(n) || { name: n, rating: null, url: null });
   res.json(c);
+}));
+
+// Grade breakdown from PlanetTerp, fetched the first time anyone asks and kept 30 days.
+api.get('/courses/:id/grades', rateLimit('grades', 60, 600_000), wrap(async (req, res) => {
+  const id = String(req.params.id).toUpperCase();
+  if (!/^[A-Z]{4}\d{3}[A-Z]?$/.test(id)) return res.status(400).json({ error: 'That isn’t a UMD course code (like CMSC131).' });
+  // Only ask PlanetTerp about real courses (in Testudo's schedule or PlanetTerp's own list).
+  const db = getDb();
+  const known = db.prepare('SELECT 1 FROM courses WHERE id = ? UNION SELECT 1 FROM pt_courses WHERE id = ?').get(id, id);
+  if (!known) return res.status(404).json({ error: `${id} isn’t a course we know.` });
+  try {
+    res.json({ course: id, source: 'PlanetTerp (student-run, unofficial)', url: courseUrl(id), grades: await courseGrades(id) });
+  } catch {
+    res.status(502).json({ error: 'PlanetTerp didn’t answer. Try again in a minute.' });
+  }
 }));
 
 api.get('/skills/demand', wrap(async (req, res) => {

@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [ ] grades · [ ] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [ ] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
@@ -179,7 +179,10 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Search: by code, title or description (title matches first), department, Gen Ed, level, and open seats only. Graduate courses are hidden unless asked for.
     - Stays fresh on its own: imported about 15 seconds after TerpLaunch starts, open seats refreshed daily, the term re-imported weekly (which also picks up a new term when Testudo switches).
     - About 1 in 5 courses has no description on Testudo (mostly special-topics and research courses). Those show the title and requirements only.
-  - [ ] **0.6c Grades.** Average GPA per course from PlanetTerp (student-run, unofficial; labeled that way).
+  - [review] **0.6c Grades.** From PlanetTerp (student-run, unofficial; always labeled that way, with a link).
+    - Average GPA for every course and the average review rating for every professor: 25,759 courses and 14,274 professors. 82% of this term's undergraduate courses have a GPA; 94% of this term's instructors are on PlanetTerp.
+    - Grade breakdown per course (A rate, W rate, GPA, letter counts) for the last 4 years, overall and per professor, most recent first. Fetched the first time someone opens that course, then kept 30 days, so we don't load a student-run site with thousands of requests. If PlanetTerp is down, the last copy is shown.
+    - Refreshed monthly on its own (about 8 minutes in the background).
   - [ ] **0.6d Careers.** About 900 careers from O*NET (tasks, skills, education, related careers) and the major-to-career crosswalk.
   - [ ] **0.6e AP/IB credit chart** from the registrar.
   - [ ] **0.6f 4-year plan links** from 4yearplans.umd.edu.

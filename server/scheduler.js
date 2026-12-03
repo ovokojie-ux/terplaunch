@@ -8,6 +8,7 @@ import { runEventIngest } from './events/ingest.js';
 import { dispatchDue } from './notify/reminders.js';
 import { invalidateJobsCache } from './routes/api.js';
 import { currentTerm, importTerm, refreshSeats, courseTerms } from './data/testudo.js';
+import { importPlanetTerp, lastPlanetTerpRun } from './data/planetterp.js';
 
 const locks = new Set();
 async function guarded(name, fn) {
@@ -33,6 +34,11 @@ async function keepCoursesFresh() {
     const r = await importTerm(term, { log: m => console.log(`[courses]${m}`) });
     console.log(`[courses] ${r.label}: ${r.courses} courses, ${r.sections} sections`);
   } else if (age(have.seatsAt) > DAY) await refreshSeats(term);
+  // PlanetTerp's course GPAs and professor ratings change each semester; refresh monthly.
+  if (age(lastPlanetTerpRun()?.at) > 30 * DAY) {
+    const r = await importPlanetTerp();
+    console.log(`[courses] PlanetTerp: ${r.courses} courses, ${r.professors} professors`);
+  }
 }
 
 export function startScheduler() {
@@ -54,5 +60,5 @@ export function startScheduler() {
     const n = getDb().prepare('SELECT COUNT(*) n FROM jobs WHERE demo = 0').get().n;
     if (!n) setTimeout(() => guarded('jobs', async () => { await runJobIngest({ log }); await runEventIngest({ log }); await verifyJobs({ limit: s.verifyBatch, log }); }), 3000).unref();
   }
-  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses daily (seats) and weekly (catalog)' : ''}`);
+  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses daily (seats) and weekly (catalog), PlanetTerp monthly' : ''}`);
 }

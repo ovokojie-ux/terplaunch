@@ -199,6 +199,6 @@ export function searchCourses({ q = '', term = latestTerm(), dept = '', genEd = 
   if (open) where.push(`${seats} > 0`);
   const db = getDb();
   const total = db.prepare(`SELECT COUNT(*) n FROM courses c WHERE ${where.join(' AND ')}`).get(...args).n;
-  const rows = db.prepare(`SELECT c.*, ${seats} AS open_total FROM courses c WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ? OFFSET ?`).all(...args, ...orderArgs, Math.min(+limit || 30, 100), Math.max(+offset || 0, 0));
-  return { term, total, results: rows.map(r => ({ ...rowToCourse(r), openSeats: r.open_total })) };
+  const rows = db.prepare(`SELECT c.*, ${seats} AS open_total, p.avg_gpa FROM courses c LEFT JOIN pt_courses p ON p.id = c.id WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ? OFFSET ?`).all(...args, ...orderArgs, Math.min(+limit || 30, 100), Math.max(+offset || 0, 0));
+  return { term, total, results: rows.map(r => ({ ...rowToCourse(r), openSeats: r.open_total, avgGpa: r.avg_gpa ?? null })) };
 }
