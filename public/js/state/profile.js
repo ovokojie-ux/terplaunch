@@ -1,6 +1,9 @@
-// The student's "My Route" profile, shared by Find it, Plan it, and Launch.
-// Stored in this browser only (step 0.4b expands it; 0.4c adds optional sync when signed in).
+// The student's "My Route" profile in this browser. Shared by every section (and the older pages
+// through a small bridge in /js/core.js). Step 0.4c adds optional sync when signed in.
+import { sanitizeProfile, mergeProfile, fromClassic } from '/shared/profile.js';
+
 const KEY = 'tl.profile';
+const CLASSIC_KEY = 'terplaunch.v1';
 
 export const STAGES = {
   hs: { label: 'In high school or transferring', section: 'find' },
@@ -9,27 +12,53 @@ export const STAGES = {
   browsing: { label: 'Just looking around', section: null },
 };
 
-export function getProfile() {
-  try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; }
+let memory = null;
+
+function read() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return sanitizeProfile(JSON.parse(raw));
+    // First visit since the redesign: carry over answers from the older pages.
+    const classic = JSON.parse(localStorage.getItem(CLASSIC_KEY) || '{}');
+    if (classic.profile) return { ...fromClassic(classic.profile), stage: 'grad' };
+  } catch { /* storage blocked or corrupt: fall through */ }
+  return null;
 }
 
+export function currentProfile() { return read() || memory; }
+export const getProfile = currentProfile;
+
 export function saveProfile(profile) {
-  const p = { v: 1, ...profile, updatedAt: new Date().toISOString() };
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode: lasts for this visit */ }
+  const p = sanitizeProfile({ ...profile, createdAt: profile.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() });
   memory = p;
+  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode: lasts for this visit */ }
   document.dispatchEvent(new CustomEvent('tl:profile', { detail: p }));
   return p;
 }
 
 export function updateProfile(patch) {
-  return saveProfile({ ...(currentProfile() || { createdAt: new Date().toISOString() }), ...patch });
+  return saveProfile(mergeProfile(currentProfile() || {}, patch));
 }
 
-let memory = null;
-export function currentProfile() { return getProfile() || memory; }
-
-export function clearProfile() {
-  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+/** Erase everything TerpLaunch keeps in this browser (profile, settings, saved jobs, resume results). */
+export function eraseAll() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('tl.') || k.startsWith('terplaunch.')) localStorage.removeItem(k);
+    for (const k of Object.keys(sessionStorage)) if (k.startsWith('tl.')) sessionStorage.removeItem(k);
+  } catch { /* ignore */ }
   memory = null;
   document.dispatchEvent(new CustomEvent('tl:profile', { detail: null }));
+}
+
+export function exportProfile() {
+  const p = currentProfile();
+  return JSON.stringify({ app: 'TerpLaunch', exportedAt: new Date().toISOString(), profile: p }, null, 2);
+}
+
+/** Parse an exported file. Throws a friendly error if it isn't a TerpLaunch profile. */
+export function parseImport(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file isn’t a TerpLaunch profile.'); }
+  if (!data || data.app !== 'TerpLaunch' || !data.profile) throw new Error('That file isn’t a TerpLaunch profile.');
+  return sanitizeProfile(data.profile);
 }

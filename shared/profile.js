@@ -1,0 +1,105 @@
+// The "My Route" profile: one shape shared by Find it, Plan it, Launch, and the older pages.
+// Everything is validated against known lists so an imported or old profile can't inject junk.
+import { MAJORS, CITIES } from './umd.js';
+import { ROLE_FAMILIES } from './roles.js';
+
+export const PROFILE_VERSION = 2;
+export const STAGE_KEYS = ['hs', 'umd', 'grad', 'browsing'];
+export const HS_GRADES = [['9', '9th grade'], ['10', '10th grade'], ['11', '11th grade'], ['12', '12th grade'], ['transfer', 'Transferring from another college']];
+export const CITIZEN = ['', 'yes', 'no'];
+export const CLEARANCE = [['none', 'None'], ['public-trust', 'Public Trust'], ['secret', 'Secret'], ['ts', 'Top Secret'], ['ts-sci', 'TS/SCI']];
+
+const MAJOR_IDS = new Set(MAJORS.map(m => m.id));
+const CITY_IDS = new Set(CITIES.map(c => c.id));
+const FAMILY_IDS = new Set(Object.keys(ROLE_FAMILIES));
+
+/** Graduation terms from this semester forward, plus "already graduated". */
+export function gradTerms(now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth();
+  const out = [];
+  for (let year = y; year <= y + 5; year++) {
+    for (const [mon, label] of [[4, 'May'], [7, 'August'], [11, 'December']]) {
+      if (year === y && mon < m) continue;
+      out.push(`${label} ${year}`);
+    }
+  }
+  out.push(`Graduated ${y}`, `Graduated ${y - 1} or earlier`);
+  return out;
+}
+
+const str = (v, max = 60) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const oneOf = (v, list, dflt) => (list.includes(v) ? v : dflt);
+const ids = (v, valid, max = 12) => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && valid.has(x)))].slice(0, max);
+
+export function emptyProfile() {
+  return {
+    v: PROFILE_VERSION, stage: '', name: '',
+    school: { hsGrade: '', majorIds: [], minorIds: [], gradTerm: '' },
+    goals: { families: [], cities: [], remoteOk: true, minSalary: null, wantInternships: false },
+    eligibility: { citizen: '', needsSponsorship: false, clearance: 'none' },
+    createdAt: null, updatedAt: null,
+  };
+}
+
+/** Return a clean profile containing only known fields with valid values. */
+export function sanitizeProfile(input) {
+  const p = input && typeof input === 'object' ? input : {};
+  const s = p.school || {}, g = p.goals || {}, e = p.eligibility || {};
+  const salary = Number.isFinite(+g.minSalary) && +g.minSalary > 0 ? Math.min(Math.round(+g.minSalary), 500000) : null;
+  return {
+    v: PROFILE_VERSION,
+    stage: oneOf(p.stage, STAGE_KEYS, ''),
+    name: str(p.name, 40),
+    school: {
+      hsGrade: oneOf(s.hsGrade, HS_GRADES.map(x => x[0]), ''),
+      majorIds: ids(s.majorIds, MAJOR_IDS, 2),
+      minorIds: ids(s.minorIds, MAJOR_IDS, 2),
+      gradTerm: str(s.gradTerm, 40),
+    },
+    goals: {
+      families: ids(g.families, FAMILY_IDS),
+      cities: ids(g.cities, CITY_IDS, 20),
+      remoteOk: g.remoteOk !== false,
+      minSalary: salary,
+      wantInternships: !!g.wantInternships,
+    },
+    eligibility: {
+      citizen: oneOf(e.citizen, CITIZEN, ''),
+      needsSponsorship: !!e.needsSponsorship,
+      clearance: oneOf(e.clearance, CLEARANCE.map(x => x[0]), 'none'),
+    },
+    createdAt: typeof p.createdAt === 'string' ? p.createdAt.slice(0, 30) : null,
+    updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt.slice(0, 30) : null,
+  };
+}
+
+/** Convert the older pages' profile ({ majorId, minorIds, grad, cities, ... }) into this shape. */
+export function fromClassic(c = {}) {
+  return sanitizeProfile({
+    name: c.name,
+    school: { majorIds: c.majorId ? [c.majorId] : [], minorIds: c.minorIds, gradTerm: c.grad },
+    goals: { families: c.families, cities: c.cities, remoteOk: c.remoteOk, minSalary: c.minSalary, wantInternships: c.wantInternships },
+    eligibility: { citizen: c.citizen, needsSponsorship: c.needsSponsorship, clearance: c.clearance },
+  });
+}
+
+/** Convert to the older pages' shape so the jobs board and resume check use the same answers. */
+export function toClassic(p) {
+  const s = sanitizeProfile(p);
+  return {
+    name: s.name, majorId: s.school.majorIds[0] || '', minorIds: s.school.minorIds, grad: s.school.gradTerm,
+    cities: s.goals.cities, families: s.goals.families, remoteOk: s.goals.remoteOk, minSalary: s.goals.minSalary,
+    wantInternships: s.goals.wantInternships, citizen: s.eligibility.citizen, needsSponsorship: s.eligibility.needsSponsorship,
+    clearance: s.eligibility.clearance,
+  };
+}
+
+/** Merge a partial update (nested objects merge one level deep). */
+export function mergeProfile(base, patch) {
+  const b = sanitizeProfile(base);
+  const out = { ...b, ...patch };
+  for (const k of ['school', 'goals', 'eligibility']) if (patch && patch[k]) out[k] = { ...b[k], ...patch[k] };
+  return sanitizeProfile(out);
+}
+
+export function majorName(id) { return MAJORS.find(m => m.id === id)?.name || ''; }

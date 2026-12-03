@@ -6,12 +6,14 @@ import { SECTIONS } from './features.js';
 import { renderStart } from './pages/start.js';
 import { renderHome } from './pages/home.js';
 import { renderSection } from './pages/section.js';
+import { renderMe } from './pages/me.js';
 
 const main = document.getElementById('main');
 
 const ROUTES = [
   { re: /^\/$/, title: 'My route', render: (m, ctx) => renderHome(m, ctx) },
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
+  { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
   { re: /^\/(find|plan|launch)$/, title: m => SECTIONS[m[1]].name, render: (el, ctx, m) => renderSection(el, m[1]) },
 ];
 
@@ -31,6 +33,8 @@ function render() {
     document.querySelectorAll('.tabs a').forEach(a => {
       if (a.dataset.section === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    const me = document.querySelector('[data-me]');
+    if (me) { if (path === '/me') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
     if (!first) { main.querySelector('h1')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     first = false;
     return;

@@ -49,3 +49,18 @@ a.feature:hover h3 { text-decoration: underline; text-decoration-color: var(--pe
   .start-grid { grid-template-columns: 1fr; gap: 1.4rem; }
   .home-grid { grid-template-columns: 1fr; }
 }
+
+/* me: profile editor + home summary */
+.me-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 2rem; margin-top: 1.6rem; align-items: start; }
+.me-form { display: contents; }
+.me-wide { grid-column: 1 / -1; }
+.me-data { align-self: start; margin-top: .4rem; }
+.me-data .row { margin-top: .9rem; }
+.profile-lines { list-style: none; padding: 0; margin: 0; }
+.profile-lines li { display: grid; grid-template-columns: 7.5rem 1fr; gap: .6rem; padding: .3rem 0; }
+.profile-lines li > .label { padding-top: .2rem; }
+.profile-lines .blank-line { color: var(--pencil); font-style: italic; }
+.home-side { display: grid; gap: 2rem; }
+@media (max-width: 900px) { .me-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .profile-lines li { grid-template-columns: 1fr; gap: 0; } }
+label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }

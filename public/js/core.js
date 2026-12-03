@@ -1,5 +1,6 @@
 // Core: state (persisted per-device), API client, html helpers, icons, modal/toast, router.
 import { escapeHtml, timeAgo, formatMoney } from '/shared/text.js';
+import { sanitizeProfile, toClassic, fromClassic } from '/shared/profile.js';
 
 export const esc = escapeHtml;
 export { timeAgo, formatMoney };
@@ -10,8 +11,36 @@ function load() {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; }
 }
 export const state = Object.assign({ profile: null, tracker: {}, resume: null, contactToken: null, contactChannel: null, dismissed: {} }, load());
+
+// Bridge to the redesigned site's profile (tl.profile) so both use the same answers.
+const SHARED_KEY = 'tl.profile';
+function readShared() {
+  try { const raw = localStorage.getItem(SHARED_KEY); return raw ? sanitizeProfile(JSON.parse(raw)) : null; } catch { return null; }
+}
+const hasAnswers = p => !!(p.name || p.school.majorIds.length || p.school.gradTerm || p.goals.families.length || p.goals.cities.length
+  || p.eligibility.citizen || p.eligibility.needsSponsorship || p.eligibility.clearance !== 'none' || p.goals.minSalary || p.goals.wantInternships);
+{
+  const shared = readShared();
+  if (shared && hasAnswers(shared)) state.profile = { ...(state.profile || {}), ...toClassic(shared) };
+}
+function syncShared() {
+  if (!state.profile) return;
+  const cur = readShared();
+  const c = fromClassic(state.profile);
+  const first = c.school.majorIds[0];
+  const prev = cur?.school.majorIds || [];
+  const next = {
+    ...(cur || {}), name: c.name, stage: cur?.stage || 'grad',
+    school: { ...(cur?.school || {}), majorIds: first ? [first, ...prev.filter(x => x !== first && x !== prev[0])].slice(0, 2) : [], minorIds: c.school.minorIds, gradTerm: c.school.gradTerm },
+    goals: c.goals, eligibility: c.eligibility,
+    createdAt: cur?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
+  };
+  try { localStorage.setItem(SHARED_KEY, JSON.stringify(sanitizeProfile(next))); } catch { /* ignore */ }
+}
+
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: state lives for this session only */ }
+  syncShared();
 }
 export function resetAll() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } location.hash = '#/'; location.reload(); }
 

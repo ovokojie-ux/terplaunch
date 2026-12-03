@@ -95,7 +95,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - **Still handwritten, to keep the vibe:** the logo, red-pen notes ("you are here," teacher-style comments, "why this fits you"), and the circled grade.
   - **School objects:** grid paper with a red margin line, index cards with a red header rule, sticky notes with tape, gold-star skill stickers, dashed pencil outlines for missing skills, a highlighter on the one next step, folder tabs for Find it / Plan it / Launch, and the squiggly road map with numbered stops.
   - **Motion rules:** nothing animates when a page loads. Checking a box draws a red-pen check and crosses the task off; cards lift slightly under the pointer; a quick sticky-note loader ("Opening Find it…") shows only when switching sections. The "Motion: Off" setting or the device's reduce-motion setting turns it all off.
-- [review] **0.3c UMD touches (decoration only, Dec 3).** A small Maryland-flag sticker next to the logo, and a pen doodle of a diamondback terrapin in the notebook margin (hidden on phones). No official UMD logos or marks, since the site is unofficial.
+- [x] **0.3c UMD touches (decoration only, Dec 3).** A small Maryland-flag sticker next to the logo, and a pen doodle of a diamondback terrapin in the notebook margin (hidden on phones). No official UMD logos or marks, since the site is unofficial.
 - [x] **0.3b Appearance settings.** Built (`public/js/appearance-boot.js`, `public/js/ui/appearance.js`); the theme is set before the page draws, so it never flashes the wrong one. List approved Dec 3, no additions. First-time visitors get **Match system** (chalkboard if their device is in dark mode). Opened from an "Appearance" button in the header; changes apply instantly; saved on the device, and synced when signed in.
   - Paper: grid / lined / dots / plain
   - Theme: paper (light) / chalkboard (dark) / match device (default)
@@ -107,19 +107,26 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Reset to default
   - To fix when building: at "bigger" text, the circled grade can overlap its card's label.
 - [~] **0.4 App shell**, split into three parts:
-  - [review] **0.4a Site structure.** Built and tested Dec 3 (screenshots in `docs/design/shell/`). Waiting for your feedback.
+  - [x] **0.4a Site structure.** Built, tested, and approved Dec 3 (screenshots in `docs/design/shell/`).
     - Find it / Plan it / Launch tabs with real page addresses (/find, /plan, /launch), so the browser's back button works.
     - The sticky-note loader shows only when switching sections.
     - A first-visit "Where are you right now?" picker that sends people to the right section.
     - A "My Route" home page and section pages listing every planned feature with its round.
     - The current jobs, resume, events, and tracker pages stay reachable (old design) until 0.8.
-  - [ ] **0.4b Shared profile.** One "My Route" profile used by all three sections (stage, school, majors, interests, cities, eligibility, saved routes), with export and import.
+  - [review] **0.4b Shared profile.** One "My Route" profile used by all three sections (stage, school, majors, interests, cities, eligibility, saved routes), with export and import.
+    - After picking where you are: one quick question for high schoolers (grade), two for UMD students and grads (major, graduation). Both skippable.
+    - New **Me** page (header button): about you, school, goals, optional eligibility. Saves as you go. Download your profile, load it in another browser, or erase everything.
+    - "About you" card on My route with an Edit link.
+    - The jobs board and resume check (older pages) read and write the same profile.
+    - On phones, the long interest and city lists show the first few plus anything you picked, with "Show all".
+    - Screenshots: `docs/design/profile/`. Saved routes get added when Plan it's road map is built (Round 2).
   - [ ] **0.4c Optional sign-in.** "Sign in with Google" or an emailed 6-digit code. Syncs the profile, appearance settings, and routes across devices, and carries a high schooler's plan into college. Needs your one-time free setup for each method (walkthrough provided).
 - [ ] **0.5 Guided tour engine.**
   - Spotlight walkthrough of every section on first visit, skippable, replayable from Help.
   - A short tour on each page the first time you open it.
   - Built so every later feature adds its own tour steps.
 - [ ] **0.6 Data layer.** Import majors, courses, GPA data, careers and skills, the major-to-career crosswalk, AP chart, and 4-year plan links. Pay and outlook data from CareerOneStop once you have the free key. Refreshed on a schedule.
+  - Also: a real UMD **minors** list (the Me page's minor menu uses the majors list for now).
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
 - [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
 

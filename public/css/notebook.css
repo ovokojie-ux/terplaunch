@@ -112,7 +112,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabs a[aria-current="page"] { transform: translateY(-7px); box-shadow: 0 3px 0 var(--pen); }
 .head-actions { display: flex; gap: .5rem; padding-bottom: .9rem; }
 .pill-btn { font: 700 .9rem var(--f-body); border: 2px solid var(--ink); color: var(--ink); background: var(--card); border-radius: 999px; padding: .38rem .9rem; cursor: pointer; display: inline-flex; gap: .4rem; align-items: center; text-decoration: none; }
-.pill-btn:hover { background: var(--star-bg); }
+.pill-btn:hover, .pill-btn[aria-current] { background: var(--star-bg); }
 .pill-btn svg { width: 1rem; height: 1rem; }
 
 /* ------------------------------------------------------------------ paper objects */
@@ -180,6 +180,11 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 .choice-row { display: flex; flex-wrap: wrap; gap: .5rem; }
 .choice-chip { font: 700 .92rem var(--f-body); border: 2px solid var(--card-border); background: var(--card); color: var(--ink); border-radius: 999px; padding: .4rem .9rem; cursor: pointer; }
 .choice-chip[aria-pressed="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 2px var(--pen); }
+.choice-more { display: none; font-size: .92rem; font-weight: 700; padding: .4rem .2rem; }
+@media (max-width: 480px) {
+  .choice-row:not(.open) > .choice-chip.more:not([aria-pressed="true"]) { display: none; }
+  .choice-more { display: inline-block; }
+}
 
 /* highlighter progress bar */
 .hbar { font: 700 .9rem var(--f-body); }
