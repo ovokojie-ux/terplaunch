@@ -43,6 +43,7 @@ export const config = {
     verifyEveryMinutes: int(env.VERIFY_EVERY_MINUTES, 120),
     verifyBatch: int(env.VERIFY_BATCH, 300),
     remindersEverySeconds: int(env.REMINDERS_EVERY_SECONDS, 60),
+    courses: bool(env.UMD_COURSES, true), // import UMD's Schedule of Classes from Testudo
   },
   ingest: {
     includeInternships: bool(env.INCLUDE_INTERNSHIPS, false),

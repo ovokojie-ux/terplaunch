@@ -21,6 +21,7 @@ import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
 import { rateLimit } from '../ratelimit.js';
+import { searchCourses, getCourse, courseTerms, latestTerm } from '../data/testudo.js';
 
 export const api = express.Router();
 
@@ -273,6 +274,31 @@ api.get('/jobs/:id/ics', wrap(async (req, res) => {
 }));
 
 // Demand for skills among jobs matching a profile (used for resume keyword gaps, computed client-side).
+// ---- UMD courses (Schedule of Classes; imported by `npm run data:courses`) ----
+const termParam = t => (/^\d{6}$/.test(String(t || '')) ? String(t) : latestTerm());
+
+api.get('/courses/meta', wrap(async (req, res) => {
+  const db = getDb();
+  const term = termParam(req.query.term);
+  const depts = term ? db.prepare('SELECT d.code, d.name, COUNT(*) AS courses FROM courses c JOIN course_depts d ON d.code = c.dept WHERE c.term = ? GROUP BY d.code ORDER BY d.code').all(term) : [];
+  const genEd = term ? db.prepare(`SELECT json_extract(g.value, '$[0]') AS code, json_extract(g.value, '$[1]') AS name, COUNT(*) AS courses FROM courses c, json_each(c.gen_ed_json) g WHERE c.term = ? GROUP BY code ORDER BY code`).all(term) : [];
+  res.json({ terms: courseTerms(), term, depts, genEd, source: 'https://app.testudo.umd.edu/soc/' });
+}));
+
+api.get('/courses', rateLimit('courses', 240, 600_000), wrap(async (req, res) => {
+  const { q = '', dept = '', gened = '', level = 0, open = '', grad = '', limit = 30, offset = 0 } = req.query;
+  const yes = v => v === '1' || v === 'true';
+  res.json(searchCourses({ q: String(q), term: termParam(req.query.term), dept: String(dept), genEd: String(gened), level: +level || 0, open: yes(open), grad: yes(grad), limit: +limit, offset: +offset }));
+}));
+
+api.get('/courses/:id', wrap(async (req, res) => {
+  const id = String(req.params.id).toUpperCase();
+  if (!/^[A-Z]{4}\d{3}[A-Z]?$/.test(id)) return res.status(400).json({ error: 'That isn’t a UMD course code (like CMSC131).' });
+  const c = getCourse(id, termParam(req.query.term));
+  if (!c) return res.status(404).json({ error: `${id} isn’t offered in this term’s schedule.` });
+  res.json(c);
+}));
+
 api.get('/skills/demand', wrap(async (req, res) => {
   const profile = profileFromQuery(req.query);
   const major = findMajor(profile.majorId);

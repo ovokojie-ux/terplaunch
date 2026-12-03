@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [ ] courses · [ ] grades · [ ] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [ ] grades · [ ] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
@@ -166,7 +166,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Refresh: `npm run data:programs` (opens the page in a headless browser and reads it; about a minute).
     - Programs without a college on UMD's page are grouped under "Other programs" (pre-professional tracks, ROTC, ACES, Individual Studies, Asian American Studies).
     - Not used yet: the interest areas and descriptions; they feed Find it (E2, E3) in Round 1.
-  - [ ] **0.6b Courses.** Every course (title, credits, Gen Ed, prerequisites, description) and current sections with open seats, from Testudo / umd.io.
+  - [review] **0.6b Courses.** UMD's Schedule of Classes from Testudo (the official source; umd.io doesn't have Spring 2027 sections yet).
+    - Spring 2027 test import: 4,583 courses and 7,568 sections in 206 departments, about 5 minutes.
+    - Each course: title, credits, Gen Ed codes, grading, every requirement line (prerequisite, corequisite, restriction, credit-only, cross-listed…), the course codes its prerequisites name, and the description. Each section: instructors, total and open seats, waitlist, in person / blended / online, and meeting times and rooms (or notes like "Class time/details on ELMS").
+    - What a course unlocks (later courses that list it as a prerequisite), for the prerequisite chains in P4.
+    - Search: by code, title or description (title matches first), department, Gen Ed, level, and open seats only. Graduate courses are hidden unless asked for.
+    - Stays fresh on its own: imported about 15 seconds after TerpLaunch starts, open seats refreshed daily, the term re-imported weekly (which also picks up a new term when Testudo switches).
+    - About 1 in 5 courses has no description on Testudo (mostly special-topics and research courses). Those show the title and requirements only.
   - [ ] **0.6c Grades.** Average GPA per course from PlanetTerp (student-run, unofficial; labeled that way).
   - [ ] **0.6d Careers.** About 900 careers from O*NET (tasks, skills, education, related careers) and the major-to-career crosswalk.
   - [ ] **0.6e AP/IB credit chart** from the registrar.

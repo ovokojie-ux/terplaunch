@@ -208,6 +208,45 @@ CREATE TABLE IF NOT EXISTS outbox (
   error TEXT,
   created_at TEXT NOT NULL
 );
+
+-- UMD Schedule of Classes (Testudo), one copy per term. See server/data/testudo.js.
+CREATE TABLE IF NOT EXISTS course_terms (
+  term TEXT PRIMARY KEY,           -- e.g. 202701 = Spring 2027
+  label TEXT NOT NULL,
+  fetched_at TEXT NOT NULL,
+  seats_at TEXT,                   -- when open seats were last refreshed
+  course_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS course_depts (
+  code TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS courses (
+  term TEXT NOT NULL,
+  id TEXT NOT NULL,                -- CMSC131
+  dept TEXT NOT NULL,
+  level INTEGER NOT NULL,          -- 100, 200, ...
+  title TEXT NOT NULL,
+  credits_min REAL,
+  credits_max REAL,
+  gen_ed_json TEXT NOT NULL,       -- [["DSSP","Distributive Studies - Scholarship in Practice"], ...]
+  grading_json TEXT NOT NULL,
+  reqs_json TEXT NOT NULL,         -- {"Prerequisite": "...", "Restriction": "...", ...}
+  prereq_ids_json TEXT NOT NULL,   -- course ids named in the prerequisite text
+  description TEXT NOT NULL,
+  PRIMARY KEY (term, id)
+);
+CREATE INDEX IF NOT EXISTS courses_dept ON courses(term, dept);
+CREATE TABLE IF NOT EXISTS course_sections (
+  term TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  section TEXT NOT NULL,
+  instructors_json TEXT NOT NULL,
+  seats INTEGER, open_seats INTEGER, waitlist INTEGER, holdfile INTEGER,
+  delivery TEXT,                   -- f2f, blended, online
+  meetings_json TEXT NOT NULL,     -- [{"days":"MWF","start":"1:00pm","end":"1:50pm","building":"IRB","room":"0324","type":""}]
+  PRIMARY KEY (term, course_id, section)
+);
 `;
 
 export function getDb() {
