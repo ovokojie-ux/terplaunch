@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { config, ROOT } from './config.js';
 import { getDb } from './db.js';
 import { api } from './routes/api.js';
+import { authRouter, authOptions } from './auth.js';
 import { unsubscribe } from './notify/reminders.js';
 import { startScheduler } from './scheduler.js';
 import { escapeHtml } from '../shared/text.js';
@@ -24,6 +25,7 @@ export function createApp() {
   });
   app.use(express.json({ limit: '300kb' }));
 
+  app.use('/api', authRouter);
   app.use('/api', api);
 
   app.get('/u/:token', (req, res) => {
@@ -55,6 +57,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const app = createApp();
   app.listen(config.port, () => {
     console.log(`TerpLaunch running at ${config.publicUrl} (port ${config.port})${config.demo ? ' — DEMO MODE: showing fictional sample data' : ''}`);
+    const o = authOptions();
+    console.log(`Sign-in: Google ${o.google ? 'on' : 'off (add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env)'} · email codes ${o.email === 'smtp' ? 'sent by email' : o.email === 'console' ? 'shown in this window (add SMTP_USER and SMTP_PASS to .env to email them)' : 'off'}`);
     startScheduler();
   });
 }

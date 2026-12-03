@@ -20,22 +20,11 @@ import { scoreJob, demandedSkills } from '../../shared/match.js';
 import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
+import { rateLimit } from '../ratelimit.js';
 
 export const api = express.Router();
 
 // ------------------------------------------------------------------ helpers
-const buckets = new Map();
-function rateLimit(name, max, windowMs) {
-  return (req, res, next) => {
-    const key = `${name}:${req.ip}`;
-    const now = Date.now();
-    const b = (buckets.get(key) || []).filter(t => now - t < windowMs);
-    if (b.length >= max) return res.status(429).json({ error: 'Too many requests — please slow down and try again shortly.' });
-    b.push(now); buckets.set(key, b);
-    next();
-  };
-}
-setInterval(() => { const now = Date.now(); for (const [k, v] of buckets) if (!v.some(t => now - t < 3600_000)) buckets.delete(k); }, 600_000).unref();
 
 const wrap = fn => (req, res) => Promise.resolve(fn(req, res)).catch(e => {
   if (e instanceof UserError) return res.status(e.status).json({ error: e.message });

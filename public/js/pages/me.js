@@ -6,6 +6,9 @@ import { ROLE_FAMILIES } from '/shared/roles.js';
 import { majorSelect, plainSelect, chips, readChips, bindChips } from '../ui/fields.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
+import { signedInUser, signOut, deleteAccount } from '../state/account.js';
+import { openSignIn, openSignOut } from '../ui/signin.js';
+import { escapeHtml as esc } from '/shared/text.js';
 
 const SALARIES = [['', 'No minimum'], [45000, '$45k+'], [55000, '$55k+'], [65000, '$65k+'], [75000, '$75k+'], [90000, '$90k+'], [110000, '$110k+']];
 
@@ -65,6 +68,8 @@ export function renderMe(main, { navigate }) {
       </section>
     </form>
 
+    <section class="card" style="--r:-.5deg" data-account-card></section>
+
     <section class="sticky alt me-data" style="--r:-.8deg">
       <div class="tape left"></div>
       <h2 class="t-head2" style="margin-bottom:.4rem">Your data</h2>
@@ -76,6 +81,45 @@ export function renderMe(main, { navigate }) {
       </div>
     </section></div>`;
 
+  const card = main.querySelector('[data-account-card]');
+  const paintAccount = () => {
+    if (!card.isConnected) { document.removeEventListener('tl:account', paintAccount); return; }
+    const u = signedInUser();
+    card.innerHTML = u ? `
+      <div class="head"><span class="label">Account</span><span class="t-note" style="font-size:1.2rem">synced</span></div>
+      <div class="body stack">
+        <p>Signed in as <b>${esc(u.email)}</b> ${u.method === 'google' ? 'with Google' : 'with an email code'}.</p>
+        <p class="muted" style="font-size:.9rem">Your profile and Appearance settings save to your account and follow you to any device where you sign in.</p>
+        <div class="row"><button type="button" class="btn small" data-signout>Sign out</button><button type="button" class="btn small line" data-delete>Delete my account</button></div>
+      </div>` : `
+      <div class="head"><span class="label">Account (optional)</span></div>
+      <div class="body stack">
+        <p>You’re not signed in, so your profile is saved in this browser only.</p>
+        <p class="muted" style="font-size:.9rem">Sign in with Google or an email code to keep it on every device you use.</p>
+        <div class="row"><button type="button" class="btn small" data-signin>Sign in</button></div>
+      </div>`;
+  };
+  paintAccount();
+  document.addEventListener('tl:account', paintAccount);
+  card.addEventListener('click', e => {
+    if (e.target.closest('[data-signin]')) openSignIn({ onSignedIn: () => renderMe(main, { navigate }) });
+    if (e.target.closest('[data-signout]')) openSignOut({ navigate });
+    if (e.target.closest('[data-delete]')) {
+      openModal(`<div class="head"><span class="label">Delete your account?</span></div>
+        <div class="body stack">
+          <p>This deletes your TerpLaunch account and the copy of your profile and settings saved with it. It can’t be undone.</p>
+          <p class="muted" style="font-size:.9rem">Your profile stays in this browser. Use “Erase everything” below to remove it here too.</p>
+          <div class="row"><button type="button" class="btn" data-confirm>Delete my account</button><button type="button" class="btn line" data-close>Keep it</button></div>
+          <p class="form-error" role="alert" hidden></p>
+        </div>`, {
+        label: 'Delete your account',
+        onMount: box => box.querySelector('[data-confirm]').addEventListener('click', async () => {
+          try { await deleteAccount(); closeModal(); toast('Your account was deleted', { ms: 2600 }); }
+          catch (ex) { const err = box.querySelector('.form-error'); err.textContent = ex.message; err.hidden = false; }
+        }),
+      });
+    }
+  });
   const form = main.querySelector('form');
   const syncStageBlocks = () => {
     const stage = readChips(form, 'stage')[0] || '';
@@ -119,15 +163,18 @@ export function renderMe(main, { navigate }) {
     ev.target.value = '';
   });
   main.querySelector('[data-erase]').addEventListener('click', () => {
+    const signedIn = !!signedInUser();
     openModal(`<div class="head"><span class="label">Erase everything?</span></div>
       <div class="body stack">
         <p>This removes your profile, appearance settings, saved jobs, and resume results from this browser. It can’t be undone.</p>
+        ${signedIn ? '<p>You’ll also be signed out here. Your account keeps its copy; delete your account above to remove that too.</p>' : ''}
         <p class="muted" style="font-size:.9rem">Tip: download your profile first if you might want it back.</p>
         <div class="row"><button type="button" class="btn" data-confirm>Erase everything</button><button type="button" class="btn line" data-close>Keep my data</button></div>
       </div>`, {
       label: 'Erase everything',
-      onMount: box => box.querySelector('[data-confirm]').addEventListener('click', () => {
-        eraseAll(); closeModal(); window.TLAppearance?.reset(); navigate('/start');
+      onMount: box => box.querySelector('[data-confirm]').addEventListener('click', async () => {
+        if (signedIn) await signOut({ forget: true }); else eraseAll();
+        closeModal(); window.TLAppearance?.reset(); navigate('/start');
       }),
     });
   });

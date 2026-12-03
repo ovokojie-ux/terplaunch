@@ -13,6 +13,7 @@ function loadDotEnv() {
     if (!m || line.trim().startsWith('#')) continue;
     let v = m[2];
     if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+    else v = v.replace(/\s+#.*$/, ''); // allow "KEY=value   # comment" like .env.example uses
     if (process.env[m[1]] === undefined) process.env[m[1]] = v;
   }
 }
@@ -30,6 +31,11 @@ export const config = {
   userAgent: env.CRAWLER_USER_AGENT || 'TerpLaunchBot/1.0 (+unofficial UMD student career hub; contact: set CRAWLER_CONTACT)',
   crawlerContact: env.CRAWLER_CONTACT || '',
   demo: bool(env.DEMO),
+  production: env.NODE_ENV === 'production',
+  google: {
+    clientId: (env.GOOGLE_CLIENT_ID || '').trim(),
+    clientSecret: (env.GOOGLE_CLIENT_SECRET || '').trim(),
+  },
   scheduler: {
     enabled: bool(env.SCHEDULER, true),
     ingestEveryMinutes: int(env.INGEST_EVERY_MINUTES, 360),
@@ -61,7 +67,12 @@ export const config = {
   },
   email: {
     smtpUrl: env.SMTP_URL || '',
-    from: env.EMAIL_FROM || 'TerpLaunch <no-reply@example.com>',
+    // Simpler alternative to SMTP_URL (defaults suit a Gmail account with an app password).
+    smtpHost: env.SMTP_HOST || 'smtp.gmail.com',
+    smtpPort: int(env.SMTP_PORT, 465),
+    smtpUser: (env.SMTP_USER || '').trim(),
+    smtpPass: env.SMTP_PASS || '',
+    from: env.EMAIL_FROM || (env.SMTP_USER ? `TerpLaunch <${env.SMTP_USER.trim()}>` : 'TerpLaunch <no-reply@example.com>'),
   },
   sms: {
     twilioSid: env.TWILIO_ACCOUNT_SID || '',

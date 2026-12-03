@@ -7,15 +7,27 @@ import { config } from '../config.js';
 import { getDb, nowIso } from '../db.js';
 
 let transport;
+export function emailConfigured() {
+  const e = config.email;
+  return !!(e.smtpUrl || (e.smtpUser && e.smtpPass));
+}
 function mailer() {
-  if (!config.email.smtpUrl) return null;
-  transport ||= nodemailer.createTransport(config.email.smtpUrl);
+  const e = config.email;
+  if (!emailConfigured()) return null;
+  if (!transport) {
+    if (e.smtpUrl) transport = nodemailer.createTransport(e.smtpUrl);
+    else {
+      // Gmail shows app passwords in groups of four ("abcd efgh ijkl mnop"); the spaces aren't part of it.
+      const pass = /gmail\.com$/i.test(e.smtpHost) ? e.smtpPass.replace(/\s+/g, '') : e.smtpPass;
+      transport = nodemailer.createTransport({ host: e.smtpHost, port: e.smtpPort, secure: e.smtpPort === 465, auth: { user: e.smtpUser, pass } });
+    }
+  }
   return transport;
 }
 
 export function providerStatus() {
   return {
-    email: config.email.smtpUrl ? 'smtp' : 'log',
+    email: emailConfigured() ? 'smtp' : 'log',
     sms: config.sms.twilioSid && config.sms.twilioToken && (config.sms.twilioFrom || config.sms.twilioMessagingServiceSid) ? 'twilio' : 'log',
   };
 }
@@ -25,19 +37,21 @@ function record(channel, to, subject, body, provider, status, providerId = null,
     .run(channel, to, subject || null, body, provider, providerId, status, error, nowIso());
 }
 
-export async function sendEmail({ to, subject, text, html }) {
+/** `logAs` replaces the subject/body kept in the outbox table (used so sign-in codes are never stored). */
+export async function sendEmail({ to, subject, text, html, logAs = null }) {
   const m = mailer();
+  const kept = logAs || { subject, body: text };
   if (!m) {
-    record('email', to, subject, text, 'log', 'logged');
+    record('email', to, kept.subject, kept.body, 'log', 'logged');
     console.log(`[email:log] to=${to} subject="${subject}"\n${text}\n`);
     return { provider: 'log', id: null };
   }
   try {
     const info = await m.sendMail({ from: config.email.from, to, subject, text, html });
-    record('email', to, subject, text, 'smtp', 'sent', info.messageId);
+    record('email', to, kept.subject, kept.body, 'smtp', 'sent', info.messageId);
     return { provider: 'smtp', id: info.messageId };
   } catch (e) {
-    record('email', to, subject, text, 'smtp', 'failed', null, e.message);
+    record('email', to, kept.subject, kept.body, 'smtp', 'failed', null, e.message);
     throw e;
   }
 }

@@ -64,3 +64,19 @@ a.feature:hover h3 { text-decoration: underline; text-decoration-color: var(--pe
 @media (max-width: 900px) { .me-grid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .profile-lines li { grid-template-columns: 1fr; gap: 0; } }
 label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* sign-in */
+@font-face { font-family: "Roboto"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/roboto/files/roboto-latin-500-normal.woff2") format("woff2"); }
+/* Google's button follows Google's own branding rules (not the notebook style). */
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 40px; padding: 0 16px 0 12px; border: 1px solid #747775; border-radius: 20px; background: #fff; color: #1f1f1f; font: 500 14px/20px "Roboto", Arial, sans-serif; letter-spacing: .25px; text-decoration: none; align-self: flex-start; }
+.google-btn svg { width: 20px; height: 20px; flex: none; }
+.google-btn:hover { background: #f2f2f2; }
+.google-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+:root[data-theme="chalk"] .google-btn { background: #131314; border-color: #8e918f; color: #e3e3e3; }
+:root[data-theme="chalk"] .google-btn:hover { background: #1f1f20; }
+.or-line { display: flex; align-items: center; gap: .8rem; color: var(--pencil); font: 700 .8rem var(--f-type); text-transform: uppercase; letter-spacing: .1em; }
+.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 2px dashed var(--rule); }
+.code-input { font: 700 1.6rem var(--f-type); letter-spacing: .4em; max-width: 12rem; }
+.form-error { color: var(--pen-dark); font-weight: 700; font-size: .92rem; margin-top: .8rem; }
+[data-email-step] form > p:not(.form-error) { margin-bottom: 1.1rem; }
+.sign-off { background: var(--star-bg); padding: .6rem .8rem; border-radius: 4px; font-size: 1.05rem; }

@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 21 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API
+npm test                # 33 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in
 ```
 
 ### Preview the interface with fictional data
@@ -125,6 +125,10 @@ Trust levels:
 Source health (last run, counts, errors) is visible in **`/admin.html`** (set `ADMIN_TOKEN`). The admin page can also trigger runs, moderate event submissions, and remove flagged jobs.
 
 ---
+
+## Sign-in (optional)
+
+Students can sign in with Google or with a 6-digit code sent to their email. Signing in syncs their profile and Appearance settings across devices; everything else works without an account. Setup (free) is in [docs/SIGN_IN_SETUP.md](docs/SIGN_IN_SETUP.md). Without email set up, the code is printed in the server window on a developer's computer.
 
 ## Reminders (SMS and email)
 

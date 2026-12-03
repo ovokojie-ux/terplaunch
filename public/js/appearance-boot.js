@@ -20,13 +20,26 @@
     get: function () { return cfg; },
     set: function (key, value) {
       cfg[key] = value;
-      try { localStorage.setItem('tl.appearance', JSON.stringify(cfg)); } catch (e) { /* private mode: applies for this visit only */ }
+      try {
+        localStorage.setItem('tl.appearance', JSON.stringify(cfg));
+        localStorage.setItem('tl.appearanceAt', new Date().toISOString()); // lets sign-in sync pick the newest settings
+      } catch (e) { /* private mode: applies for this visit only */ }
       apply(cfg);
       document.dispatchEvent(new CustomEvent('tl:appearance', { detail: cfg }));
     },
     reset: function () {
       cfg = {}; for (var k in DEFAULTS) cfg[k] = DEFAULTS[k];
-      try { localStorage.removeItem('tl.appearance'); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem('tl.appearance'); localStorage.removeItem('tl.appearanceAt'); } catch (e) { /* ignore */ }
+      apply(cfg);
+      document.dispatchEvent(new CustomEvent('tl:appearance', { detail: cfg }));
+    },
+    // Replace every setting at once (used when settings arrive from the student's account).
+    load: function (next, at) {
+      cfg = {}; for (var k in DEFAULTS) cfg[k] = (next && next[k]) || DEFAULTS[k];
+      try {
+        localStorage.setItem('tl.appearance', JSON.stringify(cfg));
+        if (at) localStorage.setItem('tl.appearanceAt', at);
+      } catch (e) { /* ignore */ }
       apply(cfg);
       document.dispatchEvent(new CustomEvent('tl:appearance', { detail: cfg }));
     },

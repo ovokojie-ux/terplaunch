@@ -1,5 +1,5 @@
 // The student's "My Route" profile in this browser. Shared by every section (and the older pages
-// through a small bridge in /js/core.js). Step 0.4c adds optional sync when signed in.
+// through a small bridge in /js/core.js). When signed in, /js/state/account.js syncs it.
 import { sanitizeProfile, mergeProfile, fromClassic } from '/shared/profile.js';
 
 const KEY = 'tl.profile';
@@ -28,8 +28,10 @@ function read() {
 export function currentProfile() { return read() || memory; }
 export const getProfile = currentProfile;
 
-export function saveProfile(profile) {
-  const p = sanitizeProfile({ ...profile, createdAt: profile.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() });
+/** keepTime: keep the profile's own updatedAt (used when it arrives from the student's account). */
+export function saveProfile(profile, { keepTime = false } = {}) {
+  const now = new Date().toISOString();
+  const p = sanitizeProfile({ ...profile, createdAt: profile.createdAt || now, updatedAt: keepTime && profile.updatedAt ? profile.updatedAt : now });
   memory = p;
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* private mode: lasts for this visit */ }
   document.dispatchEvent(new CustomEvent('tl:profile', { detail: p }));

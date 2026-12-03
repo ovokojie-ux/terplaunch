@@ -113,14 +113,21 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - A first-visit "Where are you right now?" picker that sends people to the right section.
     - A "My Route" home page and section pages listing every planned feature with its round.
     - The current jobs, resume, events, and tracker pages stay reachable (old design) until 0.8.
-  - [review] **0.4b Shared profile.** One "My Route" profile used by all three sections (stage, school, majors, interests, cities, eligibility, saved routes), with export and import.
+  - [x] **0.4b Shared profile.** One "My Route" profile used by all three sections (stage, school, majors, interests, cities, eligibility, saved routes), with export and import.
     - After picking where you are: one quick question for high schoolers (grade), two for UMD students and grads (major, graduation). Both skippable.
     - New **Me** page (header button): about you, school, goals, optional eligibility. Saves as you go. Download your profile, load it in another browser, or erase everything.
     - "About you" card on My route with an Edit link.
     - The jobs board and resume check (older pages) read and write the same profile.
     - On phones, the long interest and city lists show the first few plus anything you picked, with "Show all".
     - Screenshots: `docs/design/profile/`. Saved routes get added when Plan it's road map is built (Round 2).
-  - [ ] **0.4c Optional sign-in.** "Sign in with Google" or an emailed 6-digit code. Syncs the profile, appearance settings, and routes across devices, and carries a high schooler's plan into college. Needs your one-time free setup for each method (walkthrough provided).
+  - [review] **0.4c Optional sign-in.** "Sign in with Google" or an emailed 6-digit code. Syncs the profile, appearance settings, and routes across devices, and carries a high schooler's plan into college. Needs your one-time free setup for each method (walkthrough provided).
+    - Header button reads **Sign in**, then **Account** once signed in. The Me page has an Account card: sign out, or delete the account.
+    - Email codes: 6 digits, expire in 10 minutes, 5 tries, one new code every 30 seconds. Until email is set up, the code prints in the PowerShell window.
+    - Google: standard redirect sign-in (no Google scripts on our pages). A Google account with the same email joins the same TerpLaunch account.
+    - Syncing: the profile and Appearance settings. Right after sign-in the account's copy wins; after that the newest change wins. Routes join when Plan it's road map exists (Round 2).
+    - Signing out asks whether to also remove the profile from this browser (for shared or school computers).
+    - **Your setup:** `docs/SIGN_IN_SETUP.md` (Google keys + a Gmail app password, both free).
+    - Screenshots: `docs/design/signin/`.
 - [ ] **0.5 Guided tour engine.**
   - Spotlight walkthrough of every section on first visit, skippable, replayable from Help.
   - A short tour on each page the first time you open it.

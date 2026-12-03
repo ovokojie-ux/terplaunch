@@ -1,7 +1,10 @@
 // TerpLaunch shell: routing between Find it / Plan it / Launch, the section loader, and header actions.
 import { withLoader } from './ui/loader.js';
 import { openAppearance } from './ui/appearance.js';
-import { openModal } from './ui/modal.js';
+import { toast } from './ui/toast.js';
+import { openSignIn, openAccount } from './ui/signin.js';
+import { loadAccount, signedInUser } from './state/account.js';
+import { currentProfile } from './state/profile.js';
 import { SECTIONS } from './features.js';
 import { renderStart } from './pages/start.js';
 import { renderHome } from './pages/home.js';
@@ -60,12 +63,8 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-open-appearance]')) openAppearance();
   if (e.target.closest('[data-sign-in]')) {
-    openModal(`<div class="head"><span class="label">Sign in</span><button type="button" class="btn small line" data-close>Close</button></div>
-      <div class="body stack">
-        <p class="t-head3">Coming in step 0.4c</p>
-        <p>You’ll be able to sign in with <b>Google</b> or with a <b>6-digit code</b> sent to your email. Signing in keeps your route and settings on all your devices.</p>
-        <p class="muted">Everything works without an account. Your answers are saved in this browser.</p>
-      </div>`, { label: 'Sign in' });
+    if (signedInUser()) openAccount({ navigate });
+    else openSignIn({ onSignedIn: afterSignIn });
   }
 });
 
@@ -73,4 +72,38 @@ window.addEventListener('popstate', () => {
   render();
 });
 
+// After signing in, the account's saved profile may have replaced this browser's: redraw the page,
+// and skip "Where are you right now?" if the account already knows.
+export function afterSignIn({ changed } = {}) {
+  if (location.pathname === '/start' && currentProfile()?.stage) navigate('/', { replace: true });
+  else if (changed) render();
+}
+
+// Header button: "Sign in" or "Account".
+document.addEventListener('tl:account', e => {
+  const b = document.querySelector('[data-sign-in]');
+  if (!b) return;
+  b.textContent = e.detail ? 'Account' : 'Sign in';
+  b.toggleAttribute('data-signed-in', !!e.detail);
+});
+
+const SIGNIN_ERRORS = {
+  cancelled: 'Google sign-in was cancelled.',
+  expired: 'That sign-in took too long. Try again.',
+  google: 'Google sign-in didn’t work. Try again, or use an email code.',
+  'google-off': 'Google sign-in isn’t set up on this server yet.',
+};
+
 render();
+
+{
+  const q = new URLSearchParams(location.search);
+  const viaGoogle = q.get('signed_in') === 'google';
+  const err = q.get('signin_error');
+  if (viaGoogle || err) history.replaceState({}, '', location.pathname);
+  if (err) toast(SIGNIN_ERRORS[err] || 'Sign-in didn’t work. Try again.', { ms: 4000 });
+  loadAccount({ atSignIn: viaGoogle }).then(r => {
+    if (viaGoogle && r.user) { toast(`Signed in as ${r.user.email}`, { ms: 2600 }); afterSignIn(r); }
+    else if (r.changed) render();
+  });
+}
