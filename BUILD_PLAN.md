@@ -10,6 +10,23 @@ One route through UMD, in three modes:
 | **Plan it** | Current UMD students | A Dream Job Roadmap from now to graduation |
 | **Launch** | Seniors and new grads | Land the job: listings, application kits, offers |
 
+## Where we are (checklist)
+
+**Round 0, Foundations**
+- [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings
+- [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
+- [~] 0.6 Data layer: [review] programs · [ ] courses · [ ] grades · [ ] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
+- [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
+
+**Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
+
+**Your to-dos (only you can do these)**
+- [ ] Sign-in setup on your computer (`docs/SIGN_IN_SETUP.md`): Google keys and a Gmail app password
+- [ ] CareerOneStop free API key (for 0.6g). I'll ask with a secure form when we get there.
+- [ ] Later: an Anthropic API key for the AI features (Rounds 6–7)
+
+---
+
 Status key: `[ ]` to do · `[~]` in progress · `[review]` built, waiting for your feedback · `[x]` done (you approved it)
 
 How we work: I build one step, show it to you, you give feedback, and we perfect it before moving on. Every step lists the questions I need answered first.
@@ -128,7 +145,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Signing out asks whether to also remove the profile from this browser (for shared or school computers).
     - **Your setup:** `docs/SIGN_IN_SETUP.md` (Google keys + a Gmail app password, both free).
     - Screenshots: `docs/design/signin/`.
-- [review] **0.5 Guided tour engine.**
+- [x] **0.5 Guided tour engine.** Approved Dec 3.
   - Spotlight walkthrough of every section on first visit, skippable, replayable from Help.
   - A short tour on each page the first time you open it.
   - Built so every later feature adds its own tour steps.
@@ -141,8 +158,21 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - With Motion off in Appearance, or "reduce motion" on the device, every step appears at once.
   - Tour wording lives in `public/js/tours.js`; new features add their tips there.
   - Screenshots: `docs/design/tour/`.
-- [ ] **0.6 Data layer.** Import majors, courses, GPA data, careers and skills, the major-to-career crosswalk, AP chart, and 4-year plan links. Pay and outlook data from CareerOneStop once you have the free key. Refreshed on a schedule.
-  - Also: a real UMD **minors** list (the Me page's minor menu uses the majors list for now).
+- [~] **0.6 Data layer**, split into parts. Every import keeps a dated snapshot in `datasets/` and can be re-run.
+  - [review] **0.6a UMD programs.** All 203 undergraduate programs from UMD Admissions' "All programs" page (Dec 3): 104 majors, 104 minors, 8 certificates, 13 pre-professional tracks.
+    - Each has its college, Limited Enrollment flag, campus (College Park or Shady Grove), UMD's interest areas, link, and UMD's short description.
+    - The major menus now list all 104 majors by college, marking Limited Enrollment and Shady Grove-only majors. The minor menu is a real list of minors and certificates.
+    - Saved profiles keep their major when its name changed (for example Family Science is now Family Health).
+    - Refresh: `npm run data:programs` (opens the page in a headless browser and reads it; about a minute).
+    - Programs without a college on UMD's page are grouped under "Other programs" (pre-professional tracks, ROTC, ACES, Individual Studies, Asian American Studies).
+    - Not used yet: the interest areas and descriptions; they feed Find it (E2, E3) in Round 1.
+  - [ ] **0.6b Courses.** Every course (title, credits, Gen Ed, prerequisites, description) and current sections with open seats, from Testudo / umd.io.
+  - [ ] **0.6c Grades.** Average GPA per course from PlanetTerp (student-run, unofficial; labeled that way).
+  - [ ] **0.6d Careers.** About 900 careers from O*NET (tasks, skills, education, related careers) and the major-to-career crosswalk.
+  - [ ] **0.6e AP/IB credit chart** from the registrar.
+  - [ ] **0.6f 4-year plan links** from 4yearplans.umd.edu.
+  - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
+  - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
 - [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
 

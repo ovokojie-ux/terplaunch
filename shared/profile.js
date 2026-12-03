@@ -1,6 +1,6 @@
 // The "My Route" profile: one shape shared by Find it, Plan it, Launch, and the older pages.
 // Everything is validated against known lists so an imported or old profile can't inject junk.
-import { MAJORS, CITIES } from './umd.js';
+import { MAJORS, MINORS, CITIES, programId } from './umd.js';
 import { ROLE_FAMILIES } from './roles.js';
 
 export const PROFILE_VERSION = 2;
@@ -10,6 +10,9 @@ export const CITIZEN = ['', 'yes', 'no'];
 export const CLEARANCE = [['none', 'None'], ['public-trust', 'Public Trust'], ['secret', 'Secret'], ['ts', 'Top Secret'], ['ts-sci', 'TS/SCI']];
 
 const MAJOR_IDS = new Set(MAJORS.map(m => m.id));
+const MINOR_IDS = new Set(MINORS.map(m => m.id));
+// Old ids (from before the official program list) are renamed, not dropped.
+const progIds = v => (Array.isArray(v) ? v.map(programId) : []);
 const CITY_IDS = new Set(CITIES.map(c => c.id));
 const FAMILY_IDS = new Set(Object.keys(ROLE_FAMILIES));
 
@@ -52,8 +55,8 @@ export function sanitizeProfile(input) {
     name: str(p.name, 40),
     school: {
       hsGrade: oneOf(s.hsGrade, HS_GRADES.map(x => x[0]), ''),
-      majorIds: ids(s.majorIds, MAJOR_IDS, 2),
-      minorIds: ids(s.minorIds, MAJOR_IDS, 2),
+      majorIds: ids(progIds(s.majorIds), MAJOR_IDS, 2),
+      minorIds: ids(progIds(s.minorIds), MINOR_IDS, 2),
       gradTerm: str(s.gradTerm, 40),
     },
     goals: {
@@ -102,4 +105,4 @@ export function mergeProfile(base, patch) {
   return sanitizeProfile(out);
 }
 
-export function majorName(id) { return MAJORS.find(m => m.id === id)?.name || ''; }
+export function majorName(id) { const k = programId(id); return MAJORS.find(m => m.id === k)?.name || MINORS.find(m => m.id === k)?.name || ''; }

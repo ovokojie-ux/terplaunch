@@ -4,6 +4,7 @@
 // Where we are not certain of an exact deep URL, we link to a TerpLink or umd.edu search instead of guessing.
 
 import { normalizeWhitespace } from './text.js';
+import { PROGRAMS, COLLEGES } from './data/programs.js';
 
 export const CAMPUS = { name: 'University of Maryland, College Park', lat: 38.9869, lng: -76.9426 };
 
@@ -11,117 +12,151 @@ const tl = q => `https://terplink.umd.edu/organizations?query=${encodeURICompone
 const siteSearch = q => `https://www.google.com/search?q=${encodeURIComponent('site:umd.edu ' + q)}`;
 
 // ---------------------------------------------------------------------------
-// Majors (undergraduate, College Park). roleFamilies keys are from roles.js.
-// keywords drive the LinkedIn/Indeed/Handshake deep-link searches.
+// Programs: every major, minor, certificate, and pre-professional track, imported from UMD Admissions
+// (shared/data/programs.js, rebuilt with `npm run data:programs`).
+// CAREER_TAGS is TerpLaunch's own link from each major to role families (roles.js) and the keywords
+// used for LinkedIn/Indeed/Handshake searches. 0.7 replaces it with the full fields map.
 // ---------------------------------------------------------------------------
-const M = (name, college, roleFamilies, keywords) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, college, roleFamilies, keywords });
+export { PROGRAMS, COLLEGES, INTERESTS, PROGRAMS_SOURCE } from './data/programs.js';
 
-export const MAJORS = [
-  // A. James Clark School of Engineering
-  M('Aerospace Engineering', 'Engineering', ['eng_mech', 'eng_systems'], ['aerospace engineer', 'systems engineer', 'propulsion engineer']),
-  M('Bioengineering', 'Engineering', ['eng_chem', 'science', 'health'], ['biomedical engineer', 'bioengineer', 'medical device engineer']),
-  M('Chemical Engineering', 'Engineering', ['eng_chem', 'science'], ['chemical engineer', 'process engineer', 'manufacturing engineer']),
-  M('Civil Engineering', 'Engineering', ['eng_civil'], ['civil engineer', 'structural engineer', 'transportation engineer']),
-  M('Computer Engineering', 'Engineering', ['eng_elec', 'swe'], ['computer engineer', 'embedded software engineer', 'hardware engineer']),
-  M('Cyber-Physical Systems Engineering', 'Engineering', ['eng_elec', 'eng_systems', 'swe'], ['embedded systems engineer', 'systems engineer', 'controls engineer']),
-  M('Electrical Engineering', 'Engineering', ['eng_elec', 'eng_systems'], ['electrical engineer', 'RF engineer', 'power engineer']),
-  M('Fire Protection Engineering', 'Engineering', ['eng_civil'], ['fire protection engineer', 'fire safety engineer']),
-  M('Materials Science and Engineering', 'Engineering', ['eng_chem', 'science'], ['materials engineer', 'process engineer']),
-  M('Mechanical Engineering', 'Engineering', ['eng_mech', 'eng_systems'], ['mechanical engineer', 'design engineer', 'manufacturing engineer']),
-  // CMNS
-  M('Computer Science', 'Computer, Mathematical & Natural Sciences', ['swe', 'data', 'cyber', 'it'], ['software engineer', 'software developer', 'new grad software']),
-  M('Data Science', 'Computer, Mathematical & Natural Sciences', ['data', 'swe'], ['data scientist', 'data analyst', 'data engineer']),
-  M('Mathematics', 'Computer, Mathematical & Natural Sciences', ['data', 'finance', 'swe', 'education'], ['data analyst', 'quantitative analyst', 'actuarial analyst']),
-  M('Physics', 'Computer, Mathematical & Natural Sciences', ['science', 'eng_systems', 'data', 'swe'], ['research assistant physics', 'systems engineer', 'data analyst']),
-  M('Astronomy', 'Computer, Mathematical & Natural Sciences', ['science', 'data', 'swe'], ['research assistant', 'data analyst', 'software engineer scientific']),
-  M('Chemistry', 'Computer, Mathematical & Natural Sciences', ['science', 'eng_chem'], ['chemist', 'laboratory technician', 'quality control analyst']),
-  M('Biochemistry', 'Computer, Mathematical & Natural Sciences', ['science', 'health'], ['research associate', 'laboratory technician', 'biochemist']),
-  M('Biological Sciences', 'Computer, Mathematical & Natural Sciences', ['science', 'health'], ['research technician', 'laboratory assistant', 'clinical research coordinator']),
-  M('Neuroscience', 'Computer, Mathematical & Natural Sciences', ['science', 'health'], ['research assistant neuroscience', 'clinical research coordinator']),
-  M('Atmospheric and Oceanic Science', 'Computer, Mathematical & Natural Sciences', ['science', 'environment', 'data'], ['meteorologist', 'climate data analyst', 'atmospheric scientist']),
-  M('Geology', 'Computer, Mathematical & Natural Sciences', ['science', 'environment'], ['geologist', 'environmental scientist', 'geotechnical technician']),
-  // College of Information
-  M('Information Science', 'Information', ['it', 'data', 'product', 'swe', 'cyber'], ['IT analyst', 'business analyst', 'UX designer', 'data analyst']),
-  M('Technology and Information Design', 'Information', ['product', 'design'], ['UX designer', 'product designer', 'UI designer']),
-  M('Social Data Science', 'Information', ['data', 'policy'], ['data analyst', 'research analyst', 'policy analyst']),
-  // Robert H. Smith School of Business
-  M('Accounting', 'Business', ['accounting', 'finance'], ['staff accountant', 'audit associate', 'tax associate']),
-  M('Finance', 'Business', ['finance', 'consulting'], ['financial analyst', 'investment banking analyst', 'credit analyst']),
-  M('Information Systems', 'Business', ['consulting', 'data', 'it'], ['business analyst', 'technology consultant', 'IT analyst']),
-  M('International Business', 'Business', ['consulting', 'operations', 'marketing'], ['business analyst', 'international business associate']),
-  M('Management', 'Business', ['consulting', 'hr', 'operations', 'sales'], ['management trainee', 'business analyst', 'operations associate']),
-  M('Marketing', 'Business', ['marketing', 'sales'], ['marketing coordinator', 'marketing analyst', 'brand associate']),
-  M('Operations Management & Business Analytics', 'Business', ['operations', 'data', 'consulting'], ['business analyst', 'operations analyst', 'data analyst']),
-  M('Supply Chain Management', 'Business', ['operations'], ['supply chain analyst', 'logistics coordinator', 'procurement analyst']),
-  // BSOS
-  M('Economics', 'Behavioral & Social Sciences', ['finance', 'data', 'policy', 'consulting'], ['economic analyst', 'research assistant economics', 'financial analyst']),
-  M('Government and Politics', 'Behavioral & Social Sciences', ['policy', 'legal', 'nonprofit'], ['legislative assistant', 'policy analyst', 'program assistant']),
-  M('Psychology', 'Behavioral & Social Sciences', ['health', 'hr', 'science', 'product'], ['research assistant psychology', 'behavior technician', 'UX researcher']),
-  M('Criminology and Criminal Justice', 'Behavioral & Social Sciences', ['policy', 'legal'], ['criminal justice analyst', 'investigator', 'intelligence analyst']),
-  M('Sociology', 'Behavioral & Social Sciences', ['policy', 'nonprofit', 'data'], ['research assistant', 'program coordinator', 'social research analyst']),
-  M('Anthropology', 'Behavioral & Social Sciences', ['policy', 'nonprofit', 'product'], ['research assistant', 'UX researcher', 'program coordinator']),
-  M('Geographical Sciences', 'Behavioral & Social Sciences', ['environment', 'data'], ['GIS analyst', 'geospatial analyst']),
-  M('Hearing and Speech Sciences', 'Behavioral & Social Sciences', ['health', 'education'], ['speech language pathology assistant', 'audiology assistant']),
-  M('African American and Africana Studies', 'Behavioral & Social Sciences', ['nonprofit', 'policy', 'education'], ['program coordinator', 'policy associate']),
-  // School of Public Policy
-  M('Public Policy', 'Public Policy', ['policy', 'nonprofit', 'consulting'], ['policy analyst', 'program analyst', 'legislative assistant']),
-  // Philip Merrill College of Journalism
-  M('Journalism', 'Journalism', ['journalism', 'marketing'], ['reporter', 'digital producer', 'communications associate']),
-  // School of Public Health
-  M('Public Health Science', 'Public Health', ['health', 'science', 'data'], ['public health analyst', 'clinical research coordinator', 'health educator']),
-  M('Community Health', 'Public Health', ['health', 'nonprofit'], ['community health worker', 'health educator', 'program coordinator']),
-  M('Kinesiology', 'Public Health', ['health'], ['exercise physiologist', 'physical therapy aide', 'strength coach']),
-  M('Family Science', 'Public Health', ['health', 'nonprofit', 'education'], ['family support specialist', 'case manager', 'program coordinator']),
-  // ARHU
-  M('Communication', 'Arts & Humanities', ['marketing', 'journalism', 'hr'], ['communications coordinator', 'public relations associate', 'marketing coordinator']),
-  M('English', 'Arts & Humanities', ['journalism', 'marketing', 'education', 'legal'], ['editorial assistant', 'content writer', 'communications associate']),
-  M('History', 'Arts & Humanities', ['policy', 'legal', 'education', 'arts'], ['research assistant', 'archivist assistant', 'paralegal']),
-  M('Philosophy', 'Arts & Humanities', ['legal', 'policy', 'consulting'], ['paralegal', 'policy associate', 'analyst']),
-  M('Linguistics', 'Arts & Humanities', ['data', 'education', 'policy'], ['language analyst', 'NLP data annotator', 'linguist']),
-  M('Art History', 'Arts & Humanities', ['arts'], ['museum assistant', 'gallery associate', 'collections assistant']),
-  M('Studio Art', 'Arts & Humanities', ['design', 'arts', 'marketing'], ['graphic designer', 'production artist']),
-  M('Immersive Media Design', 'Arts & Humanities', ['product', 'swe', 'design'], ['XR developer', 'game developer', 'creative technologist']),
-  M('Cinema and Media Studies', 'Arts & Humanities', ['journalism', 'marketing', 'arts'], ['production assistant', 'video editor', 'media associate']),
-  M('Music', 'Arts & Humanities', ['arts', 'education'], ['music teacher', 'arts administrator']),
-  M('Theatre', 'Arts & Humanities', ['arts', 'education'], ['stage manager', 'production assistant']),
-  M('Dance', 'Arts & Humanities', ['arts', 'education'], ['dance instructor', 'arts administrator']),
-  M('Spanish Language, Literatures, and Cultures', 'Arts & Humanities', ['education', 'policy', 'nonprofit'], ['bilingual coordinator', 'translator', 'program associate']),
-  M('Chinese', 'Arts & Humanities', ['policy', 'education', 'consulting'], ['language analyst', 'translator']),
-  M('Arabic Studies', 'Arts & Humanities', ['policy', 'education'], ['language analyst', 'translator']),
-  M('Japanese', 'Arts & Humanities', ['education', 'consulting'], ['translator', 'program associate']),
-  M('French Language and Literature', 'Arts & Humanities', ['education', 'policy'], ['translator', 'program associate']),
-  M('Women, Gender, and Sexuality Studies', 'Arts & Humanities', ['nonprofit', 'policy'], ['program coordinator', 'advocacy associate']),
-  M('American Studies', 'Arts & Humanities', ['policy', 'nonprofit', 'arts'], ['research assistant', 'program coordinator']),
-  // AGNR
-  M('Agricultural and Resource Economics', 'Agriculture & Natural Resources', ['data', 'finance', 'policy', 'environment'], ['economic analyst', 'agricultural economist', 'research assistant']),
-  M('Agricultural Science and Technology', 'Agriculture & Natural Resources', ['environment', 'science'], ['agronomist', 'agricultural technician']),
-  M('Animal Sciences', 'Agriculture & Natural Resources', ['science', 'health'], ['veterinary technician', 'animal research technician']),
-  M('Environmental Science and Policy', 'Agriculture & Natural Resources', ['environment', 'policy'], ['environmental scientist', 'sustainability analyst', 'environmental policy associate']),
-  M('Environmental Science and Technology', 'Agriculture & Natural Resources', ['environment', 'science', 'eng_civil'], ['environmental technician', 'environmental scientist']),
-  M('Landscape Architecture', 'Agriculture & Natural Resources', ['architecture', 'environment'], ['landscape designer', 'landscape architect in training']),
-  M('Nutrition and Food Science', 'Agriculture & Natural Resources', ['health', 'science'], ['food scientist', 'nutrition educator', 'quality assurance technician']),
-  M('Plant Sciences', 'Agriculture & Natural Resources', ['science', 'environment'], ['plant scientist', 'research technician', 'horticulturist']),
-  M('Fermentation Science', 'Agriculture & Natural Resources', ['science', 'eng_chem'], ['quality control technician', 'fermentation technician']),
-  // School of Architecture, Planning, and Preservation
-  M('Architecture', 'Architecture, Planning & Preservation', ['architecture', 'design'], ['architectural designer', 'junior architect']),
-  M('Urban Studies and Planning', 'Architecture, Planning & Preservation', ['architecture', 'policy'], ['planning technician', 'urban planner']),
-  M('Real Estate Development', 'Architecture, Planning & Preservation', ['architecture', 'finance'], ['real estate analyst', 'development associate']),
-  // College of Education
-  M('Elementary Education', 'Education', ['education'], ['elementary teacher', 'teacher resident']),
-  M('Secondary Education', 'Education', ['education'], ['high school teacher', 'middle school teacher']),
-  M('Early Childhood Education', 'Education', ['education'], ['preschool teacher', 'early childhood educator']),
-  M('Special Education', 'Education', ['education', 'health'], ['special education teacher', 'behavior technician']),
-  M('Human Development', 'Education', ['education', 'nonprofit', 'health'], ['program coordinator', 'research assistant', 'youth development specialist']),
-  // Other
-  M('Individual Studies', 'Undergraduate Studies', ['consulting', 'nonprofit'], ['analyst', 'program associate']),
-];
+const CAREER_TAGS = {
+  'aerospace-engineering': [['eng_mech','eng_systems'], ['aerospace engineer','systems engineer','propulsion engineer']],
+  'bioengineering': [['eng_chem','science','health'], ['biomedical engineer','bioengineer','medical device engineer']],
+  'chemical-engineering': [['eng_chem','science'], ['chemical engineer','process engineer','manufacturing engineer']],
+  'civil-engineering': [['eng_civil'], ['civil engineer','structural engineer','transportation engineer']],
+  'computer-engineering': [['eng_elec','swe'], ['computer engineer','embedded software engineer','hardware engineer']],
+  'cyber-physical-systems-engineering': [['eng_elec','eng_systems','swe'], ['embedded systems engineer','systems engineer','controls engineer']],
+  'electrical-engineering': [['eng_elec','eng_systems'], ['electrical engineer','RF engineer','power engineer']],
+  'fire-protection-engineering': [['eng_civil'], ['fire protection engineer','fire safety engineer']],
+  'materials-science-and-engineering': [['eng_chem','science'], ['materials engineer','process engineer']],
+  'mechanical-engineering': [['eng_mech','eng_systems'], ['mechanical engineer','design engineer','manufacturing engineer']],
+  'computer-science': [['swe','data','cyber','it'], ['software engineer','software developer','new grad software']],
+  'mathematics': [['data','finance','swe','education'], ['data analyst','quantitative analyst','actuarial analyst']],
+  'physics': [['science','eng_systems','data','swe'], ['research assistant physics','systems engineer','data analyst']],
+  'astronomy': [['science','data','swe'], ['research assistant','data analyst','software engineer scientific']],
+  'chemistry': [['science','eng_chem'], ['chemist','laboratory technician','quality control analyst']],
+  'biochemistry': [['science','health'], ['research associate','laboratory technician','biochemist']],
+  'biological-sciences': [['science','health'], ['research technician','laboratory assistant','clinical research coordinator']],
+  'neuroscience': [['science','health'], ['research assistant neuroscience','clinical research coordinator']],
+  'atmospheric-and-oceanic-science': [['science','environment','data'], ['meteorologist','climate data analyst','atmospheric scientist']],
+  'geology': [['science','environment'], ['geologist','environmental scientist','geotechnical technician']],
+  'information-science': [['it','data','product','swe','cyber'], ['IT analyst','business analyst','UX designer','data analyst']],
+  'technology-and-information-design': [['product'], ['UX designer','product designer','UI designer']],
+  'social-data-science': [['data','policy'], ['data analyst','research analyst','policy analyst']],
+  'accounting': [['accounting','finance'], ['staff accountant','audit associate','tax associate']],
+  'finance': [['finance','consulting'], ['financial analyst','investment banking analyst','credit analyst']],
+  'information-systems': [['consulting','data','it'], ['business analyst','technology consultant','IT analyst']],
+  'international-business': [['consulting','operations','marketing'], ['business analyst','international business associate']],
+  'management': [['consulting','hr','operations','sales'], ['management trainee','business analyst','operations associate']],
+  'marketing': [['marketing','sales'], ['marketing coordinator','marketing analyst','brand associate']],
+  'operations-management-and-business-analytics': [['operations','data','consulting'], ['business analyst','operations analyst','data analyst']],
+  'supply-chain-management': [['operations'], ['supply chain analyst','logistics coordinator','procurement analyst']],
+  'economics': [['finance','data','policy','consulting'], ['economic analyst','research assistant economics','financial analyst']],
+  'government-and-politics': [['policy','legal','nonprofit'], ['legislative assistant','policy analyst','program assistant']],
+  'psychology': [['health','hr','science','product'], ['research assistant psychology','behavior technician','UX researcher']],
+  'criminology-and-criminal-justice': [['policy','legal'], ['criminal justice analyst','investigator','intelligence analyst']],
+  'sociology': [['policy','nonprofit','data'], ['research assistant','program coordinator','social research analyst']],
+  'anthropology': [['policy','nonprofit','product'], ['research assistant','UX researcher','program coordinator']],
+  'geographical-sciences': [['environment','data'], ['GIS analyst','geospatial analyst']],
+  'hearing-and-speech-sciences': [['health','education'], ['speech language pathology assistant','audiology assistant']],
+  'african-american-studies': [['nonprofit','policy','education'], ['program coordinator','policy associate']],
+  'public-policy': [['policy','nonprofit','consulting'], ['policy analyst','program analyst','legislative assistant']],
+  'journalism': [['journalism','marketing'], ['reporter','digital producer','communications associate']],
+  'public-health-science': [['health','science','data'], ['public health analyst','clinical research coordinator','health educator']],
+  'public-health-practice': [['health','nonprofit'], ['community health worker','health educator','program coordinator']],
+  'kinesiology': [['health'], ['exercise physiologist','physical therapy aide','strength coach']],
+  'family-health': [['health','nonprofit','education'], ['family support specialist','case manager','program coordinator']],
+  'communication': [['marketing','journalism','hr'], ['communications coordinator','public relations associate','marketing coordinator']],
+  'english': [['journalism','marketing','education','legal'], ['editorial assistant','content writer','communications associate']],
+  'history': [['policy','legal','education','arts'], ['research assistant','archivist assistant','paralegal']],
+  'philosophy': [['legal','policy','consulting'], ['paralegal','policy associate','analyst']],
+  'linguistics': [['data','education','policy'], ['language analyst','NLP data annotator','linguist']],
+  'art-history': [['arts'], ['museum assistant','gallery associate','collections assistant']],
+  'studio-art': [['product','arts','marketing'], ['graphic designer','production artist']],
+  'immersive-media-design': [['product','swe'], ['XR developer','game developer','creative technologist']],
+  'cinema-and-media-studies': [['journalism','marketing','arts'], ['production assistant','video editor','media associate']],
+  'theatre': [['arts','education'], ['stage manager','production assistant']],
+  'dance': [['arts','education'], ['dance instructor','arts administrator']],
+  'spanish-language-literatures-and-culture': [['education','policy','nonprofit'], ['bilingual coordinator','translator','program associate']],
+  'chinese': [['policy','education','consulting'], ['language analyst','translator']],
+  'arabic-studies': [['policy','education'], ['language analyst','translator']],
+  'japanese': [['education','consulting'], ['translator','program associate']],
+  'french-language-and-literature': [['education','policy'], ['translator','program associate']],
+  'women-gender-and-sexuality-studies': [['nonprofit','policy'], ['program coordinator','advocacy associate']],
+  'american-studies': [['policy','nonprofit','arts'], ['research assistant','program coordinator']],
+  'agricultural-and-resource-economics': [['data','finance','policy','environment'], ['economic analyst','agricultural economist','research assistant']],
+  'agricultural-science-and-technology': [['environment','science'], ['agronomist','agricultural technician']],
+  'animal-science': [['science','health'], ['veterinary technician','animal research technician']],
+  'environmental-science-and-policy': [['environment','policy'], ['environmental scientist','sustainability analyst','environmental policy associate']],
+  'environmental-science-and-technology': [['environment','science','eng_civil'], ['environmental technician','environmental scientist']],
+  'landscape-architecture': [['architecture','environment'], ['landscape designer','landscape architect in training']],
+  'nutrition-and-food-science': [['health','science'], ['food scientist','nutrition educator','quality assurance technician']],
+  'plant-science': [['science','environment'], ['plant scientist','research technician','horticulturist']],
+  'fermentation-science': [['science','eng_chem'], ['quality control technician','fermentation technician']],
+  'architecture': [['architecture','product'], ['architectural designer','junior architect']],
+  'real-estate-and-the-built-environment': [['architecture','finance'], ['real estate analyst','development associate']],
+  'elementary-education': [['education'], ['elementary teacher','teacher resident']],
+  'early-childhood-and-early-childhood-special-education': [['education'], ['preschool teacher','early childhood educator']],
+  'elementary-middle-special-education': [['education','health'], ['special education teacher','behavior technician']],
+  'human-development': [['education','nonprofit','health'], ['program coordinator','research assistant','youth development specialist']],
+  'individual-studies-program': [['consulting','nonprofit'], ['analyst','program associate']],
+  'art-education': [['education','arts'], ['art teacher','teacher resident']],
+  'artificial-intelligence-computational-structures-for-ai-systems': [['swe','data'], ['machine learning engineer','AI engineer','software engineer']],
+  'biocomputational-engineering': [['eng_chem','data','science'], ['bioinformatics engineer','computational biologist','bioengineer']],
+  'classics': [['education','legal','arts'], ['research assistant','editorial assistant']],
+  'german-studies': [['education','policy'], ['language specialist','teacher']],
+  'global-and-foreign-policy': [['policy','nonprofit'], ['policy analyst','foreign affairs','research assistant']],
+  'global-health': [['health','nonprofit','policy'], ['global health program coordinator','public health associate']],
+  'italian-studies': [['education','arts'], ['language specialist','teacher']],
+  'jewish-studies': [['nonprofit','education'], ['program coordinator','research assistant']],
+  'mechatronics-engineering': [['eng_mech','eng_elec','eng_systems'], ['mechatronics engineer','robotics engineer','controls engineer']],
+  'middle-school-education-mathematics-and-science': [['education'], ['middle school teacher','math teacher','science teacher']],
+  'music-education': [['education','arts'], ['music teacher','band director']],
+  'music-liberal-arts-program': [['arts','education'], ['arts administration','music']],
+  'music-professional-program': [['arts','education'], ['musician','music instructor']],
+  'persian-studies': [['policy','education'], ['language analyst','research assistant']],
+  'philosophy-politics-and-economics': [['policy','consulting','legal'], ['policy analyst','research associate','consulting analyst']],
+  'religions-of-the-ancient-middle-east': [['education','nonprofit'], ['research assistant','program coordinator']],
+  'romance-languages': [['education','policy'], ['language specialist','teacher']],
+  'russian-language-and-literature': [['policy','education'], ['language analyst','translator']],
+  'secondary-education-english': [['education'], ['high school English teacher','teacher resident']],
+  'secondary-education-mathematics': [['education'], ['high school math teacher','teacher resident']],
+  'secondary-education-science': [['education','science'], ['high school science teacher','teacher resident']],
+  'secondary-education-social-studies': [['education'], ['social studies teacher','teacher resident']],
+  'secondary-education-world-languages': [['education'], ['world language teacher','Spanish teacher']],
+};
 
+/** Old TerpLaunch major ids -> the official program id, so saved profiles keep their major. */
+export const MAJOR_ALIASES = {"operations-management-business-analytics":"operations-management-and-business-analytics","african-american-and-africana-studies":"african-american-studies","community-health":"public-health-practice","family-science":"family-health","spanish-language-literatures-and-cultures":"spanish-language-literatures-and-culture","animal-sciences":"animal-science","plant-sciences":"plant-science","real-estate-development":"real-estate-and-the-built-environment","early-childhood-education":"early-childhood-and-early-childhood-special-education","special-education":"elementary-middle-special-education","individual-studies":"individual-studies-program"};
+
+const collegeLabel = p => (p.colleges.length ? COLLEGES[p.colleges[0]].short : 'Other programs');
+const toEntry = p => ({
+  ...p,
+  college: collegeLabel(p),
+  roleFamilies: CAREER_TAGS[p.id]?.[0] || [],
+  keywords: CAREER_TAGS[p.id]?.[1] || [],
+});
+
+export const PROGRAM_BY_ID = Object.fromEntries(PROGRAMS.map(p => [p.id, toEntry(p)]));
+/** Majors, A to Z. Each has id, name, college (short name), colleges, lep, campus, url, roleFamilies, keywords. */
+export const MAJORS = PROGRAMS.filter(p => p.kinds.includes('major')).map(p => PROGRAM_BY_ID[p.id]);
+/** Minors and certificates, A to Z. */
+export const MINORS = PROGRAMS.filter(p => p.kinds.includes('minor') || p.kinds.includes('certificate')).map(p => PROGRAM_BY_ID[p.id]);
 export const MAJOR_BY_ID = Object.fromEntries(MAJORS.map(m => [m.id, m]));
+
+/** Resolve an old or current id to the current program id (or ''). */
+export function programId(id) {
+  const k = String(id || '').toLowerCase();
+  const to = MAJOR_ALIASES[k] || k;
+  return PROGRAM_BY_ID[to] ? to : '';
+}
 
 export function findMajor(nameOrId) {
   if (!nameOrId) return null;
   const k = String(nameOrId).toLowerCase();
-  return MAJOR_BY_ID[k] || MAJORS.find(m => m.name.toLowerCase() === k) || MAJORS.find(m => m.name.toLowerCase().includes(k)) || null;
+  const id = programId(k);
+  if (id) return PROGRAM_BY_ID[id];
+  return MAJORS.find(m => m.name.toLowerCase() === k) || MAJORS.find(m => m.name.toLowerCase().includes(k)) || null;
 }
 
 /** Majors that fit a role family (for "good for: Mechanical Eng, Aerospace Eng" on job cards). */

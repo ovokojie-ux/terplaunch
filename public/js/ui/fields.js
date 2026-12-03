@@ -1,15 +1,23 @@
 // Reusable "fill in the blank" form pieces for profile questions.
-import { MAJORS } from '/shared/umd.js';
+import { MAJORS, MINORS, programId } from '/shared/umd.js';
 import { escapeHtml as esc } from '/shared/text.js';
 
-const COLLEGES = [...new Set(MAJORS.map(m => m.college))];
+// Colleges A to Z, with campus-wide programs ("Other programs") last.
+const groups = list => [...new Set(list.map(m => m.college))].sort((a, b) => (a === 'Other programs') - (b === 'Other programs') || a.localeCompare(b));
+const note = m => [m.lep && 'Limited Enrollment', m.campus === 'shady-grove' && 'at Shady Grove'].filter(Boolean).join(', ');
 
-export function majorSelect({ name, id, selected = '', placeholder = 'Choose a major…' }) {
+function programSelect(list, { name, id, selected = '', placeholder }) {
+  const sel = programId(selected);
   return `<select class="blank" name="${name}" id="${id || name}">
     <option value="">${esc(placeholder)}</option>
-    ${COLLEGES.map(c => `<optgroup label="${esc(c)}">${MAJORS.filter(m => m.college === c).map(m => `<option value="${m.id}" ${m.id === selected ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('')}
+    ${groups(list).map(c => `<optgroup label="${esc(c)}">${list.filter(m => m.college === c).map(m => `<option value="${m.id}" ${m.id === sel ? 'selected' : ''}>${esc(m.name)}${note(m) ? ` (${esc(note(m))})` : ''}</option>`).join('')}</optgroup>`).join('')}
   </select>`;
 }
+
+/** All UMD majors, grouped by college. Limited Enrollment and Shady Grove-only majors are marked. */
+export const majorSelect = ({ placeholder = 'Choose a major…', ...o }) => programSelect(MAJORS, { placeholder, ...o });
+/** All UMD minors and certificates, grouped by college. */
+export const minorSelect = ({ placeholder = 'None', ...o }) => programSelect(MINORS, { placeholder, ...o });
 
 export function plainSelect({ name, id, options, selected = '', placeholder }) {
   return `<select class="blank" name="${name}" id="${id || name}">

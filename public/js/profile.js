@@ -1,16 +1,17 @@
 // Onboarding / profile editor, Resources page, and Application tracker.
-import { MAJORS, CITIES, findMajor, RESOURCES, ORGS, SKILL_BUILDERS } from '/shared/umd.js';
+import { MAJORS, MINORS, CITIES, findMajor, programId, RESOURCES, ORGS, SKILL_BUILDERS } from '/shared/umd.js';
 import { ROLE_FAMILIES } from '/shared/roles.js';
 import { platformLinks } from '/shared/platforms.js';
 import { SKILL_CATEGORIES } from '/shared/skills.js';
 import { state, save, esc, icon, openModal, closeModal, modalHead, toast, api, STAGES, fmtDate, meta } from './core.js';
 
 const GRAD_TERMS = ['December 2026', 'May 2027', 'August 2027', 'December 2027', 'May 2028', 'Already graduated (2026)', 'Already graduated (2025 or earlier)'];
-const COLLEGES = [...new Set(MAJORS.map(m => m.college))];
 
 function majorOptions(selected, { allowNone = false } = {}) {
-  return (allowNone ? '<option value="">— none —</option>' : '<option value="">Choose your major…</option>') + COLLEGES.map(c =>
-    `<optgroup label="${esc(c)}">${MAJORS.filter(m => m.college === c).map(m => `<option value="${m.id}" ${m.id === selected ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
+  const list = allowNone ? MINORS : MAJORS, sel = programId(selected);
+  const colleges = [...new Set(list.map(m => m.college))].sort();
+  return (allowNone ? '<option value="">— none —</option>' : '<option value="">Choose your major…</option>') + colleges.map(c =>
+    `<optgroup label="${esc(c)}">${list.filter(m => m.college === c).map(m => `<option value="${m.id}" ${m.id === sel ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</optgroup>`).join('');
 }
 
 export function openOnboarding({ step = 0 } = {}) {
@@ -24,7 +25,7 @@ export function openOnboarding({ step = 0 } = {}) {
       () => `<h3>What are you studying?</h3>
         <p class="muted small">We use this to suggest roles, skills employers want, and UMD clubs and resources.</p>
         <label class="field"><span>Major</span><select class="input" name="majorId" required>${majorOptions(p.majorId)}</select></label>
-        <label class="field"><span>Second major or minor <span class="muted">(optional)</span></span><select class="input" name="minorId">${majorOptions((p.minorIds || [])[0], { allowNone: true })}</select></label>
+        <label class="field"><span>Minor or certificate <span class="muted">(optional)</span></span><select class="input" name="minorId">${majorOptions((p.minorIds || [])[0], { allowNone: true })}</select></label>
         <label class="field"><span>Graduation</span><select class="input" name="grad">${GRAD_TERMS.map(g => `<option ${g === p.grad ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
         <label class="field"><span>Your first name <span class="muted">(optional)</span></span><input class="input" name="name" value="${esc(p.name || '')}" autocomplete="given-name" maxlength="40"></label>`,
       () => `<h3>Where do you want to work?</h3>

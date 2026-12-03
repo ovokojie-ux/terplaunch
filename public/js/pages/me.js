@@ -3,7 +3,7 @@ import { currentProfile, updateProfile, saveProfile, exportProfile, parseImport,
 import { HS_GRADES, CLEARANCE, gradTerms } from '/shared/profile.js';
 import { CITIES } from '/shared/umd.js';
 import { ROLE_FAMILIES } from '/shared/roles.js';
-import { majorSelect, plainSelect, chips, readChips, bindChips } from '../ui/fields.js';
+import { majorSelect, minorSelect, plainSelect, chips, readChips, bindChips } from '../ui/fields.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { signedInUser, signOut, deleteAccount } from '../state/account.js';
@@ -38,7 +38,7 @@ export function renderMe(main, { navigate }) {
           </div>
           <label class="field"><span class="label">Major</span>${majorSelect({ name: 'major', selected: (s.majorIds || [])[0] || '', placeholder: 'Undecided / not listed' })}</label>
           <label class="field"><span class="label">Second major (optional)</span>${majorSelect({ name: 'major2', selected: (s.majorIds || [])[1] || '', placeholder: 'None' })}</label>
-          <label class="field"><span class="label">Minor (optional)</span>${majorSelect({ name: 'minor', selected: (s.minorIds || [])[0] || '', placeholder: 'None' })}</label>
+          <label class="field"><span class="label">Minor or certificate (optional)</span>${minorSelect({ name: 'minor', selected: (s.minorIds || [])[0] || '' })}</label>
           <label class="field"><span class="label">Graduation</span>${plainSelect({ name: 'gradTerm', options: gradTerms(), selected: s.gradTerm || '', placeholder: 'Choose…' })}</label>
         </div>
       </section>

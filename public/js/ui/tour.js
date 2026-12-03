@@ -258,3 +258,7 @@ export function stopTour(how) {
   back?.focus?.({ preventScroll: true });
   if (how) onEnd?.(how);
 }
+
+// Erasing the profile (or signing out with "remove from this browser") closes any open tour without
+// recording it, so nothing is written back after the wipe.
+document.addEventListener('tl:profile', e => { if (e.detail === null) stopTour(); });

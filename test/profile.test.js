@@ -39,7 +39,7 @@ test('profile: merge keeps untouched nested fields', () => {
 });
 
 test('profile: classic round trip keeps the answers the older pages use', () => {
-  const classic = { name: 'Sam', majorId: 'civil-engineering', minorIds: ['bioengineering'], grad: 'May 2027', cities: ['washington-dc'], families: ['data'], remoteOk: true, minSalary: 65000, wantInternships: true, citizen: 'yes', needsSponsorship: false, clearance: 'secret' };
+  const classic = { name: 'Sam', majorId: 'civil-engineering', minorIds: ['statistics'], grad: 'May 2027', cities: ['washington-dc'], families: ['data'], remoteOk: true, minSalary: 65000, wantInternships: true, citizen: 'yes', needsSponsorship: false, clearance: 'secret' };
   const p = fromClassic(classic);
   assert.deepEqual(p.school.majorIds, ['civil-engineering']);
   assert.equal(p.school.gradTerm, 'May 2027');

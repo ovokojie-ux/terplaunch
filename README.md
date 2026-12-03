@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 33 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in
+npm test                # 37 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs
 ```
 
 ### Preview the interface with fictional data
@@ -167,7 +167,8 @@ Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONT
 ## Data stewardship (please read)
 
 - `config/sources.json`: entries marked `"verify": true` are best-guess board names that couldn't be confirmed when written. Run `npm run sources:check`, then fix or disable failures.
-- `shared/umd.js` (majors, clubs, offices, employer ties) is curated reference data. Review it each semester. Where a deep link wasn't certain, it points to a TerpLink or umd.edu search instead of guessing. "Terp-heavy employer" means a large UMD alumni network or frequent campus recruiting. Students can check it with the linked LinkedIn alumni search.
+- **UMD programs** (every major, minor, certificate, and pre-professional track) come from UMD Admissions' public "All programs" page. The snapshot lives in `datasets/umd/programs.json` and the site reads `shared/data/programs.js`, which is generated from it. Refresh with `npm run data:programs` (needs Playwright with Chromium, because the page builds its list in the browser), or rebuild from the saved snapshot with `npm run data:programs -- --build-only`. A test fails if the generated file and the snapshot disagree.
+- `shared/umd.js` (career tags for each major, clubs, offices, employer ties) is curated reference data. Review it each semester. Where a deep link wasn't certain, it points to a TerpLink or umd.edu search instead of guessing. "Terp-heavy employer" means a large UMD alumni network or frequent campus recruiting. Students can check it with the linked LinkedIn alumni search.
 - Scheduling respects sources: per-host concurrency of 2, about 350 ms spacing, retries with backoff, and an identifying User-Agent.
 
 ## Project layout
