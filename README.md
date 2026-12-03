@@ -1,1 +1,187 @@
-# terplaunch
+# TerpLaunch: an unofficial career hub for UMD grads
+
+A website for University of Maryland, College Park students who are about to graduate or just graduated. A student enters their major, the cities they want, and the kinds of roles they're after. TerpLaunch then shows **entry-level jobs from many platforms in one place**. Each listing is **de-duplicated, re-checked to confirm it's still open, and scored for legitimacy**, and is explained in plain English: the skills you need, the experiences that make you competitive, and the requirements at a glance. Each one also notes any **ties to UMD**.
+
+It also **scores your resume** and tells you what to fix. It ranks jobs by how well your resume fits, and recommends **UMD clubs, offices, and upcoming events** that close your gaps. Event and deadline **reminders go to your phone (SMS) or email**, or into your calendar.
+
+> **Unofficial.** Not affiliated with, endorsed by, or operated by the University of Maryland. The UMD names are used only to describe who the site is for.
+
+---
+
+## What's included
+
+| Requested feature | How TerpLaunch does it |
+|---|---|
+| Enter major, city, etc. | 4-step onboarding: major + minor (all College Park majors, grouped by college), graduation term, cities (DMV and major metros, plus remote), role interests (pre-filled from your major), salary floor, and optional eligibility (citizenship, sponsorship, clearance). Stored only in the browser. |
+| Pull from Handshake, LinkedIn, Indeed, etc. | Employer ATS boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workday), **USAJOBS** (official API), **The Muse**, **Adzuna**, and **JSearch**, which indexes Google for Jobs and so brings in **LinkedIn, Indeed, Glassdoor, ZipRecruiter** listings through a licensed API. **Handshake** has no public API, so it gets pre-filled deep-link searches, plus "Check a job I found" (paste) and "Add by link" (reads schema.org data from career pages). See [Platform coverage](#platform-coverage). |
+| Constantly updated | A built-in scheduler re-ingests jobs every 6 h and events every 3 h, re-verifies links every 2 h, and sends due reminders every minute. All intervals are configurable. |
+| Cross-checked: still available, actually exists, duplicate listings | **Liveness:** re-queries the employer's API for that exact job, or fetches the link and detects 404/410, redirects to a generic careers page, and "no longer accepting applications" text. Jobs that disappear from an employer board are closed automatically. **Existence:** company domain must resolve, apply link must go to the employer or a real ATS, employer name not hidden. **Scams:** pay-to-apply, check deposits, Telegram/WhatsApp interviews, personal-email applications, reshipping, and similar patterns. **Duplicates:** same link, same company + title + city, near-identical title + SimHash of the description, and cross-company reposts by staffing agencies. All are merged into one listing with "Listed on…" sources. Every job gets a trust level (**Verified open / Likely open / Unverified / Red flags**) with the reasons shown. |
+| List skills needed; generate preferred experiences | Each posting is split into responsibilities, required, preferred, and benefits sections. Required vs. nice-to-have skills come from a ~200-skill taxonomy. "Experiences that make you competitive" combines lines from the posting with experiences generated for that role family (marked *Suggested*). Optional Claude enrichment refines these. |
+| Description and everything about the job | Plain-English summary, what you'd do, requirements at a glance (education, years, GPA, clearance, citizenship, visa sponsorship, start date, federal grade), pay, work mode, deadline, and the full posting. |
+| Upload resume → aligned jobs | PDF, DOCX, TXT, or paste. Parsed **in the browser**. The skills it finds rank every job by fit (skills, major, level, location, interests, eligibility), with reasons and missing skills. |
+| Rate the resume, say what to improve | 100-point rubric across 7 categories (contact, education, impact, keywords, involvement, ATS format, language). Prioritized fixes, bullet rewrites, and keyword gaps compared with the jobs that match your profile. Optional AI coach (Claude). |
+| UMD clubs, resources, events to improve | ~45 clubs and programs and ~20 campus offices mapped to skills and role families, skill-building ideas, and upcoming events that teach your missing skills. Recommendations appear on the resume page and on every job ("Close the gap at UMD"). |
+| Apply from the website | **Apply** opens the official application (employer site or USAJOBS, never a reposter), then asks "Did you apply?" and adds the job to the **application tracker** (Saved → Applied → Interviewing → Offer). Tracked jobs are re-checked so you see if one closes. |
+| Note UMD ties | Badges and details for: UMD jobs, UMD spinouts, companies founded by Terps, UMD research partners (NIST, NASA Goddard, NOAA, FDA/JIFSAN, ARL), Terp-heavy employers, postings that mention UMD, Handshake postings, and distance from campus. Each job also links to LinkedIn's UMD alumni search ("Find Terps at …"). |
+| Upcoming club and org events | **TerpLink** (all registered student orgs), **calendar.umd.edu** (GraphQL, needs a token), department **WordPress** calendars, any **iCal** feed (club Google Calendars), and a moderated **"Submit an event"** form for orgs that post mostly on Instagram. Events are tagged (career, workshop, hackathon, free food…) and de-duplicated across sources. |
+| Reminders by text or email | Verified opt-in (6-digit code), explicit consent, choose timing (1 week, 1 day, 3 h, 1 h, 30 min before). One-click unsubscribe in every message, and STOP for SMS. Reminders **move automatically when an event's time changes**, and you're notified if an event disappears or a job closes early. Also .ics download and Google Calendar links. |
+| Central hub, user-friendly | Home dashboard, filters with live counts, mobile bottom navigation, dark mode, accessible markup, no account required. |
+
+---
+
+## Getting the latest version (Windows)
+
+The newest work is on the `build` branch. Open PowerShell in the folder where you keep projects:
+
+```bash
+git clone -b build https://github.com/ovokojie-ux/terplaunch
+```
+
+```bash
+cd terplaunch
+```
+
+```bash
+npm.cmd install
+```
+
+```bash
+npm.cmd start
+```
+
+Then open http://localhost:3000. To get later updates, run `git pull` inside the folder, then `npm.cmd install` and `npm.cmd start` again. (On Mac or Linux, type `npm` instead of `npm.cmd`.) The design style guide is at http://localhost:3000/styleguide.html, and the build plan is in `BUILD_PLAN.md`.
+
+## Quick start
+
+Requires **Node.js 22.13+** (uses the built-in `node:sqlite`; nothing to compile).
+
+```bash
+npm install
+cp .env.example .env        # add whatever keys you have; everything is optional
+npm start                   # http://localhost:3000
+```
+
+On first boot with an empty database, the server runs a full ingest → events → verification pass a few seconds after starting. You can also run it by hand:
+
+```bash
+npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
+npm run ingest          # jobs + verification + AI enrichment + events
+npm run verify          # re-check links / recompute trust
+npm test                # 21 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API
+```
+
+### Preview the interface with fictional data
+
+```bash
+npm run demo            # works on Windows, macOS and Linux → http://localhost:3000
+```
+
+Demo mode shows a banner, and every demo employer and event is clearly fictional ("Example Orbital Systems (Demo)"). The demo set includes a cross-platform duplicate, a staffing-agency repost, and a scam-pattern listing, so you can see merging and red-flag detection work. **Never enable `DEMO` on a public deployment.**
+
+---
+
+## Platform coverage
+
+| Platform | How it's included | Key needed |
+|---|---|---|
+| Employer career sites (Greenhouse, Lever, Ashby, SmartRecruiters, Workday) | Public job-board APIs that employers publish for exactly this purpose. Edit `config/sources.json` to add employers. Their board name is in their careers URL. | No |
+| USAJOBS | Official API, Recent Graduates hiring path near College Park, remote, and nationwide. | Free: `USAJOBS_API_KEY`, `USAJOBS_EMAIL` |
+| LinkedIn, Indeed, Glassdoor, ZipRecruiter, … | **JSearch** (RapidAPI) indexes Google for Jobs, which carries listings from these boards. Their "apply options" become extra **Listed on** sources. There's also an on-demand "Search LinkedIn, Indeed & more" button. | `RAPIDAPI_KEY` |
+| Adzuna | Aggregates thousands of US boards. | Free: `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` |
+| The Muse | Public API, entry level. | No (optional key) |
+| Handshake | **No public student API, and listings are behind UMD login.** TerpLaunch gives pre-filled Handshake searches on every page, plus "Check a job I found" (paste the description for a full breakdown). If Career Center staff can export postings, add a connector the same way as `server/sources/*`. | n/a |
+| Any job URL | "Add by link" reads the schema.org `JobPosting` data most career sites publish, after SSRF-safe fetching. | No |
+
+LinkedIn, Indeed, and Handshake are intentionally **not scraped**. Their terms forbid it, and scraped data breaks often. The licensed APIs above are the reliable route.
+
+### Events
+
+| Source | Notes |
+|---|---|
+| TerpLink (`terplink.umd.edu`) | Campus Labs Engage public discovery API; covers all registered student organizations. |
+| calendar.umd.edu | Craft CMS / Solspace GraphQL endpoint (the same one UMD's `@universityofmaryland/calendar-feed` web component uses). Requires `UMD_CALENDAR_TOKEN`, which you request from UMD's web team. |
+| Department / college sites | WordPress "The Events Calendar" REST API: add sites under `events.wordpress`. |
+| Club calendars | Any public iCal feed, such as Google Calendar → Settings → "Public address in iCal format". Add under `events.ics`. |
+| Instagram / TikTok | Can't be scraped within their terms (the Instagram Graph API only covers accounts that authorize an app). Orgs use **Submit an event** (moderated in `/admin.html`), or publish a Google Calendar. |
+
+---
+
+## How "fresh and accurate" works
+
+```
+sources ─▶ normalize ─▶ analyze (skills, level, clearance, pay…) ─▶ filter (entry-level, US, ≤60 days)
+        ─▶ de-duplicate / merge (same link · same company+title+city · near-identical text · reposts)
+        ─▶ store with every "listed on" source
+verify (every 2h, oldest first): employer API by job ID → link check → deadline → trust score
+full employer boards: anything no longer on the board is closed immediately; reminders cancelled + users told
+```
+
+Trust levels:
+- **Verified open:** live on the employer's own ATS or USAJOBS within ~48 h, with consistent details.
+- **Likely open:** link live and details consistent, not yet confirmed on the employer's site.
+- **Unverified:** couldn't confirm. Shown with a caution.
+- **Red flags:** scam patterns. Hidden by default.
+
+Source health (last run, counts, errors) is visible in **`/admin.html`** (set `ADMIN_TOKEN`). The admin page can also trigger runs, moderate event submissions, and remove flagged jobs.
+
+---
+
+## Reminders (SMS and email)
+
+- **Email:** set `SMTP_URL` (SendGrid, Mailgun, SES, Postmark, or a Gmail app password) and `EMAIL_FROM`.
+- **SMS:** set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM` or `TWILIO_MESSAGING_SERVICE_SID`. Sending to U.S. numbers requires a registered **A2P 10DLC** campaign or a verified toll-free number in Twilio. Twilio handles STOP/HELP automatically.
+- Without credentials, messages are written to the `outbox` table and the console ("log" mode), and the UI tells users delivery isn't connected. Calendar (.ics / Google) reminders always work.
+- Every contact is verified with a code. Consent time is recorded, and every message has an unsubscribe link.
+
+## Privacy
+
+- Profile, saved jobs, and resume results live in the student's browser (`localStorage`). There are no accounts.
+- **Resume text is parsed in the browser.** Only the list of detected skill names is sent to rank jobs. The text goes to the server (and to Anthropic's API) only if the student clicks **Get AI feedback**.
+- The server stores verified reminder contacts (email/phone) and their reminders. Unsubscribing disables the contact and cancels everything.
+
+## Optional AI (Claude)
+
+Set `ANTHROPIC_API_KEY` to enable:
+- **Job enrichment:** cleaner summaries, day-to-day bullets, skills, and student-specific "preferred experiences". Up to `LLM_MAX_PER_RUN` new jobs per ingest.
+- **AI resume coach:** opt-in, rate-limited.
+
+It defaults to `claude-opus-5-5` at `LLM_EFFORT=medium`, with structured JSON output and Anthropic's server-side refusal fallback (`fallbacks: "default"`) turned on. Change the model with `LLM_MODEL` and the effort with `LLM_EFFORT`. Everything works without AI, using the rule-based analysis.
+
+---
+
+## Deploying
+
+Any host that runs Node 22 with a **persistent disk** for the SQLite file works: Render, Railway, Fly.io, or a small VPS.
+
+```bash
+docker build -t terplaunch .
+docker run -p 3000:3000 -v terplaunch-data:/data --env-file .env terplaunch
+```
+
+Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONTACT` so sites can reach you about the crawler, and set `ADMIN_TOKEN`.
+
+## Data stewardship (please read)
+
+- `config/sources.json`: entries marked `"verify": true` are best-guess board names that couldn't be confirmed when written. Run `npm run sources:check`, then fix or disable failures.
+- `shared/umd.js` (majors, clubs, offices, employer ties) is curated reference data. Review it each semester. Where a deep link wasn't certain, it points to a TerpLink or umd.edu search instead of guessing. "Terp-heavy employer" means a large UMD alumni network or frequent campus recruiting. Students can check it with the linked LinkedIn alumni search.
+- Scheduling respects sources: per-host concurrency of 2, about 350 ms spacing, retries with backoff, and an identifying User-Agent.
+
+## Project layout
+
+```
+server/
+  index.js            Express app, security headers, static files
+  routes/api.js       REST API (jobs, events, reminders, resume, admin)
+  scheduler.js        ingest / events / verify / reminders loops
+  db.js               SQLite schema (node:sqlite)
+  http.js             polite fetch + SSRF-safe fetch for user links
+  sources/            ats.js (Greenhouse/Lever/Ashby/SmartRecruiters/Workday), apis.js (USAJOBS/Muse/Adzuna/JSearch), jsonld.js
+  pipeline/           ingest.js, dedupe.js, verify.js, llm.js
+  events/             sources.js (TerpLink/calendar.umd.edu/WordPress/iCal), ingest.js, ics.js, time.js
+  notify/             providers.js (SMTP/Twilio/log), reminders.js
+shared/               runs in browser AND server: skills, roles, jobAnalysis, resume, match, recommend, umd, platforms, text
+public/               index.html, css/app.css, js/*.js (no build step), admin.html
+config/sources.json   which employers/feeds to pull
+scripts/              ingest, verify, check-sources, seed-demo
+test/                 node:test suites
+```

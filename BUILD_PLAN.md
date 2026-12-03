@@ -1,0 +1,186 @@
+# TerpLaunch — Build Plan (running list)
+
+**Purpose in a few words:** _Find it. Plan it. Launch._ (decided Dec 3)
+
+One route through UMD, in three modes:
+
+| Mode | Who it's for | What they get |
+|---|---|---|
+| **Find it** | High schoolers (and transfer students) | Find fields and UMD majors that fit them, plus a plan to get there |
+| **Plan it** | Current UMD students | A Dream Job Roadmap from now to graduation |
+| **Launch** | Seniors and new grads | Land the job: listings, application kits, offers |
+
+Status key: `[ ]` to do · `[~]` in progress · `[review]` built, waiting for your feedback · `[x]` done (you approved it)
+
+How we work: I build one step, show it to you, you give feedback, and we perfect it before moving on. Every step lists the questions I need answered first.
+
+---
+
+## Site map (after the reorganization)
+
+- **Start**: mode picker ("I'm in high school / at UMD / graduating") and the guided tour
+- **Find it**
+  - About you (E1)
+  - Fields → subfields → careers (E2)
+  - Major matches (E3)
+  - Compare majors (E4)
+  - AP/IB credit (E5)
+  - What to take next in high school (E6)
+  - Your first year at UMD (E7)
+  - A week at UMD (E8)
+  - Transfer path (E9, proposed)
+- **Plan it**
+  - Dream job (P1)
+  - Readiness (P2)
+  - Timeline (P3)
+  - Course finder (P4)
+  - Recruiting calendar (P5)
+  - Internship ladder (P6)
+  - Compare jobs (P7)
+  - Plan B (P8)
+  - Projects (P9)
+  - Progress (P10)
+  - Resume check (moved here)
+  - Campus calendar (the old Events page)
+  - Clubs & offices (the old Resources page)
+- **Launch**
+  - Jobs (existing)
+  - 90-day search plan (L1)
+  - Application kit (L2)
+  - Offer compare (L3)
+  - Check-in (L4)
+  - Tracker (existing)
+- **Everywhere**
+  - Route map (S1)
+  - Ask-a-Terp (S2)
+  - Share/export (S3)
+  - Reminders (S4)
+  - Career outlook (S5)
+  - My routes (S6)
+  - Guided tour (T)
+
+### Changes so the site makes sense as one thing
+- **Home becomes "My Route":** your next three steps, wherever you are. It replaces the jobs-first dashboard, so the site no longer looks like a job board.
+- **The "UMD resources" tab is removed.** Clubs and offices now show up inside the step they help with, plus a "Clubs & offices" library under Plan it.
+- **Events move under Plan it** as "Campus calendar." Every event links to the roadmap step it helps.
+- **Resume check moves to Plan it.** Launch links to it.
+- **Added: transfer-student path (E9).** Many UMD students transfer in (pending your answer).
+- **Added: advisor-ready export (part of S3).** UMD requires each student to build an advisor-approved four-year plan, so the export is formatted to bring to that meeting.
+
+---
+
+## Data sources (checked Dec 3)
+
+| Source | Used for | Status |
+|---|---|---|
+| api.umd.io | All 123 UMD majors (with college); every course with description, Gen Ed, prerequisites | Works |
+| app.testudo.umd.edu | Current sections and open seats | Works |
+| planetterp.com | Course average GPA, professor ratings | Works (student-run, unofficial) |
+| www.4yearplans.umd.edu | Official 4-year plan templates per major | Index works; the plans live on dozens of department sites (*.umd.edu). Allowing them needs a wildcard you'd add in Settings. Until then we link to them. |
+| registrar.umd.edu | AP/IB credit charts (PDF) | Works |
+| academiccatalog.umd.edu | Official major requirements | **Blocked:** the site resets connections from this workspace. It may work from your laptop; otherwise we link to it. |
+| www.onetcenter.org | ~900 careers: tasks, skills, education, related careers, major-to-career crosswalk (free, CC BY 4.0) | Works |
+| BLS (bls.gov) | Pay and job outlook | **Blocked:** BLS refuses automated requests without a key (question Q4) |
+| Greenhouse, TerpLink | Jobs, events | Works |
+| The Muse | Jobs | Refuses requests from this workspace (403); may work elsewhere |
+
+---
+
+## Round 0 — Foundations
+
+- [x] **0.1 Network access and data-source check.** Done; see the table above.
+- [x] **0.2 Identity and purpose line.** Name stays TerpLaunch; purpose line "Find it. Plan it. Launch."; modes renamed Find it / Plan it / Launch.
+- [x] **0.3 Design system.** Look approved Dec 3 (version 4 in `docs/design/v4/`). Built into the site code (`public/css/notebook.css`, fonts served by the site itself) with a style guide page at `/styleguide.html`. Screenshots are in `docs/design/styleguide/`. Checked in light, dark, and phone sizes with no errors. Approved Dec 3.
+  - **Typed by default:** page titles, card titles, route stop names, sticky-note text, tabs, and buttons (Atkinson Hyperlegible, made for easy reading); small labels, dates, and course codes in a typewriter font (Courier Prime).
+  - **Still handwritten, to keep the vibe:** the logo, red-pen notes ("you are here," teacher-style comments, "why this fits you"), and the circled grade.
+  - **School objects:** grid paper with a red margin line, index cards with a red header rule, sticky notes with tape, gold-star skill stickers, dashed pencil outlines for missing skills, a highlighter on the one next step, folder tabs for Find it / Plan it / Launch, and the squiggly road map with numbered stops.
+  - **Motion rules:** nothing animates when a page loads. Checking a box draws a red-pen check and crosses the task off; cards lift slightly under the pointer; a quick sticky-note loader ("Opening Find it…") shows only when switching sections. The "Motion: Off" setting or the device's reduce-motion setting turns it all off.
+- [review] **0.3c UMD touches (decoration only, Dec 3).** A small Maryland-flag sticker next to the logo, and a pen doodle of a diamondback terrapin in the notebook margin (hidden on phones). No official UMD logos or marks, since the site is unofficial.
+- [x] **0.3b Appearance settings.** Built (`public/js/appearance-boot.js`, `public/js/ui/appearance.js`); the theme is set before the page draws, so it never flashes the wrong one. List approved Dec 3, no additions. First-time visitors get **Match system** (chalkboard if their device is in dark mode). Opened from an "Appearance" button in the header; changes apply instantly; saved on the device, and synced when signed in.
+  - Paper: grid / lined / dots / plain
+  - Theme: paper (light) / chalkboard (dark) / match device (default)
+  - Handwriting: more / some (default) / none
+  - Colors for tabs and sticky notes: classic / Terps / highlighter
+  - Text size: smaller / normal / bigger
+  - Tilted cards: on / straight
+  - Motion: on / off
+  - Reset to default
+  - To fix when building: at "bigger" text, the circled grade can overlap its card's label.
+- [~] **0.4 App shell**, split into three parts:
+  - [review] **0.4a Site structure.** Built and tested Dec 3 (screenshots in `docs/design/shell/`). Waiting for your feedback.
+    - Find it / Plan it / Launch tabs with real page addresses (/find, /plan, /launch), so the browser's back button works.
+    - The sticky-note loader shows only when switching sections.
+    - A first-visit "Where are you right now?" picker that sends people to the right section.
+    - A "My Route" home page and section pages listing every planned feature with its round.
+    - The current jobs, resume, events, and tracker pages stay reachable (old design) until 0.8.
+  - [ ] **0.4b Shared profile.** One "My Route" profile used by all three sections (stage, school, majors, interests, cities, eligibility, saved routes), with export and import.
+  - [ ] **0.4c Optional sign-in.** "Sign in with Google" or an emailed 6-digit code. Syncs the profile, appearance settings, and routes across devices, and carries a high schooler's plan into college. Needs your one-time free setup for each method (walkthrough provided).
+- [ ] **0.5 Guided tour engine.**
+  - Spotlight walkthrough of every section on first visit, skippable, replayable from Help.
+  - A short tour on each page the first time you open it.
+  - Built so every later feature adds its own tour steps.
+- [ ] **0.6 Data layer.** Import majors, courses, GPA data, careers and skills, the major-to-career crosswalk, AP chart, and 4-year plan links. Pay and outlook data from CareerOneStop once you have the free key. Refreshed on a schedule.
+- [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
+- [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
+
+## Round 1 — Find it core
+- [ ] **E1 About you:** this-or-that interest game, high school classes (AP/IB/dual enrollment), favorite subjects, values.
+- [ ] **E2 Field explorer:** clickable fields → subfields → careers, with day-to-day work and DC-area employers.
+- [ ] **E3 Major matches:** ranked UMD majors with "why" reasons; flags Limited Enrollment Programs.
+- [ ] **E4 Compare majors:** side-by-side math load, sample courses, first jobs, overlap.
+- [ ] **E7 First-year plan:** first two semesters plus programs to apply to (Honors, Scholars, FIRE, Gemstone…), and a four-year outline linked to the official template.
+
+## Round 2 — Plan it core
+- [ ] **P1 Pick a dream job** from real listings or career titles.
+- [ ] **P2 Readiness score and skill-gap chart.**
+- [ ] **P3 Semester-by-semester timeline** to graduation.
+- [ ] **P4 Course finder:** courses that teach missing skills, prerequisite chains, open seats, average GPA.
+- [ ] **P10 Checklist, progress tracking, and "this week" list.**
+
+## Round 3 — Shared core
+- [ ] **S1 Route map:** a subway-style map of majors (lines) and careers (stations).
+- [ ] **S3 Share and export:** link, PDF, advisor-ready format, add to Google Calendar.
+- [ ] **S6 Save and switch:** multiple routes; a high schooler's route carries over into Plan it.
+
+## Round 4 — Find it extras
+- [ ] **E5 AP/IB credit translator** (from the registrar's official charts, by exam year).
+- [ ] **E6 What to take next in high school.**
+- [ ] **E8 A week at UMD** (sample schedule plus clubs).
+- [ ] **E9 Transfer path** (if you want it).
+
+## Round 5 — Plan it extras
+- [ ] **P5 Recruiting calendar** by industry, career fairs, clearance lead times.
+- [ ] **P6 Internship ladder** by year.
+- [ ] **P7 Compare two dream jobs.**
+- [ ] **P8 Plan B paths.**
+- [ ] **P9 Portfolio project ideas** tied to target employers.
+
+## Round 6 — Launch
+- [ ] **L1 90-day job search plan** tied to the tracker.
+- [ ] **L2 AI application kit:** tailored resume (every change shown for approval), cover letter, interview questions.
+- [ ] **L3 Offer comparison:** take-home pay, rent, commute.
+- [ ] **L4 "Am I on track?" check-in.**
+
+## Round 7 — AI and alerts
+- [ ] **S2 Ask-a-Terp:** answers grounded in the site's own data (needs an Anthropic API key).
+- [ ] **S4 Milestone reminders** by text or email (uses the existing reminder system).
+- [ ] **S5 Career outlook** shown everywhere (CareerOneStop data).
+
+## Round 8 — Polish and ship
+- [ ] Accessibility (keyboard, screen reader, contrast), mobile, speed.
+- [ ] Content accuracy review of UMD-specific facts.
+- [ ] Tests for every feature; a fresh-install check on Windows.
+- [ ] Hosting so others can use it.
+
+---
+
+## Open questions
+- **Q1** Purpose line: **decided** — "Find it. Plan it. Launch."
+- **Q2** Visual direction: **decided** — notebook look with more typed text (v4), approved Dec 3
+- **Q9** Appearance settings: **decided** — the list as shown, default theme matches the device
+- **Q3** Saving: **decided** — optional sign-in (no account needed; email sign-in syncs)
+- **Q4** Pay and outlook data: **decided** — CareerOneStop (free; you register for a key)
+- **Q5** Transfer path (E9): later, in Round 4
+- **Q6** Anthropic API key for the AI features: later, in Rounds 6–7
+- **Q7** How you get updates: **decided** — GitHub, https://github.com/ovokojie-ux/terplaunch (branch `build`)
+- **Q8** Sign-in: **decided** — both "Sign in with Google" and an emailed 6-digit code (each needs a one-time free setup; walkthrough when 0.4 is built)

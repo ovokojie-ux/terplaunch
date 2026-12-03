@@ -1,0 +1,76 @@
+@import url("node_modules/@fontsource/caveat/600.css");
+@import url("node_modules/@fontsource/caveat/700.css");
+@import url("node_modules/@fontsource/atkinson-hyperlegible/400.css");
+@import url("node_modules/@fontsource/atkinson-hyperlegible/700.css");
+@import url("node_modules/@fontsource/courier-prime/400.css");
+@import url("node_modules/@fontsource/courier-prime/700.css");
+
+:root {
+  --paper: #FCFBF6; --grid: rgba(70, 110, 170, .12); --margin: rgba(194, 39, 45, .45);
+  --ink: #22304F; --pen: #C2272D; --pencil: #66625B; --rule: rgba(70, 110, 170, .28);
+  --sticky: #FFE98A; --sticky-pink: #FFC9CF; --sticky-blue: #CFE6FA; --hl: rgba(255, 214, 64, .7);
+  --star: #F2B705; --card: #FFFFFF; --tape: rgba(232, 214, 160, .72);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  width: 1280px; color: var(--ink); font: 16px/1.5 "Atkinson Hyperlegible", sans-serif;
+  background: linear-gradient(90deg, transparent 77px, var(--margin) 77px, var(--margin) 79px, transparent 79px),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/24px 24px, var(--paper);
+}
+.hand { font-family: "Caveat", cursive; font-weight: 700; }
+.typed { font-family: "Courier Prime", monospace; letter-spacing: .02em; }
+.label { font: 700 13px "Courier Prime", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--pencil); }
+
+/* header: folder tabs */
+header { display: flex; align-items: flex-end; padding: 16px 48px 0 110px; gap: 26px; height: 84px; }
+.logo { font: 700 46px/1 "Caveat"; position: relative; margin-bottom: 14px; }
+.logo svg { position: absolute; left: 0; bottom: -10px; }
+.tagline { font: 600 23px "Caveat"; color: var(--pencil); margin-bottom: 18px; }
+nav { display: flex; gap: 6px; margin-left: auto; }
+nav a { font: 700 23px "Caveat"; padding: 8px 20px 4px; border-radius: 10px 10px 0 0; border: 1.5px solid rgba(34, 48, 79, .28); border-bottom: none; cursor: pointer; text-decoration: none; color: var(--ink); transition: transform .15s; }
+nav a:hover { transform: translateY(-3px); }
+nav .t-find { background: var(--sticky); } nav .t-plan { background: var(--sticky-pink); } nav .t-launch { background: var(--sticky-blue); }
+nav a.on { transform: translateY(-7px); box-shadow: 0 3px 0 var(--pen); }
+.signin { font: 700 15px "Atkinson Hyperlegible"; border: 2px solid var(--ink); border-radius: 20px; padding: 6px 15px; margin-bottom: 14px; background: #fff; }
+
+/* school paper objects */
+.index { background: var(--card); position: relative;
+  box-shadow: 0 1px 1px rgba(0,0,0,.06), 2px 5px 0 rgba(34,48,79,.08); border: 1px solid rgba(34,48,79,.14); transition: transform .18s ease, box-shadow .18s ease; }
+.index.ruled .body { background: repeating-linear-gradient(transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px); }
+.index:hover, .sticky:hover { transform: translateY(-3px) rotate(var(--r, 0deg)); box-shadow: 0 2px 2px rgba(0,0,0,.07), 3px 9px 0 rgba(34,48,79,.09); }
+.index .head { height: 48px; display: flex; align-items: center; padding: 0 18px; border-bottom: 2px solid var(--pen); }
+.sticky { background: var(--sticky); padding: 18px 20px 16px; position: relative; transform: rotate(var(--r, -1.5deg)); box-shadow: 2px 6px 10px -4px rgba(0,0,0,.22); transition: transform .18s ease, box-shadow .18s ease; }
+.sticky::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: rgba(0,0,0,.035); }
+.tape { position: absolute; width: 104px; height: 26px; background: var(--tape); top: -13px; left: calc(50% - 52px); transform: rotate(-3deg); }
+.hl { background: var(--hl); padding: 0 4px; border-radius: 4px 2px 5px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.star { display: inline-flex; align-items: center; gap: 6px; font: 700 14px "Atkinson Hyperlegible"; padding: 4px 11px 4px 6px; border-radius: 999px; background: #FFF6D6; border: 1.5px solid rgba(34,48,79,.2); }
+.star svg { flex: none; }
+.todo { display: inline-flex; align-items: center; gap: 6px; font: 700 14px "Atkinson Hyperlegible"; padding: 4px 11px; border-radius: 999px; border: 2px dashed var(--pencil); color: var(--pencil); }
+.btn { display: inline-block; font: 700 15px "Atkinson Hyperlegible"; padding: 10px 18px; border-radius: 10px; background: var(--ink); color: #fff; border: 2px solid var(--ink); cursor: pointer; }
+.btn.line { background: #fff; color: var(--ink); }
+.note { font: 700 25px/1.1 "Caveat"; color: var(--pen); }
+.sample { position: absolute; font: 600 18px "Caveat"; color: var(--pencil); }
+
+/* checkboxes that you check with a pen */
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; font-size: 16px; cursor: pointer; }
+.box { width: 22px; height: 22px; border: 2.5px solid var(--ink); border-radius: 4px; flex: none; position: relative; transform: rotate(-3deg); margin-top: 1px; background: rgba(255,255,255,.5); }
+.box svg { position: absolute; left: -3px; top: -9px; overflow: visible; }
+.box svg path { stroke-dasharray: 40; stroke-dashoffset: 40; transition: stroke-dashoffset .35s ease-out; }
+.check.done .box svg path { stroke-dashoffset: 0; }
+.check .t { position: relative; }
+.check .t::after { content: ""; position: absolute; left: -2px; right: -2px; top: 55%; height: 2.5px; background: var(--pen); transform: scaleX(0); transform-origin: left; transition: transform .3s .25s ease-out; border-radius: 2px; }
+.check.done .t { color: var(--pencil); }
+.check.done .t::after { transform: scaleX(1); }
+.check .when { font: 700 21px "Caveat"; color: var(--pen); margin-left: auto; white-space: nowrap; }
+
+/* loading screen between sections */
+.loader { position: fixed; inset: 0; z-index: 50; display: none; place-items: center;
+  background: linear-gradient(90deg, transparent 77px, var(--margin) 77px, var(--margin) 79px, transparent 79px),
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/24px 24px, var(--paper); }
+.loader.show { display: grid; }
+.loader .sticky { width: 300px; text-align: center; padding: 26px 20px 20px; --r: -2deg; }
+.loader svg .road { stroke-dasharray: 9 8; }
+.loader svg .ink { stroke-dasharray: 260; stroke-dashoffset: 260; animation: road .75s ease-in-out forwards; }
+.loader .msg { font: 700 26px "Caveat"; margin-top: 6px; }
+@keyframes road { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .loader svg .ink { stroke-dashoffset: 0; } }

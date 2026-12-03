@@ -1,0 +1,109 @@
+{
+  "_readme": "Where TerpLaunch pulls jobs and events from. Entries marked \"verify\": true are best-effort board names that could not be confirmed when this file was written — run `npm run sources:check` to see which respond, then fix or disable them. Add any employer that uses Greenhouse / Lever / Ashby / SmartRecruiters / Workday: their public board name is in the URL of their careers page.",
+
+  "greenhouse": [
+    { "company": "IonQ", "token": "ionq", "domain": "ionq.com", "verify": true },
+    { "company": "Cloudflare", "token": "cloudflare", "domain": "cloudflare.com" },
+    { "company": "Databricks", "token": "databricks", "domain": "databricks.com" },
+    { "company": "Stripe", "token": "stripe", "domain": "stripe.com" },
+    { "company": "Robinhood", "token": "robinhood", "domain": "robinhood.com" },
+    { "company": "Datadog", "token": "datadog", "domain": "datadoghq.com" },
+    { "company": "Duolingo", "token": "duolingo", "domain": "duolingo.com" },
+    { "company": "Figma", "token": "figma", "domain": "figma.com" },
+    { "company": "Twilio", "token": "twilio", "domain": "twilio.com" },
+    { "company": "SpaceX", "token": "spacex", "domain": "spacex.com" },
+    { "company": "Anduril Industries", "token": "andurilindustries", "domain": "anduril.com", "verify": true },
+    { "company": "Scale AI", "token": "scaleai", "domain": "scale.com", "verify": true },
+    { "company": "Nava PBC", "token": "nava", "domain": "navapbc.com", "verify": true },
+    { "company": "Shift5", "token": "shift5", "domain": "shift5.io", "verify": true },
+    { "company": "Dragos", "token": "dragos", "domain": "dragos.com", "verify": true },
+    { "company": "Morning Consult", "token": "morningconsult", "domain": "morningconsult.com", "verify": true },
+    { "company": "Axios", "token": "axios", "domain": "axios.com", "verify": true },
+    { "company": "Mapbox", "token": "mapbox", "domain": "mapbox.com", "verify": true },
+    { "company": "sweetgreen", "token": "sweetgreen", "domain": "sweetgreen.com", "verify": true }
+  ],
+
+  "lever": [
+    { "company": "Palantir Technologies", "site": "palantir", "domain": "palantir.com" },
+    { "company": "Plaid", "site": "plaid", "domain": "plaid.com", "verify": true },
+    { "company": "Shield AI", "site": "shieldai", "domain": "shield.ai", "verify": true }
+  ],
+
+  "ashby": [
+    { "company": "Ramp", "org": "ramp", "domain": "ramp.com" },
+    { "company": "OpenAI", "org": "openai", "domain": "openai.com", "verify": true },
+    { "company": "Notion", "org": "notion", "domain": "notion.so", "verify": true }
+  ],
+
+  "smartrecruiters": [
+    { "company": "Visa", "id": "Visa", "domain": "visa.com", "max": 300 },
+    { "company": "Bosch", "id": "BoschGroup", "domain": "bosch.com", "query": "graduate", "max": 200 }
+  ],
+
+  "workday": [
+    { "company": "Capital One", "host": "capitalone.wd12.myworkdayjobs.com", "tenant": "capitalone", "site": "Capital_One", "domain": "capitalone.com", "searches": ["new grad", "associate", "analyst"], "verify": true },
+    { "company": "Northrop Grumman", "host": "ngc.wd1.myworkdayjobs.com", "tenant": "ngc", "site": "Northrop_Grumman_External_Site", "domain": "northropgrumman.com", "searches": ["recent graduate", "entry level", "associate engineer"], "verify": true },
+    { "company": "Booz Allen Hamilton", "host": "bah.wd1.myworkdayjobs.com", "tenant": "bah", "site": "BAH_Jobs", "domain": "boozallen.com", "searches": ["entry level", "recent graduate", "junior"], "verify": true },
+    { "company": "Leidos", "host": "leidos.wd5.myworkdayjobs.com", "tenant": "leidos", "site": "External", "domain": "leidos.com", "searches": ["entry level", "recent graduate", "junior"], "verify": true },
+    { "company": "MITRE", "host": "mitre.wd5.myworkdayjobs.com", "tenant": "mitre", "site": "MITRE", "domain": "mitre.org", "searches": ["entry level", "recent graduate", "early career"], "verify": true },
+    { "company": "T. Rowe Price", "host": "troweprice.wd5.myworkdayjobs.com", "tenant": "troweprice", "site": "TRowePrice", "domain": "troweprice.com", "searches": ["associate", "analyst", "early career"], "verify": true },
+    { "company": "GEICO", "host": "geico.wd1.myworkdayjobs.com", "tenant": "geico", "site": "External", "domain": "geico.com", "searches": ["associate", "entry level", "new grad"], "verify": true }
+  ],
+
+  "jsonldPages": [],
+
+  "usajobs": {
+    "_note": "Needs USAJOBS_API_KEY + USAJOBS_EMAIL. HiringPath 'graduates' = Recent Graduates / Pathways.",
+    "queries": [
+      { "label": "Recent grads near College Park", "hiringPath": "graduates", "location": "College Park, Maryland", "radius": 50 },
+      { "label": "Recent grads, remote/telework", "hiringPath": "graduates", "remote": true },
+      { "label": "Recent grads nationwide", "hiringPath": "graduates" },
+      { "label": "Entry-level public jobs near College Park", "keyword": "GS-07 OR GS-05 OR \"entry level\"", "location": "College Park, Maryland", "radius": 40 }
+    ]
+  },
+
+  "themuse": {
+    "locations": ["Washington, DC", "Baltimore, MD", "New York, NY", "Philadelphia, PA", "Flexible / Remote"],
+    "pages": 4
+  },
+
+  "adzuna": {
+    "_note": "Needs ADZUNA_APP_ID + ADZUNA_APP_KEY. Adzuna aggregates thousands of US job boards.",
+    "queries": [
+      { "what": "graduate", "where": "Washington, DC", "distance": 40 },
+      { "what": "entry level", "where": "Washington, DC", "distance": 40 },
+      { "what": "entry level", "where": "Baltimore", "distance": 30 },
+      { "what": "junior engineer", "where": "Maryland" },
+      { "what": "associate analyst", "where": "Washington, DC", "distance": 40 }
+    ]
+  },
+
+  "jsearch": {
+    "_note": "Needs RAPIDAPI_KEY (JSearch). Indexes Google for Jobs, which carries LinkedIn, Indeed, Glassdoor, ZipRecruiter and more — the licensed way to include those platforms.",
+    "queries": [
+      { "query": "entry level software engineer in Washington, DC" },
+      { "query": "new grad data analyst in Washington, DC" },
+      { "query": "entry level mechanical engineer in Maryland" },
+      { "query": "entry level electrical engineer in Maryland" },
+      { "query": "entry level financial analyst in Washington, DC" },
+      { "query": "entry level accountant in Washington, DC" },
+      { "query": "entry level policy analyst in Washington, DC" },
+      { "query": "entry level marketing coordinator in Washington, DC" },
+      { "query": "research assistant in Bethesda, MD" },
+      { "query": "entry level cybersecurity analyst in Maryland" },
+      { "query": "entry level civil engineer in Maryland" },
+      { "query": "clinical research coordinator in Baltimore, MD" }
+    ]
+  },
+
+  "events": {
+    "terplink": { "enabled": true, "max": 800 },
+    "umdCalendar": { "_note": "Needs UMD_CALENDAR_TOKEN from UMD's web team (calendar.umd.edu GraphQL). Optional category ids narrow the feed." },
+    "wordpress": [
+      { "organization": "College of Information (INFO)", "url": "https://info.umd.edu", "tags": ["Information Science"], "verify": true }
+    ],
+    "ics": [
+      { "_example": "Any club or department Google Calendar: Settings → Integrate calendar → 'Public address in iCal format'", "enabled": false, "id": "example-club", "organization": "Example Club", "url": "https://calendar.google.com/calendar/ical/EXAMPLE/public/basic.ics" }
+    ]
+  }
+}

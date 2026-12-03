@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TerpLaunch Style Guide</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/appearance-boot.js"></script>
+  <link rel="stylesheet" href="/css/notebook.css">
+  <script type="module" src="/js/styleguide.js"></script>
+  <style>
+    .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 2.4rem 2rem; margin: 2rem 0 3rem; align-items: start; }
+    .sg-section { margin-top: 2.6rem; }
+    .sg-section > .label { display: block; margin-bottom: .8rem; }
+    .tokens { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .tok { width: 7.2rem; font-size: .8rem; }
+    .tok i { display: block; height: 2.6rem; border-radius: 6px; border: 1px solid var(--card-border); margin-bottom: .3rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-head">
+      <a class="logo" href="/">TerpLaunch<svg viewBox="0 0 190 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 40 2, 80 13, 120 6 S 170 4, 188 8" stroke-width="3" fill="none" stroke-linecap="round"/></svg></a>
+      <span class="md-sticker" aria-hidden="true" title="Maryland"><svg viewBox="0 0 60 40"><defs><clipPath id="mdq"><rect width="30" height="20"/></clipPath><clipPath id="mdband"><polygon points="0,-4 30,16 30,24 0,4"/></clipPath><clipPath id="mdw"><rect width="15" height="10"/><rect x="15" y="10" width="15" height="10"/></clipPath><clipPath id="mdr"><rect x="15" width="15" height="10"/><rect y="10" width="15" height="10"/></clipPath><g id="mdcal" clip-path="url(#mdq)"><rect width="30" height="20" fill="#FFC41E"/><g fill="#1A1A1A"><rect x="5" width="5" height="20"/><rect x="15" width="5" height="20"/><rect x="25" width="5" height="20"/></g><g clip-path="url(#mdband)"><rect width="30" height="20" fill="#1A1A1A"/><g fill="#FFC41E"><rect x="5" width="5" height="20"/><rect x="15" width="5" height="20"/><rect x="25" width="5" height="20"/></g></g></g><path id="mdx" d="M13.6 2.6h2.8v5.8h6.9v3.2h-6.9v5.8h-2.8v-5.8H6.7V8.4h6.9z M15 0.6a2 2 0 1 0 0.01 0z M15 19.4a2 2 0 1 0 0.01 0z M4.6 10a2 2 0 1 0 0.01 0z M25.4 10a2 2 0 1 0 0.01 0z"/><g id="mdcro" clip-path="url(#mdq)"><rect width="15" height="10" fill="#fff"/><rect x="15" width="15" height="10" fill="#C8102E"/><rect y="10" width="15" height="10" fill="#C8102E"/><rect x="15" y="10" width="15" height="10" fill="#fff"/><use href="#mdx" fill="#C8102E" clip-path="url(#mdw)"/><use href="#mdx" fill="#fff" clip-path="url(#mdr)"/></g></defs><use href="#mdcal"/><use href="#mdcro" x="30"/><use href="#mdcro" y="20"/><use href="#mdcal" x="30" y="20"/></svg></span>
+      <span class="label tagline">Find it. Plan it. Launch.</span>
+      <nav class="tabs" aria-label="Sections"><a class="tab-find" href="#">Find it</a><a class="tab-plan" href="#" aria-current="page">Plan it</a><a class="tab-launch" href="#">Launch</a></nav>
+      <div class="head-actions">
+        <button class="pill-btn" data-open-appearance><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg><span class="txt">Appearance</span></button>
+        <a class="pill-btn" href="#"><span>Sign in</span></a>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="t-head" style="margin-top:1.2rem">Style guide</h1>
+      <p class="label" style="margin-top:.3rem">Every building block of the site, in the current appearance settings</p>
+
+      <section class="sg-section">
+        <span class="label">Type</span>
+        <div class="card" style="--r:-.3deg"><div class="head"><span class="label">Text roles</span></div><div class="body stack">
+          <p class="t-head">Page title: Majors that fit you</p>
+          <p class="t-head2">Card title: Neuroscience</p>
+          <p class="t-head3">Small heading: You'd take classes like</p>
+          <p class="t-body">Body text is set for easy reading. Neuroscience is the study of <span class="hl">how the brain and nervous system create behavior</span>, and it's a common route to research and health careers.</p>
+          <p class="t-note">Red-pen note: you are here</p>
+          <p><span class="label">Typed label</span> · <span class="code">NEUR200</span> course code · <span class="typed">Spring '27</span> date</p>
+        </div></div>
+      </section>
+
+      <section class="sg-section">
+        <span class="label">Colors (change with Appearance)</span>
+        <div class="tokens">
+          <div class="tok"><i style="background:var(--bg)"></i>Paper</div><div class="tok"><i style="background:var(--card)"></i>Card</div>
+          <div class="tok"><i style="background:var(--ink)"></i>Ink</div><div class="tok"><i style="background:var(--pen)"></i>Red pen</div>
+          <div class="tok"><i style="background:var(--pencil)"></i>Pencil</div><div class="tok"><i style="background:var(--hl)"></i>Highlighter</div>
+          <div class="tok"><i style="background:var(--tab1)"></i>Find it</div><div class="tok"><i style="background:var(--tab2)"></i>Plan it</div><div class="tok"><i style="background:var(--tab3)"></i>Launch</div>
+        </div>
+      </section>
+
+      <section class="sg-section">
+        <span class="label">Road map (turns vertical on phones)</span>
+        <div id="routeDemo"></div>
+      </section>
+
+      <div class="sg-grid">
+        <section class="card lift" style="--r:-.6deg">
+          <div class="head"><span class="label">Index card + grade</span></div>
+          <div class="body" style="position:relative">
+            <div class="grade corner"><svg viewBox="0 0 132 92" aria-hidden="true"><path d="M66 6 C 112 4, 130 30, 124 52 C 118 80, 70 90, 36 82 C 6 74, 2 44, 18 24 C 30 10, 60 4, 92 10" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>62%</b></div>
+            <p style="max-width:14rem">You have 6 of the 10 skills entry-level Data Analyst jobs ask for.</p>
+            <p class="t-note" style="margin:.6rem 0 .8rem">Nice work! Next up: SQL + Tableau →</p>
+            <div class="chips" id="stars"></div>
+          </div>
+        </section>
+
+        <section class="card ruled lift" style="--r:.5deg">
+          <div class="head"><span class="label">Ruled card + highlighter</span></div>
+          <div class="body">
+            <p style="font:700 2.6rem/1.1 var(--f-body)"><span class="hl">INST 314</span></p>
+            <p><b>Statistics for Information Science</b></p>
+            <p class="typed muted" style="font-size:.9rem">Spring '27</p>
+            <p class="muted" style="margin:.4rem 0 1rem">After this, INST 327 teaches SQL, your biggest gap.</p>
+            <div class="row"><button class="btn">Open my full plan</button><button class="btn line">Compare</button><button class="btn small line">Small</button></div>
+          </div>
+        </section>
+
+        <section class="sticky lift" style="--r:1.4deg">
+          <div class="tape"></div>
+          <h3 class="t-head2" style="margin-bottom:.3rem">This week</h3>
+          <label class="check t-sticky"><input type="checkbox" checked><span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Finish INST 314 problem set 6</span><span class="when">TUE</span></label>
+          <label class="check t-sticky"><input type="checkbox"><span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Register for INST 327</span><span class="when">MON</span></label>
+          <label class="check t-sticky"><input type="checkbox"><span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Career fair in the Stamp</span><span class="when">THU</span></label>
+        </section>
+
+        <section class="card" style="--r:-.4deg">
+          <div class="head"><span class="label">Fill-in-the-blank form</span></div>
+          <div class="body">
+            <label class="field"><span class="label">Your major</span><select class="blank"><option>Information Science</option><option>Neuroscience</option></select></label>
+            <label class="field"><span class="label">First name (optional)</span><input class="blank" placeholder="Jordan"><span class="hint">Only saved on this device unless you sign in.</span></label>
+            <span class="label" style="display:block;margin-bottom:.4rem">Where do you want to work?</span>
+            <div class="choice-row"><button class="choice-chip" aria-pressed="true">College Park</button><button class="choice-chip" aria-pressed="true">Washington, DC</button><button class="choice-chip" aria-pressed="false">Baltimore</button><button class="choice-chip" aria-pressed="false">Remote</button></div>
+          </div>
+        </section>
+
+        <section class="sticky alt" style="--r:-1.8deg">
+          <div class="tape left"></div>
+          <span class="label">What you told us</span>
+          <div class="t-sticky" style="margin-top:.4rem">
+            <p>High school junior</p><p>Loves <b>AP Bio</b> and <b>AP Psych</b></p><p>Volunteers at a clinic</p>
+          </div>
+        </section>
+
+        <section class="card" style="--r:.3deg">
+          <div class="head"><span class="label">Highlighter bars</span></div>
+          <div class="body stack">
+            <div class="hbar"><div class="top"><span>Health &amp; Life Sciences</span><span>82%</span></div><div class="track"><i style="width:82%"></i></div></div>
+            <div class="hbar"><div class="top"><span>Mind &amp; Behavior</span><span>74%</span></div><div class="track"><i style="width:74%"></i></div></div>
+            <div class="hbar"><div class="top"><span>Engineering</span><span>18%</span></div><div class="track"><i style="width:18%"></i></div></div>
+          </div>
+        </section>
+
+        <section class="card" style="--r:-.2deg">
+          <div class="head"><span class="label">Tour note (for the guided tour)</span></div>
+          <div class="body">
+            <div class="sticky" style="--r:-1deg;position:relative">
+              <span class="label">Tip 2 of 9</span>
+              <p class="t-head3" style="margin:.3rem 0">This is your road map</p>
+              <p class="t-sticky">Each stop is a class, club, or internship. Check them off as you go.</p>
+              <div class="steps"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="row"><button class="btn small line">Back</button><button class="btn small">Next</button><a href="#" style="margin-left:auto;font-size:.85rem">Skip tour</a></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="--r:.4deg">
+          <div class="head"><span class="label">Loading note</span></div>
+          <div class="body">
+            <p class="muted" style="margin-bottom:.8rem">Shows only when switching sections or when something takes a moment.</p>
+            <button class="btn line" data-demo-loader>Show it</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

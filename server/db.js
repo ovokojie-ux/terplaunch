@@ -1,0 +1,202 @@
+// SQLite storage via Node's built-in node:sqlite (Node >= 22.13). No native build step.
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { config } from './config.js';
+
+let db;
+
+const SCHEMA = `
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS jobs (
+  id TEXT PRIMARY KEY,
+  fingerprint TEXT NOT NULL,
+  company_norm TEXT NOT NULL,
+  title_norm TEXT NOT NULL,
+  title TEXT NOT NULL,
+  company TEXT NOT NULL,
+  company_domain TEXT,
+  location TEXT,
+  lat REAL, lng REAL,
+  description TEXT,
+  apply_url TEXT,
+  employment_type TEXT,
+  posted_at TEXT,
+  first_seen_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  analysis_json TEXT,
+  ties_json TEXT,
+  trust_json TEXT,
+  llm_json TEXT,
+  simhash TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  status_reason TEXT,
+  last_verified_at TEXT,
+  repost_of TEXT,
+  demo INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status);
+CREATE INDEX IF NOT EXISTS jobs_company ON jobs(company_norm);
+CREATE INDEX IF NOT EXISTS jobs_fp ON jobs(fingerprint);
+CREATE INDEX IF NOT EXISTS jobs_verified ON jobs(last_verified_at);
+
+CREATE TABLE IF NOT EXISTS job_sources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  source TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  source_job_id TEXT NOT NULL,
+  url TEXT,
+  apply_url TEXT,
+  url_norm TEXT,
+  is_direct INTEGER NOT NULL DEFAULT 0,
+  priority INTEGER NOT NULL DEFAULT 0,
+  first_seen_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  last_checked_at TEXT,
+  check_detail TEXT,
+  raw_json TEXT,
+  UNIQUE(source, source_job_id)
+);
+CREATE INDEX IF NOT EXISTS job_sources_job ON job_sources(job_id);
+CREATE INDEX IF NOT EXISTS job_sources_url ON job_sources(url_norm);
+
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  dedupe_key TEXT NOT NULL,
+  name TEXT NOT NULL,
+  organization TEXT,
+  description TEXT,
+  starts_at TEXT NOT NULL,
+  ends_at TEXT,
+  location TEXT,
+  url TEXT,
+  image_url TEXT,
+  categories_json TEXT,
+  perks_json TEXT,
+  tags_json TEXT,
+  first_seen_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  demo INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS events_start ON events(starts_at);
+CREATE INDEX IF NOT EXISTS events_key ON events(dedupe_key);
+
+CREATE TABLE IF NOT EXISTS event_sources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id TEXT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+  source TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  url TEXT,
+  first_seen_at TEXT NOT NULL,
+  last_seen_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  UNIQUE(source, source_id)
+);
+CREATE INDEX IF NOT EXISTS event_sources_event ON event_sources(event_id);
+
+CREATE TABLE IF NOT EXISTS submissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  submitter TEXT,
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  reviewed_at TEXT,
+  note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS source_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  ok INTEGER,
+  fetched INTEGER DEFAULT 0,
+  created INTEGER DEFAULT 0,
+  merged INTEGER DEFAULT 0,
+  closed INTEGER DEFAULT 0,
+  skipped INTEGER DEFAULT 0,
+  error TEXT
+);
+CREATE INDEX IF NOT EXISTS source_runs_src ON source_runs(source, started_at);
+
+CREATE TABLE IF NOT EXISTS contacts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL,
+  address TEXT NOT NULL,
+  verified INTEGER NOT NULL DEFAULT 0,
+  code_hash TEXT,
+  code_expires_at TEXT,
+  code_attempts INTEGER NOT NULL DEFAULT 0,
+  token_hash TEXT,
+  unsubscribe_token TEXT NOT NULL,
+  consent_at TEXT,
+  disabled INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  UNIQUE(channel, address)
+);
+
+CREATE TABLE IF NOT EXISTS reminders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  contact_id INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  item_title TEXT,
+  item_url TEXT,
+  item_time TEXT,
+  offset_minutes INTEGER NOT NULL,
+  send_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'scheduled',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  sent_at TEXT,
+  error TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE(contact_id, kind, item_id, offset_minutes)
+);
+CREATE INDEX IF NOT EXISTS reminders_due ON reminders(status, send_at);
+
+CREATE TABLE IF NOT EXISTS outbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL,
+  to_addr TEXT NOT NULL,
+  subject TEXT,
+  body TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  provider_id TEXT,
+  status TEXT NOT NULL,
+  error TEXT,
+  created_at TEXT NOT NULL
+);
+`;
+
+export function getDb() {
+  if (db) return db;
+  if (config.dbPath !== ':memory:') fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
+  db = new DatabaseSync(config.dbPath);
+  db.exec(SCHEMA);
+  return db;
+}
+
+export function nowIso() { return new Date().toISOString(); }
+
+export function tx(fn) {
+  const d = getDb();
+  d.exec('BEGIN');
+  try { const r = fn(d); d.exec('COMMIT'); return r; }
+  catch (e) { d.exec('ROLLBACK'); throw e; }
+}
+
+export function parseJson(s, fallback = null) {
+  if (s == null) return fallback;
+  try { return JSON.parse(s); } catch { return fallback; }
+}
+
+export function closeDb() { if (db) { db.close(); db = undefined; } }

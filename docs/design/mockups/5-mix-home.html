@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="mix.css">
+<script>if (location.search.includes('static')) document.documentElement.classList.add('static');</script>
+<style>
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 34px; padding: 34px 40px 0; }
+.redblock { background: var(--red); color: #fff; padding: 22px 30px 24px; --r: -1deg; transform: rotate(-1deg); }
+.redblock .big { font: 400 196px/0.82 "Anton"; letter-spacing: -.01em; }
+.redblock .big small { font-size: 96px; }
+.redblock h2 { font: 400 34px "Anton"; letter-spacing: .01em; margin-top: 10px; }
+.redblock p { font-size: 15px; opacity: .92; }
+.redblock .hand { color: var(--gold); font-size: 28px; position: absolute; right: 26px; top: 46px; transform: rotate(-6deg); }
+.blackblock { background: var(--ink); color: #fff; padding: 24px 30px; --r: .8deg; transform: rotate(.8deg); display: flex; flex-direction: column; }
+.blackblock .label { color: var(--gold); }
+.blackblock .next { font: 400 104px/0.92 "Anton"; color: var(--gold); margin: 8px 0 8px; }
+.blackblock p.sub { color: #bbb; margin-top: 2px; }
+.route { padding: 34px 40px 0; position: relative; }
+.route h3 { font: 400 30px "Anton"; display: flex; align-items: baseline; gap: 14px; }
+.route h3 .hand { color: var(--pencil); font-size: 26px; }
+.tickets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 22px; margin-top: 18px; position: relative; }
+.tickets svg.path { position: absolute; left: 0; top: 30px; z-index: 0; }
+.ticket { background: var(--white); border: var(--b); padding: 12px 14px 14px; position: relative; z-index: 1; box-shadow: 5px 5px 0 var(--ink); transform: rotate(var(--r, 0deg)); }
+.ticket .n { font: 400 40px/1 "Anton"; }
+.ticket .h { font: 700 15px "Atkinson Hyperlegible"; text-transform: uppercase; letter-spacing: .02em; margin-top: 6px; }
+.ticket .w { font-size: 13px; color: var(--pencil); }
+.ticket.done { background: var(--done); color: #8A867C; box-shadow: 5px 5px 0 #8A867C; border-color: #8A867C; }
+.ticket.done svg { position: absolute; right: 8px; top: 6px; }
+.ticket.now { background: var(--gold); }
+.ticket.goal { background: var(--ink); color: #fff; }
+.ticket.goal .w { color: var(--gold); }
+.bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; padding: 40px 40px 40px; }
+.bottom .card { padding: 22px 24px 18px; }
+.bottom h3 { font: 400 30px "Anton"; margin-bottom: 8px; }
+.item { display: flex; align-items: center; gap: 14px; padding: 9px 0; font: 700 16px "Atkinson Hyperlegible"; border-bottom: 2px dashed rgba(20,20,20,.12); }
+.item:last-child { border: none; }
+.item.doneit span.t { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 3px; color: var(--pencil); }
+.stickers { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 16px; }
+</style></head><body>
+<div class="wipe in"><i></i><i></i><i></i></div>
+<header>
+  <div class="logo fade">TERP<span>LAUNCH</span><svg width="128" height="14" viewBox="0 0 128 14"><path class="draw" style="--len:140;animation-delay:.5s" d="M2 9 C 30 2, 60 13, 90 6 S 120 5, 126 8" stroke="#D3202A" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="tagline label stick" style="--r:-2deg;animation-delay:.35s">Find it. Plan it. Launch.</div>
+  <nav><a class="find" id="toFind">FIND IT</a><a class="on">PLAN IT</a><a>LAUNCH</a></nav>
+  <div class="signin">Sign in</div>
+</header>
+<div class="sample" style="right:40px;top:88px">(sample data)</div>
+
+<section class="hero">
+  <div class="card redblock pop" style="animation-delay:.3s"><div class="tape"></div>
+    <div class="big"><span id="count">62</span><small>%</small></div>
+    <h2>READY FOR DATA ANALYST</h2>
+    <p>Jordan · Information Science ’28 · 6 of 10 key skills</p>
+    <div class="hand stick" style="--r:-6deg;animation-delay:1.4s">up from 48% in Sept!</div>
+  </div>
+  <div class="card blackblock pop" style="animation-delay:.45s"><div class="tape" style="left:40px;transform:rotate(4deg)"></div>
+    <div class="label">Next stop</div>
+    <div class="next">INST 314</div>
+    <p>Statistics for Information Science · Spring ’27</p>
+    <p class="sub">Then INST 327 teaches SQL, your biggest gap.</p>
+    <div style="margin-top:22px"><span class="btn-gold">Open my full plan →</span></div>
+  </div>
+</section>
+
+<section class="route">
+  <h3>YOUR ROUTE <span class="hand">Info Science → Data Analyst</span></h3>
+  <div class="note fade" style="left:510px;top:34px;animation-delay:1.6s">you are here ↓</div>
+  <div class="tickets">
+    <svg class="path reveal" style="animation-delay:.7s" width="1200" height="40" viewBox="0 0 1200 40"><path d="M20 20 C 150 0, 250 40, 400 18 S 650 0, 800 22 S 1050 38, 1180 16" stroke="#141414" stroke-width="4" stroke-dasharray="12 10" fill="none" stroke-linecap="round"/></svg>
+    <div class="ticket done pop" style="--r:-1.2deg;animation-delay:.8s"><svg width="34" height="30" viewBox="0 0 34 30"><path class="draw" style="--len:60;animation-delay:1.3s" d="M3 16 L12 26 L31 3" stroke="#D3202A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="n">01</div><div class="h">INST 126</div><div class="w">Fall ’26 · done</div></div>
+    <div class="ticket done pop" style="--r:1deg;animation-delay:.9s"><svg width="34" height="30" viewBox="0 0 34 30"><path class="draw" style="--len:60;animation-delay:1.4s" d="M3 16 L12 26 L31 3" stroke="#D3202A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="n">02</div><div class="h">Data club</div><div class="w">Fall ’26 · done</div></div>
+    <div class="ticket now pop" style="--r:-.6deg;animation-delay:1s"><div class="n">03</div><div class="h">INST 314</div><div class="w">Spring ’27 · now</div></div>
+    <div class="ticket pop" style="--r:1.2deg;animation-delay:1.1s"><div class="n">04</div><div class="h">Internship</div><div class="w">Summer ’27</div></div>
+    <div class="ticket pop" style="--r:-1deg;animation-delay:1.2s"><div class="n">05</div><div class="h">INST 327</div><div class="w">Fall ’27</div></div>
+    <div class="ticket goal pop" style="--r:.8deg;animation-delay:1.3s"><div class="n">06</div><div class="h">Data Analyst</div><div class="w">Apply · Fall ’28</div></div>
+  </div>
+</section>
+
+<section class="bottom">
+  <div class="card tilt-l pop" style="--r:-1deg;animation-delay:1.4s"><div class="tape"></div>
+    <h3>THIS WEEK</h3>
+    <div class="item doneit"><span class="cb"><svg width="30" height="30" viewBox="0 0 30 30" style="position:absolute;left:-4px;top:-8px"><path class="draw" style="--len:50;animation-delay:2s" d="M4 16 L11 24 L27 2" stroke="#D3202A" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span><span class="t">Finish INST 314 problem set 6</span><span class="day">TUE</span></div>
+    <div class="item"><span class="cb"></span><span class="t">Register for INST 327</span><span class="day">MON</span></div>
+    <div class="item"><span class="cb"></span><span class="t">Add your SQL project to your resume</span><span class="day">WED</span></div>
+    <div class="item"><span class="cb"></span><span class="t">Career fair in the Stamp · reminder on</span><span class="day">THU</span></div>
+  </div>
+  <div class="card tilt-r pop" style="--r:.8deg;animation-delay:1.5s"><div class="tape" style="left:30px;transform:rotate(4deg)"></div>
+    <h3>YOUR SKILLS</h3>
+    <div class="stickers">
+      <span class="sticker have stick" style="--r:-3deg;animation-delay:1.8s">Python</span><span class="sticker have stick" style="--r:2deg;animation-delay:1.85s">Excel</span><span class="sticker have stick" style="--r:-1deg;animation-delay:1.9s">Statistics</span><span class="sticker have stick" style="--r:3deg;animation-delay:1.95s">Communication</span>
+      <span class="sticker miss stick" style="--r:-2deg;animation-delay:2.05s">+ SQL</span><span class="sticker miss stick" style="--r:2deg;animation-delay:2.1s">+ Tableau</span>
+    </div>
+    <h3 style="font-size:22px">OTHER ROUTES FROM YOUR MAJOR</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px"><span class="pill">UX Researcher</span><span class="pill">Product Analyst</span><span class="pill">Cybersecurity</span></div>
+  </div>
+</section>
+<script>
+if (!document.documentElement.classList.contains('static')) {
+  const el = document.getElementById('count'); let v = 0; el.textContent = '0';
+  setTimeout(() => { const t = setInterval(() => { v += 2; el.textContent = Math.min(v, 62); if (v >= 62) clearInterval(t); }, 22); }, 500);
+}
+document.getElementById('toFind').addEventListener('click', () => {
+  const w = document.querySelector('.wipe'); w.className = 'wipe out';
+  setTimeout(() => { location.href = '6-mix-find.html'; }, 560);
+});
+</script>
+</body></html>

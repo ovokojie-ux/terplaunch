@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="v4.css"><script src="v4-shell.js"></script>
+<style>
+.page { padding: 8px 40px 40px 110px; position: relative; }
+.title { display: flex; align-items: baseline; gap: 14px; }
+.row { display: grid; grid-template-columns: 1.05fr 1fr .95fr; gap: 34px; margin-top: 6px; align-items: start; }
+.quiz .body { padding: 14px 20px 18px; position: relative; }
+.quiz .grade { right: 14px; top: -54px; width: 132px; height: 92px; }
+.quiz .t-note { margin: 8px 0 12px; max-width: 230px; }
+.skills { display: flex; flex-wrap: wrap; gap: 8px; }
+.next .body { padding: 12px 20px 18px; }
+.next .cls { font: 700 46px/1.1 "Atkinson Hyperlegible"; margin: 6px 0 4px; display: inline-block; }
+:root[data-hand="more"] .next .cls { font: 700 62px/1 "Caveat"; }
+.next p { font-size: 15px; }
+.next .then { color: var(--pencil); margin: 6px 0 16px; }
+.week { --r: 1.6deg; }
+.week h3 { margin-bottom: 4px; }
+.others { margin-top: 30px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+</style></head><body>
+<main class="page">
+  <div class="sample" style="right:40px;top:0">Sample data</div>
+  <div class="title"><h1 class="t-head">Jordan's route</h1><span class="label">Information Science → Data Analyst</span></div>
+  <svg class="route" width="1120" height="215" viewBox="0 0 1120 215">
+    <path class="road" d="M20 125 C 120 45, 200 155, 300 100 S 470 55, 560 110 S 760 155, 860 95 S 1010 65, 1090 105" stroke-width="3" stroke-dasharray="9 8" fill="none" stroke-linecap="round"/>
+    <g stroke="currentColor" style="color:var(--ink)" stroke-width="3">
+      <circle cx="20" cy="125" r="13" style="fill:var(--done)"/><circle cx="170" cy="101" r="13" style="fill:var(--done)"/><circle cx="300" cy="100" r="13" style="fill:var(--done)"/>
+      <circle cx="455" cy="73" r="17" fill="#FFE98A" style="stroke:var(--pen)"/><circle cx="620" cy="127" r="13" style="fill:var(--stop)"/><circle cx="780" cy="133" r="13" style="fill:var(--stop)"/><circle cx="1090" cy="105" r="16" style="fill:var(--stop)"/>
+    </g>
+    <g text-anchor="middle"><text class="rn" x="20" y="130" style="fill:var(--ink)">1</text><text class="rn" x="170" y="106" style="fill:var(--ink)">2</text><text class="rn" x="300" y="105" style="fill:var(--ink)">3</text><text class="rn" x="455" y="78">4</text><text class="rn" x="620" y="132" style="fill:var(--ink)">5</text><text class="rn" x="780" y="138" style="fill:var(--ink)">6</text><text class="rn" x="1090" y="110" style="fill:var(--ink)">7</text></g>
+    <text class="rl" x="4" y="171">Info Sci ✓</text><text class="rd" x="4" y="189">high school → UMD</text>
+    <text class="rl" x="170" y="57" text-anchor="middle">INST 126 ✓</text><text class="rd" x="170" y="75" text-anchor="middle">Fall '26</text>
+    <text class="rl" x="300" y="146" text-anchor="middle">Data club ✓</text><text class="rd" x="300" y="164" text-anchor="middle">Fall '26</text>
+    <text class="rl" x="455" y="29" text-anchor="middle">INST 314</text><text class="rd" x="455" y="47" text-anchor="middle">Spring '27</text>
+    <text class="rl" x="620" y="173" text-anchor="middle">Internship</text><text class="rd" x="620" y="191" text-anchor="middle">Summer '27</text>
+    <text class="rl" x="780" y="179" text-anchor="middle">INST 327</text><text class="rd" x="780" y="197" text-anchor="middle">Fall '27</text>
+    <text class="rl" x="1112" y="151" text-anchor="end">Data Analyst</text><text class="rd" x="1112" y="169" text-anchor="end">Fall '28</text>
+    <path class="here-arrow" d="M536 30 C 514 26, 500 40, 478 58" stroke-width="2.5" fill="none"/><path class="here-arrow" d="M472 52 l6 8 l7 -6" stroke-width="2.5" fill="none"/>
+    <text class="here" x="542" y="34" style="font-size:var(--s-note)">you are here</text>
+  </svg>
+
+  <div class="row">
+    <section class="index quiz" style="--r:-.6deg">
+      <div class="head"><span class="label">Data Analyst readiness</span></div>
+      <div class="body">
+        <div class="grade quizgrade" style="right:14px;top:-54px;width:132px;height:92px"><svg viewBox="0 0 132 92"><path d="M66 6 C 112 4, 130 30, 124 52 C 118 80, 70 90, 36 82 C 6 74, 2 44, 18 24 C 30 10, 60 4, 92 10" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>62%</b></div>
+        <p style="font-size:15px;max-width:230px;margin-top:6px">You have 6 of the 10 skills entry-level Data Analyst jobs ask for.</p>
+        <div class="t-note">Nice work! Next up: SQL + Tableau →</div>
+        <div class="skills">
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Python</span>
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Excel</span>
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Statistics</span>
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Communication</span>
+          <span class="todo">SQL</span><span class="todo">Tableau</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="index ruled next" style="--r:.5deg">
+      <div class="head"><span class="label">Next stop</span></div>
+      <div class="body">
+        <div class="cls"><span class="hl">INST 314</span></div>
+        <p><b>Statistics for Information Science</b></p>
+        <p class="typed muted" style="font-size:14px">Spring '27</p>
+        <p class="then">After this, INST 327 teaches SQL, your biggest gap.</p>
+        <span class="btn">Open my full plan</span>
+      </div>
+    </section>
+
+    <section class="sticky week"><div class="tape"></div>
+      <h3 class="t-head2" style="color:var(--sticky-ink)">This week</h3>
+      <div class="check done t-sticky"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Finish INST 314 problem set 6</span><span class="when">TUE</span></div>
+      <div class="check t-sticky" id="reg"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Register for INST 327</span><span class="when">MON</span></div>
+      <div class="check t-sticky"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Add SQL project to resume</span><span class="when">WED</span></div>
+      <div class="check t-sticky"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Career fair in the Stamp</span><span class="when">THU</span></div>
+    </section>
+  </div>
+
+  <div class="others"><span class="label">Other routes from your major →</span><span class="chip">UX Researcher</span><span class="chip">Product Analyst</span><span class="chip">Cybersecurity Analyst</span></div>
+</main>
+<script>mount('plan');</script>
+</body></html>

@@ -1,0 +1,51 @@
+/* Page-level layout for the TerpLaunch shell (uses tokens from notebook.css). */
+.skip { position: absolute; left: -999px; top: .5rem; background: var(--card); padding: .5rem .8rem; border: 2px solid var(--ink); z-index: 90; }
+.skip:focus { left: .5rem; }
+main { display: block; min-height: 60vh; padding: 1.4rem 0 3rem; outline: none; }
+.site-foot { border-top: 2px dashed var(--rule); padding: 1.4rem 0 2.6rem; font-size: .88rem; color: var(--pencil); }
+.site-foot p + p { margin-top: .5rem; }
+.linkish { background: none; border: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+
+/* page header */
+.page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: .4rem; }
+.page-lede { font-size: 1.1rem; max-width: 44rem; color: var(--ink-soft); margin-top: .35rem; }
+.page-lede + .t-note { margin-top: .6rem; }
+
+/* start: where are you right now? */
+.start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2.2rem 0 1.4rem; }
+.stage-card { text-align: left; cursor: pointer; font: inherit; color: inherit; padding: 0; display: flex; flex-direction: column; }
+.stage-card .head { width: 100%; }
+.stage-card .body { flex: 1; display: flex; flex-direction: column; gap: .5rem; }
+.stage-card .who { font: 700 1.35rem/1.2 var(--f-body); }
+.stage-card .what { color: var(--ink-soft); }
+.stage-card .go { margin-top: auto; padding-top: .6rem; font: 700 .95rem var(--f-body); color: var(--pen-dark); }
+.stage-card:hover .go { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.stage-card.find > .head { background: color-mix(in srgb, var(--tab1) 55%, transparent); }
+.stage-card.plan > .head { background: color-mix(in srgb, var(--tab2) 55%, transparent); }
+.stage-card.launch > .head { background: color-mix(in srgb, var(--tab3) 55%, transparent); }
+:root[data-theme="chalk"] .stage-card > .head { background: transparent; }
+
+/* section overview: feature cards */
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.8rem 1.6rem; margin-top: 1.6rem; }
+.feature { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+.feature .body { display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+.feature h3 { font: 700 1.12rem/1.25 var(--f-body); }
+.feature p { color: var(--ink-soft); font-size: .95rem; }
+.feature .foot { margin-top: auto; padding-top: .5rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.when-tag { font: 700 .72rem var(--f-type); letter-spacing: .08em; text-transform: uppercase; padding: .2rem .5rem; border-radius: 4px; border: 1.5px dashed var(--pencil); color: var(--pencil); }
+.when-tag.now { border: 1.5px solid var(--ok); color: var(--ok); }
+a.feature:hover h3 { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.group-title { margin-top: 2.6rem; display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+
+/* my route home */
+.home-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; margin-top: 1.6rem; align-items: start; }
+.section-links { display: grid; gap: 1.2rem; }
+.section-link { display: grid; grid-template-columns: 3.2rem 1fr; gap: .9rem; align-items: center; text-decoration: none; color: inherit; padding: .9rem 1rem; }
+.section-link .tabdot { width: 3.2rem; height: 3.2rem; border-radius: 10px; display: grid; place-items: center; font: 700 1.2rem var(--f-body); color: #22304F; border: 1.5px solid var(--card-border); }
+.section-link b { display: block; font-size: 1.05rem; }
+.section-link span.muted { font-size: .92rem; }
+
+@media (max-width: 900px) {
+  .start-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+  .home-grid { grid-template-columns: 1fr; }
+}

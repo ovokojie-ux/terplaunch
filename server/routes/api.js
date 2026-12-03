@@ -1,0 +1,435 @@
+import express from 'express';
+import crypto from 'node:crypto';
+import { getDb, nowIso, parseJson } from '../db.js';
+import { config } from '../config.js';
+import { jobFromDb, processRaw, runJobIngest } from '../pipeline/ingest.js';
+import { verifyJobs, computeTrust } from '../pipeline/verify.js';
+import { DedupeIndex } from '../pipeline/dedupe.js';
+import { importFromUrl } from '../sources/jsonld.js';
+import { jsearch } from '../sources/apis.js';
+import { disabledKeyedSources } from '../sources/registry.js';
+import { runEventIngest, eventFromDb, upsertEvent } from '../events/ingest.js';
+import { buildIcs, googleCalendarUrl } from '../events/ics.js';
+import { easternIso } from '../events/time.js';
+import { providerStatus } from '../notify/providers.js';
+import { startVerification, confirmVerification, createReminders, listReminders, cancelReminder, UserError } from '../notify/reminders.js';
+import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipeline/llm.js';
+import { analyzeJob } from '../../shared/jobAnalysis.js';
+import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES } from '../../shared/umd.js';
+import { scoreJob, demandedSkills } from '../../shared/match.js';
+import { parseResume, scoreResume } from '../../shared/resume.js';
+import { recommend } from '../../shared/recommend.js';
+import { htmlToText } from '../../shared/text.js';
+
+export const api = express.Router();
+
+// ------------------------------------------------------------------ helpers
+const buckets = new Map();
+function rateLimit(name, max, windowMs) {
+  return (req, res, next) => {
+    const key = `${name}:${req.ip}`;
+    const now = Date.now();
+    const b = (buckets.get(key) || []).filter(t => now - t < windowMs);
+    if (b.length >= max) return res.status(429).json({ error: 'Too many requests — please slow down and try again shortly.' });
+    b.push(now); buckets.set(key, b);
+    next();
+  };
+}
+setInterval(() => { const now = Date.now(); for (const [k, v] of buckets) if (!v.some(t => now - t < 3600_000)) buckets.delete(k); }, 600_000).unref();
+
+const wrap = fn => (req, res) => Promise.resolve(fn(req, res)).catch(e => {
+  if (e instanceof UserError) return res.status(e.status).json({ error: e.message });
+  console.error(e);
+  res.status(500).json({ error: 'Something went wrong on our side.' });
+});
+
+const list = v => (Array.isArray(v) ? v : v ? String(v).split(',') : []).map(s => s.trim()).filter(Boolean);
+const clampStr = (s, n) => String(s ?? '').slice(0, n);
+
+function requireAdmin(req, res, next) {
+  const tok = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!config.adminToken) return res.status(503).json({ error: 'Set ADMIN_TOKEN to enable the admin panel.' });
+  const a = Buffer.from(tok), b = Buffer.from(config.adminToken);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Unauthorized' });
+  next();
+}
+
+// ------------------------------------------------------------------ jobs cache
+let cache = { version: null, items: [] };
+function loadJobs() {
+  const db = getDb();
+  const v = db.prepare(`SELECT MAX(updated_at) AS u, COUNT(*) AS n, MAX(last_verified_at) AS lv FROM jobs`).get();
+  const version = `${v.u}|${v.n}|${v.lv}`;
+  if (cache.version === version) return cache.items;
+  const rows = db.prepare(`SELECT * FROM jobs WHERE status = 'active' ${config.demo ? '' : 'AND demo = 0'}`).all();
+  const srcRows = db.prepare(`SELECT job_id, platform, url, apply_url, is_direct, status, last_seen_at, last_checked_at, check_detail, raw_json, priority FROM job_sources ORDER BY priority DESC`).all();
+  const byJob = new Map();
+  for (const s of srcRows) {
+    if (!byJob.has(s.job_id)) byJob.set(s.job_id, []);
+    byJob.get(s.job_id).push({ platform: s.platform, publisher: parseJson(s.raw_json, {})?.publisher || null, repost: parseJson(s.raw_json, {})?.repost || null, url: s.url, applyUrl: s.apply_url, direct: !!s.is_direct, status: s.status, lastSeenAt: s.last_seen_at, lastCheckedAt: s.last_checked_at, detail: s.check_detail });
+  }
+  cache = {
+    version,
+    items: rows.map(r => {
+      const analysis = parseJson(r.analysis_json, {});
+      const llm = parseJson(r.llm_json, null);
+      if (llm?.summary) analysis.summary = llm.summary;
+      return {
+        id: r.id, title: r.title, company: r.company, location: r.location, lat: r.lat, lng: r.lng, applyUrl: r.apply_url,
+        postedAt: r.posted_at, firstSeenAt: r.first_seen_at, lastSeenAt: r.last_seen_at, lastVerifiedAt: r.last_verified_at, demo: !!r.demo,
+        analysis: { family: analysis.family, familyLabel: analysis.familyLabel, level: analysis.level, levelLabel: analysis.levelLabel, yearsRequired: analysis.yearsRequired, skills: analysis.skills, clearance: analysis.clearance, citizenshipRequired: analysis.citizenshipRequired, sponsorship: analysis.sponsorship, majors: analysis.majors, salary: analysis.salary, workMode: analysis.workMode, deadline: analysis.deadline, startDate: analysis.startDate, summary: analysis.summary, grade: analysis.grade, snippetOnly: analysis.snippetOnly },
+        ties: parseJson(r.ties_json, []), trust: parseJson(r.trust_json, null), sources: byJob.get(r.id) || [],
+        _search: `${r.title} ${r.company} ${r.location} ${(analysis.skills?.required || []).join(' ')} ${(analysis.skills?.preferred || []).join(' ')} ${(r.description || '').slice(0, 2500)}`.toLowerCase(),
+      };
+    }),
+  };
+  return cache.items;
+}
+export function invalidateJobsCache() { cache.version = null; }
+
+function profileFromQuery(q) {
+  return {
+    majorId: q.major || null,
+    minorIds: list(q.minors),
+    families: list(q.families),
+    cities: list(q.cities),
+    remoteOk: q.remote === '1' || q.remote === 'true',
+    skills: list(q.skills).slice(0, 80),
+    citizen: q.citizen || 'unknown',
+    needsSponsorship: q.sponsorship === '1' || q.sponsorship === 'true',
+    clearance: q.clearance || 'none',
+    minSalary: q.minSalary ? parseInt(q.minSalary, 10) : null,
+    wantInternships: q.internships === '1',
+  };
+}
+
+function filterJobs(items, q, profile) {
+  const terms = String(q.q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const cities = list(q.city);
+  const fams = list(q.family);
+  const levels = list(q.level).length ? list(q.level) : ['entry', 'early', 'unspecified', ...(profile.wantInternships ? ['intern'] : [])];
+  const modes = list(q.workMode);
+  const platforms = list(q.platform);
+  const trustMin = q.trust || 'any';
+  const posted = q.postedWithin ? parseInt(q.postedWithin, 10) : null;
+  const salMin = q.salaryMin ? parseInt(q.salaryMin, 10) : null;
+  return items.filter(j => {
+    const a = j.analysis;
+    if (terms.length && !terms.every(t => j._search.includes(t))) return false;
+    if (cities.length) {
+      const jc = matchCities(j.location || '');
+      const remote = a.workMode === 'remote' || jc.includes('remote');
+      if (!(remote && cities.includes('remote')) && !locationMatchesCities(j.location || '', cities.filter(c => c !== 'remote'), { lat: j.lat, lng: j.lng })) return false;
+    }
+    if (fams.length && !fams.includes(a.family)) return false;
+    if (!levels.includes(a.level)) return false;
+    if (modes.length && !modes.includes(a.workMode)) return false;
+    if (q.umd === '1' && !(j.ties || []).length) return false;
+    if (q.umdStrong === '1' && !(j.ties || []).some(t => t.type !== 'near')) return false;
+    if (trustMin === 'verified' && j.trust?.level !== 'verified') return false;
+    if (trustMin === 'likely' && !['verified', 'likely'].includes(j.trust?.level)) return false;
+    if (j.trust?.level === 'flagged' && q.showFlagged !== '1') return false;
+    if (q.noClearance === '1' && a.clearance) return false;
+    if (q.citizen === 'no' && a.citizenshipRequired && q.hideIneligible !== '0') return false;
+    if (profile.needsSponsorship && a.sponsorship === 'no' && q.hideIneligible !== '0') return false;
+    if (salMin && !(a.salary?.annualMax >= salMin)) return false;
+    if (q.salaryListed === '1' && !a.salary) return false;
+    if (posted && new Date(j.postedAt || j.firstSeenAt).getTime() < Date.now() - posted * 86400000) return false;
+    if (platforms.length && !j.sources.some(s => platforms.includes(s.platform) && s.status === 'active')) return false;
+    if (q.deadline === '1' && !a.deadline) return false;
+    return true;
+  });
+}
+
+function facets(items) {
+  const f = { family: {}, city: {}, platform: {}, workMode: {}, umd: 0, verified: 0 };
+  for (const j of items) {
+    if (j.analysis.family) f.family[j.analysis.family] = (f.family[j.analysis.family] || 0) + 1;
+    const remote = j.analysis.workMode === 'remote' || matchCities(j.location || '').includes('remote');
+    if (remote) f.city.remote = (f.city.remote || 0) + 1;
+    for (const c of CITIES) if (c.id !== 'remote' && locationMatchesCities(j.location || '', [c.id], { lat: j.lat, lng: j.lng })) f.city[c.id] = (f.city[c.id] || 0) + 1;
+    for (const p of new Set(j.sources.filter(s => s.status === 'active').map(s => s.platform))) f.platform[p] = (f.platform[p] || 0) + 1;
+    f.workMode[j.analysis.workMode] = (f.workMode[j.analysis.workMode] || 0) + 1;
+    if (j.ties?.length) f.umd++;
+    if (j.trust?.level === 'verified') f.verified++;
+  }
+  return f;
+}
+
+const strip = j => { const { _search, ...rest } = j; return rest; };
+
+// ------------------------------------------------------------------ meta
+api.get('/meta', wrap(async (req, res) => {
+  const db = getDb();
+  const runs = db.prepare(`SELECT r.* FROM source_runs r JOIN (SELECT source, MAX(id) id FROM source_runs GROUP BY source) m ON m.id = r.id ORDER BY r.kind, r.source`).all();
+  const counts = db.prepare(`SELECT
+      (SELECT COUNT(*) FROM jobs WHERE status = 'active' ${config.demo ? '' : 'AND demo = 0'}) AS activeJobs,
+      (SELECT COUNT(*) FROM jobs WHERE status IN ('closed','expired')) AS closedJobs,
+      (SELECT COUNT(*) FROM job_sources) AS listings,
+      (SELECT COUNT(*) FROM events WHERE status = 'active' AND starts_at > ? ${config.demo ? '' : 'AND demo = 0'}) AS upcomingEvents,
+      (SELECT MAX(finished_at) FROM source_runs WHERE kind = 'jobs' AND ok = 1) AS jobsUpdatedAt,
+      (SELECT MAX(finished_at) FROM source_runs WHERE kind = 'events' AND ok = 1) AS eventsUpdatedAt,
+      (SELECT MAX(last_verified_at) FROM jobs) AS verifiedAt`).get(nowIso());
+  const items = loadJobs();
+  res.json({
+    demo: config.demo,
+    counts: { ...counts, verifiedJobs: items.filter(j => j.trust?.level === 'verified').length, umdTiedJobs: items.filter(j => j.ties?.length).length },
+    sources: runs.map(r => ({ source: r.source, kind: r.kind, ok: !!r.ok, at: r.finished_at || r.started_at, fetched: r.fetched, created: r.created, merged: r.merged, closed: r.closed, error: r.ok ? null : r.error })),
+    missingKeys: disabledKeyedSources(),
+    notify: providerStatus(),
+    ai: llmAvailable(),
+    liveSearch: jsearch.enabled(),
+  });
+}));
+
+// ------------------------------------------------------------------ jobs
+api.get('/jobs', wrap(async (req, res) => {
+  const q = req.query;
+  const profile = profileFromQuery(q);
+  const all = loadJobs();
+  const filtered = filterJobs(all, q, profile);
+  const hasProfile = profile.majorId || profile.skills.length || profile.families.length || profile.cities.length;
+  let ranked = filtered.map(j => ({ job: j, fit: scoreJob(j, profile, profile.skills) }));
+  const sort = q.sort || (hasProfile ? 'match' : 'newest');
+  const t = j => new Date(j.postedAt || j.firstSeenAt).getTime();
+  if (sort === 'match') ranked.sort((a, b) => b.fit.score - a.fit.score || t(b.job) - t(a.job));
+  else if (sort === 'salary') ranked.sort((a, b) => (b.job.analysis.salary?.annualMax || 0) - (a.job.analysis.salary?.annualMax || 0));
+  else if (sort === 'deadline') ranked.sort((a, b) => (a.job.analysis.deadline || '9999').localeCompare(b.job.analysis.deadline || '9999'));
+  else ranked.sort((a, b) => t(b.job) - t(a.job));
+  const pageSize = Math.min(50, Math.max(5, parseInt(q.pageSize || '20', 10)));
+  const page = Math.max(1, parseInt(q.page || '1', 10));
+  res.json({
+    total: ranked.length,
+    page, pageSize, sort,
+    items: ranked.slice((page - 1) * pageSize, page * pageSize).map(({ job, fit }) => ({ job: strip(job), fit })),
+    facets: facets(filtered),
+    totalActive: all.length,
+  });
+}));
+
+api.get('/jobs/:id', wrap(async (req, res) => {
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM jobs WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'Job not found.' });
+  const job = jobFromDb(row, { full: true });
+  const profile = profileFromQuery(req.query);
+  const fit = scoreJob(job, profile, profile.skills);
+  const similar = loadJobs().filter(j => j.id !== job.id && j.analysis.family === job.analysis.family)
+    .map(j => ({ j, s: scoreJob(j, profile, profile.skills).score + (matchCities(j.location).some(c => matchCities(job.location).includes(c)) ? 10 : 0) }))
+    .sort((a, b) => b.s - a.s).slice(0, 4).map(x => strip(x.j));
+  res.json({ job, fit, similar });
+}));
+
+/** Analyze a pasted posting without saving it (Handshake/LinkedIn jobs a student found themselves). */
+api.post('/jobs/analyze', rateLimit('analyze', 30, 600_000), wrap(async (req, res) => {
+  const { text, title = '', company = '', location = '' } = req.body || {};
+  if (!text || String(text).length < 80) throw new UserError('Paste the full job description (at least a few sentences).');
+  const plain = /<\/?[a-z][\s\S]*>/i.test(text) ? htmlToText(text) : String(text);
+  const job = { title: clampStr(title, 200) || 'Pasted job', company: clampStr(company, 200), location: clampStr(location, 200), description: plain.slice(0, 60000) };
+  const analysis = analyzeJob(job);
+  res.json({ job: { ...job, id: null, analysis, ties: detectUmdTies(job), sources: [], trust: null } });
+}));
+
+/** Import a job by link. Saved publicly only if the page exposes structured JobPosting data. */
+api.post('/jobs/import', rateLimit('import', 10, 600_000), wrap(async (req, res) => {
+  const url = clampStr(req.body?.url, 2000).trim();
+  if (!/^https?:\/\//i.test(url)) throw new UserError('Paste a full link starting with https://');
+  let raw;
+  try { raw = await importFromUrl(url); }
+  catch (e) { throw new UserError(e.message || 'Could not read that link.', e.code === 'gone' ? 410 : 422); }
+  const db = getDb();
+  const idx = new DedupeIndex();
+  for (const r of db.prepare(`SELECT id, fingerprint, company_norm, title_norm, location, simhash, length(description) description_len FROM jobs`).all()) idx.add({ ...r, urls: new Set() });
+  const outcome = processRaw(raw, idx, { force: true });
+  const src = db.prepare('SELECT job_id FROM job_sources WHERE source = ? AND source_job_id = ?').get(raw.source, String(raw.sourceJobId));
+  if (src) {
+    const row = db.prepare('SELECT * FROM jobs WHERE id = ?').get(src.job_id);
+    const trust = await computeTrust(row, db.prepare('SELECT * FROM job_sources WHERE job_id = ?').all(src.job_id));
+    db.prepare('UPDATE jobs SET trust_json = ? WHERE id = ?').run(JSON.stringify(trust), src.job_id);
+    invalidateJobsCache();
+    return res.json({ id: src.job_id, outcome, duplicate: outcome !== 'created' });
+  }
+  throw new UserError('Could not save that job.');
+}));
+
+/** On-demand search of LinkedIn/Indeed/Glassdoor/etc. via JSearch (if configured). Cached 6h per query. */
+const liveCache = new Map();
+api.post('/jobs/live-search', rateLimit('live', 6, 3600_000), wrap(async (req, res) => {
+  if (!jsearch.enabled()) throw new UserError('Live multi-platform search is not configured on this server.', 503);
+  const query = clampStr(req.body?.query, 120).trim();
+  const where = clampStr(req.body?.where, 80).trim();
+  if (query.length < 3) throw new UserError('Enter a role to search for.');
+  const key = `${query}|${where}`.toLowerCase();
+  const hit = liveCache.get(key);
+  if (hit && Date.now() - hit.t < 6 * 3600_000) return res.json(hit.data);
+  const raws = await jsearch.fetchJobs({ query: `entry level ${query}${where ? ' in ' + where : ''}`, pages: 1, datePosted: 'month' });
+  const db = getDb();
+  const idx = new DedupeIndex();
+  for (const r of db.prepare(`SELECT id, fingerprint, company_norm, title_norm, location, simhash, length(description) description_len FROM jobs`).all()) idx.add({ ...r, urls: new Set() });
+  let added = 0, merged = 0;
+  for (const raw of raws) { const o = processRaw(raw, idx); if (o === 'created') added++; else if (!o.startsWith('skipped')) merged++; }
+  invalidateJobsCache();
+  const data = { found: raws.length, added, merged };
+  liveCache.set(key, { t: Date.now(), data });
+  res.json(data);
+}));
+
+api.get('/jobs/:id/ics', wrap(async (req, res) => {
+  const row = getDb().prepare('SELECT * FROM jobs WHERE id = ?').get(req.params.id);
+  const a = parseJson(row?.analysis_json, {});
+  if (!row || !a.deadline) return res.status(404).send('No deadline for this job.');
+  const startsAt = easternIso(a.deadline, '09:00');
+  const ics = buildIcs([{ uid: `${row.id}-deadline@terplaunch`, title: `Apply: ${row.title} — ${row.company}`, startsAt, endsAt: new Date(new Date(startsAt).getTime() + 30 * 60000).toISOString(), description: `Application deadline. Apply here: ${row.apply_url}`, url: `${config.publicUrl}/classic.html#/job/${row.id}`, alarms: [4320, 1440] }]);
+  res.type('text/calendar').set('Content-Disposition', `attachment; filename="deadline-${row.id}.ics"`).send(ics);
+}));
+
+// Demand for skills among jobs matching a profile (used for resume keyword gaps, computed client-side).
+api.get('/skills/demand', wrap(async (req, res) => {
+  const profile = profileFromQuery(req.query);
+  const major = findMajor(profile.majorId);
+  const fams = profile.families.length ? profile.families : major?.roleFamilies || [];
+  let pool = loadJobs().filter(j => ['entry', 'early', 'unspecified'].includes(j.analysis.level));
+  if (fams.length) pool = pool.filter(j => fams.includes(j.analysis.family));
+  if (profile.cities.length) {
+    const near = pool.filter(j => matchCities(j.location).some(c => profile.cities.includes(c)));
+    if (near.length >= 15) pool = near;
+  }
+  res.json({ basedOn: pool.length, skills: demandedSkills(pool, { limit: 30 }) });
+}));
+
+// ------------------------------------------------------------------ resume (server-side option; the UI analyzes in the browser)
+api.post('/resume/analyze', rateLimit('resume', 30, 600_000), wrap(async (req, res) => {
+  const text = clampStr(req.body?.text, 100000);
+  if (text.length < 200) throw new UserError('That resume looks too short to analyze.');
+  const profile = req.body?.profile || {};
+  const major = findMajor(profile.majorId);
+  const fams = profile.families?.length ? profile.families : major?.roleFamilies || [];
+  const pool = loadJobs().filter(j => !fams.length || fams.includes(j.analysis.family));
+  const parsed = parseResume(text);
+  const report = scoreResume(parsed, { targetSkills: demandedSkills(pool), profile: { ...profile, families: fams } });
+  const skills = parsed.skills.map(s => s.name);
+  const matches = pool.map(j => ({ job: strip(j), fit: scoreJob(j, profile, skills) })).sort((a, b) => b.fit.score - a.fit.score).slice(0, 20);
+  const events = getDb().prepare(`SELECT * FROM events WHERE status = 'active' AND starts_at > ? ORDER BY starts_at LIMIT 400`).all(nowIso()).map(eventFromDb);
+  res.json({ report, skills, matches, recommendations: recommend({ profile, missingSkills: report.keywords.missing.map(m => m.name), resumeReport: report, events }) });
+}));
+
+api.post('/resume/ai-review', rateLimit('ai', 5, 3600_000), wrap(async (req, res) => {
+  if (!llmAvailable()) throw new UserError('AI review is not enabled on this server.', 503);
+  const text = clampStr(req.body?.text, 40000);
+  if (text.length < 200) throw new UserError('That resume looks too short to review.');
+  const major = findMajor(req.body?.majorId);
+  try {
+    res.json(await aiResumeReview({ resumeText: text, major: major?.name, targetRoles: list(req.body?.targetRoles).slice(0, 6), topSkills: list(req.body?.topSkills).slice(0, 15) }));
+  } catch (e) { throw new UserError(e.message || 'AI review failed.', 502); }
+}));
+
+// ------------------------------------------------------------------ events
+api.get('/events', wrap(async (req, res) => {
+  const db = getDb();
+  const from = req.query.from ? new Date(req.query.from).toISOString() : new Date(Date.now() - 2 * 3600_000).toISOString();
+  const to = req.query.to ? new Date(req.query.to).toISOString() : new Date(Date.now() + 75 * 86400000).toISOString();
+  let rows = db.prepare(`SELECT * FROM events WHERE status = 'active' AND COALESCE(ends_at, starts_at) >= ? AND starts_at <= ? ${config.demo ? '' : 'AND demo = 0'} ORDER BY starts_at LIMIT 2000`).all(from, to).map(eventFromDb);
+  const tags = list(req.query.tag);
+  if (tags.length) rows = rows.filter(e => tags.some(t => e.tags.includes(t)));
+  const qq = String(req.query.q || '').toLowerCase().trim();
+  if (qq) rows = rows.filter(e => `${e.name} ${e.organization} ${e.description} ${e.location}`.toLowerCase().includes(qq));
+  const tagCounts = {};
+  for (const e of rows) for (const t of e.tags) tagCounts[t] = (tagCounts[t] || 0) + 1;
+  res.json({ total: rows.length, items: rows.slice(0, parseInt(req.query.limit || '300', 10)).map(e => ({ ...e, description: (e.description || '').slice(0, 1200), googleCalendarUrl: googleCalendarUrl({ title: e.name, startsAt: e.startsAt, endsAt: e.endsAt, location: e.location, description: e.description, url: e.url }) })), tags: tagCounts });
+}));
+
+api.get('/events/:id/ics', wrap(async (req, res) => {
+  const r = getDb().prepare('SELECT * FROM events WHERE id = ?').get(req.params.id);
+  if (!r) return res.status(404).send('Event not found.');
+  const alarms = list(req.query.alarms).map(Number).filter(n => n > 0 && n <= 20160);
+  const ics = buildIcs([{ uid: `${r.id}@terplaunch`, title: r.name, startsAt: r.starts_at, endsAt: r.ends_at, location: r.location, description: `${r.organization ? 'Hosted by ' + r.organization + '\n\n' : ''}${(r.description || '').slice(0, 1500)}`, url: r.url, alarms: alarms.length ? alarms : [1440, 60] }]);
+  res.type('text/calendar').set('Content-Disposition', `attachment; filename="event-${r.id}.ics"`).send(ics);
+}));
+
+api.post('/events/submit', rateLimit('submit', 5, 3600_000), wrap(async (req, res) => {
+  const b = req.body || {};
+  const e = {
+    name: clampStr(b.name, 200).trim(), organization: clampStr(b.organization, 200).trim(), startsAt: b.startsAt, endsAt: b.endsAt || null,
+    location: clampStr(b.location, 200), url: clampStr(b.url, 1000), description: clampStr(b.description, 4000), submitter: clampStr(b.submitterEmail, 200),
+  };
+  if (!e.name || !e.organization || !e.startsAt || isNaN(new Date(e.startsAt))) throw new UserError('Event name, organization, and start time are required.');
+  if (new Date(e.startsAt).getTime() < Date.now()) throw new UserError('That start time is in the past.');
+  if (e.url && !/^https?:\/\//i.test(e.url)) throw new UserError('The link must start with https://');
+  getDb().prepare(`INSERT INTO submissions (kind, payload_json, submitter, created_at) VALUES ('event', ?, ?, ?)`).run(JSON.stringify(e), e.submitter || null, nowIso());
+  res.json({ ok: true, message: 'Thanks! A moderator will review it (usually within a day) before it appears.' });
+}));
+
+// ------------------------------------------------------------------ reminders
+api.post('/notify/start', rateLimit('notify', 6, 3600_000), wrap(async (req, res) => {
+  const { channel, address, consent } = req.body || {};
+  res.json(await startVerification({ channel, address, consent: consent === true }));
+}));
+api.post('/notify/confirm', rateLimit('confirm', 20, 3600_000), wrap(async (req, res) => {
+  res.json(confirmVerification({ contactId: parseInt(req.body?.contactId, 10), code: req.body?.code }));
+}));
+api.get('/reminders', wrap(async (req, res) => res.json({ items: listReminders(req.get('x-contact-token')) })));
+api.post('/reminders', rateLimit('rem', 60, 3600_000), wrap(async (req, res) => {
+  const { kind, itemId, offsets } = req.body || {};
+  res.json(createReminders({ token: req.get('x-contact-token'), kind, itemId, offsets }));
+}));
+api.delete('/reminders/:id', wrap(async (req, res) => res.json(cancelReminder(req.get('x-contact-token'), parseInt(req.params.id, 10)))));
+
+// ------------------------------------------------------------------ admin
+api.get('/admin/overview', requireAdmin, wrap(async (req, res) => {
+  const db = getDb();
+  res.json({
+    runs: db.prepare('SELECT * FROM source_runs ORDER BY id DESC LIMIT 120').all(),
+    status: db.prepare('SELECT status, COUNT(*) n FROM jobs GROUP BY status').all(),
+    trust: loadJobs().reduce((m, j) => { const l = j.trust?.level || 'unchecked'; m[l] = (m[l] || 0) + 1; return m; }, {}),
+    flagged: loadJobs().filter(j => j.trust?.level === 'flagged').slice(0, 50).map(strip),
+    submissions: db.prepare(`SELECT * FROM submissions WHERE status = 'pending' ORDER BY id DESC LIMIT 100`).all().map(s => ({ ...s, payload: parseJson(s.payload_json, {}) })),
+    reminders: db.prepare(`SELECT status, COUNT(*) n FROM reminders GROUP BY status`).all(),
+    outbox: db.prepare('SELECT id, channel, to_addr, subject, substr(body, 1, 300) body, provider, status, error, created_at FROM outbox ORDER BY id DESC LIMIT 30').all(),
+  });
+}));
+
+let running = null;
+api.post('/admin/run', requireAdmin, wrap(async (req, res) => {
+  if (running) return res.status(409).json({ error: `Already running: ${running}` });
+  const what = req.body?.what;
+  const logs = [];
+  const log = m => { logs.push(m); console.log(m); };
+  running = what;
+  try {
+    let result;
+    if (what === 'jobs') result = await runJobIngest({ log, only: req.body?.only || null });
+    else if (what === 'events') result = await runEventIngest({ log });
+    else if (what === 'verify') result = await verifyJobs({ limit: 200, log });
+    else if (what === 'enrich') result = await enrichPending({ log });
+    else throw new UserError('Unknown job.');
+    invalidateJobsCache();
+    res.json({ result, logs });
+  } finally { running = null; }
+}));
+
+api.post('/admin/submissions/:id', requireAdmin, wrap(async (req, res) => {
+  const db = getDb();
+  const s = db.prepare('SELECT * FROM submissions WHERE id = ?').get(req.params.id);
+  if (!s || s.status !== 'pending') throw new UserError('Submission not found.', 404);
+  const action = req.body?.action;
+  if (action === 'approve') {
+    const e = parseJson(s.payload_json, {});
+    upsertEvent({ source: 'submitted', sourceId: String(s.id), name: e.name, organization: e.organization, description: e.description, location: e.location, startsAt: new Date(e.startsAt).toISOString(), endsAt: e.endsAt ? new Date(e.endsAt).toISOString() : null, url: e.url || null, imageUrl: null, categories: ['Submitted by organizer'], perks: [] });
+  }
+  db.prepare('UPDATE submissions SET status = ?, reviewed_at = ?, note = ? WHERE id = ?').run(action === 'approve' ? 'approved' : 'rejected', nowIso(), clampStr(req.body?.note, 500), s.id);
+  res.json({ ok: true });
+}));
+
+api.post('/admin/jobs/:id', requireAdmin, wrap(async (req, res) => {
+  const db = getDb();
+  const { status, note, enrich } = req.body || {};
+  if (enrich) { await enrichJob(req.params.id); invalidateJobsCache(); return res.json({ ok: true }); }
+  if (!['active', 'closed', 'flagged'].includes(status)) throw new UserError('Bad status.');
+  if (status === 'flagged') {
+    const row = db.prepare('SELECT trust_json FROM jobs WHERE id = ?').get(req.params.id);
+    const trust = { ...(parseJson(row?.trust_json, {}) || {}), level: 'flagged', reasons: [...(parseJson(row?.trust_json, {})?.reasons || []), { ok: false, text: `Flagged by a moderator${note ? ': ' + note : ''}` }] };
+    db.prepare('UPDATE jobs SET trust_json = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(trust), nowIso(), req.params.id);
+  } else db.prepare('UPDATE jobs SET status = ?, status_reason = ?, updated_at = ? WHERE id = ?').run(status, note || 'Set by moderator', nowIso(), req.params.id);
+  invalidateJobsCache();
+  res.json({ ok: true });
+}));

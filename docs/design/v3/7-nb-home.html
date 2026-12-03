@@ -1,0 +1,107 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="notebook.css">
+<style>
+main { padding: 6px 48px 40px 110px; position: relative; }
+h1 { font: 700 44px "Caveat"; }
+h1 small { font: 600 24px "Caveat"; color: var(--pencil); margin-left: 12px; }
+.route text.l { font: 700 25px "Caveat"; fill: #22304F; }
+.route text.d { font: 400 13px "Courier Prime"; fill: #66625B; }
+.route text.num { font: 700 13px "Atkinson Hyperlegible"; fill: #22304F; }
+.row { display: grid; grid-template-columns: 1.05fr 1fr .95fr; gap: 34px; margin-top: 8px; align-items: start; }
+.quiz { --r: -.6deg; transform: rotate(-.6deg); padding-bottom: 18px; }
+.quiz .body { padding: 14px 20px 0; position: relative; }
+.grade { position: absolute; right: 14px; top: -54px; width: 132px; height: 92px; display: grid; place-items: center; }
+.grade svg { position: absolute; inset: 0; }
+.grade b { font: 700 58px/1 "Caveat"; color: var(--pen); transform: rotate(-6deg); }
+.comment { font: 700 24px/1.15 "Caveat"; color: var(--pen); margin: 6px 0 12px; max-width: 220px; }
+.skills { display: flex; flex-wrap: wrap; gap: 8px; }
+.next { --r: .5deg; transform: rotate(.5deg); }
+.next .body { padding: 12px 20px 18px; }
+.next .cls { font: 700 64px/1 "Caveat"; margin: 4px 0 2px; display: inline-block; }
+.next p { font-size: 15px; }
+.next .then { color: var(--pencil); margin: 6px 0 16px; }
+.week { --r: 1.6deg; }
+.week h3 { font: 700 30px "Caveat"; margin-bottom: 2px; }
+.others { margin-top: 30px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.others .hand { font-size: 26px; }
+.tag { font: 700 14px "Atkinson Hyperlegible"; background: #fff; border: 1.5px solid rgba(34,48,79,.3); border-radius: 6px; padding: 6px 12px 6px 22px; position: relative; }
+.tag::before { content: ""; position: absolute; left: 8px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(34,48,79,.5); }
+</style></head><body>
+<div class="loader" id="loader"><div class="sticky"><div class="tape"></div>
+  <svg width="240" height="70" viewBox="0 0 240 70"><path class="road" d="M10 50 C 50 10, 90 64, 130 34 S 200 14, 230 30" stroke="rgba(34,48,79,.25)" stroke-width="3" fill="none" stroke-linecap="round"/><path class="ink" d="M10 50 C 50 10, 90 64, 130 34 S 200 14, 230 30" stroke="#C2272D" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="10" cy="50" r="6" fill="#fff" stroke="#22304F" stroke-width="2.5"/><circle cx="230" cy="30" r="7" fill="#FFE98A" stroke="#22304F" stroke-width="2.5"/></svg>
+  <div class="msg" id="loaderMsg">flipping to Find it…</div></div></div>
+
+<header>
+  <div class="logo">TerpLaunch<svg width="190" height="14" viewBox="0 0 190 14"><path d="M2 9 C 40 2, 80 13, 120 6 S 170 4, 188 8" stroke="#C2272D" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="tagline">find it. plan it. launch.</div>
+  <nav><a class="t-find" data-go="8-nb-find.html" data-name="Find it">Find it</a><a class="t-plan on">Plan it</a><a class="t-launch">Launch</a></nav>
+  <div class="signin">Sign in</div>
+</header>
+<main>
+  <div class="sample" style="right:48px;top:0">(sample data)</div>
+  <h1>Jordan's route <small>Information Science → Data Analyst</small></h1>
+  <svg class="route" width="1120" height="215" viewBox="0 0 1120 215">
+    <path d="M20 125 C 120 45, 200 155, 300 100 S 470 55, 560 110 S 760 155, 860 95 S 1010 65, 1090 105" stroke="#22304F" stroke-width="3" stroke-dasharray="9 8" fill="none" stroke-linecap="round"/>
+    <g stroke="#22304F" stroke-width="3">
+      <circle cx="20" cy="125" r="13" fill="#D9F0D2"/><circle cx="170" cy="101" r="13" fill="#D9F0D2"/><circle cx="300" cy="100" r="13" fill="#D9F0D2"/>
+      <circle cx="455" cy="73" r="17" fill="#FFE98A" stroke="#C2272D"/><circle cx="620" cy="127" r="13" fill="#fff"/><circle cx="780" cy="133" r="13" fill="#fff"/><circle cx="1090" cy="105" r="16" fill="#fff"/>
+    </g>
+    <g class="num" text-anchor="middle"><text class="num" x="20" y="130">1</text><text class="num" x="170" y="106">2</text><text class="num" x="300" y="105">3</text><text class="num" x="455" y="78">4</text><text class="num" x="620" y="132">5</text><text class="num" x="780" y="138">6</text><text class="num" x="1090" y="110">7</text></g>
+    <text class="l" x="4" y="171" text-anchor="start">Info Sci ✓</text><text class="d" x="4" y="189" text-anchor="start">high school → UMD</text>
+    <text class="l" x="170" y="57" text-anchor="middle">INST 126 ✓</text><text class="d" x="170" y="75" text-anchor="middle">Fall '26</text>
+    <text class="l" x="300" y="146" text-anchor="middle">data club ✓</text><text class="d" x="300" y="164" text-anchor="middle">Fall '26</text>
+    <text class="l" x="455" y="29" text-anchor="middle">INST 314</text><text class="d" x="455" y="47" text-anchor="middle">Spring '27</text>
+    <text class="l" x="620" y="173" text-anchor="middle">internship</text><text class="d" x="620" y="191" text-anchor="middle">Summer '27</text>
+    <text class="l" x="780" y="179" text-anchor="middle">INST 327</text><text class="d" x="780" y="197" text-anchor="middle">Fall '27</text>
+    <text class="l" x="1112" y="151" text-anchor="end">Data Analyst!</text><text class="d" x="1112" y="169" text-anchor="end">Fall '28</text>
+    <path d="M536 30 C 514 26, 500 40, 478 58" stroke="#C2272D" stroke-width="2.5" fill="none"/><path d="M472 52 l6 8 l7 -6" stroke="#C2272D" stroke-width="2.5" fill="none"/>
+    <text x="542" y="34" font-family="Caveat" font-weight="700" font-size="25" fill="#C2272D">you are here</text>
+  </svg>
+
+  <div class="row">
+    <section class="index quiz">
+      <div class="head"><span class="label">Data Analyst readiness</span></div>
+      <div class="body">
+        <div class="grade"><svg viewBox="0 0 132 92"><path d="M66 6 C 112 4, 130 30, 124 52 C 118 80, 70 90, 36 82 C 6 74, 2 44, 18 24 C 30 10, 60 4, 92 10" stroke="#C2272D" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>62%</b></div>
+        <p style="font-size:15px;max-width:230px;margin-top:6px">You have 6 of the 10 skills entry-level Data Analyst jobs ask for.</p>
+        <div class="comment">Nice work! Next up: SQL + Tableau →</div>
+        <div class="skills">
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Python</span>
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Excel</span>
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Statistics</span>
+          <span class="star"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="#F2B705" stroke="#B88600" stroke-width="1"/></svg>Communication</span>
+          <span class="todo">SQL</span><span class="todo">Tableau</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="index ruled next">
+      <div class="head"><span class="label">Next stop</span></div>
+      <div class="body">
+        <div class="cls"><span class="hl">INST 314</span></div>
+        <p><b>Statistics for Information Science</b></p><p class="typed" style="font-size:14px;color:var(--pencil)">Spring '27</p>
+        <p class="then">After this, INST 327 teaches SQL, your biggest gap.</p>
+        <span class="btn">Open my full plan</span>
+      </div>
+    </section>
+
+    <section class="sticky week" id="week"><div class="tape"></div>
+      <h3>This week</h3>
+      <div class="check done"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke="#C2272D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Finish INST 314 problem set 6</span><span class="when">Tue</span></div>
+      <div class="check" id="reg"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke="#C2272D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Register for INST 327</span><span class="when">Mon</span></div>
+      <div class="check"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke="#C2272D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Add SQL project to resume</span><span class="when">Wed</span></div>
+      <div class="check"><span class="box"><svg width="30" height="30"><path d="M4 16 L11 24 L27 2" stroke="#C2272D" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span class="t">Career fair in the Stamp</span><span class="when">Thu</span></div>
+    </section>
+  </div>
+
+  <div class="others"><span class="hand">other routes from your major →</span><span class="tag">UX Researcher</span><span class="tag">Product Analyst</span><span class="tag">Cybersecurity Analyst</span></div>
+</main>
+<script>
+document.querySelectorAll('.check').forEach(c => c.addEventListener('click', () => c.classList.toggle('done')));
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => {
+  document.getElementById('loaderMsg').textContent = `flipping to ${a.dataset.name}…`;
+  document.getElementById('loader').classList.add('show');
+  setTimeout(() => { location.href = a.dataset.go; }, 850);
+}));
+</script>
+</body></html>

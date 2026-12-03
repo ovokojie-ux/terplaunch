@@ -1,0 +1,115 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="mix.css">
+<script>if (location.search.includes('static')) document.documentElement.classList.add('static');</script>
+<style>
+.wrap { display: grid; grid-template-columns: 300px 1fr; gap: 40px; padding: 30px 40px 44px; }
+.postit { background: #FFF1A6; border: 3px solid var(--ink); padding: 22px 20px 18px; transform: rotate(-2deg); --r: -2deg; box-shadow: 6px 6px 0 var(--ink); position: relative; }
+.postit h4 { margin-bottom: 8px; }
+.postit p { font: 700 24px/1.15 "Caveat"; margin: 6px 0; }
+.postit p b { color: var(--red); }
+.postit .edit { font: 700 13px "Atkinson Hyperlegible"; text-decoration: underline; margin-top: 8px; display: inline-block; }
+.lean { margin-top: 34px; }
+.lean h4 { margin-bottom: 10px; }
+.bar { display: grid; grid-template-columns: 1fr 40px; gap: 8px; align-items: center; margin: 9px 0; font: 700 14px "Atkinson Hyperlegible"; }
+.bar .track { grid-column: 1 / -1; height: 14px; border: 3px solid var(--ink); background: var(--white); }
+.bar .track i { display: block; height: 100%; background: var(--red); }
+.bar .track i.g { background: var(--gold); }
+h1 { font: 400 64px/0.95 "Anton"; letter-spacing: .005em; }
+.sub { display: flex; align-items: baseline; gap: 16px; margin: 6px 0 22px; }
+.sub .hand { color: var(--red); font-size: 26px; }
+.match { display: grid; grid-template-columns: 84px 1fr; margin-bottom: 30px; transform: rotate(var(--r, 0deg)); }
+.rank { background: var(--red); color: #fff; font: 400 64px "Anton"; display: grid; place-items: center; border-right: var(--b); }
+.match.m2 .rank { background: var(--gold); color: var(--ink); }
+.match.m3 .rank { background: var(--ink); color: var(--gold); }
+.compact .body { padding-right: 140px; }
+.body { padding: 18px 24px 18px; position: relative; }
+.body h2 { font: 400 36px/1 "Anton"; }
+.body .college { color: var(--pencil); font-size: 14px; margin: 4px 0 10px; }
+.fit { position: absolute; right: 22px; top: 16px; width: 96px; height: 96px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); display: grid; place-items: center; text-align: center; transform: rotate(8deg); box-shadow: 4px 4px 0 var(--ink); }
+.fit b { font: 400 36px/0.9 "Anton"; display: block; }
+.fit span { font: 700 11px "Atkinson Hyperlegible"; letter-spacing: .14em; }
+.why { font: 700 24px/1.15 "Caveat"; color: var(--red); margin: 2px 0 10px; max-width: 640px; }
+.read { font-size: 17px; line-height: 1.6; max-width: 700px; margin-bottom: 12px; }
+mark { background: linear-gradient(transparent 45%, rgba(255,197,48,.75) 45%); color: inherit; padding: 0 2px; }
+.cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.cols h4 { margin-bottom: 6px; }
+.course { font-size: 15px; padding: 4px 0; }
+.course b { font: 400 17px "Anton"; letter-spacing: .02em; margin-right: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions { display: flex; gap: 14px; margin-top: 14px; }
+.btn-line { font: 700 14px "Atkinson Hyperlegible"; letter-spacing: .08em; text-transform: uppercase; border: 3px solid var(--ink); padding: 9px 14px; background: var(--white); box-shadow: 4px 4px 0 var(--ink); }
+.compact .read, .compact .cols { display: none; }
+</style></head><body>
+<div class="wipe in"><i></i><i></i><i></i></div>
+<header>
+  <div class="logo">TERP<span>LAUNCH</span><svg width="128" height="14" viewBox="0 0 128 14"><path d="M2 9 C 30 2, 60 13, 90 6 S 120 5, 126 8" stroke="#D3202A" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="tagline label">Find it. Plan it. Launch.</div>
+  <nav><a class="find on">FIND IT</a><a>PLAN IT</a><a>LAUNCH</a></nav>
+  <div class="signin">Sign in</div>
+</header>
+<div class="sample" style="right:40px;top:88px">(sample data)</div>
+<div class="wrap">
+  <aside>
+    <div class="postit pop" style="animation-delay:.45s"><div class="tape"></div>
+      <h4 class="label">What you told us</h4>
+      <p>high school junior</p>
+      <p>loves <b>AP Bio</b> + <b>AP Psych</b></p>
+      <p>volunteers at a clinic</p>
+      <p>wants: help people <i>and</i> good pay</p>
+      <p>not a fan of: lots of physics</p>
+      <span class="edit">Edit my answers</span>
+    </div>
+    <div class="lean fade" style="animation-delay:.9s">
+      <h4 class="label">Fields you leaned into</h4>
+      <div class="bar">Health &amp; Life Sciences<span>82%</span><div class="track"><i class="reveal" style="width:82%;animation-delay:1s"></i></div></div>
+      <div class="bar">Mind &amp; Behavior<span>74%</span><div class="track"><i class="reveal" style="width:74%;animation-delay:1.1s"></i></div></div>
+      <div class="bar">Policy &amp; Society<span>41%</span><div class="track"><i class="reveal g" style="width:41%;animation-delay:1.2s"></i></div></div>
+      <div class="bar">Engineering<span>18%</span><div class="track"><i class="reveal g" style="width:18%;animation-delay:1.3s"></i></div></div>
+    </div>
+  </aside>
+  <main>
+    <h1 class="fade" style="animation-delay:.35s">MAJORS THAT FIT YOU</h1>
+    <div class="sub"><span class="hand">from your 24 this-or-that picks + your classes</span></div>
+
+    <article class="card match pop" style="--r:-.5deg;animation-delay:.55s">
+      <div class="rank">1</div>
+      <div class="body">
+        <div class="fit stick" style="--r:8deg;animation-delay:1.2s"><div><b>91%</b><span>FIT</span></div></div>
+        <h2>NEUROSCIENCE</h2>
+        <div class="college">College of Computer, Mathematical, and Natural Sciences</div>
+        <div class="why">You picked "lab work" 6 times and loved AP Bio + AP Psych.</div>
+        <p class="read">Neuroscience is the study of <mark>how the brain and nervous system create behavior, thought, and feeling</mark>. You'd mix biology, chemistry, and psychology, and spend time in labs running real experiments. It's a common route to medical school, research jobs, and health careers.</p>
+        <div class="cols">
+          <div><h4 class="label">You'd take classes like</h4>
+            <div class="course"><b>NEUR200</b>Introduction to Neuroscience</div>
+            <div class="course"><b>BSCI170</b>Principles of Molecular &amp; Cellular Biology</div>
+            <div class="course"><b>PSYC100</b>Introduction to Psychology</div></div>
+          <div><h4 class="label">Where it leads</h4>
+            <div class="chips"><span class="sticker have">Research technician</span><span class="sticker have">Clinical research</span><span class="sticker have">Medical school</span></div></div>
+        </div>
+        <div class="actions"><span class="btn-gold">Add to my route →</span><span class="btn-line">Compare</span></div>
+      </div>
+    </article>
+
+    <article class="card match m2 compact pop" style="--r:.4deg;animation-delay:.7s">
+      <div class="rank">2</div>
+      <div class="body">
+        <div class="fit stick" style="--r:-6deg;animation-delay:1.35s"><div><b>86%</b><span>FIT</span></div></div>
+        <h2>PUBLIC HEALTH SCIENCE</h2>
+        <div class="college">School of Public Health · classes like SPHL100 Foundations of Public Health, EPIB301 Epidemiology</div>
+        <div class="why">You want to help people, and you liked the clinic.</div>
+      </div>
+    </article>
+
+    <article class="card match m3 compact pop" style="--r:-.4deg;animation-delay:.85s">
+      <div class="rank">3</div>
+      <div class="body">
+        <div class="fit stick" style="--r:5deg;animation-delay:1.5s"><div><b>79%</b><span>FIT</span></div></div>
+        <h2>PSYCHOLOGY</h2>
+        <div class="college">Behavioral &amp; Social Sciences · classes like PSYC100 Intro to Psychology, PSYC200 Statistical Methods</div>
+        <div class="why">AP Psych was your favorite class.</div>
+      </div>
+    </article>
+  </main>
+</div>
+</body></html>
