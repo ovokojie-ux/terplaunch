@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
@@ -93,7 +93,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 | api.umd.io | All 123 UMD majors (with college); every course with description, Gen Ed, prerequisites | Works |
 | app.testudo.umd.edu | Current sections and open seats | Works |
 | planetterp.com | Course average GPA, professor ratings | Works (student-run, unofficial) |
-| www.4yearplans.umd.edu | Official 4-year plan templates per major | Index works; the plans live on dozens of department sites (*.umd.edu). Allowing them needs a wildcard you'd add in Settings. Until then we link to them. |
+| www.4yearplans.umd.edu | Official 4-year plan templates per major | Index works; the plans live on each college's site. 0.6f: 11 college sites added to the environment by name; Behavioral and Social Sciences (fellercenter.umd.edu) has a broken certificate chain. |
 | registrar.umd.edu | AP/IB credit charts (PDF) | Works |
 | academiccatalog.umd.edu | Official major requirements | **Blocked:** the site resets connections from this workspace. It may work from your laptop; otherwise we link to it. |
 | www.onetcenter.org | ~900 careers: tasks, skills, education, related careers, major-to-career crosswalk (free, CC BY 4.0) | Works |
@@ -193,7 +193,11 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - The charts are PDFs with merged cells, so I copied them by hand (`shared/data/exam-credit.js`). A test checks all 92 AP rows line by line against the PDF's text, and every IB exam and course code; it caught nothing wrong, but it would.
     - Built-in rules: Calculus AB/BC counts once, the 60-credit cap, and a warning when two exams give the same UMD course. Older charts (2018 to 2022) are linked, not copied.
     - `npm run data:credit` checks whether the registrar posted a new or edited chart and says what changed (charts for May 2027 exams should appear in 2027).
-  - [ ] **0.6f 4-year plan links** from 4yearplans.umd.edu.
+  - [review] **0.6f 4-year plan links.** UMD's hub (4yearplans.umd.edu) only links to each college's page, and each college lists plans its own way, so I read all 11 college pages (12 UMD college sites added to the environment's network list).
+    - 92 of 104 majors link straight to their own plan files, labeled by track or by when you started (e.g. Animal Science: "Science/Pre-professional · Entered Fall 2024 and later"; Accounting: CPA track and Advisory track). Old plans the Smith School keeps on its page are left out. Computer, Math and Natural Sciences majors link to their department's plan page, which is how that college does it.
+    - Every major also gets its college's 4-year plan page, so nobody hits a dead end.
+    - Behavioral and Social Sciences (Psychology, Economics, Government and Politics, Criminology, and 6 more) is the gap: its plan site sends an incomplete security certificate, so it can't be read safely from here. Those majors link to the college's plan page. Running `npm run data:plans` on your laptop may get them, since desktop browsers fill in the missing certificate.
+    - `npm run data:plans` (about a minute; uses the headless browser). It lists any major with no plan found and any plan link it couldn't place.
   - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
