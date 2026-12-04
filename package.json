@@ -19,7 +19,8 @@
     "data:programs": "node --no-warnings scripts/data/programs.js",
     "data:courses": "node --no-warnings scripts/data/courses.js",
     "data:grades": "node --no-warnings scripts/data/grades.js",
-    "data:careers": "node --no-warnings scripts/data/careers.js"
+    "data:careers": "node --no-warnings scripts/data/careers.js",
+    "data:credit": "node --no-warnings scripts/data/credit.js"
   },
   "license": "MIT",
   "dependencies": {

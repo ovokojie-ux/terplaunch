@@ -1,0 +1,145 @@
+// UMD credit for AP and IB exams, copied by hand from the registrar's official charts:
+//   https://registrar.umd.edu/transfer-credit/prior-learning-credit
+// Each row is [scores, credits, what UMD awards] (IB rows start with the exam level, SL or HL).
+// The award text keeps the chart's wording; course codes and General Education codes in it are read
+// out by shared/examCredit.js. test/exam-credit.test.js checks every row against the PDFs' text
+// (datasets/umd/exam-credit/), and `npm run data:credit` warns when the registrar posts a new chart.
+// An empty scores list means the chart says no credit is awarded for that exam.
+
+export const EXAM_CREDIT_SOURCE = {
+  page: 'https://registrar.umd.edu/transfer-credit/prior-learning-credit',
+  checked: '2026-12-04',
+  rules: [
+    'Students may earn no more than 60 credits from prior learning credit (AP, IB, A-Level, CLEP), and no more than 30 of those from CLEP.',
+    'No credit for both an exam and the equivalent UMD course.',
+    'No credit for AP, IB or A-Level exams that are repeated or taken after starting at UMD.',
+    'Scores must be sent to UMD directly: AP code 5814 (College Board), IB code 001417.',
+    'Lower Level Electives count toward the 120 credits you need, but not toward a specific major or General Education requirement.',
+    'Language courses: take the World Language Placement assessment first and talk to an advisor in the School of Languages, Literatures, and Cultures.',
+  ],
+};
+
+export const AP_CHART = {
+  title: 'Advanced Placement (AP)',
+  effective: 'Exams taken May 2023 to May 2026',
+  url: 'https://registrar.umd.edu/sites/default/files/2023-03/ap-gen-ed.pdf',
+  older: [
+    { label: 'May 2021 to May 2022', url: 'https://registrar.umd.edu/sites/default/files/2026-06/AP-Chart-May2021-May2022.pdf' },
+    { label: 'May 2018 to May 2020', url: 'https://registrar.umd.edu/sites/default/files/2023-03/ap-gen-ed-2018-2020.pdf' },
+  ],
+  exams: [
+    { exam: 'African American Studies', code: '10', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'AASP 100 (DSHS and DVUP)']] },
+    { exam: 'Art History', code: '13', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'ARTH 200 (DSHU and DVUP) or ARTH 201 (DSHU and DVUP)']] },
+    { exam: 'Art Studio-Drawing', code: '14', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'ARTT 110 (DSSP)']] },
+    { exam: 'Art Studio-2D Design', code: '15', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'ARTT 100 (DSSP)']] },
+    { exam: 'Art Studio-3D Design', code: '16', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'Lower Level Elective, with option for portfolio review']] },
+    { exam: 'Biology', code: '20', rows: [[[3], 4, 'Lab Science (DSNL)'], [[4, 5], 8, 'BSCI 160, BSCI 161 (DSNL), and BSCI 170, BSCI 171 (DSNL)']] },
+    { exam: 'Chemistry', code: '25', rows: [[[3], 3, 'Lower Level Elective'], [[4], 4, 'CHEM 131 and CHEM 132 (DSNL)'], [[5], 6, 'CHEM 131 and CHEM 132 (DSNL); CHEM 271']] },
+    { exam: 'Chinese Language & Culture', code: '28', language: true, rows: [[[3, 4, 5], 3, 'Lower Level Elective']] },
+    { exam: 'Computer Science A', code: '31', rows: [[[3], 2, 'Lower Level Elective'], [[4], 3, 'Lower Level Elective'], [[5], 4, 'CMSC 131']] },
+    { exam: 'Computer Science Principles', code: '32', rows: [[[3, 4, 5], 3, 'Lower Level Elective [INST majors - consult advisor for applicability]']] },
+    { exam: 'Cybersecurity', code: '71', rows: [[[3], 2, 'Lower Level Elective'], [[4, 5], 3, 'Lower Level Elective']] },
+    { exam: 'Economics- Macro', code: '35', rows: [[[3], 3, 'History/Social Science (DSHS)'], [[4, 5], 3, 'ECON 201 (DSHS)']] },
+    { exam: 'Economics- Micro', code: '34', rows: [[[3], 3, 'History/Social Science (DSHS)'], [[4, 5], 3, 'ECON 200 (DSHS)']] },
+    { exam: 'English Language & Composition', code: '36', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'Academic Writing (FSAW)']] },
+    { exam: 'English Literature & Composition', code: '37', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 6, 'ENGL 278 and Lower Level Elective']] },
+    { exam: 'Environmental Science', code: '40', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'Non-Lab Science (DSNS)']] },
+    { exam: 'French Language and Culture', code: '48', language: true, rows: [[[3], 4, 'Lower Level Elective [consult French department for placement]'], [[4], 4, 'FREN 203'], [[5], 6, 'FREN 204 and Lower Level Elective']] },
+    { exam: 'Geography-Human', code: null, rows: [[[3], 3, 'History/Social Science (DSHS)'], [[4, 5], 3, 'GEOG 202 (DSHS and DVCC)']] },
+    { exam: 'German Language and Culture', code: '55', language: true, rows: [[[3], 3, 'Lower Level Elective'], [[4], 4, 'GERS 203'], [[5], 7, 'GERS 203 and GERS 204']] },
+    { exam: 'Government and Politics – US', code: '57', rows: [[[3], 3, 'History/Social Science (DSHS)'], [[4, 5], 3, 'GVPT 170 (DSHS)']] },
+    { exam: 'Government and Politics- Comparative', code: '58', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'GVPT 280']] },
+    { exam: 'History- United States', code: '07', rows: [[[3], 3, 'Lower Level Elective'], [[4], 3, 'HIST 200 (DSHS or DSHU) or HIST 201 (DSHS or DSHU and DVUP)'], [[5], 6, 'HIST 200 (DSHS or DSHU) and HIST 201 (DSHS or DSHU and DVUP)']] },
+    { exam: 'History- European', code: '43', rows: [[[3], 3, 'Lower Level Elective'], [[4], 3, 'HIST 113 (DSHS)'], [[5], 6, 'HIST 112 and HIST 113 (DSHS)']] },
+    { exam: 'History- World', code: null, rows: [[[3, 4, 5], 3, 'Lower Level Elective']] },
+    { exam: 'Italian Language and Culture', code: '62', language: true, rows: [[[3], 4, 'ITAL 103- [student placement into ITAL 203]'], [[4], 4, 'ITAL 203- [student placement into ITAL 204]'], [[5], 3, 'ITAL 204- [student placement into ITAL 207]']] },
+    { exam: 'Japanese Language and Culture', code: '64', language: true, rows: [[[3, 4, 5], 3, 'Lower Level Elective']] },
+    { exam: 'Latin', code: '60', language: true, rows: [[[3], 3, 'Lower Level Elective [consult Classics advisor for placement]'], [[4, 5], 4, 'LATN 201']] },
+    { exam: 'Math-Precalculus', code: '65', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'MATH 115 (FSMA)']] },
+    { exam: 'Math-Calculus AB', code: '66', oneOf: 'calculus', note: 'Credit granted for Calculus AB or BC, not both.', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 4, 'MATH 140 (FSMA and FSAR)']] },
+    { exam: 'Math-Calculus BC', code: '68', oneOf: 'calculus', note: 'Credit granted for Calculus AB or BC, not both.', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 8, 'MATH 140 (FSMA and FSAR) and MATH 141']] },
+    { exam: 'Math-Calculus BC w/AB Subscore', code: '69', oneOf: 'calculus', note: 'Credit granted for Calculus BC or AB, not both.', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 4, 'MATH 140 (FSMA and FSAR); If Calculus BC score is 3 or below, the subscore is processed as the AB exam; Credit will not be awarded for both the AB subscore and BC exam']] },
+    { exam: 'Music Theory', code: null, rows: [[[3, 4, 5], 3, 'MUSC 140 (DSSP)']] },
+    { exam: 'Networking', code: '70', rows: [[[3], 2, 'Lower Level Elective'], [[4, 5], 3, 'Lower Level Elective']] },
+    { exam: 'Physics C-Mechanics', code: '80', rows: [[[3], 4, 'Lab Science (DSNL)'], [[4, 5], 4, 'PHYS 161 and PHYS 261 (DSNL) [PHYS majors-consult advisor for more information]']] },
+    { exam: 'Physics C-Electricity and Magnetism', code: '82', rows: [[[3], 4, 'Lab Science (DSNL)'], [[4, 5], 4, 'PHYS 260 and PHYS 271 (DSNL) [PHYS majors-consult advisor for more information]']] },
+    { exam: 'Physics 1', code: '83', rows: [[[3], 4, 'Lab Science (DSNL)'], [[4, 5], 4, 'PHYS 121 (DSNL)']] },
+    { exam: 'Physics 2', code: '84', rows: [[[3], 4, 'Lab Science (DSNL)'], [[4, 5], 4, 'PHYS 122 (DSNL)']] },
+    { exam: 'Psychology', code: '85', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'PSYC 100 (DSHS or DSNS)']] },
+    { exam: 'Spanish Language and Culture', code: '87', language: true, rows: [[[3], 3, 'Lower Level Elective [contact Spanish advisor for placement]'], [[4], 3, 'SPAN 204'], [[5], 6, 'SPAN 204 and Lower Level Elective']] },
+    { exam: 'Spanish Literature and Culture', code: '89', language: true, rows: [[[3, 4], 3, 'Lower Level Elective [contact Spanish advisor for placement]'], [[5], 6, 'SPAN 207 (DSHU) and Lower Level Elective']] },
+    { exam: 'Statistics', code: '90', rows: [[[3], 3, 'Lower Level Elective'], [[4, 5], 3, 'STAT 100 (FSMA and FSAR)']] },
+    { exam: 'AP Research', code: null, rows: [[[3, 4, 5], 3, 'Lower Level Elective']] },
+    { exam: 'AP Seminar', code: null, rows: [[[3, 4, 5], 3, 'Lower Level Elective']] },
+  ],
+};
+
+const NONE = [[], 0, 'Credit is not awarded for the exam'];
+const sl = r => ['SL', ...r], hl = r => ['HL', ...r];
+const both = r => [sl(r), hl(r)];
+const L1 = 'Lower Level Elective';
+
+export const IB_CHART = {
+  title: 'International Baccalaureate (IB)',
+  effective: 'Exams taken November 2023 to May 2026',
+  url: 'https://registrar.umd.edu/sites/default/files/2024-07/ib-gen-ed-may-2024.pdf',
+  older: [
+    { label: 'November 2022 to May 2023', url: 'https://registrar.umd.edu/sites/default/files/2024-01/ib-gen-ed-may-2023.pdf' },
+    { label: 'Through May 2022', url: 'https://registrar.umd.edu/sites/default/files/2023-03/ib-gen-ed.pdf' },
+  ],
+  exams: [
+    { subject: 'Anthropology', exam: 'Social and Cultural Anthropology', rows: both([[4, 5, 6, 7], 3, 'ANTH 260 (DSHS and DVUP)']) },
+    { subject: 'Arabic', exam: 'Arabic (All Exam Types)', language: true, rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Architecture', exam: 'Design Technology', rows: [sl(NONE), hl([[5], 3, L1]), hl([[6, 7], 3, 'ARCH 170 (DSHU)'])] },
+    { subject: 'Art', exam: 'Visual Arts', rows: [sl(NONE), hl([[5, 6, 7], 6, 'ARTT 100 (DSSP) and ARTT 150 (DSHU)'])] },
+    { subject: 'Biology', exam: 'Biology', rows: [sl(NONE), hl([[5], 4, 'No Direct Equivalent (DSNL)']), hl([[6, 7], 8, 'BSCI 160 and BSCI 161 and BSCI 170 and BSCI 171 (DSNL)'])] },
+    { subject: 'Business', exam: 'Business Management', rows: [sl([[4], 3, L1]), sl([[5, 6, 7], 3, 'BMGT 110']), hl([[4], 3, L1]), hl([[5, 6, 7], 3, 'BMGT 110'])] },
+    { subject: 'Chemistry', exam: 'Chemistry', rows: [sl([[5], 4, 'No Direct Equivalent (DSNL)']), sl([[6, 7], 4, 'CHEM 131 and CHEM 132 (DSNL)']), hl([[5], 4, 'CHEM 131 and CHEM 132 (DSNL)']), hl([[6, 7], 6, 'CHEM 131 and CHEM 132 (DSNL) and CHEM 271'])] },
+    { subject: 'Chinese', exam: 'Chinese (All Exam Types)', language: true, rows: [sl(NONE), hl([[5, 6, 7], 3, L1])] },
+    { subject: 'Computer Science', exam: 'Computer Science', rows: [sl(NONE), hl([[5], 2, L1]), hl([[6, 7], 3, L1])] },
+    { subject: 'Dance', exam: 'Dance', rows: [sl([[4], 3, L1]), sl([[5, 6, 7], 3, 'DANC 200 (DSSP)']), hl([[4], 3, L1]), hl([[5, 6, 7], 3, 'DANC 200 (DSSP)'])] },
+    { subject: 'Economics', exam: 'Economics', rows: [sl([[5, 6, 7], 3, 'No Direct Equivalent (DSHS)']), hl([[5, 6, 7], 6, 'ECON 200 and ECON 201 (DSHS)'])] },
+    { subject: 'English', exam: 'English A: Literature', rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'English', exam: 'English A: Language & Literature', rows: [sl(NONE), hl([[5, 6, 7], 3, 'Lower Level Elective (PF option if an "A" or "B" is earned on Extended Essay)'])] },
+    { subject: 'English', exam: 'English Literature and Performance', rows: [sl(NONE)] },
+    { subject: 'English', exam: 'English B', rows: both(NONE) },
+    { subject: 'English', exam: 'English ab initio', rows: [sl(NONE)] },
+    { subject: 'Environmental Studies', exam: 'Environmental Systems and Societies', rows: [sl([[5], 3, L1]), sl([[6, 7], 3, 'No Direct Equivalent (DSNS)'])] },
+    { subject: 'Film', exam: 'Film', rows: both([[5, 6, 7], 3, 'CINE 280 (DSHU and DVUP)']) },
+    { subject: 'French', exam: 'French (All Exam Types)', language: true, rows: [sl([[5], 4, 'FREN 203 or FREN 204']), sl([[6, 7], 6, 'FREN 204 and FREN 211']), hl([[5], 6, 'FREN 204 and FREN 250']), hl([[6, 7], 9, 'FREN 204 and FREN 211 and FREN 250'])] },
+    { subject: 'Geography', exam: 'Geography', rows: both([[5, 6, 7], 3, 'GEOG 100 (DSHS)']) },
+    { subject: 'German', exam: 'German (All Exam Types)', language: true, rows: [sl([[5, 6, 7], 4, 'GERS 203']), hl([[5], 4, 'GERS 203']), hl([[6, 7], 7, 'GERS 203 and GERS 204'])] },
+    { subject: 'Government', exam: 'Global Politics', rows: [sl(NONE), hl([[5, 6, 7], 3, L1])] },
+    // Printed on two lines, "Greek (Modern) A: *" then "Language & Literature".
+    { subject: 'Greek', exam: 'Greek (Modern) A: Language & Literature', printedAs: 'Greek (Modern) A:', language: true, rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Greek', exam: 'Classical Languages (Greek)', language: true, rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Hebrew', exam: 'Hebrew (All Exam Types)', language: true, rows: [sl([[5, 6, 7], 3, L1])] },
+    { subject: 'Hindi', exam: 'Hindi (All Exam Types)', rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'History', exam: 'History', rows: [sl(NONE), hl([[5, 6, 7], 3, 'No Direct Equivalent (DSHS)'])] },
+    { subject: 'History', exam: 'History: Africa', rows: [hl([[5], 3, 'HIST 122 or HIST 123 (DSHS and DVUP)']), hl([[6, 7], 6, 'HIST 122 and HIST 123 (DSHS and DVUP)'])] },
+    { subject: 'History', exam: 'History: Americas', rows: [hl([[5], 3, 'HIST 200 (DSHS or DSHU) or HIST 201 (DSHS or DSHU and DVUP)']), hl([[6, 7], 6, 'HIST 200 (DSHS or DSHU) and HIST 201 (DSHS or DSHU and DVUP)'])] },
+    { subject: 'History', exam: 'History: Europe', rows: [hl([[5], 3, 'HIST 112 or HIST 113 (DSHS)']), hl([[6, 7], 6, 'HIST 112 and HIST 113 (DSHS)'])] },
+    { subject: 'History', exam: 'History: Asia & Oceania', rows: [hl([[5, 6, 7], 3, 'No Direct Equivalent (DSHS)'])] },
+    { subject: 'Information Technology', exam: 'Information Technology in a Global Society', rows: [sl(NONE), hl([[5, 6, 7], 3, L1])] },
+    { subject: 'Italian', exam: 'Italian (All Exam Types)', language: true, rows: [sl([[5], 4, 'ITAL 203']), sl([[6, 7], 6, 'ITAL 204 and ITAL 211']), hl([[5], 6, 'ITAL 204 and ITAL 251']), hl([[6, 7], 9, 'ITAL 204 and ITAL 211 and ITAL 251'])] },
+    { subject: 'Japanese', exam: 'Japanese (All Exam Types)', language: true, rows: [sl(NONE), hl([[5, 6, 7], 3, L1])] },
+    { subject: 'Kinesiology', exam: 'Sports, Exercise and Health Science', rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Korean', exam: 'Korean (All Exam Types)', language: true, rows: [sl(NONE), hl([[5, 6, 7], 3, L1])] },
+    { subject: 'Latin', exam: 'Classical Languages (Latin)', language: true, rows: both([[5, 6, 7], 4, 'LATN 201']) },
+    { subject: 'Mathematics', exam: 'Analysis/Approaches', rows: [sl(NONE), hl([[4], 4, L1]), hl([[5, 6, 7], 7, 'MATH 140 (FSMA & FSAR) and STAT 100 (FSMA & FSAR)'])] },
+    // The chart spells this one "Intepretation".
+    { subject: 'Mathematics', exam: 'Applications/Interpretation', printedAs: 'Applications/Intepretation', rows: [sl(NONE), hl([[4], 4, L1]), hl([[5, 6, 7], 7, 'MATH 140 (FSMA & FSAR) and STAT 100 (FSMA & FSAR)'])] },
+    { subject: 'Music', exam: 'Music (All Exam Types)', rows: both([[5, 6, 7], 3, 'MUSC 130 (DSHU)']) },
+    { subject: 'Persian', exam: 'Persian A: Literature', rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Philosophy', exam: 'Philosophy', rows: both([[5, 6, 7], 3, 'PHIL 100 (DSHU)']) },
+    { subject: 'Physics', exam: 'Physics', rows: [sl([[4, 5, 6, 7], 4, 'No Direct Equivalent (DSNL)']), hl([[4], 4, 'No Direct Equivalent (DSNL)']), hl([[5, 6, 7], 8, 'PHYS 121 and PHYS 122 (DSNL)'])] },
+    { subject: 'Portuguese', exam: 'Portuguese (All Exam Types)', language: true, rows: [sl([[5], 4, 'PORT 103']), sl([[6, 7], 4, 'PORT 203']), hl([[5], 3, 'PORT 205']), hl([[6, 7], 3, 'PORT 207'])] },
+    { subject: 'Psychology', exam: 'Psychology', rows: [sl([[5], 3, 'No Direct Equivalent (DSHS)']), sl([[6, 7], 3, 'PSYC 100 (DSNS or DSHS)']), hl([[5], 3, 'No Direct Equivalent (DSHS)']), hl([[6, 7], 3, 'PSYC 100 (DSNS or DSHS)'])] },
+    { subject: 'Religion', exam: 'World Religions', rows: [sl([[5], 3, L1]), sl([[6, 7], 3, 'No Direct Equivalent (DSHU)'])] },
+    { subject: 'Russian', exam: 'Russian (All Exam Types)', language: true, rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Spanish', exam: 'Spanish (All Exam Types)', language: true, rows: [sl([[5], 4, 'SPAN 203']), sl([[6, 7], 6, 'SPAN 204 and SPAN 207 (DSHU)']), hl([[5], 6, 'SPAN 204 and SPAN 207 (DSHU)']), hl([[6, 7], 9, 'SPAN 204 and SPAN 207 (DSHU) and SPAN 221'])] },
+    { subject: 'Swahili', exam: 'Swahili (All Exam Types)', rows: [sl([[5, 6, 7], 3, L1]), hl([[5, 6, 7], 6, L1])] },
+    { subject: 'Thai', exam: 'Thai (All Exam Types)', rows: both([[5, 6, 7], 3, L1]) },
+    { subject: 'Theatre', exam: 'Theatre', rows: [sl([[4], 3, L1]), sl([[5, 6, 7], 3, 'THET 110 (DSHU)']), hl([[4], 3, L1]), hl([[5, 6, 7], 3, 'THET 110 (DSHU)'])] },
+  ],
+};

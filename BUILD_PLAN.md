@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [ ] AP chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [ ] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
@@ -189,7 +189,10 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Weak spot: for many humanities majors the official crosswalk lists only "teach it in college" (Philosophy, English, Kinesiology get 1 to 3 jobs). 0.7 should add a sourced "where grads actually work" view (Census data on field of degree and occupation) instead of guessing.
     - Review in 0.7: a few program codes are judgment calls (Bioengineering, Information Systems, Technology & Information Design, Human Development, Global & Foreign Policy).
     - `npm run data:careers` (about 30 seconds). API: `/api/careers?q=`, `/api/careers/:code`, `/api/majors/:id/careers`.
-  - [ ] **0.6e AP/IB credit chart** from the registrar.
+  - [review] **0.6e AP/IB credit chart** from the registrar's official charts: 43 AP exams (May 2023 to May 2026) and 52 IB exams (November 2023 to May 2026), each score's credits, UMD courses and General Education credit, in the chart's own wording.
+    - The charts are PDFs with merged cells, so I copied them by hand (`shared/data/exam-credit.js`). A test checks all 92 AP rows line by line against the PDF's text, and every IB exam and course code; it caught nothing wrong, but it would.
+    - Built-in rules: Calculus AB/BC counts once, the 60-credit cap, and a warning when two exams give the same UMD course. Older charts (2018 to 2022) are linked, not copied.
+    - `npm run data:credit` checks whether the registrar posted a new or edited chart and says what changed (charts for May 2027 exams should appear in 2027).
   - [ ] **0.6f 4-year plan links** from 4yearplans.umd.edu.
   - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).

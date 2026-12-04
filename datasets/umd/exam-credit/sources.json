@@ -1,0 +1,21 @@
+{
+  "page": "https://registrar.umd.edu/transfer-credit/prior-learning-credit",
+  "checked": "2026-12-04",
+  "charts": [
+    "/sites/default/files/2023-03/ap-gen-ed-2018-2020.pdf",
+    "/sites/default/files/2023-03/ap-gen-ed.pdf",
+    "/sites/default/files/2023-03/clep-gen-ed.pdf",
+    "/sites/default/files/2023-03/ib-gen-ed.pdf",
+    "/sites/default/files/2024-01/ib-gen-ed-may-2023.pdf",
+    "/sites/default/files/2024-02/aas-level-chart-fall-2012-summer-2020-updated.pdf",
+    "/sites/default/files/2024-02/aas-level-chart-fall-2020-fall-2023-updated.pdf",
+    "/sites/default/files/2024-02/aas-level-chart-spring-2023.pdf",
+    "/sites/default/files/2024-02/clep-gen-ed-2023.pdf",
+    "/sites/default/files/2024-07/ib-gen-ed-may-2024.pdf",
+    "/sites/default/files/2026-06/AP-Chart-May2021-May2022.pdf"
+  ],
+  "copied": {
+    "https://registrar.umd.edu/sites/default/files/2023-03/ap-gen-ed.pdf": "e67243dd49e80ebe7908acfc0c63af00fa05feea5270e82b65c23f6e0a3dcf4e",
+    "https://registrar.umd.edu/sites/default/files/2024-07/ib-gen-ed-may-2024.pdf": "685938a0471d229cb8fdb9155b24cd2ff57ae9b467fc72e931216ec53a7d3a84"
+  }
+}
