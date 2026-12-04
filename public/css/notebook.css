@@ -43,7 +43,7 @@
   --star-bg: rgba(255, 214, 64, .16); --done: #3F6B50; --stop: #28362F; --btn: #ECEFE7; --btn-ink: #1F2A25; --focus: #8CC2FF;
   --ok: #7FD6A0; --warn: #F0B860;
 }
-:root[data-theme="chalk"] .sticky, :root[data-theme="chalk"] .tabs a, :root[data-theme="chalk"] .toast { filter: saturate(.72) brightness(.88); }
+:root[data-theme="chalk"] .sticky, :root[data-theme="chalk"] .toast { filter: saturate(.72) brightness(.88); }
 :root[data-hand="more"] {
   --f-head: var(--f-hand); --s-head: 2.9rem; --s-head2: 2.1rem;
   --f-route: var(--f-hand); --s-route: 1.5rem;
@@ -98,19 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .code { font: 700 .95rem var(--f-type); letter-spacing: .02em; }
 .hl { background: var(--hl); padding: 0 .25rem; border-radius: 4px 2px 5px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-/* ------------------------------------------------------------------ header + folder tabs */
-.site-head { display: flex; align-items: flex-end; gap: 1.25rem; padding-top: 1rem; min-height: 5.25rem; flex-wrap: wrap; }
-.logo { font: 700 2.9rem/1 var(--f-hand); color: var(--ink); text-decoration: none; position: relative; padding-bottom: .9rem; }
-.logo svg { position: absolute; left: 0; bottom: .15rem; width: 100%; height: .9rem; }
-.logo svg path { stroke: var(--pen); }
-.logo:hover, .logo:visited { color: var(--ink); }
-.tagline { padding-bottom: 1.5rem; }
-.tabs { display: flex; gap: .4rem; margin-left: auto; align-self: flex-end; }
-.tabs a { font: 700 1rem var(--f-body); padding: .62rem 1.25rem .5rem; border-radius: 10px 10px 0 0; border: 1.5px solid var(--card-border); border-bottom: none; color: #22304F; text-decoration: none; transition: transform .15s ease; }
-.tabs a:hover { transform: translateY(-3px); color: #22304F; }
-.tabs .tab-find { background: var(--tab1); } .tabs .tab-plan { background: var(--tab2); } .tabs .tab-launch { background: var(--tab3); }
-.tabs a[aria-current="page"] { transform: translateY(-7px); box-shadow: 0 3px 0 var(--pen); }
-.head-actions { display: flex; gap: .5rem; padding-bottom: .9rem; }
+/* ------------------------------------------------------------------ header: see header.css */
 .pill-btn { font: 700 .9rem var(--f-body); border: 2px solid var(--ink); color: var(--ink); background: var(--card); border-radius: 999px; padding: .38rem .9rem; cursor: pointer; display: inline-flex; gap: .4rem; align-items: center; text-decoration: none; }
 .pill-btn:hover, .pill-btn[aria-current] { background: var(--star-bg); }
 .pill-btn svg { width: 1rem; height: 1rem; }
@@ -282,14 +270,7 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 .tour-mark { border-radius: 16px; box-shadow: 0 0 0 200vmax var(--tour-dim); }
 .tour-mark.gliding { transition: left .4s cubic-bezier(.65,0,.35,1), top .4s cubic-bezier(.65,0,.35,1), width .4s cubic-bezier(.65,0,.35,1), height .4s cubic-bezier(.65,0,.35,1), border-radius .4s ease; }
 
-.loader { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: var(--paper), var(--bg); }
-.loader[hidden] { display: none; }
-.loader .sticky { width: min(19rem, calc(100vw - 3rem)); text-align: center; padding: 1.6rem 1.25rem 1.25rem; --r: -2deg; }
-.loader svg { width: 100%; height: auto; }
-.loader .ink { stroke-dasharray: 260; stroke-dashoffset: 260; animation: tl-road .75s ease-in-out forwards; }
-.loader .msg { font: 700 .95rem var(--f-type); letter-spacing: .04em; margin-top: .5rem; }
-@keyframes tl-road { to { stroke-dashoffset: 0; } }
-:root[data-motion="off"] .loader .ink { stroke-dashoffset: 0; }
+/* loader: see header.css */
 
 .empty { text-align: center; padding: 2rem 1rem; color: var(--pencil); }
 
@@ -297,11 +278,6 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 @media (max-width: 900px) {
   :root { --margin-x: 18px; }
   .wrap { padding: 0 16px 0 34px; }
-  .tagline { display: none; }
-  .tabs { order: 3; width: 100%; margin-left: 0; }
-  .tabs a { flex: 1; text-align: center; padding: .55rem .5rem .45rem; }
-  .head-actions { margin-left: auto; }
-  .logo { font-size: 2.4rem; }
 }
 @media (max-width: 480px) {
   .pill-btn .txt { display: none; }
@@ -309,10 +285,6 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 }
 
 /* ------------------------------------------------------------------ UMD touches (decoration only) */
-.md-sticker { display: inline-block; align-self: center; margin: 0 0 .9rem -.4rem; width: 3.4rem; padding: 3px; background: #fff; border-radius: 6px;
+.md-sticker { display: inline-block; vertical-align: middle; width: 2.6rem; padding: 2px; background: #fff; border-radius: 5px; margin-right: .4rem;
   box-shadow: 0 1px 2px rgba(0,0,0,.18), 1px 3px 6px -2px rgba(0,0,0,.25); transform: rotate(calc(-7deg * var(--tilt) - 2deg)); line-height: 0; }
 .md-sticker svg { width: 100%; height: auto; border-radius: 3px; display: block; }
-.margin-doodle { position: absolute; left: 10px; top: 9.5rem; width: 56px; pointer-events: none; color: var(--ink); opacity: .55; transform: rotate(-8deg); }
-.margin-doodle svg { width: 100%; height: auto; display: block; }
-@media (max-width: 900px) { .margin-doodle { display: none; } }
-@media (max-width: 480px) { .md-sticker { width: 2.6rem; margin-bottom: 1rem; } }

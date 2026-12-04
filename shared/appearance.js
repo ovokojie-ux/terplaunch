@@ -8,8 +8,10 @@ export const APPEARANCE_OPTIONS = {
   size: ['s', 'm', 'l'],
   tilt: ['on', 'off'],
   motion: ['auto', 'on', 'off'],
+  cursor: ['pencil', 'pen', 'highlighter', 'crayon', 'rocket', 'candycane', 'system'],
+  holiday: ['auto', 'off', 'christmas', 'newyear', 'valentines', 'stpatricks', 'july4', 'halloween', 'thanksgiving'],
 };
-export const APPEARANCE_DEFAULTS = { paper: 'grid', theme: 'auto', hand: 'some', palette: 'classic', size: 'm', tilt: 'on', motion: 'auto' };
+export const APPEARANCE_DEFAULTS = { paper: 'grid', theme: 'auto', hand: 'some', palette: 'classic', size: 'm', tilt: 'on', motion: 'auto', cursor: 'pencil', holiday: 'auto' };
 
 export function sanitizeAppearance(input) {
   const a = input && typeof input === 'object' ? input : {};

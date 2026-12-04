@@ -9,35 +9,69 @@
   <script src="/js/appearance-boot.js"></script>
   <link rel="stylesheet" href="/css/notebook.css">
   <link rel="stylesheet" href="/css/shell.css">
+  <link rel="stylesheet" href="/css/header.css">
+  <link rel="stylesheet" href="/css/holidays.css">
   <link rel="stylesheet" href="/css/fouryear.css">
   <link rel="stylesheet" href="/css/schedule.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="margin-doodle" aria-hidden="true"><svg viewBox="0 0 60 70" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="30" cy="9.5" rx="5.6" ry="6.6"/><circle cx="27.6" cy="7.6" r=".55" fill="currentColor"/><circle cx="32.4" cy="7.6" r=".55" fill="currentColor"/><path d="M30 16.2C44 16 48.2 28 47.6 38.2 47 49.2 40 58 30 58.6 20 58.2 13 49 12.4 38 11.9 27 17 16.4 30 16.2Z"/><path d="M30 24l7 7-7 7-7-7z M30 38l7 7-7 7-7-7z"/><path d="M30 28.3l3 2.7-3 2.8-3-2.8z M30 42.3l3 2.7-3 2.8-3-2.8z" stroke-width="1.3"/><path d="M37 31l9.2-1.4 M23 31l-9.2-1.4 M37 45l8.4 3.2 M23 45l-8.4 3.2 M30 16.4v7.4 M30 52v6.4"/><path d="M15 25C9 19 4 18 3 21c0 4 6 7 11 9 M45 25c6-6 11-7 12-4 0 4-6 7-11 9 M15 51c-6 3-9 8-7 10 3 1 7-3 9-6 M45 51c6 3 9 8 7 10-3 1-7-3-9-6 M30 58.6l-1.6 5.6"/></svg></div>
-  <div class="wrap">
-    <header class="site-head">
-      <a class="logo" href="/" data-link aria-label="TerpLaunch home">TerpLaunch<svg viewBox="0 0 190 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 40 2, 80 13, 120 6 S 170 4, 188 8" stroke-width="3" fill="none" stroke-linecap="round"/></svg></a>
-      <span class="md-sticker" aria-hidden="true" title="Maryland"><svg viewBox="0 0 60 40"><defs><clipPath id="mdq"><rect width="30" height="20"/></clipPath><clipPath id="mdband"><polygon points="0,-4 30,16 30,24 0,4"/></clipPath><clipPath id="mdw"><rect width="15" height="10"/><rect x="15" y="10" width="15" height="10"/></clipPath><clipPath id="mdr"><rect x="15" width="15" height="10"/><rect y="10" width="15" height="10"/></clipPath><g id="mdcal" clip-path="url(#mdq)"><rect width="30" height="20" fill="#FFC41E"/><g fill="#1A1A1A"><rect x="5" width="5" height="20"/><rect x="15" width="5" height="20"/><rect x="25" width="5" height="20"/></g><g clip-path="url(#mdband)"><rect width="30" height="20" fill="#1A1A1A"/><g fill="#FFC41E"><rect x="5" width="5" height="20"/><rect x="15" width="5" height="20"/><rect x="25" width="5" height="20"/></g></g></g><path id="mdx" d="M13.6 2.6h2.8v5.8h6.9v3.2h-6.9v5.8h-2.8v-5.8H6.7V8.4h6.9z M15 0.6a2 2 0 1 0 0.01 0z M15 19.4a2 2 0 1 0 0.01 0z M4.6 10a2 2 0 1 0 0.01 0z M25.4 10a2 2 0 1 0 0.01 0z"/><g id="mdcro" clip-path="url(#mdq)"><rect width="15" height="10" fill="#fff"/><rect x="15" width="15" height="10" fill="#C8102E"/><rect y="10" width="15" height="10" fill="#C8102E"/><rect x="15" y="10" width="15" height="10" fill="#fff"/><use href="#mdx" fill="#C8102E" clip-path="url(#mdw)"/><use href="#mdx" fill="#fff" clip-path="url(#mdr)"/></g></defs><use href="#mdcal"/><use href="#mdcro" x="30"/><use href="#mdcro" y="20"/><use href="#mdcal" x="30" y="20"/></svg></span>
-      <span class="label tagline">Find it. Plan it. Launch.</span>
-      <nav class="tabs" aria-label="Sections">
-        <a class="tab-find" href="/find" data-link data-section="find">Find it</a>
-        <a class="tab-plan" href="/plan" data-link data-section="plan">Plan it</a>
-        <a class="tab-launch" href="/launch" data-link data-section="launch">Launch</a>
+  <div class="loader" hidden role="status" aria-live="polite"><div class="launch">
+    <div class="smoke" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="trail" aria-hidden="true"></div>
+    <div class="ship"><svg class="rocket big" viewBox="0 0 64 68" aria-hidden="true"><defs><clipPath id="tl-win2"><circle cx="32" cy="28.5" r="6.9"/></clipPath></defs><g class="rk">
+<g class="flame"><path d="M26.4 51.2C26.9 57.6 29.6 61.4 32 65.4 34.4 61.4 37.1 57.6 37.6 51.2Z" fill="#F7B32B"/><path d="M29.2 51.2C29.6 55.2 30.8 57.6 32 60.2 33.2 57.6 34.4 55.2 34.8 51.2Z" fill="#FFF1B8"/></g>
+<path class="rk-fin" d="M20.3 32.6C13.2 36.2 11 42.6 11.2 51L20.3 46.8ZM43.7 32.6C50.8 36.2 53 42.6 52.8 51L43.7 46.8Z"/>
+<path class="rk-body" d="M32 3.6C42.2 11.4 45.2 25 44 40V47.2H20V40C18.8 25 21.8 11.4 32 3.6Z"/>
+<path class="rk-nose" d="M32 3.6C37.6 8 41 12.8 42.6 18.6H21.4C23 12.8 26.4 8 32 3.6Z"/>
+<path class="rk-line" d="M20.2 40.2H43.8"/><path class="rk-nozzle" d="M24.4 47.2H39.6L37.6 51.6H26.4Z"/>
+<circle class="rk-dot" cx="25" cy="43.7" r="1"/><circle class="rk-dot" cx="39" cy="43.7" r="1"/>
+<circle class="rk-window" cx="32" cy="28.5" r="8"/>
+<g clip-path="url(#tl-win2)"><ellipse cx="32" cy="37.6" rx="8.4" ry="4.6" fill="#4E8A3A"/><path d="M27.4 35.4l2.2-1.6h4.8l2.2 1.6" fill="none" stroke="#2F5E24" stroke-width="1"/>
+<ellipse class="tt-head" cx="32" cy="29.6" rx="4.7" ry="4.3"/><circle cx="30.3" cy="28.9" r=".95" fill="#1D1D1B"/><circle cx="33.7" cy="28.9" r=".95" fill="#1D1D1B"/><circle cx="30.6" cy="28.6" r=".3" fill="#fff"/><circle cx="34" cy="28.6" r=".3" fill="#fff"/>
+<path d="M30.5 31.3Q32 32.6 33.5 31.3" fill="none" stroke="#1D1D1B" stroke-width=".9" stroke-linecap="round"/><circle cx="29" cy="30.9" r=".75" fill="#F29AA6" opacity=".8"/><circle cx="35" cy="30.9" r=".75" fill="#F29AA6" opacity=".8"/></g>
+<circle class="rk-window-rim" cx="32" cy="28.5" r="8"/><path d="M27 25.6A6 6 0 0 1 30.2 22.7" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+<g class="hat"><path d="M26.6 11.6C27.8 4.4 33.6 .6 40.2 2.8 37 4.6 36.2 7.6 37.6 11.6Z" fill="#D62F3A" stroke="#22304F" stroke-width="1.3" stroke-linejoin="round"/><path d="M25 11.2C29 9.6 35 9.6 39.2 11.2L38.8 14.2C34.6 12.8 29.4 12.8 25.4 14.2Z" fill="#fff" stroke="#22304F" stroke-width="1.3" stroke-linejoin="round"/><circle cx="40.6" cy="2.9" r="2.4" fill="#fff" stroke="#22304F" stroke-width="1.3"/></g>
+</g></svg></div>
+    <div class="pad" aria-hidden="true"></div>
+    <p class="msg">Ready for launch</p>
+  </div></div>
+  <header class="site-head">
+    <div class="head-inner">
+      <a class="logo" href="/" data-link aria-label="TerpLaunch home"><svg class="rocket" viewBox="0 0 64 68" aria-hidden="true"><defs><clipPath id="tl-win"><circle cx="32" cy="28.5" r="6.9"/></clipPath></defs><g class="rk">
+<g class="flame"><path d="M26.4 51.2C26.9 57.6 29.6 61.4 32 65.4 34.4 61.4 37.1 57.6 37.6 51.2Z" fill="#F7B32B"/><path d="M29.2 51.2C29.6 55.2 30.8 57.6 32 60.2 33.2 57.6 34.4 55.2 34.8 51.2Z" fill="#FFF1B8"/></g>
+<path class="rk-fin" d="M20.3 32.6C13.2 36.2 11 42.6 11.2 51L20.3 46.8ZM43.7 32.6C50.8 36.2 53 42.6 52.8 51L43.7 46.8Z"/>
+<path class="rk-body" d="M32 3.6C42.2 11.4 45.2 25 44 40V47.2H20V40C18.8 25 21.8 11.4 32 3.6Z"/>
+<path class="rk-nose" d="M32 3.6C37.6 8 41 12.8 42.6 18.6H21.4C23 12.8 26.4 8 32 3.6Z"/>
+<path class="rk-line" d="M20.2 40.2H43.8"/><path class="rk-nozzle" d="M24.4 47.2H39.6L37.6 51.6H26.4Z"/>
+<circle class="rk-dot" cx="25" cy="43.7" r="1"/><circle class="rk-dot" cx="39" cy="43.7" r="1"/>
+<circle class="rk-window" cx="32" cy="28.5" r="8"/>
+<g clip-path="url(#tl-win)"><ellipse cx="32" cy="37.6" rx="8.4" ry="4.6" fill="#4E8A3A"/><path d="M27.4 35.4l2.2-1.6h4.8l2.2 1.6" fill="none" stroke="#2F5E24" stroke-width="1"/>
+<ellipse class="tt-head" cx="32" cy="29.6" rx="4.7" ry="4.3"/><circle cx="30.3" cy="28.9" r=".95" fill="#1D1D1B"/><circle cx="33.7" cy="28.9" r=".95" fill="#1D1D1B"/><circle cx="30.6" cy="28.6" r=".3" fill="#fff"/><circle cx="34" cy="28.6" r=".3" fill="#fff"/>
+<path d="M30.5 31.3Q32 32.6 33.5 31.3" fill="none" stroke="#1D1D1B" stroke-width=".9" stroke-linecap="round"/><circle cx="29" cy="30.9" r=".75" fill="#F29AA6" opacity=".8"/><circle cx="35" cy="30.9" r=".75" fill="#F29AA6" opacity=".8"/></g>
+<circle class="rk-window-rim" cx="32" cy="28.5" r="8"/><path d="M27 25.6A6 6 0 0 1 30.2 22.7" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+<g class="hat"><path d="M26.6 11.6C27.8 4.4 33.6 .6 40.2 2.8 37 4.6 36.2 7.6 37.6 11.6Z" fill="#D62F3A" stroke="#22304F" stroke-width="1.3" stroke-linejoin="round"/><path d="M25 11.2C29 9.6 35 9.6 39.2 11.2L38.8 14.2C34.6 12.8 29.4 12.8 25.4 14.2Z" fill="#fff" stroke="#22304F" stroke-width="1.3" stroke-linejoin="round"/><circle cx="40.6" cy="2.9" r="2.4" fill="#fff" stroke="#22304F" stroke-width="1.3"/></g>
+</g></svg><span class="logo-words"><span class="word">TerpLaunch</span><span class="tagline">Find it. Plan it. Launch.</span></span><span class="holiday-note" aria-hidden="true"></span></a>
+      <nav class="menus" aria-label="Main">
+        <a class="menu-btn tab-find" href="/find" data-link data-section="find">Find it</a>
+        <a class="menu-btn tab-plan" href="/plan" data-link data-section="plan">Plan it</a>
+        <a class="menu-btn tab-launch" href="/launch" data-link data-section="launch">Launch</a>
+        <a class="menu-btn tab-about" href="/about" data-link data-section="about">About</a>
       </nav>
-      <div class="head-actions">
-        <button class="pill-btn" type="button" data-open-appearance aria-label="Appearance settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg><span class="txt">Appearance</span></button>
-        <a class="pill-btn" href="/me" data-link data-me aria-label="Me: your profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.3-6.3 8-6.3s6.8 2.1 8 6.3"/></svg><span class="txt">Me</span></a>
-        <button class="pill-btn" type="button" data-help aria-label="Help and tours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.3a2.8 2.8 0 1 1 3.7 2.6c-.7.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg><span class="txt">Help</span></button>
-        <button class="pill-btn" type="button" data-sign-in>Sign in</button>
+      <div class="menu menu-settings">
+        <button type="button" class="settings-btn" data-settings aria-haspopup="true" aria-expanded="false" aria-controls="menu-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="txt">Settings</span><span class="who" hidden></span></button>
       </div>
-    </header>
+    </div>
+    <div class="garland" aria-hidden="true"></div>
+  </header>
+  <div class="wrap">
     <main id="main" tabindex="-1"></main>
     <footer class="site-foot">
       <p><b>TerpLaunch is unofficial.</b> It is a student-built project, not affiliated with or endorsed by the University of Maryland. For official help, visit the <a href="https://careers.umd.edu" target="_blank" rel="noopener">University Career Center</a> and your academic advisor.</p>
-      <p>Your answers stay in this browser unless you sign in. <a href="/start" data-link>Start over</a> · <button type="button" class="linkish" data-open-appearance>Appearance</button> · <button type="button" class="linkish" data-help>Help</button></p>
+      <p>Your answers stay in this browser unless you sign in. <a href="/start" data-link>Start over</a> · <a href="/about" data-link>About</a> · <button type="button" class="linkish" data-open-appearance>Appearance</button> · <button type="button" class="linkish" data-help>Help</button></p>
     </footer>
   </div>
+  <div class="snow" aria-hidden="true"></div>
 </body>
 </html>

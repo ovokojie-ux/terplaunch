@@ -1,5 +1,7 @@
 // TerpLaunch shell: routing between Find it / Plan it / Launch, the section loader, and header actions.
-import { withLoader } from './ui/loader.js';
+import { withLoader, launchOnce } from './ui/loader.js';
+import { initMenus, close as closeMenu, markSection } from './ui/menus.js';
+import { initSeasonal } from './ui/seasonal.js';
 import { openAppearance } from './ui/appearance.js';
 import { toast } from './ui/toast.js';
 import { openSignIn, openAccount } from './ui/signin.js';
@@ -15,6 +17,7 @@ import { renderSection } from './pages/section.js';
 import { renderMe } from './pages/me.js';
 import { renderFourYear } from './pages/fouryear.js';
 import { renderSchedule } from './pages/schedule.js';
+import { renderAbout } from './pages/about.js';
 import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
@@ -23,6 +26,7 @@ const ROUTES = [
   { re: /^\/$/, title: 'My route', render: (m, ctx) => renderHome(m, ctx) },
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
+  { re: /^\/about$/, title: 'About', render: m => renderAbout(m) },
   { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
   { re: /^\/plan\/schedule$/, title: 'Semester schedule', render: m => renderSchedule(m) },
   { re: /^\/(find|plan|launch)$/, title: m => SECTIONS[m[1]].name, render: (el, ctx, m) => renderSection(el, m[1]) },
@@ -43,13 +47,10 @@ function render() {
     if ((location.pathname.replace(/\/+$/, '') || '/') !== path) return; // the page redirected
     const t = typeof r.title === 'function' ? r.title(m) : r.title;
     document.title = `${t} · TerpLaunch`;
-    const sec = sectionOf(path);
-    document.querySelectorAll('.tabs a').forEach(a => {
-      if (a.dataset.section === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-    });
-    const me = document.querySelector('[data-me]');
-    if (me) { if (path === '/me') me.setAttribute('aria-current', 'page'); else me.removeAttribute('aria-current'); }
-    if (!first) { main.querySelector('h1')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    markSection(path === '/about' ? 'about' : sectionOf(path));
+    closeMenu({ focus: false, instant: true });
+    if (!first) { main.querySelector('h1')?.focus({ preventScroll: true }); if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); else window.scrollTo(0, 0); }
+    else if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 50);
     first = false;
     scheduleTour(path);
     return;
@@ -70,9 +71,10 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[data-link]');
   if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
     e.preventDefault();
-    if (a.getAttribute('href') !== location.pathname) navigate(a.getAttribute('href'));
+    if (a.getAttribute('href') !== location.pathname + location.hash) navigate(a.getAttribute('href'));
     return;
   }
+  if (e.target.closest('[data-tour-site]')) startTour([{ id: 'site', steps: TOURS.site }]);
   if (e.target.closest('[data-open-appearance]')) openAppearance();
   if (e.target.closest('[data-help]')) openHelp();
   if (e.target.closest('[data-sign-in]')) {
@@ -129,13 +131,6 @@ export function afterSignIn({ changed } = {}) {
   else if (changed) render();
 }
 
-// Header button: "Sign in" or "Account".
-document.addEventListener('tl:account', e => {
-  const b = document.querySelector('[data-sign-in]');
-  if (!b) return;
-  b.textContent = e.detail ? 'Account' : 'Sign in';
-  b.toggleAttribute('data-signed-in', !!e.detail);
-});
 
 const SIGNIN_ERRORS = {
   cancelled: 'Google sign-in was cancelled.',
@@ -144,7 +139,10 @@ const SIGNIN_ERRORS = {
   'google-off': 'Google sign-in isn’t set up on this server yet.',
 };
 
+initMenus();
+initSeasonal();
 render();
+launchOnce();
 
 {
   const q = new URLSearchParams(location.search);

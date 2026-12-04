@@ -7,6 +7,9 @@ const OPTIONS = [
   ['size', 'Text size', [['s', 'Smaller', '<span class="aa" style="font-size:1rem"><b>A</b></span>'], ['m', 'Normal', '<span class="aa" style="font-size:1.3rem"><b>A</b></span>'], ['l', 'Bigger', '<span class="aa" style="font-size:1.65rem"><b>A</b></span>']]],
   ['tilt', 'Tilted cards', [['on', 'On', ''], ['off', 'Straight', '']]],
   ['motion', 'Motion', [['auto', 'Match device', ''], ['on', 'On', ''], ['off', 'Off', '']]],
+  ['cursor', 'Cursor', [['pencil', 'Pencil'], ['pen', 'Pen'], ['highlighter', 'Highlighter'], ['crayon', 'Crayon'], ['rocket', 'Rocket'], ['candycane', 'Candy cane'], ['system', 'Normal']]
+    .map(([v, name]) => [v, name, v === 'system' ? '<span class="cur-sw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z" fill="#fff" stroke="#22304F" stroke-width="1.6" stroke-linejoin="round"/></svg></span>' : `<span class="cur-sw"><img src="/img/cursors/${v}.svg" alt=""></span>`])],
+  ['holiday', 'Holiday looks', [['auto', 'On holidays', '<span class="hol-sw auto"></span>'], ['off', 'Never', '<span class="hol-sw off"></span>'], ['christmas', 'Christmas', '<span class="hol-sw christmas"></span>'], ['newyear', 'New Year', '<span class="hol-sw newyear"></span>'], ['valentines', 'Valentine’s', '<span class="hol-sw valentines"></span>'], ['stpatricks', 'St. Patrick’s', '<span class="hol-sw stpatricks"></span>'], ['july4', 'July 4th', '<span class="hol-sw july4"></span>'], ['halloween', 'Halloween', '<span class="hol-sw halloween"></span>'], ['thanksgiving', 'Thanksgiving', '<span class="hol-sw thanksgiving"></span>']]],
 ];
 
 let drawer, scrim, lastFocus;

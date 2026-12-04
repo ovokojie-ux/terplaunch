@@ -80,3 +80,16 @@ label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .form-error { color: var(--pen-dark); font-weight: 700; font-size: .92rem; margin-top: .8rem; }
 [data-email-step] form > p:not(.form-error) { margin-bottom: 1.1rem; }
 .sign-off { background: var(--star-bg); padding: .6rem .8rem; border-radius: 4px; font-size: 1.05rem; }
+
+/* about */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2.4rem; margin-top: 1.2rem; align-items: start; }
+.about-main { display: grid; gap: .9rem; max-width: 44rem; }
+.about-note p + p { margin-top: .5rem; }
+.about-h { margin: 2.6rem 0 1rem; scroll-margin-top: 7rem; }
+.about-sources ul { list-style: none; margin: 0; padding: 0; }
+.about-sources li { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: .1rem 1.2rem; padding: .55rem 0; }
+.about-sources li + li { border-top: 1px solid var(--rule); }
+.about-sources li .label { grid-row: span 2; padding-top: .2rem; }
+.about-sources small { color: var(--pencil); font-size: .86rem; }
+.about-fine { margin-top: 1.2rem; font-size: .9rem; }
+@media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } .about-sources li { grid-template-columns: 1fr; } .about-sources li .label { grid-row: auto; } }

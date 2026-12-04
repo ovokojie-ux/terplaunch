@@ -3,12 +3,9 @@
 export const TOURS = {
   site: [
     { target: null, title: 'Welcome to TerpLaunch', text: 'One route through UMD: find a major that fits, plan your way to a dream job, then launch your career. This quick tour shows you around.' },
-    { target: '.tabs', title: 'Three sections', text: '<b>Find it</b> is for high schoolers and transfers. <b>Plan it</b> is for UMD students. <b>Launch</b> is for grads. Jump between them anytime.' },
-    { target: '.logo', title: 'My route', text: 'Click TerpLaunch to get back to My route: your next steps and where to start.' },
-    { target: '[data-me]', title: 'Me', text: 'Your major, goals, and where you’d like to work. Every part of the site uses it, and it saves as you go.' },
-    { target: '.head-actions [data-open-appearance]', title: 'Make it yours', text: 'Change the paper, colors, handwriting, and text size, or switch to the dark chalkboard.' },
-    { target: '[data-sign-in]', title: 'Sign in (optional)', text: 'Sign in with Google or an email code to keep your profile on every device.' },
-    { target: '[data-help]', title: 'Help', text: 'Replay this tour or get a tour of the page you’re on.' },
+    { target: '.menus', title: 'Three sections', text: '<b>Find it</b> is for high schoolers and transfers. <b>Plan it</b> is for UMD students. <b>Launch</b> is for grads. Each tab opens a menu of its tools.' },
+    { target: '.logo', title: 'Home', text: 'Click the rocket to get back to My route: your next steps and where to start.' },
+    { target: '[data-settings]', title: 'Settings', text: 'Your profile (Me), Appearance (colors, cursor, holiday looks), Help, and Sign in all live here.' },
   ],
   home: [
     { target: '.home-side .sticky', title: 'Your next steps', text: 'What to do next, based on where you are. It fills in as each section is built.' },

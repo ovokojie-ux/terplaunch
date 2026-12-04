@@ -20,6 +20,8 @@ One route through UMD, in three modes:
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
+**Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [ ] D2 one main feature per page, extras in menus · [ ] D3 schedule generator from your constraints · [ ] D4 PlanetTerp only, plus TerpLaunch's own reviews
+
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
 **Your to-dos (only you can do these)**
@@ -252,6 +254,19 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Our own notebook design: graph-paper week, highlighter blocks, sticky note for registration.
 - [ ] **P4 Course finder:** courses that teach missing skills, prerequisite chains, open seats, average GPA.
 - [ ] **P10 Checklist, progress tracking, and "this week" list.**
+
+## Redesign (asked Dec 4)
+- [review] **D1 Header and look.**
+  - The header is its own band, set off by an ink line and a red line. Rocket logo with a turtle at the window (also the browser-tab icon).
+  - Find it, Plan it, Launch and About are folder tabs that unfold a menu card (paper-fold animation, items slide in). Each section menu lists the tools that work now, plus a one-line "coming soon".
+  - One Settings button holds Me, Appearance, Help and tours, and Sign in.
+  - About page: what TerpLaunch is and where every piece of data comes from.
+  - Loading screen: the rocket shakes, lifts off its pad and leaves a red pencil trail. It plays on the first visit of a session and when you switch sections. With motion off it's skipped.
+  - Cursor (Appearance → Cursor): pencil by default; pen, highlighter, crayon, rocket, candy cane, or normal. Text boxes keep the text cursor.
+  - Holiday looks (Appearance → Holiday looks): on by themselves around Christmas (Dec 1–26), New Year, Valentine's, St. Patrick's, July 4th, Halloween and Thanksgiving week. Each changes the tab colors and hangs lights under the header; Christmas adds snow and a Santa hat on the rocket, New Year adds confetti. Pick one to keep it, or turn them off.
+- [ ] **D2 One main feature per page.** Each page leads with its main thing; extras move behind buttons, drawers and menus.
+- [ ] **D3 Schedule generator from constraints.** Tell it credits, must-take classes, Gen Eds still needed, interests, days and times; it picks the classes and the sections.
+- [ ] **D4 Reviews.** PlanetTerp only for outside ratings. Students can write reviews of professors and classes on TerpLaunch (sign-in, limits, report button, removal).
 
 ## Round 3 — Shared core
 - [ ] **S1 Route map:** a subway-style map of majors (lines) and careers (stations).

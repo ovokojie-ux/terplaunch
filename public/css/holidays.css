@@ -1,0 +1,61 @@
+/* Holiday looks (Appearance → Holiday looks). appearance-boot.js sets data-holiday on <html> around
+   each holiday, or always for one the student picks. Lights and snow come from ui/seasonal.js. */
+
+:root[data-holiday="christmas"] { --tab1: #F6B7B3; --tab2: #C3E6B9; --tab3: #FBE3A1; --sticky: #FBE3A1; --sticky-alt: #F6B7B3; --hl: rgba(170, 222, 160, .8);
+  --b1: #E23B3B; --b2: #2E9E5B; --b3: #F2C230; --b4: #2F7FD8; }
+:root[data-holiday="newyear"] { --tab1: #F1E2A6; --tab2: #DCDDE6; --tab3: #E6D4F2; --sticky: #F1E2A6; --sticky-alt: #E6D4F2;
+  --b1: #E8C547; --b2: #C0C4CF; --b3: #B48BE0; --b4: #E8C547; }
+:root[data-holiday="valentines"] { --tab1: #FFC2D1; --tab2: #FFE0E6; --tab3: #F3DDF1; --sticky: #FFC2D1; --sticky-alt: #FFE0E6; --hl: rgba(255, 170, 195, .7);
+  --b1: #E8456B; --b2: #FF8FAB; --b3: #C2185B; --b4: #FF8FAB; }
+:root[data-holiday="stpatricks"] { --tab1: #C9EBB6; --tab2: #E6F5D0; --tab3: #FFE9A8; --sticky: #C9EBB6; --sticky-alt: #FFE9A8; --hl: rgba(170, 225, 150, .8);
+  --b1: #2E9E5B; --b2: #7BC67E; --b3: #F2C230; --b4: #2E9E5B; }
+:root[data-holiday="july4"] { --tab1: #F7B9BC; --tab2: #F4F1EA; --tab3: #BFD7F5; --sticky: #BFD7F5; --sticky-alt: #F7B9BC;
+  --b1: #D7263D; --b2: #FFFFFF; --b3: #2F5FD8; --b4: #FFFFFF; }
+:root[data-holiday="halloween"] { --tab1: #FFC48A; --tab2: #D9C2F0; --tab3: #D8F0A8; --sticky: #FFC48A; --sticky-alt: #D9C2F0; --hl: rgba(255, 180, 100, .7);
+  --b1: #F28C28; --b2: #8B4FC9; --b3: #A3D14A; --b4: #F28C28; }
+:root[data-holiday="thanksgiving"] { --tab1: #F9C98F; --tab2: #F3D9A4; --tab3: #E8C2A0; --sticky: #F3D9A4; --sticky-alt: #F9C98F;
+  --b1: #D9772B; --b2: #B5452B; --b3: #E3B23C; --b4: #7A4E2D; }
+
+/* the note by the logo */
+.holiday-note { position: absolute; left: calc(100% + .4rem); top: .35rem; font-family: var(--f-hand); font-weight: 700; font-size: 1.05rem; line-height: 1; color: var(--pen); transform: rotate(-4deg); white-space: nowrap; pointer-events: none; }
+.holiday-note:empty { display: none; }
+@media (max-width: 900px) { .holiday-note { left: calc(100% + .2rem); top: .2rem; font-size: .9rem; } }
+@media (max-width: 420px) { .holiday-note { left: 3.1rem; top: -.45rem; } }
+
+/* a string of lights hanging from the header line */
+.garland { position: absolute; left: 0; right: 0; top: calc(100% + 5px); height: 22px; pointer-events: none; overflow: hidden; display: none; }
+:root[data-holiday] .garland { display: block; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='14'%3E%3Cpath d='M0 1.5Q27 15 54 1.5' fill='none' stroke='%2333423a' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0 / 54px 14px; }
+:root[data-holiday][data-theme="chalk"] .garland { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='14'%3E%3Cpath d='M0 1.5Q27 15 54 1.5' fill='none' stroke='%23c9d0c8' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.garland i { position: absolute; top: 7px; width: 10px; height: 13px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--b1); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b1) 70%, transparent); animation: tl-twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
+.garland i::before { content: ""; position: absolute; left: 2.5px; top: -3px; width: 5px; height: 4px; background: #5b6470; border-radius: 1px; }
+.garland i:nth-child(4n+2) { background: var(--b2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b2) 70%, transparent); }
+.garland i:nth-child(4n+3) { background: var(--b3); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b3) 70%, transparent); }
+.garland i:nth-child(4n+4) { background: var(--b4); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b4) 70%, transparent); }
+:root[data-holiday="july4"] .garland i:nth-child(4n+2), :root[data-holiday="july4"] .garland i:nth-child(4n+4) { border: 1px solid #9aa3b5; }
+:root[data-holiday="valentines"] .garland i { border-radius: 0; clip-path: path("M5 12.5C2.2 9.8 0 7.8 0 5.1 0 2.9 1.7 1.2 3.7 1.2c1.1 0 1 .5 1.3 1.1.3-.6.2-1.1 1.3-1.1C8.3 1.2 10 2.9 10 5.1c0 2.7-2.2 4.7-5 7.4z"); box-shadow: none; }
+:root[data-holiday="valentines"] .garland i::before, :root[data-holiday="halloween"] .garland i::before { display: none; }
+:root[data-holiday="halloween"] .garland i { border-radius: 45%; width: 12px; height: 10px; }
+@keyframes tl-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* snow and confetti */
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+.snow:empty { display: none; }
+.snow i { position: absolute; top: -12px; width: var(--size); height: var(--size); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(120, 150, 195, .55), 0 1px 3px rgba(60, 90, 140, .35); opacity: .95; animation: tl-fall var(--dur) linear infinite; animation-delay: var(--delay); }
+.snow[data-kind="confetti"] i { border-radius: 1px; height: calc(var(--size) * 1.6); box-shadow: none; background: var(--b1); }
+.snow[data-kind="confetti"] i:nth-child(3n+2) { background: var(--b3); }
+.snow[data-kind="confetti"] i:nth-child(3n) { background: var(--b2); }
+@keyframes tl-fall { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--drift), 52vh) rotate(180deg); } 100% { transform: translate(0, 105vh) rotate(360deg); } }
+@media print { .snow, .garland, .holiday-note { display: none !important; } }
+
+/* swatches in the Appearance drawer */
+.hol-sw { width: 2.4rem; height: 1.3rem; border-radius: 4px; border: 1.5px solid var(--card-border); display: block;
+  background: linear-gradient(90deg, var(--s1) 0 33%, var(--s2) 33% 66%, var(--s3) 66%); }
+.hol-sw.auto { --s1: #E23B3B; --s2: #F28C28; --s3: #2E9E5B; }
+.hol-sw.off { --s1: var(--card); --s2: var(--card); --s3: var(--card); }
+.hol-sw.christmas { --s1: #E23B3B; --s2: #2E9E5B; --s3: #F2C230; }
+.hol-sw.newyear { --s1: #E8C547; --s2: #C0C4CF; --s3: #B48BE0; }
+.hol-sw.valentines { --s1: #E8456B; --s2: #FF8FAB; --s3: #FFE0E6; }
+.hol-sw.stpatricks { --s1: #2E9E5B; --s2: #7BC67E; --s3: #F2C230; }
+.hol-sw.july4 { --s1: #D7263D; --s2: #FFFFFF; --s3: #2F5FD8; }
+.hol-sw.halloween { --s1: #F28C28; --s2: #8B4FC9; --s3: #A3D14A; }
+.hol-sw.thanksgiving { --s1: #D9772B; --s2: #B5452B; --s3: #E3B23C; }
