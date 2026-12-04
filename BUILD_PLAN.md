@@ -18,7 +18,7 @@ One route through UMD, in three modes:
 - [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
-**Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [ ] P11 schedule builder
+**Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
@@ -209,6 +209,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Next: the other 99 majors, after the plan builder works for these five.
   - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
+    - Done so far: Testudo seats every 3 hours and the whole term weekly; PlanetTerp and registrar dates monthly; seats for one student's classes on demand. Still to do: programs, careers, AP charts and requirements on a yearly reminder.
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
 - [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
 
@@ -238,13 +239,17 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Requirement checklist beside the plan: major requirements, deadlines (by 45 credits...), Gen Eds and rules, ticked in red pen, with dashed boxes for open picks and red X's for anything to fix.
     - For your advisor: a print layout (4 letter pages: the plan, the checklist, signature lines, sources and the "unofficial" note), a spreadsheet (.csv), and copy-as-text.
     - Your answers save in this browser. A short tour runs the first time.
-- [ ] **P11 Semester schedule builder** (asked for Dec 4). Pick a semester's courses (or pull them straight from that semester of your 4-year plan) and see every section on a week calendar.
-  - Uses data we already have: Testudo sections (times, rooms, in person or online, open seats, waitlist) and PlanetTerp grades (average GPA by professor).
-  - Filters: open seats only, no classes before or after a time, days off, in person or online, preferred professors, gaps between classes.
-  - "Make schedules for me": lists every combination of sections with no time conflicts, sorted by what you care about (fewest early mornings, highest average GPA, compact days, most open seats).
-  - Pin a section you want, lock out one you don't; conflicts show in red pen. Save several options (Plan A, Plan B) for registration day.
-  - Export: the section numbers to type into Testudo, plus a calendar file (.ics) for Google or Apple Calendar.
-  - Our own notebook design, not a copy of any existing scheduler.
+- [review] **P11 Semester schedule builder** (asked for Dec 4; "synced with Testudo, PlanetTerp and RateMyProfessors"). Page: Plan it → Semester schedule (`/plan/schedule`).
+  - Add classes by code or title, or from any semester of your four-year plan ("Make this semester's schedule →" on each semester card). Up to 12 classes, in Plan A, B and C tabs for registration day.
+  - Every section with its times, rooms, in person / blended / online, and open seats or waitlist. Click one to put it on the week calendar; hover to preview where it lands. "Skip" leaves a section out. Overlaps are striped in red pen and named above the calendar.
+  - Synced data:
+    - **Testudo:** sections and seats from our copy (whole term every 3 hours), plus a direct check of just your classes each time you open the page and with "Check seats now" (kept 4 minutes per class, so clicks don't flood Testudo). If a section you picked fills up, it tells you.
+    - **PlanetTerp:** each professor's rating and the average grade they gave in that class (last 4 years), plus the class's average GPA.
+    - **RateMyProfessors:** a search link for each professor. RateMyProfessors doesn't allow copying its ratings, and it can't be reached from where the site runs, so we link instead of showing their numbers.
+    - **Registrar:** first and last day of classes, breaks, finals and drop/withdraw deadlines (monthly), shown as "Key dates" and used for the calendar file.
+  - "Make schedules for me": days off, start no earlier than / done by, in person / blended / online, open seats only, and "best first" (a good mix, fewest early mornings, least time between classes, fewest days, highest average GPA, most open seats). It tries every combination with no time conflicts (sections at identical times count once, and the others are listed as "also fine") and stops at a safe limit on huge searches. Sections you chose stay put.
+  - Export: section numbers to type into Testudo (copy), a calendar file (.ics) that repeats each class weekly and skips breaks, and a print layout of the week.
+  - Our own notebook design: graph-paper week, highlighter blocks, sticky note for registration.
 - [ ] **P4 Course finder:** courses that teach missing skills, prerequisite chains, open seats, average GPA.
 - [ ] **P10 Checklist, progress tracking, and "this week" list.**
 

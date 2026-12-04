@@ -14,6 +14,7 @@ import { renderHome } from './pages/home.js';
 import { renderSection } from './pages/section.js';
 import { renderMe } from './pages/me.js';
 import { renderFourYear } from './pages/fouryear.js';
+import { renderSchedule } from './pages/schedule.js';
 import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
@@ -23,6 +24,7 @@ const ROUTES = [
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
   { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
+  { re: /^\/plan\/schedule$/, title: 'Semester schedule', render: m => renderSchedule(m) },
   { re: /^\/(find|plan|launch)$/, title: m => SECTIONS[m[1]].name, render: (el, ctx, m) => renderSection(el, m[1]) },
 ];
 

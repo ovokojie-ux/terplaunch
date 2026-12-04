@@ -183,7 +183,7 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 .dd-button:focus-visible, .dd-button[aria-expanded="true"] { outline: none; border-radius: 0; border-bottom-color: var(--focus); box-shadow: inset 0 -2px 0 var(--focus); }
 .dd-button:disabled { opacity: .55; cursor: default; }
 .dd-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dd-value.empty { color: var(--pencil); }
+.dd-value.empty { color: var(--pencil); padding: 0; text-align: left; border: none; background: none; font: inherit; } /* not the empty-state card */
 .dd-chev { width: 12px; height: 8px; flex: none; transition: transform .18s ease; }
 .dd-button[aria-expanded="true"] .dd-chev { transform: rotate(180deg); }
 .dd-pop { position: fixed; z-index: 72; display: flex; flex-direction: column; background: var(--card); color: var(--ink); border: 1px solid var(--card-border); border-radius: 3px; box-shadow: 2px 10px 22px -8px rgba(0,0,0,.38); overflow: hidden; transform-origin: top center; animation: dd-drop .18s cubic-bezier(.2,.8,.3,1); }

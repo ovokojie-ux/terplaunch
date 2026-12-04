@@ -265,6 +265,15 @@ CREATE TABLE IF NOT EXISTS pt_grades (
   summary_json TEXT NOT NULL,      -- see summarizeGrades() in server/data/planetterp.js
   fetched_at TEXT NOT NULL
 );
+-- Semester dates from the registrar (first/last day of classes, breaks). See server/data/termDates.js.
+CREATE TABLE IF NOT EXISTS term_dates (
+  term TEXT PRIMARY KEY,           -- 202701
+  label TEXT NOT NULL,
+  first_day TEXT NOT NULL,         -- 2027-01-27
+  last_day TEXT NOT NULL,
+  data_json TEXT NOT NULL,         -- parseTermDates() result
+  fetched_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS data_runs (
   name TEXT PRIMARY KEY,           -- planetterp, ...
   finished_at TEXT NOT NULL,

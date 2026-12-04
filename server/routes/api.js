@@ -21,7 +21,8 @@ import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
 import { rateLimit } from '../ratelimit.js';
-import { searchCourses, getCourse, courseTerms, latestTerm } from '../data/testudo.js';
+import { searchCourses, getCourse, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
+import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, careersAbout } from '../data/careers.js';
 import { planCatalog } from '../data/catalog.js';
@@ -321,6 +322,68 @@ api.get('/courses/:id/grades', rateLimit('grades', 60, 600_000), wrap(async (req
   } catch {
     res.status(502).json({ error: 'PlanetTerp didn’t answer. Try again in a minute.' });
   }
+}));
+
+// ---- Semester schedule builder: Testudo sections + PlanetTerp + registrar dates ----
+// RateMyProfessors doesn't allow copying its ratings, so each professor gets a search link instead.
+const rmpUrl = name => `https://www.ratemyprofessors.com/search/professors?q=${encodeURIComponent(name)}`;
+const courseIds = v => [...new Set(String(v || '').toUpperCase().split(/[\s,]+/).filter(x => /^[A-Z]{4}\d{3}[A-Z]?$/.test(x)))];
+
+/** Per-professor GPA in each course (PlanetTerp), waiting at most a few seconds for ones not cached yet. */
+async function gradesFor(ids, ms = 4000) {
+  const out = {};
+  const work = Promise.allSettled(ids.map(async id => { out[id] = await courseGrades(id); }));
+  await Promise.race([work, new Promise(r => setTimeout(r, ms).unref())]);
+  return out;
+}
+const withPeople = (id, sections, grades) => sections.map(s => ({
+  ...s,
+  people: s.instructors.filter(n => !/^instructor:?\s*tba$/i.test(n) && n !== 'TBA').map(n => {
+    const pt = professor(n);
+    const g = grades?.professors?.find(p => p.name === n);
+    return { name: n, rating: pt?.rating ?? null, planetTerp: pt?.url || null, gpa: g?.gpa ?? null, gpaStudents: g?.students ?? null, rmp: rmpUrl(n) };
+  }),
+}));
+
+api.get('/schedule/meta', wrap(async (req, res) => {
+  const terms = courseTerms().map(t => {
+    const d = termDates(t.term);
+    return { ...t, dates: d && { firstDay: d.firstDay, lastDay: d.lastDay, finals: d.finals, noClasses: d.noClasses, label: d.label, fetchedAt: d.fetchedAt,
+      deadlines: d.events.filter(e => /drop|withdraw|add|schedule adjustment|registration/i.test(e.name)).map(({ name, from, to }) => ({ name, from, to })) } };
+  });
+  res.json({ terms, term: termParam(req.query.term), liveMinutes: LIVE_MINUTES, sources: { testudo: `${SOC}/`, planetTerp: 'https://planetterp.com', dates: DATES_PAGE, rmp: 'https://www.ratemyprofessors.com' } });
+}));
+
+api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (req, res) => {
+  const term = termParam(req.query.term);
+  const ids = courseIds(req.query.ids).slice(0, 12);
+  if (!ids.length) return res.status(400).json({ error: 'Add a course code like CMSC131.' });
+  const grades = await gradesFor(ids);
+  const courses = [], missing = [];
+  for (const id of ids) {
+    const c = term && getCourse(id, term);
+    if (!c) { missing.push(id); continue; }
+    courses.push({
+      id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo,
+      avgGpa: courseGpa(id), planetTerp: courseUrl(id), gradesFrom: grades[id] ? { from: grades[id].from, to: grades[id].to } : null,
+      sections: withPeople(id, c.sections, grades[id]),
+    });
+  }
+  const t = courseTerms().find(x => x.term === term);
+  res.json({ term, label: t?.label || null, seatsAt: t?.seatsAt || null, courses, missing });
+}));
+
+// "Check seats now": asks Testudo for just these courses (cached a few minutes per course).
+api.post('/schedule/live', rateLimit('schedule-live', 30, 600_000), wrap(async (req, res) => {
+  const term = termParam(req.body?.term);
+  const ids = courseIds((req.body?.ids || []).join?.(',') ?? req.body?.ids).slice(0, 12);
+  if (!term || !courseTerms().some(t => t.term === term)) return res.status(400).json({ error: 'We don’t have that semester.' });
+  if (!ids.length) return res.status(400).json({ error: 'No courses to check.' });
+  let live;
+  try { live = await liveSections(term, ids); }
+  catch { return res.status(502).json({ error: 'Testudo didn’t answer. The seat counts shown are from our last check.' }); }
+  const grades = await gradesFor(Object.keys(live), 1500);
+  res.json({ term, courses: Object.fromEntries(Object.entries(live).map(([id, x]) => [id, { at: x.at, sections: withPeople(id, x.sections, grades[id]) }])) });
 }));
 
 // ---- Careers (O*NET 31.0 + UMD graduate earnings; built by `npm run data:careers`) ----

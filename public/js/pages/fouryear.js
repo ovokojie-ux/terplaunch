@@ -363,6 +363,7 @@ export function renderFourYear(main) {
       <div class="head"><span class="label">${esc(season || t.label)} <span class="fy-yr">· ${esc(year)}</span></span><span class="code">${t.credits} cr</span></div>
       <ol class="fy-items">${t.items.map((it, ii) => itemRow(it, ti, ii, groupTitle, genEdTitle)).join('')}</ol>
       ${t.lighter ? `<p class="fy-lighter t-note">${t.lighter} credit${t.lighter > 1 ? 's' : ''} lighter: AP/IB</p>` : ''}
+      ${(codes => (codes.length ? `<a class="fy-sched" href="/plan/schedule?add=${codes.join(',')}" data-link>Make this semester’s schedule →</a>` : ''))([...new Set(t.items.filter(i => i.status !== 'open').flatMap(i => i.codes))].filter(c => /^[A-Z]{4}\d{3}[A-Z]?$/.test(c)).slice(0, 12))}
     </article>`;
   }
 

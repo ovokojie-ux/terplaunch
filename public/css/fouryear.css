@@ -61,6 +61,7 @@
 .fy-todo { font-size: .72rem; padding: .05rem .45rem; margin-left: .2rem; vertical-align: .1em; }
 .fy-tag-pen { font-family: var(--f-note); font-weight: var(--w-note); font-style: var(--st-note); color: var(--pen); font-size: calc(var(--s-note) * .8); margin-left: .25rem; white-space: nowrap; }
 .fy-lighter { padding: 0 1.1rem .7rem; font-size: calc(var(--s-note) * .8); }
+.fy-sched { align-self: flex-end; margin: 0 1rem .7rem; font-size: .86rem; }
 
 /* checklist */
 .fy-check { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
@@ -106,7 +107,7 @@
   :root { --tilt: 0; }
   html { font-size: 12px; }
   body { background: #fff !important; color: #000; font-size: 9.5pt; line-height: 1.3; }
-  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-actions, .tour-note, .tour-mark, .toast { display: none !important; }
+  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-actions, .fy-sched, .tour-note, .tour-mark, .toast { display: none !important; }
   .wrap { padding: 0 !important; max-width: none; }
   main { padding: 0; }
   .fy-result { margin: 0; opacity: 1 !important; }

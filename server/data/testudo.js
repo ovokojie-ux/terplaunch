@@ -86,7 +86,7 @@ export function parseSections(html) {
   return out;
 }
 
-async function fetchSections(term, ids, fetchText = getText) {
+export async function fetchSections(term, ids, fetchText = getText) {
   const out = {};
   // Keep each request's address short: about 60 courses per request.
   for (let i = 0; i < ids.length; i += 60) Object.assign(out, parseSections(await fetchText(`${SOC}/${term}/sections?courseIds=${ids.slice(i, i + 60).join(',')}`)));
@@ -144,6 +144,33 @@ export async function refreshSeats(term, { log = () => {} } = {}) {
     if ((i + 1) % 40 === 0) log(`  ${i + 1}/${depts.length} departments`);
   }
   db.prepare('UPDATE course_terms SET seats_at = ? WHERE term = ?').run(nowIso(), term);
+}
+
+/**
+ * Seats right now for a few courses (the schedule builder's "check seats now"). Asks Testudo for
+ * just these courses, saves the answer, and remembers it a few minutes so repeated clicks don't
+ * hit Testudo again. -> { CMSC131: { at, sections } } (only courses Testudo still lists).
+ */
+const live = new Map();
+export const LIVE_MINUTES = 4;
+export async function liveSections(term, ids, { fetchText = getText, now = Date.now() } = {}) {
+  const out = {}, need = [];
+  for (const id of ids) {
+    const hit = live.get(`${term}:${id}`);
+    if (hit && now - hit.t < LIVE_MINUTES * 60_000) out[id] = { at: new Date(hit.t).toISOString(), sections: hit.sections };
+    else need.push(id);
+  }
+  if (need.length) {
+    const fresh = await fetchSections(term, need, fetchText);
+    const db = getDb();
+    tx(() => saveSections(db, term, Object.fromEntries(Object.entries(fresh).filter(([, list]) => list.length))));
+    for (const [id, sections] of Object.entries(fresh)) {
+      live.set(`${term}:${id}`, { t: now, sections });
+      out[id] = { at: new Date(now).toISOString(), sections };
+    }
+    if (live.size > 5000) live.clear();
+  }
+  return out;
 }
 
 /** The term Testudo shows by default (usually the next one students register for). */

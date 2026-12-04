@@ -9,6 +9,7 @@ import { dispatchDue } from './notify/reminders.js';
 import { invalidateJobsCache } from './routes/api.js';
 import { currentTerm, importTerm, refreshSeats, courseTerms } from './data/testudo.js';
 import { importPlanetTerp, lastPlanetTerpRun } from './data/planetterp.js';
+import { importTermDates, lastTermDatesRun } from './data/termDates.js';
 
 const locks = new Set();
 async function guarded(name, fn) {
@@ -23,8 +24,10 @@ async function guarded(name, fn) {
 const log = m => console.log(`[ingest] ${m}`);
 
 // UMD courses: re-import the term Testudo shows by default once a week (or as soon as a new term
-// appears), and refresh open seats once a day. Checked hourly; most checks make one small request.
-const DAY = 86_400_000;
+// appears), and refresh open seats every 3 hours (one request per department; the schedule
+// builder's "check seats now" asks Testudo directly for single courses in between).
+// Checked hourly; most checks make one small request.
+const DAY = 86_400_000, SEATS_EVERY = 3 * 3_600_000;
 async function keepCoursesFresh() {
   const term = await currentTerm();
   if (!term) return;
@@ -33,11 +36,16 @@ async function keepCoursesFresh() {
   if (!have || age(have.fetchedAt) > 7 * DAY) {
     const r = await importTerm(term, { log: m => console.log(`[courses]${m}`) });
     console.log(`[courses] ${r.label}: ${r.courses} courses, ${r.sections} sections`);
-  } else if (age(have.seatsAt) > DAY) await refreshSeats(term);
+  } else if (age(have.seatsAt) > SEATS_EVERY) await refreshSeats(term);
   // PlanetTerp's course GPAs and professor ratings change each semester; refresh monthly.
   if (age(lastPlanetTerpRun()?.at) > 30 * DAY) {
     const r = await importPlanetTerp();
     console.log(`[courses] PlanetTerp: ${r.courses} courses, ${r.professors} professors`);
+  }
+  // Registrar dates (first/last day of classes, breaks) for the calendar file: monthly.
+  if (age(lastTermDatesRun()?.at) > 30 * DAY) {
+    const r = await importTermDates();
+    console.log(`[courses] Registrar dates: ${r.map(d => d.label).join(', ')}`);
   }
 }
 
@@ -60,5 +68,5 @@ export function startScheduler() {
     const n = getDb().prepare('SELECT COUNT(*) n FROM jobs WHERE demo = 0').get().n;
     if (!n) setTimeout(() => guarded('jobs', async () => { await runJobIngest({ log }); await runEventIngest({ log }); await verifyJobs({ limit: s.verifyBatch, log }); }), 3000).unref();
   }
-  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses daily (seats) and weekly (catalog), PlanetTerp monthly' : ''}`);
+  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses every 3h (seats) and weekly (catalog), PlanetTerp and registrar dates monthly' : ''}`);
 }

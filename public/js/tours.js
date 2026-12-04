@@ -27,6 +27,13 @@ export const TOURS = {
     { target: '.fy-check', title: 'The checklist', text: 'Every requirement, re-checked after each change. A dashed box is an open pick; red means something needs a fix.' },
     { target: '[data-print]', title: 'For your advisor', text: 'UMD asks for an advisor-approved plan. Print this copy or download it as a spreadsheet.' },
   ],
+  schedule: [
+    { target: '#sc-search', title: 'Add your classes', text: 'Type a course code or a few words from the title. Sections, seats, and times come from Testudo’s Schedule of Classes.' },
+    { target: '.sc-classes', title: 'Pick a section', text: 'Click a section to put it on the calendar. Hover to preview it first. Each professor shows a PlanetTerp rating, the average grade they gave in this class, and a RateMyProfessors link.' },
+    { target: '.sc-maker', title: 'Or let us make them', text: 'Set your days off and hours, then we try every combination and show the ones with no time conflicts, best first.' },
+    { target: '[data-live]', title: 'Fresh seats', text: 'We ask Testudo about your classes each time you open this page. Click here to check again.' },
+    { target: '.sc-register', title: 'Ready to register', text: 'The section numbers to type into Testudo, plus a calendar file that skips breaks and holidays.' },
+  ],
   section: [
     { target: '.page-lede', title: 'What this section is for', text: 'Each section has a few tools that work together.' },
     { target: '.feature[aria-disabled]', title: 'Coming soon', text: 'Cards like this are tools on the way. The tag says which build round they arrive in.' },
@@ -39,6 +46,7 @@ export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
   if (path === '/plan/four-year') return { id: 'fourYear', steps: TOURS.fourYear, waitFor: '.fy-term' };
+  if (path === '/plan/schedule') return { id: 'schedule', steps: TOURS.schedule, waitFor: '.sc-dayname' };
   const m = path.match(/^\/(find|plan|launch)$/);
   return m ? { id: `section:${m[1]}`, steps: TOURS.section } : null;
 }

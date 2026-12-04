@@ -1,0 +1,1097 @@
+{
+ "source": "https://registrar.umd.edu/calendars/standard-registration-dates-deadlines",
+ "fetchedAt": "2026-12-04T20:35:23.626Z",
+ "terms": {
+  "202501": {
+   "label": "Spring 2025",
+   "term": "202501",
+   "firstDay": "2025-01-27",
+   "lastDay": "2025-05-13",
+   "finals": {
+    "from": "2025-05-15",
+    "to": "2025-05-21"
+   },
+   "noClasses": [
+    {
+     "name": "Spring Break",
+     "from": "2025-03-16",
+     "to": "2025-03-23"
+    }
+   ],
+   "events": [
+    {
+     "name": "Schedule of Classes available",
+     "note": "",
+     "from": "2024-09-20",
+     "to": "2024-09-20"
+    },
+    {
+     "name": "Registration appointment and blocks available",
+     "note": "Students can view the day and time that they can first register and see any registration blocks they may have. This is not an appointment with an academic advisor or Office of the University Registrar but is the earliest time that a student can log into Testudo Drop/Add to register for classes. Students should start preparing for registration by reviewing the Steps to Register .",
+     "from": "2024-10-04",
+     "to": "2024-10-04"
+    },
+    {
+     "name": "Priority registration and graduate student registration begins",
+     "note": "Students in these populations can begin registering for Spring 2025.",
+     "from": "2024-10-24",
+     "to": "2024-10-24"
+    },
+    {
+     "name": "Early registration",
+     "note": "Currently enrolled students can register for Spring 2025 on their scheduled day and time.",
+     "from": "2024-10-28",
+     "to": "2024-12-05"
+    },
+    {
+     "name": "General registration",
+     "note": "Returning students may make changes to their schedule by adding and dropping classes . No appointment required. New students will register at their orientation.",
+     "from": "2024-12-06",
+     "to": "2025-01-26"
+    },
+    {
+     "name": "Last day to cancel registration",
+     "note": "Last day to drop all courses ( cancel ) and get a 100% refund.",
+     "from": "2025-01-26",
+     "to": "2025-01-26"
+    },
+    {
+     "name": "First day of classes",
+     "note": "Late registration begins on the first day of classes. All students initiating registration for the semester on or after this date will be assessed a $20 late registration fee.",
+     "from": "2025-01-27",
+     "to": "2025-01-27"
+    },
+    {
+     "name": "Schedule adjustment period",
+     "note": "Students can add and drop classes , change credit level, grading method; no appointment required.",
+     "from": "2025-01-27",
+     "to": "2025-02-07"
+    },
+    {
+     "name": "Mandatory waitlist check-in period",
+     "note": "Students are required to check-in every business day to remain on the waitlist .",
+     "from": "2025-01-27",
+     "to": "2025-02-10"
+    },
+    {
+     "name": "Last day to drop a course with 100% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2025-01-31",
+     "to": "2025-01-31"
+    },
+    {
+     "name": "Last day to apply for May 2025 graduation",
+     "note": "",
+     "from": "2025-02-07",
+     "to": "2025-02-07"
+    },
+    {
+     "name": "Last day to drop a course with 80% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2025-02-07",
+     "to": "2025-02-07"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 80% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-02-07",
+     "to": "2025-02-07"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 60% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-02-14",
+     "to": "2025-02-14"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 40% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-02-21",
+     "to": "2025-02-21"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 20% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-02-28",
+     "to": "2025-02-28"
+    },
+    {
+     "name": "Mid-term grades become available",
+     "note": "(undergraduate students only) Instructors are required to submit mid-term grades for certain undergraduate students by Mar 24, 2025. Mid-term grades are available to view in Testudo until final grades become available.",
+     "from": "2025-03-04",
+     "to": "2025-03-04"
+    },
+    {
+     "name": "Spring Break",
+     "note": "No classes",
+     "from": "2025-03-16",
+     "to": "2025-03-23"
+    },
+    {
+     "name": "Last day to drop a course with a W",
+     "note": "( undergraduate students only )",
+     "from": "2025-04-11",
+     "to": "2025-04-11"
+    },
+    {
+     "name": "Graduate student registration deadlines",
+     "note": "( graduate students only ) Last day for graduate students to drop a course, change course credit level and change grading method",
+     "from": "2025-04-11",
+     "to": "2025-04-11"
+    },
+    {
+     "name": "Instructors can begin submitting final grades",
+     "note": "See How to View Grades and GPA's",
+     "from": "2025-05-02",
+     "to": "2025-05-02"
+    },
+    {
+     "name": "Last day of classes",
+     "note": "",
+     "from": "2025-05-13",
+     "to": "2025-05-13"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 0% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-05-13",
+     "to": "2025-05-13"
+    },
+    {
+     "name": "Reading Day",
+     "note": "",
+     "from": "2025-05-14",
+     "to": "2025-05-14"
+    },
+    {
+     "name": "Final exams",
+     "note": "",
+     "from": "2025-05-15",
+     "to": "2025-05-21"
+    },
+    {
+     "name": "Degree conferral date",
+     "note": "Official degree award date for the Spring 2025 semester",
+     "from": "2025-05-21",
+     "to": "2025-05-21"
+    },
+    {
+     "name": "Commencement",
+     "note": "Main ceremony",
+     "from": "2025-05-21",
+     "to": "2025-05-21"
+    },
+    {
+     "name": "Commencement",
+     "note": "College and department ceremonies",
+     "from": "2025-05-22",
+     "to": "2025-05-23"
+    },
+    {
+     "name": "Official transcripts available with Spring 2025 grades and GPA's",
+     "note": "",
+     "from": "2025-05-28",
+     "to": "2025-05-28"
+    },
+    {
+     "name": "Degree clearances due",
+     "note": "",
+     "from": "2025-06-10",
+     "to": "2025-06-10"
+    },
+    {
+     "name": "Official transcripts available with May 2025 degree",
+     "note": "Degrees earned in the Spring 2025 semester appear on student records",
+     "from": "2025-06-11",
+     "to": "2025-06-11"
+    }
+   ]
+  },
+  "202508": {
+   "label": "Fall 2025",
+   "term": "202508",
+   "firstDay": "2025-09-02",
+   "lastDay": "2025-12-12",
+   "finals": {
+    "from": "2025-12-15",
+    "to": "2025-12-20"
+   },
+   "noClasses": [
+    {
+     "name": "Labor Day",
+     "from": "2025-09-01",
+     "to": "2025-09-01"
+    },
+    {
+     "name": "Fall Break",
+     "from": "2025-10-13",
+     "to": "2025-10-14"
+    },
+    {
+     "name": "Thanksgiving Break",
+     "from": "2025-11-26",
+     "to": "2025-11-30"
+    },
+    {
+     "name": "Winter Break",
+     "from": "2025-12-24",
+     "to": "2026-01-02"
+    }
+   ],
+   "events": [
+    {
+     "name": "Schedule of Classes available",
+     "note": "",
+     "from": "2025-02-21",
+     "to": "2025-02-21"
+    },
+    {
+     "name": "Registration appointment and blocks available",
+     "note": "Students can view the day and time they can first register and registration blocks on Testudo . This is not an appointment with an academic advisor or Office of the University Registrar, but when a student can log into Testudo Drop/Add and register for classes. Students should start preparing for registration by reviewing the Steps to Register .",
+     "from": "2025-03-07",
+     "to": "2025-03-07"
+    },
+    {
+     "name": "Priority registration and graduate student registration begins",
+     "note": "Students in these populations can begin registering for Fall 2025.",
+     "from": "2025-03-27",
+     "to": "2025-03-27"
+    },
+    {
+     "name": "Early registration",
+     "note": "Currently enrolled students can register for Fall 2025 on their scheduled day and time.",
+     "from": "2025-03-31",
+     "to": "2025-05-08"
+    },
+    {
+     "name": "General registration",
+     "note": "Returning students may make changes to their schedule by adding and dropping classes . No appointment required. New students will register at their orientation.",
+     "from": "2025-05-09",
+     "to": "2025-09-01"
+    },
+    {
+     "name": "Labor Day",
+     "note": "University closed",
+     "from": "2025-09-01",
+     "to": "2025-09-01"
+    },
+    {
+     "name": "Last day to cancel registration",
+     "note": "Last day to drop all courses ( cancel ) and get a 100% refund.",
+     "from": "2025-09-01",
+     "to": "2025-09-01"
+    },
+    {
+     "name": "First day of classes",
+     "note": "Late registration begins on the first day of classes. All students initiating registration for the semester on or after this date will be assessed a $20 late registration fee.",
+     "from": "2025-09-02",
+     "to": "2025-09-02"
+    },
+    {
+     "name": "Schedule adjustment period",
+     "note": "Students can add and drop classes , change credit level, grading method; no appointment required.",
+     "from": "2025-09-02",
+     "to": "2025-09-15"
+    },
+    {
+     "name": "Mandatory waitlist check-in period",
+     "note": "Students are required to check-in every business day to remain on the waitlist .",
+     "from": "2025-09-02",
+     "to": "2025-09-16"
+    },
+    {
+     "name": "Last day to drop a course with 100% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2025-09-08",
+     "to": "2025-09-08"
+    },
+    {
+     "name": "Last day to apply for December 2025 graduation",
+     "note": "",
+     "from": "2025-09-15",
+     "to": "2025-09-15"
+    },
+    {
+     "name": "Last day to drop a course with 80% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2025-09-15",
+     "to": "2025-09-15"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 80% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-09-15",
+     "to": "2025-09-15"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 60% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-09-22",
+     "to": "2025-09-22"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 40% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-09-29",
+     "to": "2025-09-29"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 20% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-10-06",
+     "to": "2025-10-06"
+    },
+    {
+     "name": "Mid-term grades become available",
+     "note": "(undergraduate students only) Instructors are required to submit mid-term grades for certain undergraduate students by Oct 23, 2025. Mid-term grades are available to view in Testudo until final grades become available.",
+     "from": "2025-10-07",
+     "to": "2025-10-07"
+    },
+    {
+     "name": "Fall Break",
+     "note": "No classes",
+     "from": "2025-10-13",
+     "to": "2025-10-14"
+    },
+    {
+     "name": "Last Day to drop a course with a W",
+     "note": "( undergraduate students only )",
+     "from": "2025-11-12",
+     "to": "2025-11-12"
+    },
+    {
+     "name": "Graduate student registration deadlines",
+     "note": "( graduate students only ) Last day for graduate students to drop a course, change course credit level and change grading method",
+     "from": "2025-11-12",
+     "to": "2025-11-12"
+    },
+    {
+     "name": "Thanksgiving Break",
+     "note": "No classes",
+     "from": "2025-11-26",
+     "to": "2025-11-30"
+    },
+    {
+     "name": "Instructors can begin submitting final grades",
+     "note": "See How to View Grades and GPA's",
+     "from": "2025-12-03",
+     "to": "2025-12-03"
+    },
+    {
+     "name": "Last day of classes",
+     "note": "",
+     "from": "2025-12-12",
+     "to": "2025-12-12"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 0% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2025-12-12",
+     "to": "2025-12-12"
+    },
+    {
+     "name": "Reading Day",
+     "note": "",
+     "from": "2025-12-13",
+     "to": "2025-12-13"
+    },
+    {
+     "name": "Final exams",
+     "note": "",
+     "from": "2025-12-15",
+     "to": "2025-12-20"
+    },
+    {
+     "name": "Degree conferral date",
+     "note": "Official degree award date for the Fall 2025 semester",
+     "from": "2025-12-22",
+     "to": "2025-12-22"
+    },
+    {
+     "name": "Winter Break",
+     "note": "University closed",
+     "from": "2025-12-24",
+     "to": "2026-01-02"
+    },
+    {
+     "name": "Official transcripts available with Fall 2025 grades and GPA's",
+     "note": "",
+     "from": "2026-01-05",
+     "to": "2026-01-05"
+    },
+    {
+     "name": "Degree clearances due",
+     "note": "",
+     "from": "2026-01-15",
+     "to": "2026-01-15"
+    },
+    {
+     "name": "Official transcripts available with December 2025 degree",
+     "note": "Degrees earned in the Fall 2025 semester appear on student records",
+     "from": "2026-01-16",
+     "to": "2026-01-16"
+    },
+    {
+     "name": "Commencement",
+     "note": "College and department ceremonies",
+     "from": "2026-05-19",
+     "to": "2026-05-22"
+    },
+    {
+     "name": "Commencement",
+     "note": "Main ceremony",
+     "from": "2026-05-20",
+     "to": "2026-05-20"
+    }
+   ]
+  },
+  "202601": {
+   "label": "Spring 2026",
+   "term": "202601",
+   "firstDay": "2026-01-26",
+   "lastDay": "2026-05-08",
+   "finals": {
+    "from": "2026-05-11",
+    "to": "2026-05-18"
+   },
+   "noClasses": [
+    {
+     "name": "Spring Break",
+     "from": "2026-03-15",
+     "to": "2026-03-22"
+    }
+   ],
+   "events": [
+    {
+     "name": "Schedule of Classes available",
+     "note": "",
+     "from": "2025-09-19",
+     "to": "2025-09-19"
+    },
+    {
+     "name": "Registration appointment and blocks available",
+     "note": "Students can view the day and time that they can first register and see any registration blocks they may have. This is not an appointment with an academic advisor or Office of the University Registrar but is the earliest time that a student can log into Testudo Drop/Add to register for classes. Students should start preparing for registration by reviewing the Steps to Register .",
+     "from": "2025-10-10",
+     "to": "2025-10-10"
+    },
+    {
+     "name": "Priority registration and graduate student registration begins",
+     "note": "Students in these populations can begin registering for Spring 2026.",
+     "from": "2025-10-30",
+     "to": "2025-10-30"
+    },
+    {
+     "name": "Early registration",
+     "note": "Currently enrolled students can register for Spring 2026 on their scheduled day and time.",
+     "from": "2025-11-03",
+     "to": "2025-12-11"
+    },
+    {
+     "name": "General registration",
+     "note": "Returning students may make changes to their schedule by adding and dropping classes . No appointment required. New students will register at their orientation.",
+     "from": "2025-12-12",
+     "to": "2026-01-25"
+    },
+    {
+     "name": "Last day to cancel registration",
+     "note": "Last day to drop all courses ( cancel ) and get a 100% refund.",
+     "from": "2026-02-01",
+     "to": "2026-01-25"
+    },
+    {
+     "name": "First day of classes",
+     "note": "Late registration begins on the first day of classes. All students initiating registration for the semester on or after this date will be assessed a $20 late registration fee.",
+     "from": "2026-01-26",
+     "to": "2026-01-26"
+    },
+    {
+     "name": "Schedule adjustment period",
+     "note": "Students can add and drop classes , change credit level, grading method; no appointment required.",
+     "from": "2026-01-26",
+     "to": "2026-02-13"
+    },
+    {
+     "name": "Mandatory waitlist check-in period",
+     "note": "Students are required to check-in every business day to remain on the waitlist .",
+     "from": "2026-02-02",
+     "to": "2026-02-16"
+    },
+    {
+     "name": "Last day to drop a course with 100% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2026-02-06",
+     "to": "2026-01-30"
+    },
+    {
+     "name": "Last day to apply for May 2026 graduation",
+     "note": "",
+     "from": "2026-02-13",
+     "to": "2026-02-06"
+    },
+    {
+     "name": "Last day to drop a course with 80% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2026-02-13",
+     "to": "2026-02-06"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 80% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-02-13",
+     "to": "2026-02-06"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 60% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-02-20",
+     "to": "2026-02-13"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 40% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-02-27",
+     "to": "2026-02-20"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 20% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-03-06",
+     "to": "2026-02-27"
+    },
+    {
+     "name": "Mid-term grades become available",
+     "note": "(undergraduate students only) Instructors are required to submit mid-term grades for certain undergraduate students by Mar 23, 2026. Mid-term grades are available to view in Testudo until final grades become available.",
+     "from": "2026-03-03",
+     "to": "2026-03-03"
+    },
+    {
+     "name": "Spring Break",
+     "note": "No classes",
+     "from": "2026-03-15",
+     "to": "2026-03-22"
+    },
+    {
+     "name": "Last day to drop a course with a W",
+     "note": "( undergraduate students only )",
+     "from": "2026-04-10",
+     "to": "2026-04-10"
+    },
+    {
+     "name": "Graduate student registration deadlines",
+     "note": "( graduate students only ) Last day for graduate students to drop a course, change course credit level and change grading method",
+     "from": "2026-04-10",
+     "to": "2026-04-10"
+    },
+    {
+     "name": "Instructors can begin submitting final grades",
+     "note": "See How to View Grades and GPA's",
+     "from": "2026-04-30",
+     "to": "2026-04-30"
+    },
+    {
+     "name": "Last day of classes",
+     "note": "",
+     "from": "2026-05-08",
+     "to": "2026-05-08"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 0% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-05-08",
+     "to": "2026-05-08"
+    },
+    {
+     "name": "Reading Day",
+     "note": "",
+     "from": "2026-05-09",
+     "to": "2026-05-09"
+    },
+    {
+     "name": "Final exams",
+     "note": "",
+     "from": "2026-05-11",
+     "to": "2026-05-18"
+    },
+    {
+     "name": "Commencement",
+     "note": "College and department ceremonies",
+     "from": "2026-05-19",
+     "to": "2026-05-22"
+    },
+    {
+     "name": "Commencement",
+     "note": "Main ceremony",
+     "from": "2026-05-20",
+     "to": "2026-05-20"
+    },
+    {
+     "name": "Degree conferral date",
+     "note": "Official degree award date for the Spring 2026 semester",
+     "from": "2026-05-20",
+     "to": "2026-05-20"
+    },
+    {
+     "name": "Official transcripts available with Spring 2026 grades and GPA's",
+     "note": "",
+     "from": "2026-05-27",
+     "to": "2026-05-27"
+    },
+    {
+     "name": "Degree clearances due",
+     "note": "",
+     "from": "2026-06-10",
+     "to": "2026-06-10"
+    },
+    {
+     "name": "Official transcripts available with May 2026 degree",
+     "note": "Degrees earned in the Spring 2026 semester appear on student records",
+     "from": "2026-06-11",
+     "to": "2026-06-11"
+    }
+   ]
+  },
+  "202608": {
+   "label": "Fall 2026",
+   "term": "202608",
+   "firstDay": "2026-08-31",
+   "lastDay": "2026-12-11",
+   "finals": {
+    "from": "2026-12-14",
+    "to": "2026-12-21"
+   },
+   "noClasses": [
+    {
+     "name": "Labor Day",
+     "from": "2026-09-07",
+     "to": "2026-09-07"
+    },
+    {
+     "name": "Fall Break",
+     "from": "2026-10-12",
+     "to": "2026-10-13"
+    },
+    {
+     "name": "Thanksgiving Break",
+     "from": "2026-11-25",
+     "to": "2026-11-29"
+    },
+    {
+     "name": "Winter Break",
+     "from": "2026-12-25",
+     "to": "2027-01-03"
+    }
+   ],
+   "events": [
+    {
+     "name": "Schedule of Classes available",
+     "note": "",
+     "from": "2026-02-20",
+     "to": "2026-02-20"
+    },
+    {
+     "name": "Registration appointment and blocks available",
+     "note": "Students can view the day and time they can first register and registration blocks on Testudo . This is not an appointment with an academic advisor or Office of the University Registrar, but when a student can log into Testudo Drop/Add and register for classes. Students should start preparing for registration by reviewing the Steps to Register .",
+     "from": "2026-03-06",
+     "to": "2026-03-06"
+    },
+    {
+     "name": "Priority registration and graduate student registration begins",
+     "note": "Students in these populations can begin registering for Fall 2026.",
+     "from": "2026-03-26",
+     "to": "2026-03-26"
+    },
+    {
+     "name": "Early registration",
+     "note": "Currently enrolled students can register for Fall 2026 on their scheduled day and time.",
+     "from": "2026-03-30",
+     "to": "2026-05-07"
+    },
+    {
+     "name": "General registration",
+     "note": "Returning students may make changes to their schedule by adding and dropping classes . No appointment required. New students will register at their orientation.",
+     "from": "2026-05-08",
+     "to": "2026-08-30"
+    },
+    {
+     "name": "Last day to cancel registration",
+     "note": "Last day to drop all courses ( cancel ) and get a 100% refund.",
+     "from": "2026-08-30",
+     "to": "2026-08-30"
+    },
+    {
+     "name": "First day of classes",
+     "note": "Late registration begins on the first day of classes. All students initiating registration for the semester on or after this date will be assessed a $20 late registration fee.",
+     "from": "2026-08-31",
+     "to": "2026-08-31"
+    },
+    {
+     "name": "Schedule adjustment period",
+     "note": "Students can add and drop classes , change credit level, grading method; no appointment required.",
+     "from": "2026-08-31",
+     "to": "2026-09-14"
+    },
+    {
+     "name": "Mandatory waitlist check-in period",
+     "note": "Students are required to check-in every business day to remain on the waitlist .",
+     "from": "2026-08-31",
+     "to": "2026-09-15"
+    },
+    {
+     "name": "Last day to drop a course with 100% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2026-09-04",
+     "to": "2026-09-04"
+    },
+    {
+     "name": "Labor Day",
+     "note": "University closed",
+     "from": "2026-09-07",
+     "to": "2026-09-07"
+    },
+    {
+     "name": "Last day to apply for December 2026 graduation",
+     "note": "",
+     "from": "2026-09-14",
+     "to": "2026-09-14"
+    },
+    {
+     "name": "Last day to drop a course with 80% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2026-09-14",
+     "to": "2026-09-14"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 80% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-09-14",
+     "to": "2026-09-14"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 60% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-09-21",
+     "to": "2026-09-21"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 40% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-09-28",
+     "to": "2026-09-28"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 20% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-10-05",
+     "to": "2026-10-05"
+    },
+    {
+     "name": "Mid-term grades become available",
+     "note": "(undergraduate students only) Instructors are required to submit mid-term grades for certain undergraduate students by Oct 22, 2026. Mid-term grades are available to view in Testudo until final grades become available.",
+     "from": "2026-10-06",
+     "to": "2026-10-06"
+    },
+    {
+     "name": "Fall Break",
+     "note": "No classes",
+     "from": "2026-10-12",
+     "to": "2026-10-13"
+    },
+    {
+     "name": "Last Day to drop a course with a W",
+     "note": "( undergraduate students only )",
+     "from": "2026-11-11",
+     "to": "2026-11-11"
+    },
+    {
+     "name": "Graduate student registration deadlines",
+     "note": "( graduate students only ) Last day for graduate students to drop a course, change course credit level and change grading method",
+     "from": "2026-11-11",
+     "to": "2026-11-11"
+    },
+    {
+     "name": "Thanksgiving Break",
+     "note": "No classes",
+     "from": "2026-11-25",
+     "to": "2026-11-29"
+    },
+    {
+     "name": "Instructors can begin submitting final grades",
+     "note": "See How to View Grades and GPA's",
+     "from": "2026-12-02",
+     "to": "2026-12-02"
+    },
+    {
+     "name": "Last day of classes",
+     "note": "",
+     "from": "2026-12-11",
+     "to": "2026-12-11"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 0% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2026-12-11",
+     "to": "2026-12-11"
+    },
+    {
+     "name": "Reading Day",
+     "note": "",
+     "from": "2026-12-12",
+     "to": "2026-12-12"
+    },
+    {
+     "name": "Final exams",
+     "note": "",
+     "from": "2026-12-14",
+     "to": "2026-12-21"
+    },
+    {
+     "name": "Degree conferral date",
+     "note": "Official degree award date for the Fall 2026 semester",
+     "from": "2026-12-21",
+     "to": "2026-12-21"
+    },
+    {
+     "name": "Winter Break",
+     "note": "University closed",
+     "from": "2026-12-25",
+     "to": "2027-01-03"
+    },
+    {
+     "name": "Official transcripts available with Fall 2026 grades and GPA's",
+     "note": "",
+     "from": "2027-01-05",
+     "to": "2027-01-05"
+    },
+    {
+     "name": "Degree clearances due",
+     "note": "",
+     "from": "2027-01-19",
+     "to": "2027-01-19"
+    },
+    {
+     "name": "Official transcripts available with December 2026 degree",
+     "note": "Degrees earned in the Fall 2026 semester appear on student records",
+     "from": "2027-01-20",
+     "to": "2027-01-20"
+    },
+    {
+     "name": "Commencement",
+     "note": "College and department ceremonies",
+     "from": "2027-05-23",
+     "to": "2027-05-26"
+    },
+    {
+     "name": "Commencement",
+     "note": "Main ceremony",
+     "from": "2027-05-24",
+     "to": "2027-05-24"
+    }
+   ]
+  },
+  "202701": {
+   "label": "Spring 2027",
+   "term": "202701",
+   "firstDay": "2027-01-27",
+   "lastDay": "2027-05-11",
+   "finals": {
+    "from": "2027-05-13",
+    "to": "2027-05-20"
+   },
+   "noClasses": [
+    {
+     "name": "Spring Break",
+     "from": "2027-03-14",
+     "to": "2027-03-21"
+    }
+   ],
+   "events": [
+    {
+     "name": "Schedule of Classes available",
+     "note": "",
+     "from": "2026-09-18",
+     "to": "2026-09-18"
+    },
+    {
+     "name": "Registration appointment and blocks available",
+     "note": "Students can view the day and time that they can first register and see any registration blocks they may have. This is not an appointment with an academic advisor or Office of the University Registrar but is the earliest time that a student can log into Testudo Drop/Add to register for classes. Students should start preparing for registration by reviewing the Steps to Register .",
+     "from": "2026-10-09",
+     "to": "2026-10-09"
+    },
+    {
+     "name": "Priority registration and graduate student registration begins",
+     "note": "Students in these populations can begin registering for Spring 2027.",
+     "from": "2026-10-29",
+     "to": "2026-10-29"
+    },
+    {
+     "name": "Early registration",
+     "note": "Currently enrolled students can register for Spring 2027 on their scheduled day and time.",
+     "from": "2026-11-02",
+     "to": "2026-12-10"
+    },
+    {
+     "name": "General registration",
+     "note": "Returning students may make changes to their schedule by adding and dropping classes . No appointment required. New students will register at their orientation.",
+     "from": "2026-12-11",
+     "to": "2027-01-26"
+    },
+    {
+     "name": "Last day to cancel registration",
+     "note": "Last day to drop all courses ( cancel ) and get a 100% refund.",
+     "from": "2027-01-26",
+     "to": "2027-01-26"
+    },
+    {
+     "name": "First day of classes",
+     "note": "Late registration begins on the first day of classes. All students initiating registration for the semester on or after this date will be assessed a $20 late registration fee.",
+     "from": "2027-01-27",
+     "to": "2027-01-27"
+    },
+    {
+     "name": "Schedule adjustment period",
+     "note": "Students can add and drop classes , change credit level, grading method; no appointment required.",
+     "from": "2027-01-27",
+     "to": "2027-02-09"
+    },
+    {
+     "name": "Mandatory waitlist check-in period",
+     "note": "Students are required to check-in every business day to remain on the waitlist .",
+     "from": "2027-01-27",
+     "to": "2027-02-10"
+    },
+    {
+     "name": "Last day to drop a course with 100% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2027-02-02",
+     "to": "2027-02-02"
+    },
+    {
+     "name": "Last day to apply for May 2027 graduation",
+     "note": "",
+     "from": "2027-02-09",
+     "to": "2027-02-09"
+    },
+    {
+     "name": "Last day to drop a course with 80% refund",
+     "note": "For students who want to drop individual courses , but remain registered (if you are dropping all courses , refer to withdraw from all courses deadlines). Refer to Full-time Undergraduates-Refund Schedule for Drops , Part-Time Undergraduates-Refund Schedule for Drops , or Refund Schedule for Drops for Graduate Students for additional information.",
+     "from": "2027-02-09",
+     "to": "2027-02-09"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 80% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2027-02-09",
+     "to": "2027-02-09"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 60% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2027-02-16",
+     "to": "2027-02-16"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 40% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2027-02-23",
+     "to": "2027-02-23"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 20% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2027-03-02",
+     "to": "2027-03-02"
+    },
+    {
+     "name": "Mid-term grades become available",
+     "note": "(undergraduate students only) Instructors are required to submit mid-term grades for certain undergraduate students by Mar 24, 2027. Mid-term grades are available to view in Testudo until final grades become available.",
+     "from": "2027-03-03",
+     "to": "2027-03-03"
+    },
+    {
+     "name": "Spring Break",
+     "note": "No classes",
+     "from": "2027-03-14",
+     "to": "2027-03-21"
+    },
+    {
+     "name": "Last day to drop a course with a W",
+     "note": "( undergraduate students only )",
+     "from": "2027-04-13",
+     "to": "2027-04-13"
+    },
+    {
+     "name": "Graduate student registration deadlines",
+     "note": "( graduate students only ) Last day for graduate students to drop a course, change course credit level and change grading method",
+     "from": "2027-04-13",
+     "to": "2027-04-13"
+    },
+    {
+     "name": "Instructors can begin submitting final grades",
+     "note": "See How to View Grades and GPA's",
+     "from": "2027-04-29",
+     "to": "2027-04-29"
+    },
+    {
+     "name": "Last day of classes",
+     "note": "",
+     "from": "2027-05-11",
+     "to": "2027-05-11"
+    },
+    {
+     "name": "Last day to withdraw from all courses with 0% refund",
+     "note": "Students may request a withdrawal from all classes at any time between the first and the last day of classes of the semester.",
+     "from": "2027-05-11",
+     "to": "2027-05-11"
+    },
+    {
+     "name": "Reading Day",
+     "note": "",
+     "from": "2027-05-12",
+     "to": "2027-05-12"
+    },
+    {
+     "name": "Final exams",
+     "note": "",
+     "from": "2027-05-13",
+     "to": "2027-05-20"
+    },
+    {
+     "name": "Commencement",
+     "note": "College and department ceremonies",
+     "from": "2027-05-23",
+     "to": "2027-05-26"
+    },
+    {
+     "name": "Commencement",
+     "note": "Main ceremony",
+     "from": "2027-05-24",
+     "to": "2027-05-24"
+    },
+    {
+     "name": "Degree conferral date",
+     "note": "Official degree award date for the Spring 2027 semester",
+     "from": "2027-05-24",
+     "to": "2027-05-24"
+    },
+    {
+     "name": "Official transcripts available with Spring 2027 grades and GPA's",
+     "note": "",
+     "from": "2027-05-26",
+     "to": "2027-05-26"
+    },
+    {
+     "name": "Degree clearances due",
+     "note": "",
+     "from": "2027-06-08",
+     "to": "2027-06-08"
+    },
+    {
+     "name": "Official transcripts available with May 2027 degree",
+     "note": "Degrees earned in the Spring 2027 semester appear on student records",
+     "from": "2027-06-09",
+     "to": "2027-06-09"
+    }
+   ]
+  }
+ }
+}

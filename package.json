@@ -22,7 +22,8 @@
     "data:careers": "node --no-warnings scripts/data/careers.js",
     "data:credit": "node --no-warnings scripts/data/credit.js",
     "data:plans": "node --no-warnings scripts/data/plans.js",
-    "data:requirements": "node --no-warnings scripts/data/requirements.js"
+    "data:requirements": "node --no-warnings scripts/data/requirements.js",
+    "data:dates": "node --no-warnings scripts/data/dates.js"
   },
   "license": "MIT",
   "dependencies": {
