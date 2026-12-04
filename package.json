@@ -18,7 +18,8 @@
     "test": "node --no-warnings --test test/*.test.js",
     "data:programs": "node --no-warnings scripts/data/programs.js",
     "data:courses": "node --no-warnings scripts/data/courses.js",
-    "data:grades": "node --no-warnings scripts/data/grades.js"
+    "data:grades": "node --no-warnings scripts/data/grades.js",
+    "data:careers": "node --no-warnings scripts/data/careers.js"
   },
   "license": "MIT",
   "dependencies": {

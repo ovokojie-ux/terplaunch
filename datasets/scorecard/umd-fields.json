@@ -1,0 +1,728 @@
+{
+ "source": "U.S. Department of Education, College Scorecard (field of study)",
+ "school": "University of Maryland-College Park",
+ "unitid": 163286,
+ "fetchedAt": "2026-12-04T04:52:45.176Z",
+ "fields": [
+  {
+   "family": "0100",
+   "title": "Agriculture, General",
+   "graduates": 15,
+   "earnings1yr": 45669,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 43778
+  },
+  {
+   "family": "0101",
+   "title": "Agricultural Business and Management",
+   "graduates": 25,
+   "earnings1yr": 64316,
+   "earnings4yr": 78577,
+   "nationalEarnings1yr": 54084
+  },
+  {
+   "family": "0106",
+   "title": "Applied Horticulture and Horticultural Business Services",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0109",
+   "title": "Animal Sciences",
+   "graduates": 56,
+   "earnings1yr": 35683,
+   "earnings4yr": 56248,
+   "nationalEarnings1yr": 37766
+  },
+  {
+   "family": "0110",
+   "title": "Food Science and Technology",
+   "graduates": 25,
+   "earnings1yr": 39340,
+   "earnings4yr": 73677,
+   "nationalEarnings1yr": 55086
+  },
+  {
+   "family": "0111",
+   "title": "Plant Sciences",
+   "graduates": 7,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 44457
+  },
+  {
+   "family": "0112",
+   "title": "Soil Sciences",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0113",
+   "title": "Agriculture/Veterinary Preparatory Programs",
+   "graduates": 7,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0199",
+   "title": "Agricultural/Animal/Plant/Veterinary Science and Related Fields, Other",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 51245
+  },
+  {
+   "family": "0301",
+   "title": "Natural Resources Conservation and Research",
+   "graduates": 45,
+   "earnings1yr": 47094,
+   "earnings4yr": 59329,
+   "nationalEarnings1yr": 40925
+  },
+  {
+   "family": "0305",
+   "title": "Forestry",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0402",
+   "title": "Architecture",
+   "graduates": 138,
+   "earnings1yr": 57439,
+   "earnings4yr": 68527,
+   "nationalEarnings1yr": 55143
+  },
+  {
+   "family": "0403",
+   "title": "City/Urban, Community, and Regional Planning",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0405",
+   "title": "Interior Architecture",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0406",
+   "title": "Landscape Architecture",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 59874
+  },
+  {
+   "family": "0409",
+   "title": "Architectural Sciences and Technology",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "0501",
+   "title": "Area Studies",
+   "graduates": 6,
+   "earnings1yr": null,
+   "earnings4yr": 59469,
+   "nationalEarnings1yr": 38972
+  },
+  {
+   "family": "0502",
+   "title": "Ethnic, Cultural Minority, Gender, and Group Studies",
+   "graduates": 9,
+   "earnings1yr": 43821,
+   "earnings4yr": 59461,
+   "nationalEarnings1yr": 38739
+  },
+  {
+   "family": "0901",
+   "title": "Communication and Media Studies",
+   "graduates": 258,
+   "earnings1yr": 53870,
+   "earnings4yr": 74402,
+   "nationalEarnings1yr": 42882
+  },
+  {
+   "family": "0904",
+   "title": "Journalism",
+   "graduates": 112,
+   "earnings1yr": 53114,
+   "earnings4yr": 68128,
+   "nationalEarnings1yr": 41953
+  },
+  {
+   "family": "0907",
+   "title": "Radio, Television, and Digital Communication",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "1101",
+   "title": "Computer and Information Sciences, General",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": 144501,
+   "nationalEarnings1yr": 70762
+  },
+  {
+   "family": "1104",
+   "title": "Information Science/Studies",
+   "graduates": 790,
+   "earnings1yr": 77023,
+   "earnings4yr": 109092,
+   "nationalEarnings1yr": 65798
+  },
+  {
+   "family": "1107",
+   "title": "Computer Science",
+   "graduates": 956,
+   "earnings1yr": 104712,
+   "earnings4yr": 137931,
+   "nationalEarnings1yr": 80182
+  },
+  {
+   "family": "1108",
+   "title": "Computer Software and Media Applications",
+   "graduates": 28,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "1301",
+   "title": "Education, General",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "1310",
+   "title": "Special Education and Teaching",
+   "graduates": 6,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 46673
+  },
+  {
+   "family": "1312",
+   "title": "Teacher Education and Professional Development, Specific Levels and Methods",
+   "graduates": 89,
+   "earnings1yr": 54544,
+   "earnings4yr": 58086,
+   "nationalEarnings1yr": 44159
+  },
+  {
+   "family": "1313",
+   "title": "Teacher Education and Professional Development, Specific Subject Areas",
+   "graduates": 17,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 45328
+  },
+  {
+   "family": "1401",
+   "title": "Engineering, General",
+   "graduates": 0,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "1402",
+   "title": "Aerospace, Aeronautical, and Astronautical/Space Engineering",
+   "graduates": 130,
+   "earnings1yr": 78870,
+   "earnings4yr": 98044,
+   "nationalEarnings1yr": 78673
+  },
+  {
+   "family": "1403",
+   "title": "Agricultural Engineering",
+   "graduates": 88,
+   "earnings1yr": 78885,
+   "earnings4yr": 93440,
+   "nationalEarnings1yr": 71049
+  },
+  {
+   "family": "1407",
+   "title": "Chemical Engineering",
+   "graduates": 39,
+   "earnings1yr": 78312,
+   "earnings4yr": 102149,
+   "nationalEarnings1yr": 80826
+  },
+  {
+   "family": "1408",
+   "title": "Civil Engineering",
+   "graduates": 118,
+   "earnings1yr": 76343,
+   "earnings4yr": 93280,
+   "nationalEarnings1yr": 72789
+  },
+  {
+   "family": "1409",
+   "title": "Computer Engineering",
+   "graduates": 98,
+   "earnings1yr": 94957,
+   "earnings4yr": 152422,
+   "nationalEarnings1yr": 83729
+  },
+  {
+   "family": "1410",
+   "title": "Electrical, Electronics, and Communications Engineering",
+   "graduates": 99,
+   "earnings1yr": 87710,
+   "earnings4yr": 107834,
+   "nationalEarnings1yr": 82431
+  },
+  {
+   "family": "1418",
+   "title": "Materials Engineering",
+   "graduates": 12,
+   "earnings1yr": 74976,
+   "earnings4yr": 97714,
+   "nationalEarnings1yr": 75940
+  },
+  {
+   "family": "1419",
+   "title": "Mechanical Engineering",
+   "graduates": 302,
+   "earnings1yr": 79754,
+   "earnings4yr": 100003,
+   "nationalEarnings1yr": 76194
+  },
+  {
+   "family": "1445",
+   "title": "Biological/Biosystems Engineering",
+   "graduates": 5,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "1499",
+   "title": "Engineering, Other",
+   "graduates": 26,
+   "earnings1yr": 82508,
+   "earnings4yr": 92653,
+   "nationalEarnings1yr": 75133
+  },
+  {
+   "family": "1601",
+   "title": "Linguistic, Comparative, and Related Language Studies and Services",
+   "graduates": 15,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 33703
+  },
+  {
+   "family": "1603",
+   "title": "East Asian Languages, Literatures, and Linguistics",
+   "graduates": 14,
+   "earnings1yr": null,
+   "earnings4yr": 58063,
+   "nationalEarnings1yr": 36286
+  },
+  {
+   "family": "1604",
+   "title": "Slavic, Baltic and Albanian Languages, Literatures, and Linguistics",
+   "graduates": 6,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 41787
+  },
+  {
+   "family": "1605",
+   "title": "Germanic Languages, Literatures, and Linguistics",
+   "graduates": 5,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 39364
+  },
+  {
+   "family": "1608",
+   "title": "Iranian/Persian Languages, Literatures, and Linguistics",
+   "graduates": 1,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "1609",
+   "title": "Romance Languages, Literatures, and Linguistics",
+   "graduates": 41,
+   "earnings1yr": 43865,
+   "earnings4yr": 59193,
+   "nationalEarnings1yr": 40236
+  },
+  {
+   "family": "1611",
+   "title": "Middle/Near Eastern and Semitic Languages, Literatures, and Linguistics",
+   "graduates": 9,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 43178
+  },
+  {
+   "family": "1612",
+   "title": "Classics and Classical Languages, Literatures, and Linguistics",
+   "graduates": 7,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 33198
+  },
+  {
+   "family": "1907",
+   "title": "Human Development, Family Studies, and Related Services",
+   "graduates": 60,
+   "earnings1yr": 43070,
+   "earnings4yr": 65136,
+   "nationalEarnings1yr": 38488
+  },
+  {
+   "family": "2301",
+   "title": "English Language and Literature, General",
+   "graduates": 114,
+   "earnings1yr": 41320,
+   "earnings4yr": 59288,
+   "nationalEarnings1yr": 36147
+  },
+  {
+   "family": "2601",
+   "title": "Biology, General",
+   "graduates": 432,
+   "earnings1yr": 36998,
+   "earnings4yr": 64867,
+   "nationalEarnings1yr": 36562
+  },
+  {
+   "family": "2602",
+   "title": "Biochemistry, Biophysics and Molecular Biology",
+   "graduates": 42,
+   "earnings1yr": 52198,
+   "earnings4yr": 80470,
+   "nationalEarnings1yr": 43049
+  },
+  {
+   "family": "2613",
+   "title": "Ecology, Evolution, Systematics, and Population Biology",
+   "graduates": 112,
+   "earnings1yr": 42104,
+   "earnings4yr": 65639,
+   "nationalEarnings1yr": 34501
+  },
+  {
+   "family": "2615",
+   "title": "Neurobiology and Neurosciences",
+   "graduates": 108,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 37389
+  },
+  {
+   "family": "2701",
+   "title": "Mathematics",
+   "graduates": 220,
+   "earnings1yr": 78103,
+   "earnings4yr": 99689,
+   "nationalEarnings1yr": 52843
+  },
+  {
+   "family": "3031",
+   "title": "Human Computer Interaction",
+   "graduates": 1,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "3033",
+   "title": "Sustainability Studies",
+   "graduates": 14,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 44710
+  },
+  {
+   "family": "3099",
+   "title": "Multi/Interdisciplinary Studies, Other",
+   "graduates": 15,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 47819
+  },
+  {
+   "family": "3105",
+   "title": "Sports, Kinesiology, and Physical Education/Fitness",
+   "graduates": 180,
+   "earnings1yr": 40390,
+   "earnings4yr": 62362,
+   "nationalEarnings1yr": 37216
+  },
+  {
+   "family": "3801",
+   "title": "Philosophy",
+   "graduates": 75,
+   "earnings1yr": 37367,
+   "earnings4yr": 64846,
+   "nationalEarnings1yr": 37154
+  },
+  {
+   "family": "3802",
+   "title": "Religion/Religious Studies",
+   "graduates": 2,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 28307
+  },
+  {
+   "family": "4002",
+   "title": "Astronomy and Astrophysics",
+   "graduates": 23,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 41014
+  },
+  {
+   "family": "4004",
+   "title": "Atmospheric Sciences and Meteorology",
+   "graduates": 18,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 44128
+  },
+  {
+   "family": "4005",
+   "title": "Chemistry",
+   "graduates": 41,
+   "earnings1yr": 52413,
+   "earnings4yr": 79869,
+   "nationalEarnings1yr": 47486
+  },
+  {
+   "family": "4006",
+   "title": "Geological and Earth Sciences/Geosciences",
+   "graduates": 8,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 45534
+  },
+  {
+   "family": "4008",
+   "title": "Physics",
+   "graduates": 67,
+   "earnings1yr": 58347,
+   "earnings4yr": 90900,
+   "nationalEarnings1yr": 52079
+  },
+  {
+   "family": "4201",
+   "title": "Psychology, General",
+   "graduates": 420,
+   "earnings1yr": 40006,
+   "earnings4yr": 57575,
+   "nationalEarnings1yr": 37251
+  },
+  {
+   "family": "4227",
+   "title": "Research and Experimental Psychology",
+   "graduates": 35,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 38319
+  },
+  {
+   "family": "4405",
+   "title": "Public Policy Analysis",
+   "graduates": 101,
+   "earnings1yr": 50890,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 53031
+  },
+  {
+   "family": "4502",
+   "title": "Anthropology",
+   "graduates": 30,
+   "earnings1yr": 40383,
+   "earnings4yr": 53038,
+   "nationalEarnings1yr": 34245
+  },
+  {
+   "family": "4504",
+   "title": "Criminology",
+   "graduates": 314,
+   "earnings1yr": 45287,
+   "earnings4yr": 67258,
+   "nationalEarnings1yr": 42035
+  },
+  {
+   "family": "4506",
+   "title": "Economics",
+   "graduates": 270,
+   "earnings1yr": 65929,
+   "earnings4yr": 83880,
+   "nationalEarnings1yr": 60917
+  },
+  {
+   "family": "4507",
+   "title": "Geography and Cartography",
+   "graduates": 26,
+   "earnings1yr": 49871,
+   "earnings4yr": 63835,
+   "nationalEarnings1yr": 44734
+  },
+  {
+   "family": "4510",
+   "title": "Political Science and Government",
+   "graduates": 276,
+   "earnings1yr": 45714,
+   "earnings4yr": 74437,
+   "nationalEarnings1yr": 43306
+  },
+  {
+   "family": "4511",
+   "title": "Sociology",
+   "graduates": 98,
+   "earnings1yr": 44531,
+   "earnings4yr": 65974,
+   "nationalEarnings1yr": 40712
+  },
+  {
+   "family": "5003",
+   "title": "Dance",
+   "graduates": 14,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": 28513
+  },
+  {
+   "family": "5005",
+   "title": "Drama/Theatre Arts and Stagecraft",
+   "graduates": 19,
+   "earnings1yr": 36746,
+   "earnings4yr": 41742,
+   "nationalEarnings1yr": 29768
+  },
+  {
+   "family": "5006",
+   "title": "Film/Video and Photographic Arts",
+   "graduates": 27,
+   "earnings1yr": null,
+   "earnings4yr": 50713,
+   "nationalEarnings1yr": 31110
+  },
+  {
+   "family": "5007",
+   "title": "Fine and Studio Arts",
+   "graduates": 91,
+   "earnings1yr": 38511,
+   "earnings4yr": 55713,
+   "nationalEarnings1yr": 31108
+  },
+  {
+   "family": "5009",
+   "title": "Music",
+   "graduates": 36,
+   "earnings1yr": null,
+   "earnings4yr": 47654,
+   "nationalEarnings1yr": 33156
+  },
+  {
+   "family": "5102",
+   "title": "Communication Disorders Sciences and Services",
+   "graduates": 51,
+   "earnings1yr": 29202,
+   "earnings4yr": 69033,
+   "nationalEarnings1yr": 32846
+  },
+  {
+   "family": "5122",
+   "title": "Public Health",
+   "graduates": 391,
+   "earnings1yr": 41952,
+   "earnings4yr": 72328,
+   "nationalEarnings1yr": 42733
+  },
+  {
+   "family": "5202",
+   "title": "Business Administration, Management and Operations",
+   "graduates": 272,
+   "earnings1yr": 69878,
+   "earnings4yr": 86590,
+   "nationalEarnings1yr": 55206
+  },
+  {
+   "family": "5203",
+   "title": "Accounting and Related Services",
+   "graduates": 139,
+   "earnings1yr": 73524,
+   "earnings4yr": 97314,
+   "nationalEarnings1yr": 60798
+  },
+  {
+   "family": "5208",
+   "title": "Finance and Financial Management Services",
+   "graduates": 389,
+   "earnings1yr": 79340,
+   "earnings4yr": 110648,
+   "nationalEarnings1yr": 63115
+  },
+  {
+   "family": "5211",
+   "title": "International Business",
+   "graduates": 36,
+   "earnings1yr": 65677,
+   "earnings4yr": 90333,
+   "nationalEarnings1yr": 56014
+  },
+  {
+   "family": "5213",
+   "title": "Management Sciences and Quantitative Methods",
+   "graduates": 109,
+   "earnings1yr": 80577,
+   "earnings4yr": 111649,
+   "nationalEarnings1yr": 68249
+  },
+  {
+   "family": "5214",
+   "title": "Marketing",
+   "graduates": 240,
+   "earnings1yr": 66863,
+   "earnings4yr": 93782,
+   "nationalEarnings1yr": 52121
+  },
+  {
+   "family": "5215",
+   "title": "Real Estate",
+   "graduates": 15,
+   "earnings1yr": null,
+   "earnings4yr": null,
+   "nationalEarnings1yr": null
+  },
+  {
+   "family": "5401",
+   "title": "History",
+   "graduates": 67,
+   "earnings1yr": 49999,
+   "earnings4yr": 60089,
+   "nationalEarnings1yr": 38156
+  }
+ ]
+}

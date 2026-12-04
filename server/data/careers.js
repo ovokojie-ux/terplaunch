@@ -1,0 +1,89 @@
+// Careers: O*NET 31.0 jobs (U.S. Department of Labor, CC BY 4.0), linked to UMD majors through
+// O*NET's program-code crosswalk, with UMD's own graduate earnings from College Scorecard.
+// Built by `npm run data:careers` into datasets/onet/careers.json; read-only here, loaded once.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { MAJOR_BY_ID, programId } from '../../shared/umd.js';
+
+const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/careers.json');
+const ONET_PAGE = code => `https://www.onetonline.org/link/summary/${code}`;
+
+let data = null, byCode = null, majorsFor = null;
+
+/** Load (or swap in, for tests) the built dataset. */
+export function loadCareers(d) {
+  data = d ?? JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  byCode = new Map(data.careers.map(c => [c.code, c]));
+  majorsFor = new Map();
+  for (const [id, m] of Object.entries(data.majors)) for (const code of m.careers) {
+    if (!majorsFor.has(code)) majorsFor.set(code, []);
+    majorsFor.get(code).push(id);
+  }
+  return data;
+}
+const ensure = () => data || loadCareers();
+
+export function careersAbout() { return ensure().about; }
+
+const summary = c => ({ code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, titles: c.titles.slice(0, 3) });
+
+/** Search jobs by name, other job titles, and description. Name matches first. */
+export function searchCareers({ q = '', zone, limit = 30, offset = 0 } = {}) {
+  ensure();
+  const words = String(q).toLowerCase().replace(/[^a-z0-9+#/ -]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8);
+  const z = zone ? +zone : null;
+  const scored = [];
+  for (const c of data.careers) {
+    if (z && c.jobZone !== z) continue;
+    let score = 0;
+    if (words.length) {
+      const title = c.title.toLowerCase(), alt = c.titles.join(' ').toLowerCase(), desc = c.description.toLowerCase(), tech = c.hotTechnology.join(' ').toLowerCase();
+      for (const w of words) {
+        if (title.includes(w)) score += 10;
+        else if (alt.includes(w)) score += 6;
+        else if (tech.includes(w)) score += 3;
+        else if (desc.includes(w)) score += 1;
+        else { score = -1; break; }
+      }
+      if (score < 0) continue;
+    }
+    scored.push([score, c]);
+  }
+  scored.sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title));
+  const lim = Math.min(Math.max(+limit || 30, 1), 100), off = Math.max(+offset || 0, 0);
+  return { total: scored.length, results: scored.slice(off, off + lim).map(([, c]) => summary(c)) };
+}
+
+/** One job, with its related jobs and the UMD majors that lead to it. */
+export function getCareer(code) {
+  ensure();
+  const c = byCode.get(code);
+  if (!c) return null;
+  return {
+    ...c,
+    related: c.related.map(r => byCode.get(r)).filter(Boolean).map(summary),
+    majors: (majorsFor.get(code) || []).map(id => ({ id, name: MAJOR_BY_ID[id]?.name || id })),
+    onetUrl: ONET_PAGE(code),
+  };
+}
+
+/** UMD earnings for a major's field, and the jobs O*NET links to its program code. */
+export function careersForMajor(id) {
+  ensure();
+  const mid = programId(id);
+  const m = data.majors[mid];
+  if (!m) return null;
+  const field = m.family ? data.umdFields[m.family] : null;
+  return {
+    major: { id: mid, name: MAJOR_BY_ID[mid]?.name || mid },
+    cip: m.cip, cipTitle: m.cipTitle,
+    umd: field ? {
+      field: field.title, graduates: field.graduates,
+      earnings1yr: field.earnings1yr, earnings4yr: field.earnings4yr, nationalEarnings1yr: field.nationalEarnings1yr,
+      // Scorecard reports by field family, so several UMD majors can share one set of numbers.
+      sharedWith: field.majors.filter(x => x !== mid).map(x => ({ id: x, name: MAJOR_BY_ID[x]?.name || x })),
+    } : null,
+    careers: m.careers.map(code => summary(byCode.get(code))),
+  };
+}

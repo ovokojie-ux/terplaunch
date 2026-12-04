@@ -23,6 +23,7 @@ import { htmlToText } from '../../shared/text.js';
 import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseTerms, latestTerm } from '../data/testudo.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
+import { searchCareers, getCareer, careersForMajor, careersAbout } from '../data/careers.js';
 
 export const api = express.Router();
 
@@ -316,6 +317,29 @@ api.get('/courses/:id/grades', rateLimit('grades', 60, 600_000), wrap(async (req
   } catch {
     res.status(502).json({ error: 'PlanetTerp didn’t answer. Try again in a minute.' });
   }
+}));
+
+// ---- Careers (O*NET 31.0 + UMD graduate earnings; built by `npm run data:careers`) ----
+api.get('/careers/meta', wrap(async (req, res) => res.json(careersAbout())));
+
+api.get('/careers', rateLimit('careers', 240, 600_000), wrap(async (req, res) => {
+  const { q = '', zone, limit, offset } = req.query;
+  if (zone && !/^[1-5]$/.test(String(zone))) return res.status(400).json({ error: 'zone is 1 to 5.' });
+  res.json(searchCareers({ q: String(q).slice(0, 100), zone, limit, offset }));
+}));
+
+api.get('/careers/:code', wrap(async (req, res) => {
+  const code = String(req.params.code);
+  if (!/^\d{2}-\d{4}\.\d{2}$/.test(code)) return res.status(400).json({ error: 'That isn’t a job code (like 15-1252.00).' });
+  const c = getCareer(code);
+  if (!c) return res.status(404).json({ error: 'No job with that code.' });
+  res.json(c);
+}));
+
+api.get('/majors/:id/careers', wrap(async (req, res) => {
+  const m = careersForMajor(String(req.params.id).slice(0, 120));
+  if (!m) return res.status(404).json({ error: 'No UMD major with that name.' });
+  res.json(m);
 }));
 
 api.get('/skills/demand', wrap(async (req, res) => {
