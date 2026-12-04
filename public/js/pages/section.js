@@ -7,9 +7,9 @@ const tilts = ['-.6deg', '.5deg', '-.3deg', '.7deg', '-.5deg', '.3deg'];
 function featureCard(f, i) {
   const tag = f.now ? '<span class="when-tag now">Available now</span>' : `<span class="when-tag">Round ${f.round}</span>`;
   const inner = `<div class="head"><span class="label">${f.now ? 'Ready now' : 'Coming soon'}</span></div>
-    <div class="body"><h3>${esc(f.title)}</h3><p>${esc(f.blurb)}</p><div class="foot">${tag}${f.now ? '<span class="muted" style="font-size:.82rem">moves into the new design in step 0.8</span>' : ''}</div></div>`;
+    <div class="body"><h3>${esc(f.title)}</h3><p>${esc(f.blurb)}</p><div class="foot">${tag}${f.now && !f.fresh ? '<span class="muted" style="font-size:.82rem">moves into the new design in step 0.8</span>' : ''}</div></div>`;
   return f.now
-    ? `<a class="card lift feature" style="--r:${tilts[i % tilts.length]}" href="${f.href}">${inner}</a>`
+    ? `<a class="card lift feature" style="--r:${tilts[i % tilts.length]}" href="${f.href}"${f.fresh ? ' data-link' : ''}>${inner}</a>`
     : `<div class="card feature" style="--r:${tilts[i % tilts.length]}" aria-disabled="true">${inner}</div>`;
 }
 

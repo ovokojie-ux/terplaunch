@@ -114,3 +114,19 @@ test('restriction text: who a course is for', () => {
   assert.equal(restrictionBlocks('Must be in the Computer Science program.', { majorNames: ['Computer Science'] }), null);
   assert.ok(restrictionBlocks('Must be in the Nursing program.', { majorNames: ['Computer Science'] }));
 });
+
+test('many interests, jobs and AP credit: every plan still covers every requirement', () => {
+  const interests = ['security', 'art', 'health', 'business', 'video games', 'space', 'politics', 'cooking'];
+  const priors = [[], ['MATH140', 'MATH141'], ['PSYC100', 'ENGL101'], ['CHEM131', 'CHEM132', 'BSCI160']];
+  for (const id of Object.keys(REQUIREMENTS)) {
+    for (const option of [undefined, ...(REQUIREMENTS[id].options || []).map(o => o.id)]) {
+      interests.forEach((interest, k) => {
+        const job = careers[(k * 37) % careers.length];
+        const plan = build(id, { option, interests: [interest], career: job, prior: priors[k % priors.length] });
+        assert.equal(plan.check.ok, true, `${id} ${option || ''} "${interest}" ${job.title}`);
+        // Credit-counted requirements never get a course with fewer credits than its slot.
+        for (const t of plan.terms) for (const i of t.items) if (i.status === 'suggested' && i.slot.startsWith('#')) assert.ok(i.credits >= 3 || /:\d/.test(i.slot), `${id}: ${i.value} has ${i.credits} credits`);
+      });
+    }
+  }
+});

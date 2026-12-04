@@ -31,7 +31,8 @@ export const SECTIONS = {
       ['Core tools', [
         { id: 'P1', title: 'Pick a dream job', blurb: 'From real listings or career titles.', round: 2 },
         { id: 'P2', title: 'How ready am I?', blurb: 'Your readiness score and the skills you’re missing.', round: 2 },
-        { id: 'P3', title: 'Semester timeline', blurb: 'Every step from now to graduation, on one road map.', round: 2 },
+        { id: 'P3', title: 'Four-year plan', blurb: 'Your department’s plan, filled in with classes that fit you. Every requirement checked, ready for your advisor.', now: true, fresh: true, href: '/plan/four-year' },
+        { id: 'P11', title: 'Semester schedule', blurb: 'Every section on a week calendar, and schedules with no time conflicts.', round: 2 },
         { id: 'P4', title: 'Course finder', blurb: 'UMD classes that teach your missing skills, with open seats and prerequisites.', round: 2 },
         { id: 'P10', title: 'This week', blurb: 'Your checklist and progress.', round: 2 },
       ]],

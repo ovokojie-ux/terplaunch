@@ -1,0 +1,145 @@
+/* Plan it → Four-year plan builder (public/js/pages/fouryear.js). Tokens come from notebook.css. */
+
+.fy-setup { margin-top: 1.6rem; }
+.fy-setup-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 2.4rem; }
+.fy-setup .hint { font-size: .85rem; margin-top: .3rem; }
+.fy-major-hint { margin: -.7rem 0 1.1rem; }
+.fy-go { padding: 0 1.25rem 1.2rem; }
+.fy-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 .2rem; }
+.fy-tags:empty { display: none; }
+.fy-tag { gap: .2rem; padding-right: .3rem; }
+.fy-x { border: none; background: none; color: var(--pencil); font: 700 1.15rem/1 var(--f-body); cursor: pointer; padding: .1rem .35rem; border-radius: 4px; }
+.fy-x:hover { color: var(--pen-dark); background: var(--star-bg); }
+.fy-suggest { margin-top: .45rem; font-size: .88rem; color: var(--pencil); line-height: 1.7; }
+.fy-suggest .label { margin-right: .2rem; }
+.fy-suggest .linkish { font-size: .88rem; }
+
+/* dream job search: an index card of results under the blank */
+.fy-combo { position: relative; }
+.fy-results { position: absolute; z-index: 20; left: 0; right: 0; margin: .2rem 0 0; padding: .25rem 0; list-style: none; background: var(--card); border: 1px solid var(--card-border); border-radius: 3px; box-shadow: 2px 10px 22px -8px rgba(0, 0, 0, .38); max-height: 18rem; overflow: auto; }
+.fy-results li { padding: .45rem .9rem; cursor: pointer; line-height: 1.3; }
+.fy-results li small { display: block; font: .76rem var(--f-type); color: var(--pencil); }
+.fy-results li:hover, .fy-results li[data-active] { background: var(--hl); }
+.fy-results li[aria-disabled] { cursor: default; font-style: italic; }
+
+/* AP / IB rows */
+.fy-exam { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 5rem 2rem; gap: .6rem; align-items: end; margin: .2rem 0 .5rem; }
+.fy-exam:has([data-k="level"]) { grid-template-columns: 4.2rem minmax(0, 1fr) 4rem 4.6rem 2rem; }
+
+/* result: verdict + actions */
+.fy-result { margin-top: 2.6rem; scroll-margin-top: 1rem; }
+.fy-result[aria-busy="true"] { opacity: .55; }
+.fy-print-head, .fy-sign { display: none; }
+.fy-top { display: grid; grid-template-columns: minmax(0, 20rem) 1fr; gap: 2rem; align-items: start; }
+.fy-verdict p + p { margin-top: .3rem; }
+.fy-big { font-family: var(--f-note); font-weight: var(--w-note); font-style: var(--st-note); font-size: calc(var(--s-note) * 1.15); line-height: 1.1; margin: .25rem 0 .35rem; }
+.fy-actions .row { margin-top: .5rem; }
+.fy-how { margin-top: .7rem; font-size: .92rem; }
+.fy-notes { margin: .6rem 0 0; padding-left: 1.1rem; font-size: .92rem; color: var(--ink-soft); }
+
+/* the four years */
+.fy-main { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.2rem; margin-top: 2rem; align-items: start; }
+.fy-year + .fy-year { margin-top: 1.4rem; }
+.fy-year-title { margin-bottom: .5rem; }
+.fy-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+.fy-term > .head .fy-yr { color: var(--pencil); font-weight: 400; }
+.fy-term { display: flex; flex-direction: column; }
+.fy-items { list-style: none; margin: 0; padding: .35rem 0 .6rem; flex: 1; background: repeating-linear-gradient(transparent 0, transparent 1.7rem, var(--rule) 1.7rem, var(--rule) calc(1.7rem + 1px)); }
+.fy-item { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) 1.8rem; column-gap: .6rem; width: 100%; text-align: left; border: none; background: none; color: inherit; padding: .5rem 1rem .5rem 1.1rem; cursor: pointer; font: inherit; line-height: 1.3; }
+.fy-item:hover { background: color-mix(in srgb, var(--hl) 35%, transparent); }
+.fy-item:focus-visible { outline-offset: -3px; }
+.fy-code { grid-row: 1 / span 2; padding-top: .05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-title { font-weight: 700; }
+.fy-cr { grid-row: 1; grid-column: 3; text-align: right; font: 700 .95rem var(--f-type); }
+.fy-sub { grid-column: 2 / span 2; font-size: .84rem; color: var(--pencil); }
+.fy-why { color: var(--pen-dark); }
+.fy-freed { grid-column: 2 / span 2; font-size: .82rem; color: var(--ok); }
+.fy-setup .field[hidden] { display: none; }
+.fy-flag { grid-column: 2 / span 2; font-size: .82rem; color: var(--warn); font-weight: 700; }
+.fy-item.s-open .fy-code { color: var(--pencil); font-style: italic; }
+.fy-item.s-open .fy-title { font-weight: 400; color: var(--ink-soft); }
+.fy-todo { font-size: .72rem; padding: .05rem .45rem; margin-left: .2rem; vertical-align: .1em; }
+.fy-tag-pen { font-family: var(--f-note); font-weight: var(--w-note); font-style: var(--st-note); color: var(--pen); font-size: calc(var(--s-note) * .8); margin-left: .25rem; white-space: nowrap; }
+.fy-lighter { padding: 0 1.1rem .7rem; font-size: calc(var(--s-note) * .8); }
+
+/* checklist */
+.fy-check { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+.fy-check h3 { margin: 1rem 0 .3rem; }
+.fy-check h3:first-child { margin-top: 0; }
+.fy-lines { list-style: none; margin: 0; padding: 0; }
+.fy-line { display: flex; gap: .65rem; align-items: flex-start; padding: .32rem 0; font-size: .92rem; line-height: 1.3; }
+.fy-line small { display: block; color: var(--pencil); font-size: .8rem; margin-top: .1rem; }
+.fy-box { width: 1.15rem; height: 1.15rem; border-width: 2px; color: var(--ink); }
+.fy-box svg { left: -.15rem; top: -.45rem; width: 1.6rem; height: 1.6rem; }
+.fy-box svg path { stroke-dashoffset: 0; }
+.fy-box.open { border-style: dashed; color: var(--pencil); }
+.fy-box.bad svg { left: -.1rem; top: -.1rem; width: 1.3rem; height: 1.3rem; }
+.fy-line.s-missing, .fy-line.s-violation, .fy-line.s-late { color: var(--pen-dark); font-weight: 700; }
+.fy-dot { width: 1.15rem; text-align: center; flex: none; color: var(--pencil); }
+.fy-line.s-info { color: var(--ink-soft); font-size: .86rem; }
+
+/* swap dialog */
+.fy-modal .code { font-size: 1.05rem; }
+.fy-modal-why { font-size: calc(var(--s-note) * .85); }
+.fy-alts { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.fy-alt { width: 100%; text-align: left; border: 1.5px solid var(--card-border); background: var(--card); color: inherit; border-radius: 6px; padding: .5rem .7rem; cursor: pointer; font: inherit; line-height: 1.3; }
+.fy-alt:hover { border-color: var(--pen); background: var(--star-bg); }
+.fy-alt small { display: block; color: var(--pen-dark); font-size: .82rem; margin-top: .15rem; }
+.fy-own { align-items: flex-end; }
+.fy-fixed { margin-top: .4rem; }
+.fy-fine { margin-top: 2rem; font-size: .85rem; max-width: 52rem; }
+
+@media (max-width: 1100px) {
+  .fy-main { grid-template-columns: 1fr; }
+  .fy-check { position: static; max-height: none; }
+}
+@media (max-width: 760px) {
+  .fy-setup-grid, .fy-top, .fy-pair { grid-template-columns: 1fr; }
+  .fy-item { grid-template-columns: 5.4rem minmax(0, 1fr) 1.6rem; padding-left: .8rem; padding-right: .7rem; }
+  .fy-exam, .fy-exam:has([data-k="level"]) { grid-template-columns: 3.8rem minmax(0, 1fr) 4rem 2rem; }
+  .fy-exam [data-k="level"] { grid-column: 3; }
+}
+
+/* the advisor copy: just the plan, in plain black and white */
+@media print {
+  @page { margin: .6in; }
+  :root { --tilt: 0; }
+  html { font-size: 12px; }
+  body { background: #fff !important; color: #000; font-size: 9.5pt; line-height: 1.3; }
+  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-actions, .tour-note, .tour-mark, .toast { display: none !important; }
+  .wrap { padding: 0 !important; max-width: none; }
+  main { padding: 0; }
+  .fy-result { margin: 0; opacity: 1 !important; }
+  .fy-print-head { display: block; margin-bottom: 1rem; }
+  .fy-print-head h2 { font: 700 16pt var(--f-body); }
+  .fy-print-head p { font-size: 9pt; color: #333; margin-top: .2rem; word-break: break-word; }
+  .fy-top { display: block; }
+  .fy-verdict { box-shadow: none; background: none; padding: 0; border: none; }
+  .fy-verdict .tape { display: none; }
+  .fy-big { font: 700 12pt var(--f-body); color: #000; }
+  .fy-main { display: block; margin-top: .8rem; }
+  .fy-year + .fy-year { margin-top: .6rem; }
+  .fy-year-title { margin-bottom: .2rem; break-after: avoid; }
+  .fy-pair { display: flex; gap: .8rem; align-items: flex-start; }
+  .fy-pair > .fy-term { flex: 1 1 0; min-width: 0; break-inside: avoid; }
+  .fy-term { display: block; }
+  .fy-lighter { padding: 0 .6rem .3rem; font-size: 11pt; }
+  .card { box-shadow: none; border: 1px solid #999; transform: none !important; }
+  .card > .head { border-bottom: 1px solid #000; min-height: 0; padding: .25rem .6rem; }
+  .fy-items { background: none; padding: .2rem 0; }
+  .fy-item { padding: .2rem .6rem; grid-template-columns: 5.6rem minmax(0, 1fr) 1.6rem; }
+  .fy-sub { font-size: 8pt; color: #333; }
+  .fy-why { display: none; }
+  .fy-flag { color: #000; }
+  .fy-freed { color: #333; }
+  .fy-item { line-height: 1.2; }
+  .fy-year-title .t-note { font-size: 13pt; }
+  .hl { background: none; padding: 0; }
+  .fy-check { margin-top: 1rem; break-before: page; position: static; max-height: none; }
+  .fy-check h3 { break-after: avoid; }
+  .fy-line { break-inside: avoid; }
+  .fy-line { padding: .12rem 0; font-size: 9pt; }
+  .fy-sign { display: block; margin-top: 1.6rem; line-height: 2.6; }
+  .fy-fine { color: #333; font-size: 8pt; }
+  a { color: #000; text-decoration: none; }
+}

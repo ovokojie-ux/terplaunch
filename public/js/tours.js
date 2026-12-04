@@ -20,6 +20,13 @@ export const TOURS = {
     { target: '[data-account-card]', title: 'Your account', text: 'Optional. Sign in to keep this profile on all your devices.' },
     { target: '.me-data', title: 'Your data', text: 'Download a copy, load it in another browser, or erase everything.' },
   ],
+  fourYear: [
+    { target: '.fy-setup', title: 'Start here', text: 'Pick your major, add a few interests and a dream job if you have one, and any AP or IB scores. It all saves in this browser.' },
+    { target: '[data-build]', title: 'Build it', text: 'We start from your department’s own sample plan and fill the open spots with classes that fit you.' },
+    { target: '.fy-term', title: 'Swap any class', text: 'Click a class to see why it’s there and pick another. Highlighted codes are our suggestions; required classes stay put.' },
+    { target: '.fy-check', title: 'The checklist', text: 'Every requirement, re-checked after each change. A dashed box is an open pick; red means something needs a fix.' },
+    { target: '[data-print]', title: 'For your advisor', text: 'UMD asks for an advisor-approved plan. Print this copy or download it as a spreadsheet.' },
+  ],
   section: [
     { target: '.page-lede', title: 'What this section is for', text: 'Each section has a few tools that work together.' },
     { target: '.feature[aria-disabled]', title: 'Coming soon', text: 'Cards like this are tools on the way. The tag says which build round they arrive in.' },
@@ -31,6 +38,7 @@ export const TOURS = {
 export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
+  if (path === '/plan/four-year') return { id: 'fourYear', steps: TOURS.fourYear, waitFor: '.fy-term' };
   const m = path.match(/^\/(find|plan|launch)$/);
   return m ? { id: `section:${m[1]}`, steps: TOURS.section } : null;
 }

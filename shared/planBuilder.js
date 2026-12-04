@@ -176,7 +176,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     const alt = s.slot.alts.find(a => a.every(c => priorSet.has(c)));
     if (alt) {
       const cr = s.slot.credits ?? alt.reduce((n, c) => n + credit(c), 0);
-      toElective(s, cr, `${alt.join(' + ')} is covered by your AP/IB credit, so this slot is open.`);
+      toElective(s, cr, `${alt.join(' + ')} is covered by your AP/IB credit.`);
       notes.push(`${alt.join(' + ')}: covered by AP/IB credit.`);
     }
   }
@@ -189,7 +189,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     terms.forEach((t, ti) => t.slots.forEach((s, ii) => {
       if (s.slot.type !== 'genEd') return;
       const counts = check.items[ti][ii].genEd;
-      if (!counts.length) { toElective(s, s.slot.credits, 'Your other courses already cover this Gen Ed, so this slot is open.'); return; }
+      if (!counts.length) { toElective(s, s.slot.credits, 'Your other classes already cover this Gen Ed.'); return; }
       if (s.slot.any) {
         const slot = GEN_ED_SLOTS.find(x => x.id === counts[0]);
         s.slot = { ...s.slot, any: false, parts: [slot.codes] };
@@ -330,6 +330,14 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
       return { c, total, why };
     }).sort((a, b) => b.total - a.total || a.c.id.localeCompare(b.c.id));
   }
+  // Other good fits: when the pick was chosen for the student's interests, only ones that fit nearly as well.
+  function goodAlts(ranked, pick) {
+    const rest = ranked.filter(r => r !== pick);
+    const floor = pick.total > 3 ? Math.max(1.5, pick.total * 0.4) : -Infinity;
+    const good = rest.filter(r => r.total >= floor);
+    // Always offer a few choices, even when only the pick fits the student's interests well.
+    return (good.length >= 3 ? good : rest.slice(0, 3)).slice(0, 5).map(alt);
+  }
   function alt(r) { return { code: r.c.id, title: r.c.title, credits: r.c.credits, why: r.why }; }
 
   function fillCourse(s, ctx) {
@@ -384,7 +392,10 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
       st.dept ??= chooseDept(g, cands, ctx);
       cands = cands.filter(c => c.unit[0].startsWith(st.dept));
     }
-    const ok = cands.filter(c => c.courses.every(x => !blocked(x, ctx)));
+    let ok = cands.filter(c => c.courses.every(x => !blocked(x, ctx)));
+    // Enough credits for the slot (a 1-credit topics course can't fill 3 credits of a credit-counted requirement).
+    const full = ok.filter(c => c.courses.reduce((n, x) => n + x.credits, 0) >= (s.slot.credits || 0));
+    ok = g.credits ? full : full.length ? full : ok;
     // A course another requirement also wants could end up counted there instead; prefer ones only this group takes.
     const rivals = Object.values(groups).filter(o => o.id !== g.id && !(g.overlap || []).includes(o.id) && !(o.overlap || []).includes(g.id));
     const contested = c => rivals.some(o => acceptsCode(o).has(c.unit[0]));
@@ -392,7 +403,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     if (!ranked.length) { s.status = 'open'; s.why = ['No course fits this slot this semester with the prerequisites planned so far; pick one with your advisor.']; s.done = true; return; }
     const pick = ranked[0];
     const unit = pick.c._c.unit;
-    take(s, unit, { status: 'suggested', why: pick.why.length ? pick.why : [`counts for ${s.need}`], alternatives: ranked.slice(1, 6).map(alt) }, ctx);
+    take(s, unit, { status: 'suggested', why: pick.why.length ? pick.why : [`counts for ${s.need}`], alternatives: goodAlts(ranked, ranked[0]) }, ctx);
     st.picks.push(...unit);
     if (g.areas) {
       const keys = s.slot.area ? [s.slot.area] : areasOf(pick.c._c);
@@ -447,7 +458,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     if (!good.length) { s.status = 'open'; s.why = ['Pick any course with this Gen Ed; nothing stood out for your interests.']; s.alternatives = ranked.slice(0, 5).map(alt); s.done = true; return; }
     const pick = good[0];
     const extras = overlay.filter(x => pick.c.genEd.includes(x)).map(x => `also counts as ${GEN_ED_TITLES[x]}`);
-    take(s, [pick.c.id], { status: 'suggested', why: [...pick.why, ...extras].slice(0, 3), alternatives: ranked.filter(r => r !== pick).slice(0, 5).map(alt) }, ctx);
+    take(s, [pick.c.id], { status: 'suggested', why: [...pick.why, ...extras].slice(0, 3), alternatives: goodAlts(ranked, pick) }, ctx);
   }
 
   function fillElective(s, ctx) {
@@ -458,9 +469,9 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     const cands = catalog.list().filter(c => c.level >= minLevel && c.level <= maxLevel && c.credits === cr && !/H$/.test(c.id) && !(c.title || '').match(/independent study|special problems|research|internship|thesis|practicum/i));
     const ok = cands.filter(c => !blocked(c, ctx, { strictPrereq: true }));
     const ranked = rank(ok, ctx, { credits: cr }).filter(r => r.total > 1);
-    if (!ranked.length) { s.status = 'open'; s.why = [s.freed || 'Open: room for a minor, a second major, or something you want to try.']; s.done = true; return; }
+    if (!ranked.length) { s.status = 'open'; s.why = ['Open: room for a minor, a second major, or something you want to try.']; s.done = true; return; }
     const pick = ranked[0];
-    take(s, [pick.c.id], { status: 'suggested', why: [...(s.freed ? [s.freed] : []), ...pick.why].slice(0, 3), alternatives: ranked.slice(1, 6).map(alt) }, ctx);
+    take(s, [pick.c.id], { status: 'suggested', why: pick.why.slice(0, 3), alternatives: goodAlts(ranked, pick) }, ctx);
   }
 }
 

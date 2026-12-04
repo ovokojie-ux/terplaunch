@@ -18,7 +18,7 @@ One route through UMD, in three modes:
 - [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
-**Pulled ahead (you asked Dec 4):** [~] P3 plan builder: [review] engine + API · [ ] page + advisor export · [ ] P11 schedule builder
+**Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [ ] P11 schedule builder
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
@@ -231,7 +231,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - AP/IB credit removes the course and makes that semester lighter (never below 12 credits) instead of adding filler.
     - The plan checker runs on the finished plan, so the checklist is always the real one.
   - [x] API: `GET /api/requirements`, `POST /api/plans/build`, `POST /api/plans/check`. It uses every undergraduate course in the database, or the saved snapshot on a fresh copy.
-  - [ ] Page: build, swap courses, live checklist, advisor-ready export (next step)
+  - [review] Page (Dec 4): **Plan it → Four-year plan** (`/plan/four-year`).
+    - Setup card: major (the 5 we have so far; picks up your major from Me), B.A./B.S. when there's a choice, interests (type your own or tap an idea), dream job (search all 1,016 O*NET jobs, or tap a common one for your major), AP and IB scores (from UMD's official charts).
+    - The plan: one notebook card per semester. Highlighted codes are our suggestions, with a red-pen reason ("your interest in music"). Open picks and AP-freed spots are marked.
+    - Click any class to see why it's there, what it counts for, its prerequisites, and a Testudo link. Swap it for one of the alternatives or any course code. The whole plan re-checks and refills around your pick. "Undo all my swaps" puts it back.
+    - Requirement checklist beside the plan: major requirements, deadlines (by 45 credits...), Gen Eds and rules, ticked in red pen, with dashed boxes for open picks and red X's for anything to fix.
+    - For your advisor: a print layout (4 letter pages: the plan, the checklist, signature lines, sources and the "unofficial" note), a spreadsheet (.csv), and copy-as-text.
+    - Your answers save in this browser. A short tour runs the first time.
 - [ ] **P11 Semester schedule builder** (asked for Dec 4). Pick a semester's courses (or pull them straight from that semester of your 4-year plan) and see every section on a week calendar.
   - Uses data we already have: Testudo sections (times, rooms, in person or online, open seats, waitlist) and PlanetTerp grades (average GPA by professor).
   - Filters: open seats only, no classes before or after a time, days off, in person or online, preferred professors, gaps between classes.

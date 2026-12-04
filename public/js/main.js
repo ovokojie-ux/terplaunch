@@ -13,6 +13,7 @@ import { renderStart } from './pages/start.js';
 import { renderHome } from './pages/home.js';
 import { renderSection } from './pages/section.js';
 import { renderMe } from './pages/me.js';
+import { renderFourYear } from './pages/fouryear.js';
 import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
@@ -21,6 +22,7 @@ const ROUTES = [
   { re: /^\/$/, title: 'My route', render: (m, ctx) => renderHome(m, ctx) },
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
+  { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
   { re: /^\/(find|plan|launch)$/, title: m => SECTIONS[m[1]].name, render: (el, ctx, m) => renderSection(el, m[1]) },
 ];
 
@@ -83,11 +85,14 @@ window.addEventListener('popstate', () => {
 
 // ---- guided tours: the welcome tour plus this page's tour, the first time each is seen
 let tourTimer;
-function scheduleTour(path) {
+function scheduleTour(path, waited = 0) {
   clearTimeout(tourTimer);
   if (path === '/start') return; // the start page explains itself; the tour begins on the next page
   tourTimer = setTimeout(() => {
-    if (document.querySelector('.loader:not([hidden])')) return scheduleTour(path);
+    if (document.querySelector('.loader:not([hidden])')) return scheduleTour(path, waited);
+    // Some pages fill in after loading data (the four-year plan): wait for that, up to 4 seconds.
+    const wait = pageTour(path)?.waitFor;
+    if (wait && !document.querySelector(wait) && waited < 4000) return scheduleTour(path, waited + 150);
     if (currentPath() !== path || tourActive() || document.querySelector('.modal') || tipsOff()) return;
     const parts = [];
     if (!tourSeen('site')) parts.push({ id: 'site', steps: TOURS.site });

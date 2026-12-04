@@ -1,0 +1,514 @@
+// Plan it → Four-year plan builder (P3). Starts from the department's own sample plan and fills the open
+// spots with classes that fit the student; the server checks every requirement (POST /api/plans/build).
+// The student can swap any class that isn't fixed, and print an advisor copy or download it.
+import { currentProfile } from '../state/profile.js';
+import { examList, estimate } from '/shared/examCredit.js';
+import { escapeHtml as esc } from '/shared/text.js';
+import { openModal, closeModal } from '../ui/modal.js';
+import { toast } from '../ui/toast.js';
+
+const KEY = 'tl.fourYear';
+const SUGGESTED_INTERESTS = ['machine learning', 'music', 'health', 'sustainability', 'business', 'sports', 'writing', 'design', 'law', 'video games', 'space', 'public policy', 'teaching', 'art', 'genetics', 'robotics'];
+const CHECK_SVG = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+const X_SVG = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 6 L24 24 M24 6 L6 24" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+const tilts = ['-.4deg', '.35deg', '.25deg', '-.3deg'];
+
+const blankState = () => ({ major: '', option: '', interests: [], career: null, exams: [], swaps: {} });
+function loadState() {
+  try { return { ...blankState(), ...JSON.parse(localStorage.getItem(KEY) || 'null') }; } catch { return blankState(); }
+}
+function saveState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: lasts for this visit */ } }
+
+async function getJson(url, body) {
+  const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+}
+
+export function renderFourYear(main) {
+  const state = loadState();
+  let majors = [];
+  let readOn = '';      // when we last read the departments' requirement sheets
+  let plan = null;       // the last plan from the server
+  let building = 0;      // request counter, so an old answer never replaces a newer one
+
+  main.innerHTML = `
+    <div class="page-head"><h1 class="t-head" tabindex="-1">Your four-year plan</h1><span class="label">Unofficial · bring it to your advisor</span></div>
+    <p class="page-lede">We start from your department’s own sample plan, then fill the open spots with classes that fit your interests and dream job. Every requirement is checked as you go.</p>
+    <form class="card fy-setup" style="--r:-.25deg" novalidate>
+      <div class="head"><span class="label">Tell us about you</span><span class="muted fy-saved" aria-live="polite"></span></div>
+      <div class="body fy-setup-grid">
+        <div>
+          <label class="field"><span class="label">Major</span><select class="blank" name="major"><option value="">Loading majors…</option></select></label>
+          <p class="hint muted fy-major-hint">Five majors so far. More are on the way.</p>
+          <div class="field" data-option-field hidden><span class="label">Degree</span><div data-options></div></div>
+          <div class="field">
+            <label class="label" for="fy-interest">Interests</label>
+            <div class="fy-tags" data-interests></div>
+            <input class="blank" id="fy-interest" maxlength="60" placeholder="Type one and press Enter (music, robotics, law…)" autocomplete="off">
+            <div class="fy-suggest" data-interest-suggest></div>
+          </div>
+        </div>
+        <div>
+          <div class="field fy-combo">
+            <label class="label" for="fy-career">Dream job (optional)</label>
+            <div class="fy-tags" data-career></div>
+            <input class="blank" id="fy-career" maxlength="80" placeholder="Search jobs: data scientist, nurse…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fy-career-list" aria-autocomplete="list">
+            <ul class="fy-results" id="fy-career-list" role="listbox" hidden></ul>
+            <div class="fy-suggest" data-career-suggest></div>
+          </div>
+          <div class="field">
+            <span class="label">AP and IB scores (optional)</span>
+            <div data-exams></div>
+            <button type="button" class="linkish" data-add-exam>+ Add an exam</button>
+            <p class="hint muted" data-exam-sum></p>
+          </div>
+        </div>
+      </div>
+      <div class="fy-go row">
+        <button type="submit" class="btn" data-build>Build my plan</button>
+        <span class="muted" data-status role="status"></span>
+      </div>
+    </form>
+    <section class="fy-result" aria-label="Your plan"></section>`;
+
+  const form = main.querySelector('.fy-setup');
+  const result = main.querySelector('.fy-result');
+  const status = main.querySelector('[data-status]');
+  const majorSel = form.querySelector('[name=major]');
+
+  // ---------------------------------------------------------------- setup: major and degree option
+  getJson('/api/requirements').then(r => {
+    majors = r.majors;
+    readOn = r.read;
+    if (!state.major) {
+      const mine = (currentProfile()?.school?.majorIds || []).find(id => majors.some(m => m.id === id));
+      if (mine) state.major = mine;
+    }
+    majorSel.innerHTML = `<option value="">Choose your major…</option>${majors.map(m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}`;
+    majorSel._ddSync?.();
+    drawOptions();
+    drawCareerSuggestions();
+    if (state.major) build();
+  }).catch(e => { majorSel.innerHTML = '<option value="">Couldn’t load majors</option>'; status.textContent = e.message; });
+
+  majorSel.addEventListener('change', () => {
+    state.major = majorSel.value;
+    state.option = '';
+    state.swaps = {};
+    saveState(state);
+    drawOptions();
+    drawCareerSuggestions();
+  });
+
+  function drawOptions() {
+    const m = majors.find(x => x.id === state.major);
+    const box = form.querySelector('[data-options]');
+    const field = form.querySelector('[data-option-field]');
+    field.hidden = !m?.options?.length;
+    if (!m?.options?.length) { box.innerHTML = ''; return; }
+    const cur = state.option || m.options.find(o => o.default)?.id;
+    box.innerHTML = `<div class="choice-row" role="group" aria-label="Degree">${m.options.map(o => `<button type="button" class="choice-chip" data-opt="${esc(o.id)}" aria-pressed="${o.id === cur}">${esc(o.name)}</button>`).join('')}</div>
+      ${m.options.filter(o => o.note).map(o => `<p class="hint muted">${esc(o.name)}: ${esc(o.note)}</p>`).join('')}`;
+  }
+  form.querySelector('[data-options]').addEventListener('click', e => {
+    const b = e.target.closest('[data-opt]');
+    if (!b) return;
+    state.option = b.dataset.opt;
+    state.swaps = {};
+    saveState(state);
+    drawOptions();
+  });
+
+  // ---------------------------------------------------------------- interests
+  const interestInput = form.querySelector('#fy-interest');
+  function drawInterests() {
+    form.querySelector('[data-interests]').innerHTML = state.interests.map((t, i) => `<span class="chip fy-tag">${esc(t)}<button type="button" class="fy-x" data-del-interest="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join('');
+    const left = SUGGESTED_INTERESTS.filter(s => !state.interests.includes(s)).slice(0, 10);
+    form.querySelector('[data-interest-suggest]').innerHTML = left.length && state.interests.length < 8 ? `<span class="label">Ideas:</span> ${left.map(s => `<button type="button" class="linkish" data-add-interest="${esc(s)}">${esc(s)}</button>`).join(' · ')}` : '';
+  }
+  function addInterest(t) {
+    const v = String(t).trim().toLowerCase().slice(0, 60);
+    if (!v || state.interests.includes(v)) return;
+    if (state.interests.length >= 8) { toast('Up to 8 interests.'); return; }
+    state.interests.push(v);
+    saveState(state);
+    drawInterests();
+  }
+  interestInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addInterest(interestInput.value); interestInput.value = ''; }
+  });
+  interestInput.addEventListener('blur', () => { if (interestInput.value.trim()) { addInterest(interestInput.value); interestInput.value = ''; } });
+  form.addEventListener('click', e => {
+    const add = e.target.closest('[data-add-interest]');
+    if (add) addInterest(add.dataset.addInterest);
+    const del = e.target.closest('[data-del-interest]');
+    if (del) { state.interests.splice(+del.dataset.delInterest, 1); saveState(state); drawInterests(); }
+  });
+  drawInterests();
+
+  // ---------------------------------------------------------------- dream job: search box + common jobs for the major
+  const careerInput = form.querySelector('#fy-career');
+  const careerList = form.querySelector('#fy-career-list');
+  let careerTimer, careerAsk = 0, careerActive = -1;
+  function drawCareer() {
+    form.querySelector('[data-career]').innerHTML = state.career ? `<span class="chip fy-tag">${esc(state.career.title)}<button type="button" class="fy-x" data-del-career aria-label="Remove ${esc(state.career.title)}">×</button></span>` : '';
+    careerInput.hidden = !!state.career;
+    form.querySelector('[data-career-suggest]').hidden = !!state.career;
+  }
+  function setCareer(c) {
+    state.career = c;
+    saveState(state);
+    closeCareerList();
+    careerInput.value = '';
+    drawCareer();
+  }
+  function closeCareerList() { careerList.hidden = true; careerInput.setAttribute('aria-expanded', 'false'); careerActive = -1; }
+  careerInput.addEventListener('input', () => {
+    clearTimeout(careerTimer);
+    const q = careerInput.value.trim();
+    if (q.length < 2) { closeCareerList(); return; }
+    careerTimer = setTimeout(async () => {
+      const ask = ++careerAsk;
+      try {
+        const r = await getJson(`/api/careers?q=${encodeURIComponent(q)}&limit=8`);
+        if (ask !== careerAsk) return;
+        careerList.innerHTML = r.results.length
+          ? r.results.map((c, i) => `<li role="option" id="fy-c${i}" data-code="${esc(c.code)}" data-title="${esc(c.title)}">${esc(c.title)}${c.titles?.length ? `<small>${esc(c.titles.slice(0, 2).join(', '))}</small>` : ''}</li>`).join('')
+          : '<li class="muted" aria-disabled="true">No jobs match. Try a shorter word.</li>';
+        careerList.hidden = false;
+        careerInput.setAttribute('aria-expanded', 'true');
+        careerActive = -1;
+      } catch { /* the search box just stays quiet */ }
+    }, 180);
+  });
+  careerInput.addEventListener('keydown', e => {
+    const opts = [...careerList.querySelectorAll('[data-code]')];
+    if (careerList.hidden || !opts.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      careerActive = (careerActive + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length;
+      opts.forEach((o, i) => o.toggleAttribute('data-active', i === careerActive));
+      careerInput.setAttribute('aria-activedescendant', opts[careerActive].id);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const o = opts[Math.max(careerActive, 0)];
+      setCareer({ code: o.dataset.code, title: o.dataset.title });
+    } else if (e.key === 'Escape') closeCareerList();
+  });
+  careerInput.addEventListener('blur', () => setTimeout(closeCareerList, 150));
+  careerList.addEventListener('mousedown', e => {
+    const o = e.target.closest('[data-code]');
+    if (o) { e.preventDefault(); setCareer({ code: o.dataset.code, title: o.dataset.title }); }
+  });
+  form.addEventListener('click', e => {
+    if (e.target.closest('[data-del-career]')) { setCareer(null); careerInput.focus(); }
+    const pick = e.target.closest('[data-pick-career]');
+    if (pick) setCareer({ code: pick.dataset.pickCareer, title: pick.dataset.title });
+  });
+  async function drawCareerSuggestions() {
+    const box = form.querySelector('[data-career-suggest]');
+    box.innerHTML = '';
+    if (!state.major) return;
+    try {
+      const r = await getJson(`/api/majors/${encodeURIComponent(state.major)}/careers`);
+      const list = (r.careers || []).slice(0, 6);
+      if (list.length) box.innerHTML = `<span class="label">Common for ${esc(r.major.name)}:</span> ${list.map(c => `<button type="button" class="linkish" data-pick-career="${esc(c.code)}" data-title="${esc(c.title)}">${esc(c.title)}</button>`).join(' · ')}`;
+    } catch { /* suggestions are optional */ }
+  }
+  drawCareer();
+
+  // ---------------------------------------------------------------- AP / IB scores
+  const lists = { ap: examList('ap'), ib: examList('ib') };
+  const examBox = form.querySelector('[data-exams]');
+  function drawExams() {
+    examBox.innerHTML = state.exams.map((x, i) => {
+      const list = lists[x.kind] || [];
+      const e = list.find(y => y.id === x.exam);
+      return `<div class="fy-exam" data-exam-row="${i}">
+        <select class="blank" data-k="kind" aria-label="AP or IB"><option value="ap" ${x.kind === 'ap' ? 'selected' : ''}>AP</option><option value="ib" ${x.kind === 'ib' ? 'selected' : ''}>IB</option></select>
+        <select class="blank" data-k="exam" aria-label="Exam"><option value="">Choose the exam…</option>${list.map(y => `<option value="${esc(y.id)}" ${y.id === x.exam ? 'selected' : ''}>${esc(y.name)}</option>`).join('')}</select>
+        ${x.kind === 'ib' ? `<select class="blank" data-k="level" aria-label="Level">${(e?.levels || ['HL', 'SL']).map(l => `<option ${l === x.level ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
+        <select class="blank" data-k="score" aria-label="Score"><option value="">Score</option>${(e?.scores || [1, 2, 3, 4, 5, 6, 7].slice(0, x.kind === 'ib' ? 7 : 5)).map(s => `<option ${String(s) === String(x.score) ? 'selected' : ''}>${s}</option>`).join('')}</select>
+        <button type="button" class="fy-x" data-del-exam="${i}" aria-label="Remove this exam">×</button>
+      </div>`;
+    }).join('');
+    drawExamSum();
+  }
+  const examCredit = () => estimate(state.exams.filter(x => x.exam && x.score));
+  function drawExamSum() {
+    const est = examCredit();
+    const box = form.querySelector('[data-exam-sum]');
+    if (!est.items.length) { box.textContent = state.exams.length ? '' : 'From UMD’s official AP and IB credit charts.'; return; }
+    const placed = est.courses.length ? `Counts as ${est.courses.join(', ')}.` : 'No specific UMD courses.';
+    const other = est.total - est.items.filter(i => i.courses.length).reduce((n, i) => n + i.credits, 0);
+    box.textContent = `${placed} ${est.total} credits in all.${other > 0 ? ` ${other} of them are elective or Gen Ed credit; they count toward your 120, and your advisor will place them.` : ''}${est.overlaps.length ? ` Two exams both give ${est.overlaps.join(', ')}; you only get it once.` : ''}`;
+  }
+  examBox.addEventListener('change', e => {
+    const row = e.target.closest('[data-exam-row]');
+    if (!row) return;
+    const x = state.exams[+row.dataset.examRow];
+    const k = e.target.dataset.k;
+    x[k] = e.target.value;
+    if (k === 'kind') { x.exam = ''; x.score = ''; x.level = x.kind === 'ib' ? 'HL' : undefined; }
+    if (k === 'exam' && x.kind === 'ib') { const ex = lists.ib.find(y => y.id === x.exam); if (ex && !ex.levels.includes(x.level)) x.level = ex.levels[0]; }
+    state.swaps = {};
+    saveState(state);
+    if (k === 'kind' || k === 'exam') drawExams(); else drawExamSum();
+  });
+  form.addEventListener('click', e => {
+    if (e.target.closest('[data-add-exam]')) {
+      if (state.exams.length >= 20) return;
+      state.exams.push({ kind: 'ap', exam: '', score: '' });
+      saveState(state);
+      drawExams();
+      examBox.lastElementChild?.querySelector('[data-k=exam]')?.previousElementSibling?.focus?.();
+    }
+    const del = e.target.closest('[data-del-exam]');
+    if (del) { state.exams.splice(+del.dataset.delExam, 1); state.swaps = {}; saveState(state); drawExams(); }
+  });
+  drawExams();
+
+  // ---------------------------------------------------------------- build
+  form.addEventListener('submit', e => { e.preventDefault(); if (interestInput.value.trim()) { addInterest(interestInput.value); interestInput.value = ''; } build({ scroll: true }); });
+
+  async function build({ scroll = false } = {}) {
+    if (!state.major) { status.textContent = 'Choose your major first.'; majorSel.parentElement.querySelector('.dd-button')?.focus(); return; }
+    const ask = ++building;
+    const btn = form.querySelector('[data-build]');
+    btn.disabled = true;
+    status.textContent = 'Building your plan…';
+    result.setAttribute('aria-busy', 'true');
+    try {
+      const m = majors.find(x => x.id === state.major);
+      const body = {
+        major: state.major,
+        option: state.option || m?.options?.find(o => o.default)?.id || undefined,
+        interests: state.interests,
+        career: state.career?.code,
+        prior: examCredit().courses,
+        swaps: state.swaps,
+      };
+      const p = await getJson('/api/plans/build', body);
+      if (ask !== building) return;
+      plan = p;
+      drawPlan();
+      status.textContent = '';
+      if (scroll) result.scrollIntoView({ block: 'start' });
+    } catch (err) {
+      if (ask === building) status.textContent = err.message;
+    } finally {
+      if (ask === building) { btn.disabled = false; result.removeAttribute('aria-busy'); btn.textContent = 'Rebuild my plan'; }
+    }
+  }
+
+  // ---------------------------------------------------------------- the plan
+  function drawPlan() {
+    const p = plan, c = p.check;
+    const groupTitle = Object.fromEntries(c.groups.map(g => [g.id, g.title]));
+    const genEdTitle = Object.fromEntries(c.genEd.map(g => [g.id, g.title]));
+    const toFix = c.problems;
+    const open = p.terms.flatMap(t => t.items).filter(i => i.status === 'open').length;
+    const years = [];
+    p.terms.forEach((t, ti) => { (years[Math.floor(ti / 2)] ??= []).push([t, ti]); });
+    const optName = (majors.find(m => m.id === state.major)?.options || []).find(o => o.id === p.option)?.name;
+    const profileName = currentProfile()?.name;
+
+    result.innerHTML = `
+      <div class="fy-print-head">
+        <h2>Four-year plan: ${esc(p.major.name)}${optName ? `, ${esc(optName)}` : ''}</h2>
+        <p>${profileName ? `For ${esc(profileName)} · ` : ''}Built ${esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }))} with TerpLaunch (unofficial). Based on the department’s sample plan and requirement sheet: ${p.major.sources.map(s => esc(s.url)).join(' · ')}</p>
+      </div>
+      <div class="fy-top">
+        <div class="sticky fy-verdict" style="--r:-1.2deg">
+          <div class="tape left"></div>
+          <span class="label">The checklist says</span>
+          <p class="fy-big">${toFix ? `${toFix} thing${toFix > 1 ? 's' : ''} to fix` : open ? `Covered, with ${open} open pick${open > 1 ? 's' : ''}` : 'Every requirement is covered'}</p>
+          <p>${c.credits} credits${c.prior.length ? ` (including ${c.prior.reduce((n, x) => n + x.credits, 0)} from AP/IB)` : ''} · ${p.terms.length} semesters</p>
+          ${p.career ? `<p>Aimed at: <b>${esc(p.career.title)}</b></p>` : ''}
+        </div>
+        <div class="fy-actions">
+          <span class="label">Take it with you</span>
+          <div class="row">
+            <button type="button" class="btn small" data-print>Print for my advisor</button>
+            <button type="button" class="btn small line" data-csv>Download spreadsheet (.csv)</button>
+            <button type="button" class="btn small line" data-copy>Copy as text</button>
+            ${Object.keys(state.swaps).length ? '<button type="button" class="btn small line" data-reset>Undo all my swaps</button>' : ''}
+          </div>
+          <p class="muted fy-how">Click any class to see why it’s there and swap it. Required classes stay put.</p>
+          ${p.notes.length ? `<ul class="fy-notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+        </div>
+      </div>
+      <div class="fy-main">
+        <div class="fy-years">
+          ${years.map((pair, y) => `
+            <section class="fy-year" aria-label="Year ${y + 1}">
+              <h2 class="fy-year-title"><span class="t-note">Year ${y + 1}</span></h2>
+              <div class="fy-pair">${pair.map(([t, ti]) => termCard(t, ti, groupTitle, genEdTitle)).join('')}</div>
+            </section>`).join('')}
+        </div>
+        <aside class="card fy-check" style="--r:.3deg" aria-label="Requirement checklist">
+          <div class="head"><span class="label">Requirement checklist</span></div>
+          <div class="body">${checklist(c)}</div>
+        </aside>
+      </div>
+      <div class="fy-sign"><p>Advisor ______________________________ Date __________</p><p>Student ______________________________ Date __________</p></div>
+      <p class="fy-fine muted">TerpLaunch is a student project, not UMD. This plan follows the department’s published sample plan and requirements as of ${esc(readOn ? new Date(readOn + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'when we last read them')}, and Testudo’s Fall 2026 and Spring 2027 schedules. Courses and requirements change; your advisor and the UMD catalog have the final word.</p>`;
+  }
+
+  function termCard(t, ti, groupTitle, genEdTitle) {
+    const [year, season] = [t.label.replace(/ (Fall|Spring|Summer|Winter)$/, ''), (t.label.match(/(Fall|Spring|Summer|Winter)$/) || [])[1] || ''];
+    return `<article class="card ruled fy-term" style="--r:${tilts[ti % tilts.length]}">
+      <div class="head"><span class="label">${esc(season || t.label)} <span class="fy-yr">· ${esc(year)}</span></span><span class="code">${t.credits} cr</span></div>
+      <ol class="fy-items">${t.items.map((it, ii) => itemRow(it, ti, ii, groupTitle, genEdTitle)).join('')}</ol>
+      ${t.lighter ? `<p class="fy-lighter t-note">${t.lighter} credit${t.lighter > 1 ? 's' : ''} lighter: AP/IB</p>` : ''}
+    </article>`;
+  }
+
+  function counts(it, groupTitle, genEdTitle) {
+    const parts = [...it.counts.groups.map(g => groupTitle[g] || g), ...it.counts.genEd.map(g => genEdTitle[g] || g)];
+    return [...new Set(parts)];
+  }
+
+  function itemRow(it, ti, ii, groupTitle, genEdTitle) {
+    const isOpen = it.status === 'open';
+    const code = isOpen ? (it.slot.startsWith('~') ? 'Elective' : 'Your pick') : it.codes.join(' + ') || it.value;
+    const title = isOpen ? it.need : it.title || it.need;
+    const tag = it.status === 'chosen' ? '<span class="fy-tag-pen">your pick</span>'
+      : it.status === 'suggested' ? '' : isOpen ? '<span class="todo fy-todo">open</span>' : '';
+    const flags = [
+      it.prereq === 'check' ? 'prerequisite: check with the department' : '',
+      it.prereq === 'no' ? 'prerequisites not in the plan' : '',
+      it.offered === false ? 'not offered this season lately' : '',
+    ].filter(Boolean);
+    const why = it.status === 'suggested' && it.why.length ? it.why[0] : '';
+    const cnt = counts(it, groupTitle, genEdTitle);
+    const sub = it.status === 'required' ? (cnt.length ? `Required · also ${cnt.join(', ')}` : 'Required') : cnt.join(' · ') || it.need;
+    return `<li><button type="button" class="fy-item s-${esc(it.status)}" data-ti="${ti}" data-ii="${ii}">
+      <span class="fy-code code"><span class="${it.status === 'suggested' ? 'hl' : ''}">${esc(code)}</span></span>
+      <span class="fy-title">${esc(title)} ${tag}</span>
+      <span class="fy-cr">${it.credits}</span>
+      <span class="fy-sub">${esc(sub)}${why ? ` <span class="fy-why">— ${esc(why)}</span>` : ''}</span>
+      ${flags.length ? `<span class="fy-flag">⚑ ${esc(flags.join('; '))}</span>` : ''}
+      ${it.freed ? `<span class="fy-freed">Free spot: ${esc(it.freed)}</span>` : ''}
+    </button></li>`;
+  }
+
+  function mark(status) {
+    if (status === 'met') return `<span class="box fy-box">${CHECK_SVG}</span>`;
+    if (status === 'planned') return '<span class="box fy-box open" title="An open pick in your plan"></span>';
+    if (status === 'info') return '<span class="fy-dot" aria-hidden="true">•</span>';
+    return `<span class="box fy-box bad">${X_SVG}</span>`;
+  }
+  const WORD = { met: 'covered', planned: 'open pick in your plan', missing: 'missing', violation: 'needs a fix', late: 'too late in the plan', info: 'note' };
+
+  function checklist(c) {
+    const line = (status, title, detail = '') => `<li class="fy-line s-${esc(status)}">${mark(status)}<span><span class="sr-only">${WORD[status] || status}: </span>${esc(title)}${detail ? `<small>${esc(detail)}</small>` : ''}</span></li>`;
+    const groups = c.groups.map(g => line(g.status, g.title, g.status === 'missing' ? `Needs ${g.need}; the plan has ${g.have?.courses ?? 0}.` : (g.used || []).map(u => u.code.startsWith('#') ? 'open pick' : u.code).join(', ')));
+    const gen = c.genEd.map(g => line(g.status, g.title, g.used ? (g.used.code.startsWith('@') ? 'open pick' : g.used.code) : ''));
+    const rules = c.rules.filter(r => r.type !== 'note').map(r => line(r.status, r.title, r.terms?.length ? r.terms.map(t => `${t.label}: ${t.n}`).join(', ') : ''));
+    const notes = c.rules.filter(r => r.type === 'note').map(r => line('info', r.title));
+    const bench = c.benchmarks.map(b => line(b.status, `By ${b.by} credits: ${b.items.map(i => i.item.replace(/\|/g, ' or ')).join(', ')}`, b.note || ''));
+    const warn = c.warnings.map(w => line('violation', w.text));
+    return `
+      <h3 class="label">Major</h3><ul class="fy-lines">${groups.join('')}</ul>
+      ${bench.length ? `<h3 class="label">Deadlines</h3><ul class="fy-lines">${bench.join('')}</ul>` : ''}
+      <h3 class="label">Gen Ed</h3><ul class="fy-lines">${gen.join('')}</ul>
+      <h3 class="label">Rules</h3><ul class="fy-lines">${rules.join('')}${notes.join('')}</ul>
+      ${warn.length ? `<h3 class="label">Heads up</h3><ul class="fy-lines">${warn.join('')}</ul>` : ''}`;
+  }
+
+  // ---------------------------------------------------------------- swapping a class
+  result.addEventListener('click', e => {
+    const b = e.target.closest('.fy-item');
+    if (b) return openItem(+b.dataset.ti, +b.dataset.ii);
+    if (e.target.closest('[data-print]')) return window.print();
+    if (e.target.closest('[data-csv]')) return downloadCsv();
+    if (e.target.closest('[data-copy]')) return copyText();
+    if (e.target.closest('[data-reset]')) { state.swaps = {}; saveState(state); build(); }
+  });
+
+  function openItem(ti, ii) {
+    const t = plan.terms[ti], it = t.items[ii];
+    const key = `${ti}:${ii}`;
+    const swapped = !!state.swaps[key];
+    // A required slot with choices ('CMSC131|CMSC133') can be switched to another listed course.
+    const listed = it.status === 'required' || (swapped && it.slot.includes('|') && !/^[#@~]/.test(it.slot))
+      ? it.slot.split('|').filter(a => !/^[#@~]/.test(a)).map(a => a.replace(/:\d+$/, '')) : [];
+    const fixed = it.status === 'required' && listed.length < 2;
+    const alts = listed.length > 1 ? listed.filter(a => a !== it.codes.join('+')).map(a => ({ code: a, title: '', why: ['another option the department lists'] })) : it.alternatives;
+    const isOpen = it.status === 'open';
+    openModal(`
+      <div class="head"><span class="label">${esc(t.label)}</span><button type="button" class="btn small line" data-close>Close</button></div>
+      <div class="body stack fy-modal">
+        <div>
+          <p class="code">${esc(isOpen ? 'Open pick' : it.codes.join(' + '))} <span class="muted">· ${it.credits} credits</span></p>
+          ${isOpen ? '' : `<h2 class="t-head3">${esc(it.title || '')}</h2>`}
+          <p class="muted">Counts for: ${esc(counts(it, Object.fromEntries(plan.check.groups.map(g => [g.id, g.title])), Object.fromEntries(plan.check.genEd.map(g => [g.id, g.title]))).join(', ') || it.need)}</p>
+          ${it.freed ? `<p class="muted">Free spot: ${esc(it.freed)}</p>` : ''}
+          ${it.why.length ? `<p class="t-note fy-modal-why">${esc(it.why.join('; '))}</p>` : ''}
+          ${it.prereqText ? `<p><b>Prerequisites:</b> ${esc(it.prereqText)}${it.prereq === 'check' ? ' (check with the department)' : ''}</p>` : ''}
+          ${it.offered === false ? '<p><b>Heads up:</b> not offered in this season in the last two schedules.</p>' : ''}
+          ${isOpen || !it.codes.length ? '' : `<p><a href="https://app.testudo.umd.edu/soc/${encodeURIComponent(plan.catalog.terms?.at(-1)?.term || '')}/${encodeURIComponent(it.codes[0].slice(0, 4))}/${encodeURIComponent(it.codes[0])}" target="_blank" rel="noopener">See ${esc(it.codes[0])} on Testudo</a></p>`}
+        </div>
+        ${fixed ? '<p class="sticky fy-fixed" style="--r:-.6deg">Required by the department, so it stays. Your advisor can approve a substitute.</p>' : `
+        ${alts.length ? `<div><span class="label">${isOpen ? 'Some that fit' : 'Swap it for'}</span>
+          <ul class="fy-alts">${alts.map(a => `<li><button type="button" class="fy-alt" data-use="${esc(a.code)}"><span class="code">${esc(a.code)}</span> ${esc(a.title || '')}${a.credits && a.credits !== it.credits ? ` <span class="muted">(${a.credits} cr)</span>` : ''}${a.why?.length ? `<small>${esc(a.why[0])}</small>` : ''}</button></li>`).join('')}</ul></div>` : ''}
+        <form class="row fy-own" novalidate>
+          <label class="field" style="flex:1;margin:0"><span class="label">Or type any course code</span><input class="blank" name="code" maxlength="9" placeholder="like ARTH200" autocomplete="off"></label>
+          <button class="btn small">Use it</button>
+        </form>
+        ${swapped ? '<button type="button" class="linkish" data-unswap>Go back to our suggestion</button>' : ''}
+        <p class="muted" style="font-size:.88rem">After a swap we re-check every requirement and refill the rest of the plan around your pick.</p>`}
+      </div>`, {
+      label: `Class in ${t.label}`,
+      onMount: box => {
+        const use = code => {
+          const c = String(code).toUpperCase().replace(/\s+/g, '');
+          if (!/^[A-Z]{4}\d{3}[A-Z]?(\+[A-Z]{4}\d{3}[A-Z]?)?$/.test(c)) { toast('That isn’t a course code (like ARTH200).'); return; }
+          state.swaps[key] = c;
+          saveState(state);
+          closeModal();
+          build();
+        };
+        box.addEventListener('click', e => {
+          const a = e.target.closest('[data-use]');
+          if (a) use(a.dataset.use);
+          if (e.target.closest('[data-unswap]')) { delete state.swaps[key]; saveState(state); closeModal(); build(); }
+        });
+        box.querySelector('.fy-own')?.addEventListener('submit', e => { e.preventDefault(); use(e.target.code.value); });
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------- export
+  const rows = () => plan.terms.flatMap(t => t.items.map(it => ({
+    term: t.label,
+    course: it.status === 'open' ? '' : it.codes.join(' + '),
+    title: it.status === 'open' ? `(open) ${it.need}` : it.title || '',
+    credits: it.credits,
+    countsFor: it.need,
+    status: { required: 'Required', suggested: 'Suggested', chosen: 'My pick', open: 'Open' }[it.status] || it.status,
+  })));
+  const fileName = ext => `four-year-plan-${state.major}.${ext}`;
+  function downloadCsv() {
+    const q = v => `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [['Semester', 'Course', 'Title', 'Credits', 'Counts for', 'Status'].map(q).join(',')]
+      .concat(rows().map(r => [r.term, r.course, r.title, r.credits, r.countsFor, r.status].map(q).join(',')));
+    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: fileName('csv') });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async function copyText() {
+    const out = [`Four-year plan: ${plan.major.name} (built with TerpLaunch, unofficial)`, ''];
+    for (const t of plan.terms) {
+      out.push(`${t.label} (${t.credits} credits)`);
+      for (const it of t.items) out.push(`  ${it.status === 'open' ? '(open)' : it.codes.join(' + ')}  ${it.status === 'open' ? it.need : it.title || ''}  ${it.credits} cr`);
+      out.push('');
+    }
+    out.push(`${plan.check.credits} credits. ${plan.check.problems ? `${plan.check.problems} requirement(s) to fix.` : 'Every requirement covered.'}`);
+    try { await navigator.clipboard.writeText(out.join('\n')); toast('Copied'); } catch { toast('Your browser blocked copying. Use Download instead.', { ms: 3000 }); }
+  }
+}
