@@ -14,6 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import http from 'node:http';
+import https from 'node:https';
+import tls from 'node:tls';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SNAPSHOT = path.join(ROOT, 'datasets/umd/four-year-plans.json');
@@ -26,7 +29,8 @@ export const COLLEGE_PAGES = {
   AGNR: 'https://agnr.umd.edu/academics/advising/four-year-plans',
   ARCH: 'https://arch.umd.edu/programs/architecture/resources/student-resources/advising/undergraduate-advising/degree-planning',
   ARHU: 'https://www.arhu.umd.edu/academicplans',
-  BSOS: 'https://fellercenter.umd.edu/academic-advising/forms/four-year-academic-plans',
+  // The hub's link redirects here.
+  BSOS: 'https://fellercenter.umd.edu/academic-advising/expectations-and-policies/graduation-plans',
   CMNS: 'https://cmns.umd.edu/undergraduate/advising-academic-planning/academic-planning/four-year-plans/four-year-plans-gened',
   EDUC: 'https://education.umd.edu/student-resources/student-services/coe-undergraduate-studies-student-services-office/major-four',
   INFO: 'https://ischool.umd.edu/academics/student-services/undergraduate-college-park/four-year-plans/',
@@ -67,6 +71,36 @@ function readLinks() {
   }).filter(l => /^https?:/.test(l.url));
 }
 
+// fellercenter.umd.edu (Behavioral and Social Sciences) sends its certificate without the intermediate
+// certificate that links it to a trusted root. Desktop browsers fetch the missing piece themselves; this
+// headless browser and Node don't. So we supply that public intermediate ("InCommon RSA OV SSL CA 3",
+// from the address in the site's own certificate, saved in datasets/certs/) next to the usual trusted
+// roots. The certificate is still fully checked; nothing is switched off.
+const INCOMPLETE_CHAIN = { 'fellercenter.umd.edu': 'datasets/certs/incommon-rsa-ov-ssl-ca-3.pem' };
+
+export function getWithIntermediate(url, pemPath, hops = 5) {
+  const u = new URL(url);
+  const ca = [...tls.rootCertificates, fs.readFileSync(path.join(ROOT, pemPath), 'utf8')];
+  if (process.env.NODE_EXTRA_CA_CERTS) ca.push(fs.readFileSync(process.env.NODE_EXTRA_CA_CERTS, 'utf8')); // a corporate or sandbox proxy's CA
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  return new Promise((resolve, reject) => {
+    const go = socket => {
+      const req = https.get({ host: u.hostname, path: u.pathname + u.search, ca, servername: u.hostname, headers: { 'User-Agent': 'TerpLaunch data import' },
+        ...(socket ? { createConnection: () => tls.connect({ socket, servername: u.hostname, ca }) } : {}) }, res => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops > 0) { res.resume(); return resolve(getWithIntermediate(new URL(res.headers.location, u).href, pemPath, hops - 1)); }
+        let body = ''; res.setEncoding('utf8'); res.on('data', d => (body += d));
+        res.on('end', () => (res.statusCode === 200 ? resolve({ url: u.href, body }) : reject(new Error(`HTTP ${res.statusCode} for ${u.href}`))));
+      });
+      req.setTimeout(60000, () => req.destroy(new Error('timeout'))); req.on('error', reject);
+    };
+    if (!proxy) return go(null);
+    const p = new URL(proxy);
+    http.request({ host: p.hostname, port: p.port, method: 'CONNECT', path: `${u.hostname}:443` })
+      .on('connect', (res, socket) => (res.statusCode === 200 ? go(socket) : reject(new Error(`proxy said ${res.statusCode}`))))
+      .on('error', reject).end();
+  });
+}
+
 async function readPages() {
   let chromium;
   try { ({ chromium } = createRequire(import.meta.url)('playwright')); }
@@ -78,9 +112,17 @@ async function readPages() {
     for (const [code, url] of Object.entries(COLLEGE_PAGES)) {
       if (/\.pdf$/i.test(url)) { out.colleges[code] = { url, finalUrl: url, links: [] }; continue; }
       try {
-        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-        await page.waitForTimeout(1500);
-        out.colleges[code] = { url, finalUrl: page.url(), links: await page.evaluate(readLinks) };
+        const pem = INCOMPLETE_CHAIN[new URL(url).hostname];
+        if (pem) {
+          const { url: finalUrl, body } = await getWithIntermediate(url, pem);
+          // Show the page without running its scripts, with its own address as the base for links.
+          await page.setContent(body.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head([^>]*)>/i, `<head$1><base href="${finalUrl}">`), { waitUntil: 'domcontentloaded' });
+          out.colleges[code] = { url, finalUrl, links: await page.evaluate(readLinks) };
+        } else {
+          await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+          await page.waitForTimeout(1500);
+          out.colleges[code] = { url, finalUrl: page.url(), links: await page.evaluate(readLinks) };
+        }
         console.log(`  ${code}: ${out.colleges[code].links.length} links`);
       } catch (e) {
         out.colleges[code] = { url, error: e.message.split('\n')[0], links: [] };
@@ -106,13 +148,18 @@ export const ALIASES = {
   'secondary science education': 'secondary-education-science', 'secondary social studies education': 'secondary-education-social-studies',
   'world languages education': 'secondary-education-world-languages', 'special education': 'elementary-middle-special-education',
   'environmental sciences and policy': 'environmental-science-and-policy',
+  'african american and africana studies': 'african-american-studies',
 };
+
+// Majors a college lists although admissions files them under another college.
+const ALSO_LISTED = { CMNS: ['environmental-science-and-policy'], BSOS: ['social-data-science'] };
 
 const FILE = /\.pdf($|\?)|\.xlsx?($|\?)|drive\.google|docs\.google|box\.com\/s\//i;
 const NOT_A_PLAN = /concentration page|policy agreement|general education information|^degree requirements|freshm[ae]n|junior\/senior|sample blank|skip to/i;
 const BOILERPLATE = /\b(four|4)[ -]year (graduation |degree )?plan( and| &)?( major curricula)?:?|\bgraduation plan:?|\bgeneral education\b|\bcurriculum workbook\b|\[ ?pdf ?\]|\bbachelor of (arts|science) in\b|^(bs|ba) /gi;
 
 function tidy(x, majorName) {
+  if (/^major checklist (and|&) sample\b/i.test(String(x))) return 'Checklist and sample plan';
   const degree = String(x || '').match(/^(B\.[AS]\.) in\b/);
   if (degree) return degree[1];
   let t = String(x || '').replace(BOILERPLATE, ' ').replace(/[*]+/g, '');
@@ -124,6 +171,16 @@ function tidy(x, majorName) {
   return t;
 }
 
+function stripNames(text, major) {
+  const names = [major.name, ...Object.entries(ALIASES).filter(([, id]) => id === major.id).map(([a]) => a)];
+  let t = text;
+  for (const n of names) {
+    const words = n.replace(/&/g, 'and').split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^and$/i, '(?:and|&)'));
+    t = t.replace(new RegExp('^' + words.join('\\s+') + '\\b', 'i'), '');
+  }
+  return t.replace(/^[\s:,-]+/, '').trim();
+}
+
 /** Pick out each major's plan links from the snapshot. */
 export function build(snap, majors) {
   const names = [];
@@ -133,7 +190,7 @@ export function build(snap, majors) {
   names.sort((a, b) => b[0].length - a[0].length); // longest name wins ("global and foreign policy" over "policy")
   const find = (text, college) => {
     const t = ` ${norm(text)} `;
-    for (const [n, m] of names) if ((m.colleges.includes(college) || college === 'CMNS' && m.id === 'environmental-science-and-policy') && t.includes(` ${n} `)) return m;
+    for (const [n, m] of names) if ((m.colleges.includes(college) || ALSO_LISTED[college]?.includes(m.id)) && t.includes(` ${n} `)) return m;
     return null;
   };
 
@@ -157,11 +214,16 @@ export function build(snap, majors) {
       // Bold text is a track name only on the Smith School's page; elsewhere it is benchmark detail.
       const strongLabel = used !== 'strong' && college === 'BMGT' && !/^new requirements$/i.test(l.strong) ? l.strong : '';
       const fileName = /\.(pdf|xlsx?)$/i.test(l.text);
-      const bits = [used !== 'parent' ? l.parent : '', (used !== 'text' || /^B\.[AS]\. in\b/.test(l.text)) && !fileName ? l.text : '', l.row, strongLabel, l.note, fileName ? 'older version' : '']
+      // A link with no words: name it after its file ("CCJS New Gen Ed Major Card 030322.pdf" → "CCJS New Gen Ed Major Card").
+      const fromFile = !l.text ? decodeURIComponent(l.url.split('/').pop()).replace(/\.[a-z]+$/i, '').replace(/[\s_-]*\d{6}\b.*$/, '').replace(/[_-]+/g, ' ') : '';
+      const headingRest = used === 'h3' ? stripNames(l.h3.replace(/\s*\([A-Z/]+\)\s*$/, ''), major) : '';
+      const bits = [headingRest, used !== 'parent' ? l.parent : '', fromFile, (used !== 'text' || /^B\.[AS]\. in\b/.test(l.text)) && !fileName ? l.text : '', l.row, strongLabel, fromFile ? '' : l.note, fileName ? 'older version' : '']
         .map(x => tidy(x, major.name))
         .filter(x => x && (used === 'parent' || norm(x) !== norm(major.name)) && !/^pdf$/i.test(x));
       const label = deptPage ? 'Department page with sample plans and requirements' : bits.length ? bits.join(' · ').replace(/ · Present$/, ' - Present') : '4-year plan';
-      add(major.id, label, l.url, deptPage ? 'page' : 'file');
+      // A second link with the same label is the college's plan for students who started earlier.
+      const twin = (plans[major.id] || []).some(p => p.label === label && p.url !== l.url);
+      add(major.id, twin ? `${label} (older version)` : label, l.url, deptPage ? 'page' : 'file');
     }
   }
   return { plans, unmatched };

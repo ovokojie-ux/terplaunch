@@ -2,7 +2,7 @@
 // on 2026-12-04. Do not edit by hand: run `npm run data:plans`.
 // Links only; the colleges' own pages and files are the authority.
 
-export const FOUR_YEAR_PLANS_SOURCE = {"hub":"https://www.4yearplans.umd.edu/","fetchedAt":"2026-12-04T06:03:09.535Z","unreadable":["BSOS"]};
+export const FOUR_YEAR_PLANS_SOURCE = {"hub":"https://www.4yearplans.umd.edu/","fetchedAt":"2026-12-04T06:48:45.541Z","unreadable":[]};
 
 /** Each college's page of 4-year plans (always shown, even when a major has its own links). */
 export const COLLEGE_PLAN_PAGES = {
@@ -10,7 +10,7 @@ export const COLLEGE_PLAN_PAGES = {
   "AGNR": "https://agnr.umd.edu/undergraduate/current-students/academic-advising-support/four-year-plans/",
   "ARCH": "https://arch.umd.edu/programs/undergraduate-programs/undergraduate-degree-4-year-plans",
   "ARHU": "https://arhu.umd.edu/academics/advising/academic-plans",
-  "BSOS": "https://fellercenter.umd.edu/academic-advising/forms/four-year-academic-plans",
+  "BSOS": "https://fellercenter.umd.edu/academic-advising/expectations-and-policies/graduation-plans",
   "CMNS": "https://cmns.umd.edu/undergraduate/current-students/student-services/academic-planning/graduation-plans",
   "EDUC": "https://education.umd.edu/student-resources/student-services/coe-undergraduate-studies-student-services-office/major-four",
   "INFO": "https://info.umd.edu/academics/student-services/undergraduate-college-park/four-year-plans/",
@@ -53,6 +53,18 @@ export const FOUR_YEAR_PLANS = {
   {
    "label": "2022 - 2023",
    "url": "https://eng.umd.edu/sites/clark.umd.edu/files/resource_documents/Aerospace-4year-plan-Fall-2022_0.pdf",
+   "kind": "file"
+  }
+ ],
+ "african-american-studies": [
+  {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1ryvE_4U1OFbqW6dIqFeEv-nrfyEu0FCRC3N7SkfZvQM/view",
+   "kind": "file"
+  },
+  {
+   "label": "Public Policy Concentration BA · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1tWdxfI0LO5vp0eAryOTQqSkERurbc4fTPS6ZdDsftm0/view",
    "kind": "file"
   }
  ],
@@ -126,6 +138,18 @@ export const FOUR_YEAR_PLANS = {
   {
    "label": "Combined Ag-Veterinary Medicine · Entered Spring 2024 and earlier",
    "url": "https://docs.google.com/spreadsheets/d/186nfVaE2b7LChvszga4ixAxByENw0CO6FudYc3USHZY/edit?usp=sharing",
+   "kind": "file"
+  }
+ ],
+ "anthropology": [
+  {
+   "label": "B.A. · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1qsr8FeZJ00fB_KuYOYlZbFZcnFf4r7uZg81x17hAquU/view",
+   "kind": "file"
+  },
+  {
+   "label": "B.S. · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1sxy3mYl91U7hCquRgKuplNp-imutUEvbygygmS26lQo/view",
    "kind": "file"
   }
  ],
@@ -402,6 +426,18 @@ export const FOUR_YEAR_PLANS = {
    "kind": "page"
   }
  ],
+ "criminology-and-criminal-justice": [
+  {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1caSrA_xDeJw8L_eE5kU1d3xAFu2ZG8zc3QRoFKszSyQ/view",
+   "kind": "file"
+  },
+  {
+   "label": "CCJS New Gen Ed Major Card",
+   "url": "https://fellercenter.umd.edu/sites/fellercenter.umd.edu/files/Major%20Cards/CCJS%20New%20Gen%20Ed%20Major%20Card%20030322.pdf",
+   "kind": "file"
+  }
+ ],
  "cyber-physical-systems-engineering": [
   {
    "label": "Fall 2025 - Present",
@@ -420,6 +456,18 @@ export const FOUR_YEAR_PLANS = {
   {
    "label": "4-year plan",
    "url": "https://education.umd.edu/sites/default/files/uploads/inline-files/Early%20Childhood%20Early%20Childhood%20Special%20Education%204%20Year%20Major%20Bench%20_%202401_0.pdf",
+   "kind": "file"
+  }
+ ],
+ "economics": [
+  {
+   "label": "B.A. · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1nnIlBbWOqGl-i13K57-TOzbm_w3mEYkz1MFRA87tT_o/view",
+   "kind": "file"
+  },
+  {
+   "label": "B.S. · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1pspQZBFLPHloLPz8R9xNdqyfSvCIPn_jbGkDIb5W20k/view",
    "kind": "file"
   }
  ],
@@ -533,7 +581,7 @@ export const FOUR_YEAR_PLANS = {
    "kind": "page"
   },
   {
-   "label": "Department page with sample plans and requirements",
+   "label": "Department page with sample plans and requirements (older version)",
    "url": "https://ensp.umd.edu/specializations/environmental-geosciences-and-restoration/",
    "kind": "page"
   }
@@ -598,6 +646,23 @@ export const FOUR_YEAR_PLANS = {
    "kind": "file"
   }
  ],
+ "geographical-sciences": [
+  {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1tXJ3Zmez1Am2IXQpdCYW8P_d83-zJMLD3RthMlyaOdA/view",
+   "kind": "file"
+  },
+  {
+   "label": "Computation Earth Observation Science · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1mmYHqVfD24-v2oKrFY4-sVGX1inXRirohmMcbgYhwfg/view",
+   "kind": "file"
+  },
+  {
+   "label": "Geospatial Data Science · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1tEnedm8sE7vlezmdHGL8hQReB-surTnfxmbZZjta2QY/view",
+   "kind": "file"
+  }
+ ],
  "geology": [
   {
    "label": "Department page with sample plans and requirements",
@@ -623,6 +688,25 @@ export const FOUR_YEAR_PLANS = {
   {
    "label": "4-year plan",
    "url": "https://umd.box.com/s/whfrla0l8lmpz9t69w8vsr9ip0bg4x3h",
+   "kind": "file"
+  }
+ ],
+ "government-and-politics": [
+  {
+   "label": "B.A. · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1ru7j6Xa7uMhbM9VDCn6eLY0cKs_t7E_dWL9BC2l6Dn4/view",
+   "kind": "file"
+  },
+  {
+   "label": "B.S. · Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/114JVHCjsIh_t-SOQk2AHVN4lqfiglPbe6YIUzU6Amh8/view",
+   "kind": "file"
+  }
+ ],
+ "hearing-and-speech-sciences": [
+  {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1_xvLhdujK5vC-r4AC9Xw1LkkSA0i3k8xz410AEb4668/view",
    "kind": "file"
   }
  ],
@@ -958,6 +1042,13 @@ export const FOUR_YEAR_PLANS = {
    "kind": "file"
   }
  ],
+ "psychology": [
+  {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1bMx-aAXSCQ0H-apAANTWjPkLE5axnvFLGtf0ET8aMYE/view",
+   "kind": "file"
+  }
+ ],
  "public-health-practice": [
   {
    "label": "4-year plan",
@@ -1124,8 +1215,25 @@ export const FOUR_YEAR_PLANS = {
  ],
  "social-data-science": [
   {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/1fvXHmAo3CchzwNBukmp6c1eQolC4QckoqclTGZWQagg/edit?usp=sharing",
+   "kind": "file"
+  },
+  {
    "label": "4-year plan",
    "url": "https://info.umd.edu/wp-content/uploads/Bachelor-of-Science-in-Social-Data-Science-GRADUATION-PLAN-1.pdf",
+   "kind": "file"
+  }
+ ],
+ "sociology": [
+  {
+   "label": "Checklist and sample plan",
+   "url": "https://docs.google.com/spreadsheets/d/19q4rOaGZ0WmY2PDGFZ2vnVSE2NfwXy3dPAAA8FlxQNo/view",
+   "kind": "file"
+  },
+  {
+   "label": "Checklist and sample plan (older version)",
+   "url": "https://fellercenter.umd.edu/sites/fellercenter.umd.edu/files/Major%20Cards/Major%20Checklists/SOCY%20Major%20Checklist%20101922%20writable.pdf",
    "kind": "file"
   }
  ],

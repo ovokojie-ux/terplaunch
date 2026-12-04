@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [ ] requirements as data · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
@@ -193,11 +193,12 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - The charts are PDFs with merged cells, so I copied them by hand (`shared/data/exam-credit.js`). A test checks all 92 AP rows line by line against the PDF's text, and every IB exam and course code; it caught nothing wrong, but it would.
     - Built-in rules: Calculus AB/BC counts once, the 60-credit cap, and a warning when two exams give the same UMD course. Older charts (2018 to 2022) are linked, not copied.
     - `npm run data:credit` checks whether the registrar posted a new or edited chart and says what changed (charts for May 2027 exams should appear in 2027).
-  - [review] **0.6f 4-year plan links.** UMD's hub (4yearplans.umd.edu) only links to each college's page, and each college lists plans its own way, so I read all 11 college pages (12 UMD college sites added to the environment's network list).
-    - 92 of 104 majors link straight to their own plan files, labeled by track or by when you started (e.g. Animal Science: "Science/Pre-professional · Entered Fall 2024 and later"; Accounting: CPA track and Advisory track). Old plans the Smith School keeps on its page are left out. Computer, Math and Natural Sciences majors link to their department's plan page, which is how that college does it.
-    - Every major also gets its college's 4-year plan page, so nobody hits a dead end.
-    - Behavioral and Social Sciences (Psychology, Economics, Government and Politics, Criminology, and 6 more) is the gap: its plan site sends an incomplete security certificate, so it can't be read safely from here. Those majors link to the college's plan page. Running `npm run data:plans` on your laptop may get them, since desktop browsers fill in the missing certificate.
-    - `npm run data:plans` (about a minute; uses the headless browser). It lists any major with no plan found and any plan link it couldn't place.
+  - [review] **0.6f 4-year plan links.** UMD's hub (4yearplans.umd.edu) only links to each college's page, and each college lists plans its own way, so the importer reads all 12 college pages in a headless browser and matches every plan link to its major.
+    - 101 of 104 majors link straight to their official plan files, labeled by degree, track or start term (e.g. Economics: B.A. and B.S.; Animal Science: "Science/Pre-professional · Entered Fall 2024 and later"; Accounting: CPA and Advisory tracks). Superseded plans the Smith School keeps on its page are left out. Science majors link to their department's plan page, which is how that college does it. No plan posted yet: AI, Fermentation Science, Individual Studies.
+    - Every major also gets its college's 4-year plan page.
+    - Behavioral and Social Sciences: its site (fellercenter.umd.edu) sends its security certificate without the "intermediate" certificate that proves it's genuine. Desktop browsers fetch that piece on their own; our importer now does the same (the public InCommon certificate is saved in `datasets/certs/`), and the certificate is still fully checked.
+    - `npm run data:plans` (about a minute). It lists any major with no plan found and any plan link it couldn't place.
+  - [ ] **0.6i Requirements and sample plans as data** (for the plan builder, P3). Turn each major's official checklist and sample plan into structured data: required courses, "pick N from this list" groups, Gen Ed, credit rules, gateway deadlines, and the semester-by-semester sample. Checked by tests: every course exists, the sample plan passes its own checklist, credits add up to 120.
   - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
@@ -213,7 +214,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 ## Round 2 — Plan it core
 - [ ] **P1 Pick a dream job** from real listings or career titles.
 - [ ] **P2 Readiness score and skill-gap chart.**
-- [ ] **P3 Semester-by-semester timeline** to graduation.
+- [ ] **P3 Personalized 4-year plan builder** (asked for Dec 4). Starts from UMD's official plan for your major, then fills the open slots (electives, Gen Ed, "choose one of" groups) with courses that fit your interests and dream job. It uses your AP/IB credit, adds a minor if you have one, checks prerequisites and when courses are usually offered, keeps semesters at 12 to 17 credits, and shows a live checklist proving every requirement is covered. You can swap any course; the checklist updates. Advisor-ready export (UMD requires an advisor-approved plan in your first semester).
 - [ ] **P4 Course finder:** courses that teach missing skills, prerequisite chains, open seats, average GPA.
 - [ ] **P10 Checklist, progress tracking, and "this week" list.**
 
