@@ -190,3 +190,16 @@ test('AP credit for a course counts toward the requirement', () => {
   assert.equal(group(r, 'cs-lower').items[0].used[0].where, 'prior credit');
   assert.equal(r.benchmarks[0].status, 'met');
 });
+
+test('the same class twice, or under its cross-listed code, only counts once', () => {
+  const plan = samplePlan(p('computer-science'));
+  plan.terms[0].items.push('ENGL250');
+  plan.terms[1].items.push('WGSS255');
+  plan.terms[2].items.push('ENGL250');
+  const r = validatePlan(p('computer-science'), plan, { facts });
+  const repeats = r.warnings.filter(w => w.type === 'repeat');
+  assert.equal(repeats.length, 2);
+  assert.match(repeats[0].text, /WGSS255 and ENGL250 are the same class/);
+  const base = validatePlan(p('computer-science'), samplePlan(p('computer-science')), { facts });
+  assert.equal(r.credits, base.credits + 3, 'only the first ENGL250 adds credits');
+});

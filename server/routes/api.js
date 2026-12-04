@@ -24,6 +24,10 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseTerms, latestTerm } from '../data/testudo.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, careersAbout } from '../data/careers.js';
+import { planCatalog } from '../data/catalog.js';
+import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
+import { validatePlan } from '../../shared/requirements.js';
+import { buildPlan } from '../../shared/planBuilder.js';
 
 export const api = express.Router();
 
@@ -340,6 +344,64 @@ api.get('/majors/:id/careers', wrap(async (req, res) => {
   const m = careersForMajor(String(req.params.id).slice(0, 120));
   if (!m) return res.status(404).json({ error: 'No UMD major with that name.' });
   res.json(m);
+}));
+
+// ---- Four-year plans (degree requirements copied from each department; P3) ----
+const COURSE_CODE = /^[A-Z]{4}\d{3}[A-Z]?$/;
+const SLOT = /^[A-Za-z0-9@#~:|+/*-]{1,60}$/;
+const programParam = (id, option) => {
+  const program = REQUIREMENTS[String(id || '')];
+  if (!program) throw new UserError(`We don't have the requirements for that major yet. We have: ${Object.values(REQUIREMENTS).map(p => p.name).join(', ')}.`, 404);
+  if (option && !(program.options || []).some(o => o.id === option)) throw new UserError('That degree option isn’t one this major offers.', 400);
+  return program;
+};
+/** AP/IB/transfer credit: ['MATH140', { code: 'PSYC100', credits: 3 }]. */
+const priorParam = v => (Array.isArray(v) ? v : []).slice(0, 40).map(p => {
+  const code = String(typeof p === 'string' ? p : p?.code || '').toUpperCase().replace(/\s/g, '');
+  if (!COURSE_CODE.test(code)) throw new UserError(`${clampStr(code, 20) || 'A credit'} isn’t a UMD course code (like MATH140).`, 400);
+  const credits = typeof p === 'object' && p.credits != null ? Math.max(0, Math.min(12, parseInt(p.credits, 10) || 0)) : null;
+  return credits == null ? code : { code, credits };
+});
+
+api.get('/requirements', wrap(async (req, res) => {
+  res.json({
+    read: REQUIREMENTS_READ,
+    majors: Object.values(REQUIREMENTS).map(p => ({ id: p.id, name: p.name, degree: p.degree, college: p.college, effective: p.effective, options: p.options || [], sources: p.sources })),
+  });
+}));
+
+api.get('/requirements/:id', wrap(async (req, res) => res.json(programParam(req.params.id))));
+
+api.post('/plans/build', rateLimit('plans', 60, 600_000), wrap(async (req, res) => {
+  const b = req.body || {};
+  const program = programParam(b.major, b.option);
+  const interests = list(b.interests).slice(0, 8).map(s => clampStr(s, 60));
+  let career = null;
+  if (b.career) {
+    if (!/^\d{2}-\d{4}\.\d{2}$/.test(String(b.career))) throw new UserError('That isn’t a job code (like 15-1252.00).', 400);
+    career = getCareer(String(b.career));
+  }
+  const swaps = {};
+  for (const [k, v] of Object.entries(b.swaps || {}).slice(0, 60)) {
+    const code = String(v).toUpperCase();
+    if (/^\d{1,2}:\d{1,2}$/.test(k) && code.split('+').every(c => COURSE_CODE.test(c))) swaps[k] = code;
+  }
+  const catalog = planCatalog();
+  const plan = buildPlan({ program, option: b.option || undefined, catalog, interests, career, prior: priorParam(b.prior), swaps });
+  res.json({ ...plan, major: { id: program.id, name: program.name, degree: program.degree, sources: program.sources }, career: career && { code: career.code, title: career.title }, interests, catalog: { source: catalog.source, terms: catalog.terms } });
+}));
+
+// Check a plan the student edited by hand: { major, option?, plan: { terms: [{ label, items: [slot] }], prior } }.
+api.post('/plans/check', rateLimit('plans-check', 240, 600_000), wrap(async (req, res) => {
+  const b = req.body || {};
+  const program = programParam(b.major, b.option);
+  const terms = (Array.isArray(b.plan?.terms) ? b.plan.terms : []).slice(0, 16).map((t, i) => ({
+    label: clampStr(t?.label || `Semester ${i + 1}`, 40),
+    items: (Array.isArray(t?.items) ? t.items : []).slice(0, 12).map(s => String(s)).filter(s => SLOT.test(s)),
+  }));
+  if (!terms.length) throw new UserError('The plan has no semesters.', 400);
+  const catalog = planCatalog();
+  res.json(validatePlan(program, { terms, prior: priorParam(b.plan?.prior) }, { facts: catalog.facts, option: b.option || undefined }));
 }));
 
 api.get('/skills/demand', wrap(async (req, res) => {

@@ -84,10 +84,17 @@ function buildEntries(program, plan, facts) {
     const f = facts?.(code) || null;
     return { known: !!f, title: f?.title || null, credits: f?.credits ?? 3, genEd: f?.genEd || [], prereqs: f?.prereqs || [], crossListed: f?.crossListed || [] };
   };
-  const addCourse = (code, term, credits, slot) => {
+  const addCourse = (code, term, credits, slot, pos = null) => {
     const i = info(code);
     if (!i.known) warnings.push({ type: 'unknownCourse', code, text: `${code} isn't in our copy of Testudo or PlanetTerp. Check the course code.` });
-    entries.push({ kind: 'course', code, term, credits: credits ?? i.credits, genEd: i.genEd, info: i, usedBy: [], slot });
+    // The same class twice (or under its cross-listed code, like ENGL250 and WGSS255) only counts once.
+    const twin = chosen.has(code) ? code : i.crossListed.find(c => chosen.has(c));
+    if (twin) {
+      warnings.push({ type: 'repeat', code, text: twin === code ? `${code} is in the plan twice; it only counts once.` : `${code} and ${twin} are the same class (cross-listed); it only counts once.` });
+      entries.push({ kind: 'repeat', code, term, pos, credits: 0, genEd: [], info: i, usedBy: [], genEdFor: [], slot });
+      return;
+    }
+    entries.push({ kind: 'course', code, term, pos, credits: credits ?? i.credits, genEd: i.genEd, info: i, usedBy: [], genEdFor: [], slot });
     chosen.add(code);
   };
   for (const p of plan.prior || []) {
@@ -96,21 +103,21 @@ function buildEntries(program, plan, facts) {
     entries.at(-1).prior = true;
   }
   plan.terms.forEach((t, ti) => {
-    for (const raw of t.items) {
+    t.items.forEach((raw, ii) => {
       const slot = typeof raw === 'string' ? parseSlot(raw) : raw.course ? parseSlot(raw.course) : raw;
       if (slot.type === 'course') {
         // A slot like 'MATH135|MATH140' is the student's choice: take the first option not already in the plan
         // (and one Testudo knows, when there is one).
         const fresh = a => a.every(c => !chosen.has(c));
         const alt = slot.alts.find(a => fresh(a) && a.every(c => facts?.(c))) || slot.alts.find(fresh) || slot.alts[0];
-        alt.forEach((code, k) => addCourse(code, ti, alt.length === 1 ? slot.credits : null, k ? null : slot));
+        alt.forEach((code, k) => addCourse(code, ti, alt.length === 1 ? slot.credits : null, k ? null : slot, ii));
       } else {
-        const e = { kind: slot.type, term: ti, credits: slot.credits, slot, usedBy: [] };
+        const e = { kind: slot.type, term: ti, pos: ii, credits: slot.credits, slot, usedBy: [], genEdFor: [] };
         if (slot.type === 'genEd') e.genEd = slot.any ? [] : [...new Set(slot.parts.flat())];
         if (slot.type === 'group') { e.group = slot.group; e.genEd = groupGenEd(program.groups.find(g => g.id === slot.group), facts); }
         entries.push(e);
       }
-    }
+    });
   });
   return { entries, warnings };
 }
@@ -342,7 +349,7 @@ function checkGenEd(ctx, terms) {
   ];
   for (const fam of families) {
     const slots = GEN_ED_SLOTS.filter(s => s.family === fam);
-    for (const [s, e] of match(slots, pool, fits)) result.set(s.id, { status: e.kind === 'course' ? 'met' : 'planned', used: e });
+    for (const [s, e] of match(slots, pool, fits)) { result.set(s.id, { status: e.kind === 'course' ? 'met' : 'planned', used: e }); e.genEdFor.push(s.id); }
   }
   // '@any' placeholders: each fills one slot that is still open.
   const anys = ctx.entries.filter(e => e.kind === 'genEd' && e.slot.any);
@@ -351,6 +358,7 @@ function checkGenEd(ctx, terms) {
     const e = anys.shift();
     e.anyFor = s.id;
     result.set(s.id, { status: 'planned', used: e });
+    e.genEdFor.push(s.id);
   }
   const warnings = [];
   const fspw = result.get('FSPW');
@@ -489,7 +497,19 @@ export function validatePlan(program, plan, { facts, option } = {}) {
   const credits = entries.reduce((n, e) => n + e.credits, 0) + (plan.priorCredits || 0);
   const perTerm = terms.map((t, ti) => entries.filter(e => e.term === ti).reduce((n, e) => n + e.credits, 0));
   const problems = [...groups, ...genEd.slots, ...rules, ...benchmarks].filter(x => ['missing', 'violation', 'late'].includes(x.status)).length;
-  return { program: program.id, option: opt, ok: problems === 0, problems, credits, perTerm, groups, genEd: genEd.slots, rules, benchmarks, warnings };
+  // What each slot of the plan counts for: requirement groups and Gen Ed slots.
+  const items = terms.map((t, ti) => t.items.map((raw, ii) => {
+    const es = entries.filter(e => e.term === ti && e.pos === ii);
+    return {
+      raw: typeof raw === 'string' ? raw : raw.course || raw.raw,
+      codes: es.filter(e => e.kind === 'course').map(e => e.code),
+      credits: es.reduce((n, e) => n + e.credits, 0),
+      groups: [...new Set(es.flatMap(e => e.usedBy))],
+      genEd: [...new Set(es.flatMap(e => e.genEdFor))],
+    };
+  }));
+  const prior = entries.filter(e => e.prior).map(e => ({ code: e.code, credits: e.credits, groups: e.usedBy, genEd: e.genEdFor }));
+  return { program: program.id, option: opt, ok: problems === 0, problems, credits, perTerm, groups, genEd: genEd.slots, rules, benchmarks, warnings, items, prior };
 }
 
 /** The department's own sample plan, in the shape validatePlan takes. */

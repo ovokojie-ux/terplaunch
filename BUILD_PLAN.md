@@ -18,6 +18,8 @@ One route through UMD, in three modes:
 - [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
+**Pulled ahead (you asked Dec 4):** [~] P3 plan builder: [review] engine + API · [ ] page + advisor export · [ ] P11 schedule builder
+
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
 **Your to-dos (only you can do these)**
@@ -220,7 +222,16 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 ## Round 2 — Plan it core
 - [ ] **P1 Pick a dream job** from real listings or career titles.
 - [ ] **P2 Readiness score and skill-gap chart.**
-- [ ] **P3 Personalized 4-year plan builder** (asked for Dec 4). Starts from UMD's official plan for your major, then fills the open slots (electives, Gen Ed, "choose one of" groups) with courses that fit your interests and dream job. It uses your AP/IB credit, adds a minor if you have one, checks prerequisites and when courses are usually offered, keeps semesters at 12 to 17 credits, and shows a live checklist proving every requirement is covered. You can swap any course; the checklist updates. Advisor-ready export (UMD requires an advisor-approved plan in your first semester).
+- [~] **P3 Personalized 4-year plan builder** (asked for Dec 4). Starts from UMD's official plan for your major, then fills the open slots (electives, Gen Ed, "choose one of" groups) with courses that fit your interests and dream job. It uses your AP/IB credit, adds a minor if you have one, checks prerequisites and when courses are usually offered, keeps semesters at 12 to 17 credits, and shows a live checklist proving every requirement is covered. You can swap any course; the checklist updates. Advisor-ready export (UMD requires an advisor-approved plan in your first semester).
+  - [x] Engine (Dec 4), `shared/planBuilder.js`. It fills each semester of the department's sample plan in order:
+    - required courses first, then "choose from" requirements, Gen Eds, and free electives.
+    - It only suggests a course when it's offered that season (Fall 2026 and Spring 2027 schedules), its prerequisites come earlier in the plan (read from Testudo's text), and the major allows it (no more than 3 PSYC courses or 2 labs a semester).
+    - It skips Honors and Scholars courses, internship or independent-study credit, and both codes of a cross-listed class.
+    - Every pick says why ("your interest in machine learning", "opens up CMSC422", "Excel (used by Financial Analysts)") and lists up to 5 alternatives.
+    - AP/IB credit removes the course and makes that semester lighter (never below 12 credits) instead of adding filler.
+    - The plan checker runs on the finished plan, so the checklist is always the real one.
+  - [x] API: `GET /api/requirements`, `POST /api/plans/build`, `POST /api/plans/check`. It uses every undergraduate course in the database, or the saved snapshot on a fresh copy.
+  - [ ] Page: build, swap courses, live checklist, advisor-ready export (next step)
 - [ ] **P11 Semester schedule builder** (asked for Dec 4). Pick a semester's courses (or pull them straight from that semester of your 4-year plan) and see every section on a week calendar.
   - Uses data we already have: Testudo sections (times, rooms, in person or online, open seats, waitlist) and PlanetTerp grades (average GPA by professor).
   - Filters: open seats only, no classes before or after a time, days off, in person or online, preferred professors, gaps between classes.

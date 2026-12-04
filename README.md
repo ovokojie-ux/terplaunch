@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 69 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, AP/IB credit, 4-year plans, degree requirements
+npm test                # 83 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder
 ```
 
 ### Preview the interface with fictional data
@@ -174,6 +174,7 @@ Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONT
 - **AP and IB credit** is copied by hand from the UMD registrar's official charts (PDFs) into `shared/data/exam-credit.js`, keeping their wording; a test checks the copy against the charts' text (`datasets/umd/exam-credit/`). `npm run data:credit` reports when the registrar posts a new or edited chart. Always labeled as an estimate: the registrar decides.
 - **4-year plans** are links only. `npm run data:plans` opens each college's official plan page (listed on www.4yearplans.umd.edu) in a headless browser and matches the plan links to majors (`shared/data/four-year-plans.js`, snapshot in `datasets/umd/four-year-plans.json`). Every major also links to its college's plan page.
 - **Degree requirements** (`shared/data/requirements/`, so far Computer Science, Psychology, Finance, Biological Sciences, Mechanical Engineering) are copied by hand from each department's own checklist and sample plan; every major lists its sources. `npm run data:requirements` checks every course code against our Testudo and PlanetTerp copies and saves the facts the plan checker needs to `datasets/umd/requirement-courses.json`. Codes a source names that no longer exist are kept and marked `unverified`. When a department updates its sheet, re-read it and update the file by hand.
+- **Plan builder** (`shared/planBuilder.js`, API `POST /api/plans/build`) only suggests courses from the data above: it never invents a course, and every suggestion carries its reason and the department's own requirement it fills. Prerequisites are read from Testudo's text by `shared/prereqs.js`. Anything it can't read (permission, placement tests) shows as "check with the department", never as met.
 - `shared/umd.js` (career tags for each major, clubs, offices, employer ties) is curated reference data. Review it each semester. Where a deep link wasn't certain, it points to a TerpLink or umd.edu search instead of guessing. "Terp-heavy employer" means a large UMD alumni network or frequent campus recruiting. Students can check it with the linked LinkedIn alumni search.
 - Scheduling respects sources: per-host concurrency of 2, about 350 ms spacing, retries with backoff, and an identifying User-Agent.
 
