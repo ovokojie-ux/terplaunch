@@ -1,0 +1,192 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { REQUIREMENTS, validatePlan, samplePlan, parseItem, parseSlot, matchesPattern, GEN_ED_SLOTS } from '../shared/requirements.js';
+import { factsFrom } from '../shared/courseFacts.js';
+import { namedCodes } from '../scripts/data/requirements.js';
+import { MAJOR_BY_ID } from '../shared/umd.js';
+
+const snapshot = JSON.parse(fs.readFileSync(new URL('../datasets/umd/requirement-courses.json', import.meta.url), 'utf8'));
+const facts = factsFrom(snapshot);
+// Courses outside the requirement lists (an upper-level concentration, say) aren't in the snapshot; tests add them here.
+const withExtra = extra => code => extra[code] || facts(code);
+const ECON_UL = Object.fromEntries(['ECON305', 'ECON306', 'ECON325', 'ECON330'].map(c => [c, facts(c)]));
+const p = id => REQUIREMENTS[id];
+const group = (r, id) => r.groups.find(g => g.id === id);
+const rule = (r, type) => r.rules.find(x => x.type === type);
+const genEd = (r, id) => r.genEd.find(s => s.id === id);
+/** The sample plan with some slots swapped: { 'Year 3 Fall': ['#cs-areas', 'CMSC411'] } replaces the first match. */
+function edit(program, swaps) {
+  const plan = samplePlan(program);
+  for (const [labelOrIndex, pairs] of Object.entries(swaps)) {
+    const t = plan.terms.find(x => x.label === labelOrIndex);
+    for (let i = 0; i < pairs.length; i += 2) {
+      const at = t.items.indexOf(pairs[i]);
+      assert.ok(at >= 0, `${pairs[i]} is in ${labelOrIndex}`);
+      if (pairs[i + 1] === null) t.items.splice(at, 1); else t.items[at] = pairs[i + 1];
+    }
+  }
+  return plan;
+}
+
+test('items, slots and patterns are read the way the data file says', () => {
+  assert.deepEqual(parseItem('MATH135+MATH136|MATH140+MATH141'), [['MATH135', 'MATH136'], ['MATH140', 'MATH141']]);
+  assert.deepEqual(parseSlot('@DSHU+SCIS+DVUP|DVCC'), { type: 'genEd', parts: [['DSHU'], ['SCIS'], ['DVUP', 'DVCC']], credits: 3, raw: '@DSHU+SCIS+DVUP|DVCC' });
+  assert.equal(parseSlot('@DSNL:4').credits, 4);
+  assert.deepEqual(parseSlot('#psyc-themes/III'), { type: 'group', group: 'psyc-themes', area: 'III', lab: false, credits: 3, raw: '#psyc-themes/III' });
+  assert.equal(parseSlot('#bsci-area/lab:4').lab, true);
+  assert.deepEqual(parseSlot('~3:upper'), { type: 'elective', credits: 3, upper: true, raw: '~3:upper' });
+  assert.equal(parseSlot('MATH120|MATH140:3').credits, 3);
+  assert.ok(matchesPattern('CMSC498A', 'CMSC4xx'));
+  assert.ok(matchesPattern('PSYC459A', 'PSYC4xx'));
+  assert.ok(!matchesPattern('CMSC330', 'CMSC4xx'));
+  assert.ok(matchesPattern('HIST319', '****3xx'));
+  assert.ok(matchesPattern('BMGT448X', 'BMGT448*'));
+  assert.ok(!matchesPattern('BMGT448', 'BMGT448*'));
+  assert.ok(!matchesPattern('CMSC4201', 'CMSC4xx'));
+});
+
+test('each major file is complete and points at its sources', () => {
+  for (const prog of Object.values(REQUIREMENTS)) {
+    assert.ok(MAJOR_BY_ID[prog.id], `${prog.id} is a UMD major`);
+    assert.ok(prog.sources.length && prog.sources.every(s => s.title && /^https:\/\//.test(s.url)), `${prog.id} sources`);
+    const ids = prog.groups.map(g => g.id);
+    assert.equal(new Set(ids).size, ids.length, `${prog.id} group ids are unique`);
+    for (const t of prog.sample) for (const s of t.items) {
+      const slot = parseSlot(s);
+      if (slot.type === 'group') {
+        assert.ok(ids.includes(slot.group), `${prog.id}: ${s} names a group`);
+        const g = prog.groups.find(x => x.id === slot.group);
+        if (slot.area) assert.ok(g.areas?.[slot.area], `${prog.id}: ${s} names an area`);
+      }
+      if (slot.type === 'genEd' && !slot.any) for (const c of slot.parts.flat()) assert.ok(GEN_ED_SLOTS.some(x => x.codes.includes(c)), `${prog.id}: ${c} is a Gen Ed code`);
+    }
+  }
+});
+
+test('every course a requirement names is a real UMD course (or marked unverified)', () => {
+  assert.deepEqual(snapshot.missing, {}, 'the last `npm run data:requirements` found no unknown codes');
+  for (const prog of Object.values(REQUIREMENTS)) {
+    const { codes } = namedCodes(prog);
+    for (const c of codes) assert.ok(snapshot.courses[c] || snapshot.pastOnly.includes(c) || prog.unverified?.[c], `${prog.id}: ${c}`);
+  }
+});
+
+test("every department's own sample plan passes its checklist", () => {
+  const credits = { 'computer-science': 120, psychology: 120, finance: 120, 'biological-sciences': 121, 'mechanical-engineering': 124 };
+  for (const prog of Object.values(REQUIREMENTS)) for (const option of prog.options?.map(o => o.id) || [null]) {
+    const r = validatePlan(prog, samplePlan(prog), { facts, option });
+    const problems = [...r.groups, ...r.genEd, ...r.rules, ...r.benchmarks].filter(x => ['missing', 'violation', 'late'].includes(x.status));
+    assert.deepEqual(problems.map(x => x.id || x.title), [], `${prog.id} ${option || ''}`);
+    assert.equal(r.ok, true);
+    assert.equal(r.credits, credits[prog.id], `${prog.id} adds up to the department's total`);
+    assert.deepEqual(r.warnings, [], `${prog.id} has no warnings`);
+  }
+});
+
+test('Computer Science: a plan with real courses is checked course by course', () => {
+  const cs = p('computer-science');
+  const plan = edit(cs, {
+    'Year 2 Fall': ['#cs-math:4', 'MATH240'],
+    'Year 2 Spring': ['#cs-stat', 'STAT400'],
+    'Year 3 Fall': ['#cs-areas', 'CMSC411', '#cs-electives', 'CMSC320', '#cs-ulc', 'ECON305'],
+    'Year 3 Spring': ['#cs-areas', 'CMSC420', '#cs-electives', 'CMSC335', '#cs-ulc', 'ECON306'],
+    'Year 4 Fall': ['#cs-areas', 'CMSC421', '#cs-areas', 'CMSC430', '#cs-ulc', 'ECON325'],
+    'Year 4 Spring': ['#cs-areas', 'CMSC451', '#cs-ulc', 'ECON330'],
+  });
+  const r = validatePlan(cs, plan, { facts: withExtra(ECON_UL) });
+  for (const id of ['cs-lower', 'cs-stat', 'cs-math', 'cs-areas', 'cs-electives', 'cs-ulc']) assert.equal(group(r, id).status, 'met', id);
+  assert.deepEqual(group(r, 'cs-areas').used.map(u => u.area).sort(), ['1', '2', '2', '3', '4']);
+
+  // Five courses but only two areas, and four from Area 2: not allowed.
+  const narrow = edit(cs, {
+    'Year 3 Fall': ['#cs-areas', 'CMSC420'], 'Year 3 Spring': ['#cs-areas', 'CMSC421'],
+    'Year 4 Fall': ['#cs-areas', 'CMSC422', '#cs-areas', 'CMSC424'], 'Year 4 Spring': ['#cs-areas', 'CMSC411'],
+  });
+  const n = validatePlan(cs, narrow, { facts });
+  assert.equal(group(n, 'cs-areas').status, 'missing');
+  assert.equal(group(n, 'cs-areas').checks[0].status, 'missing');
+
+  // STAT401 doesn't list MATH141 as a prerequisite, so it can't be the STAT 400-level course.
+  const stat = validatePlan(cs, edit(cs, { 'Year 2 Spring': ['#cs-stat', 'STAT401'] }), { facts });
+  assert.equal(group(stat, 'cs-stat').status, 'missing');
+
+  // CMSC131 pushed to the third year misses the 45-credit gateway deadline.
+  const late = edit(cs, { 'Year 1 Fall': ['CMSC131', '~4'], 'Year 3 Fall': ['@DVUP', 'CMSC131'] });
+  const l = validatePlan(cs, late, { facts });
+  assert.equal(l.benchmarks[0].status, 'late');
+  assert.equal(l.ok, false);
+});
+
+test('Psychology: themes, the 3-per-semester limit, and the B.S. lab', () => {
+  const psyc = p('psychology');
+  // Two Theme I and four Theme III courses: Theme II is short.
+  const themes = edit(psyc, {
+    'Year 2 Fall': ['#psyc-themes/III', 'PSYC354'], 'Year 2 Spring': ['#psyc-themes/I', 'PSYC341'],
+    'Year 3 Fall': ['#psyc-themes/II', 'PSYC355', '#psyc-themes/III', 'PSYC361'], 'Year 3 Spring': ['#psyc-themes/I', 'PSYC302'],
+    'Year 4 Fall': ['#psyc-themes/II', 'PSYC221'],
+  });
+  const t = validatePlan(psyc, themes, { facts });
+  const tg = group(t, 'psyc-themes');
+  assert.equal(tg.status, 'missing');
+  assert.equal(tg.checks.find(c => c.title.startsWith('Theme II')).status, 'missing');
+  assert.equal(group(t, 'psyc-multicultural').status, 'met', 'PSYC354 is a multicultural course and a Theme III course at once');
+
+  // Four PSYC courses in one semester.
+  const crowded = edit(psyc, { 'Year 3 Fall': ['@FSPW', 'PSYC341'] });
+  assert.equal(rule(validatePlan(psyc, crowded, { facts }), 'maxPerTerm').status, 'violation');
+
+  // B.S. with three lecture courses and no lab.
+  const bs = edit(psyc, { 'Year 2 Spring': ['#psyc-bs', 'STAT400'], 'Year 3 Spring': ['#psyc-bs', 'MATH141'], 'Year 4 Fall': ['#psyc-bs', 'CHEM131'] });
+  const b = validatePlan(psyc, bs, { facts, option: 'bs' });
+  assert.equal(group(b, 'psyc-bs').status, 'missing');
+  // The same plan is fine for the B.A., where those are just electives.
+  assert.equal(validatePlan(psyc, bs, { facts, option: 'ba' }).ok, true);
+});
+
+test('Finance: at most one intermediate economics course counts', () => {
+  const fin = p('finance');
+  const plan = edit(fin, {
+    'Year 4 Fall': ['#fin-electives', 'ECON305', '#fin-electives', 'ECON306'],
+    'Year 4 Spring': ['#fin-electives', 'BMGT443', '#fin-electives', 'BMGT444'],
+  });
+  const r = validatePlan(fin, plan, { facts });
+  assert.equal(group(r, 'fin-electives').status, 'missing');
+  assert.equal(group(r, 'fin-electives').have.courses, 3);
+});
+
+test('Biology: no more than two labs in a semester, and 27 advanced credits', () => {
+  const bsci = p('biological-sciences');
+  const labs = edit(bsci, { 'Year 1 Spring': ['@any', 'PHYS131'] });
+  assert.equal(validatePlan(bsci, labs, { facts }).rules.find(r => r.type === 'maxPerTerm').status, 'violation');
+
+  // Swap the area placeholders for 4 lecture courses (12 credits): too few area credits and no labs.
+  const thin = edit(bsci, {
+    'Year 3 Fall': ['#bsci-area/lab:4', 'BSCI370'], 'Year 3 Spring': ['#bsci-area', 'BSCI331', '#bsci-area', null],
+    'Year 4 Fall': ['#bsci-area/lab:4', null, '#bsci-area', 'BSCI361'], 'Year 4 Spring': ['#bsci-area', 'BSCI433', '#bsci-area', null],
+  });
+  const r = validatePlan(bsci, thin, { facts });
+  assert.equal(group(r, 'bsci-area').status, 'missing');
+  assert.equal(r.rules.find(x => x.type === 'combined').status, 'missing');
+});
+
+test('Gen Ed: Academic Writing missing is caught, and unknown codes are flagged', () => {
+  const cs = p('computer-science');
+  const r = validatePlan(cs, edit(cs, { 'Year 1 Fall': ['ENGL101', 'XXXX101'] }), { facts });
+  assert.equal(genEd(r, 'FSAW').status, 'missing');
+  assert.ok(r.warnings.some(w => w.code === 'XXXX101'));
+  const me = p('mechanical-engineering');
+  // ENES200 is Humanities and Big Question at once.
+  const ok = validatePlan(me, samplePlan(me), { facts });
+  assert.ok([genEd(ok, 'SCIS-1'), genEd(ok, 'SCIS-2')].some(s => s.used.code === 'ENES200' && s.status === 'met'));
+  assert.ok([genEd(ok, 'DSHU-1'), genEd(ok, 'DSHU-2')].some(s => s.used.code === 'ENES200'));
+});
+
+test('AP credit for a course counts toward the requirement', () => {
+  const cs = p('computer-science');
+  const plan = edit(cs, { 'Year 1 Fall': ['MATH140', '~4'] });
+  plan.prior = ['MATH140'];
+  const r = validatePlan(cs, plan, { facts });
+  assert.equal(group(r, 'cs-lower').items[0].used[0].where, 'prior credit');
+  assert.equal(r.benchmarks[0].status, 'met');
+});

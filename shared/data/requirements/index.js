@@ -1,0 +1,45 @@
+// Degree requirements and official sample plans, as data. Each major is copied by hand from that department's own
+// pages and documents (listed in its `sources`), so a person can check every line against the original.
+//
+// Format of one major:
+//   id, name, degree, college, track?, effective, sources[{ title, url }], totalCredits
+//   options?   [{ id, name, default?, adds?: [group ids] }]  e.g. Psychology B.A. or B.S.
+//   groups     the major's requirements, checked in order:
+//     { id, title, kind: 'all', items: [item] }                 every item is needed
+//     { id, title, kind: 'pick', count?, credits?, from?: [item or pattern], areas?, ... }   choose from a list
+//       exclude [codes]        never counts         excludeDept [subjects]   subjects that never count
+//       where { prereq, notCrossListed }            checked against Testudo's course facts
+//       areas { key: [items] } + areaTitles + areaRule { minAreas?, maxPerArea?, minPerArea?, only? }
+//       limits [{ from, max }]  at most `max` picks from a sub-list
+//       labs [codes], minLabs   lab courses within the group, and how many are needed
+//       sameDept                every pick from one subject (CS upper-level concentration)
+//       overlap [group ids]     may reuse courses those groups already counted
+//       option                  only for that degree option (e.g. 'bs')
+//       needsApproval [patterns], concentrations { name: [codes] }, minGrade, afterCredits, note
+//   benchmarks [{ by: credits, items, minGrade?, note }]   courses due by a credit count
+//   rules      [{ type: 'totalCredits'|'upperLevelCredits'|'deptCredits'|'courseCount'|'maxPerTerm'|
+//                       'maxCreditsPerTerm'|'combined'|'note', ... }]
+//   labs?      every lab course in the major (for per-semester lab limits)
+//   unverified? { code: reason }  codes the source names that aren't in Testudo or PlanetTerp (kept as written)
+//   sample     [{ label, items: [slot] }]   the department's sample plan, semester by semester
+//
+// An item is a course code, alternatives split by "|", and courses taken together joined by "+":
+//   'CMSC131|CMSC133'   'PHYS260+PHYS261'   'MATH135+MATH136|MATH140+MATH141'
+// A pattern uses x for any digit and * for any letter: 'CMSC4xx', 'STAT4xx', '****3xx', and 'BMGT448*' for any
+// lettered topic (BMGT448X, BMGT448Y...). A pattern also matches an honors or topic letter on the end (CMSC4xx: CMSC498A).
+// A sample-plan slot is an item, or a placeholder the plan builder fills in later:
+//   '@DSHU'            a Gen Ed course (tags: '@DSHU+SCIS', '@DVUP|DVCC'; '@any' = any Gen Ed still needed)
+//   '#cs-areas'        a course from that requirement group ('#psyc-themes/III' names an area, '/lab' needs a lab)
+//   '~3', '~3:upper'   a free elective of 3 credits (upper = 300-400 level)
+//   ':4' at the end of any slot sets its credits.
+import computerScience from './computer-science.js';
+import psychology from './psychology.js';
+import finance from './finance.js';
+import biologicalSciences from './biological-sciences.js';
+import mechanicalEngineering from './mechanical-engineering.js';
+
+export const REQUIREMENTS = Object.fromEntries(
+  [computerScience, psychology, finance, biologicalSciences, mechanicalEngineering].map(p => [p.id, p]),
+);
+
+export const REQUIREMENTS_READ = '2026-12-04';

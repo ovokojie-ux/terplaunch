@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [ ] requirements as data · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [ ] pay data (your key) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
@@ -198,7 +198,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Every major also gets its college's 4-year plan page.
     - Behavioral and Social Sciences: its site (fellercenter.umd.edu) sends its security certificate without the "intermediate" certificate that proves it's genuine. Desktop browsers fetch that piece on their own; our importer now does the same (the public InCommon certificate is saved in `datasets/certs/`), and the certificate is still fully checked.
     - `npm run data:plans` (about a minute). It lists any major with no plan found and any plan link it couldn't place.
-  - [ ] **0.6i Requirements and sample plans as data** (for the plan builder, P3). Turn each major's official checklist and sample plan into structured data: required courses, "pick N from this list" groups, Gen Ed, credit rules, gateway deadlines, and the semester-by-semester sample. Checked by tests: every course exists, the sample plan passes its own checklist, credits add up to 120.
+  - [review] **0.6i Requirements and sample plans as data** (for the plan builder, P3). First 5 majors: Computer Science (General Track), Psychology (B.A. and B.S.), Finance, Biological Sciences (General Biology), Mechanical Engineering.
+    - Copied by hand from each department's own pages and PDFs (links saved with each major), into `shared/data/requirements/`: required courses, "pick N from this list" groups (themes, CS areas, Biology categories, finance electives), labs, Gen Ed, credit rules, gateway deadlines, and the department's semester-by-semester sample plan.
+    - A plan checker (`shared/requirements.js`) that works in the browser and on the server. It checks every requirement group, all of UMD's Gen Ed (including which courses can double count), credit rules (120 total, upper-level credits, 3 PSYC courses per semester, 2 labs per semester, 17-credit CMNS limit), and the 45/75-credit gateway deadlines. Each line is "done", "planned (course still to pick)", or "missing".
+    - Course facts for every course these majors name (title, credits, Gen Ed, prerequisites, terms offered) from our Testudo copy of Fall 2026 and Spring 2027: `npm run data:requirements`. It also flags any course code that doesn't exist.
+    - 13 codes the sources list aren't in Testudo or PlanetTerp at all (12 on Psychology's 2022 B.S. list, plus COMM100 on Finance's sheet). They're kept as written and marked "unverified".
+    - Tests: each department's own sample plan passes its checklist and adds up to the department's total (CS 120, PSYC 120, FIN 120, BSCI 121, ME 124); broken plans get caught (only 2 CS areas, a STAT course without the MATH141 prerequisite, CMSC131 too late, Theme II missing, 4 PSYC courses in a semester, B.S. without a lab, two ECON electives, 3 labs in a semester, too few Biology area credits, no Academic Writing).
+    - Next: the other 99 majors, after the plan builder works for these five.
   - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
@@ -215,6 +221,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 - [ ] **P1 Pick a dream job** from real listings or career titles.
 - [ ] **P2 Readiness score and skill-gap chart.**
 - [ ] **P3 Personalized 4-year plan builder** (asked for Dec 4). Starts from UMD's official plan for your major, then fills the open slots (electives, Gen Ed, "choose one of" groups) with courses that fit your interests and dream job. It uses your AP/IB credit, adds a minor if you have one, checks prerequisites and when courses are usually offered, keeps semesters at 12 to 17 credits, and shows a live checklist proving every requirement is covered. You can swap any course; the checklist updates. Advisor-ready export (UMD requires an advisor-approved plan in your first semester).
+- [ ] **P11 Semester schedule builder** (asked for Dec 4). Pick a semester's courses (or pull them straight from that semester of your 4-year plan) and see every section on a week calendar.
+  - Uses data we already have: Testudo sections (times, rooms, in person or online, open seats, waitlist) and PlanetTerp grades (average GPA by professor).
+  - Filters: open seats only, no classes before or after a time, days off, in person or online, preferred professors, gaps between classes.
+  - "Make schedules for me": lists every combination of sections with no time conflicts, sorted by what you care about (fewest early mornings, highest average GPA, compact days, most open seats).
+  - Pin a section you want, lock out one you don't; conflicts show in red pen. Save several options (Plan A, Plan B) for registration day.
+  - Export: the section numbers to type into Testudo, plus a calendar file (.ics) for Google or Apple Calendar.
+  - Our own notebook design, not a copy of any existing scheduler.
 - [ ] **P4 Course finder:** courses that teach missing skills, prerequisite chains, open seats, average GPA.
 - [ ] **P10 Checklist, progress tracking, and "this week" list.**
 
