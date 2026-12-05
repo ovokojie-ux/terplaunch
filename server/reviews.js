@@ -1,14 +1,14 @@
 // TerpLaunch's own reviews: students who signed in write about a class and, if they like, the professor
-// who taught it. Shown without names. Limits keep it fair: one review per class + professor per person
+// who taught it. Anonymous all the way down: nobody sees who wrote one, moderators included, and the
+// database keeps only a keyed code for the writer (db.js authorKey), not the account. Signing in is
+// what keeps it to one review per person. Limits keep it fair: one review per class + professor per person
 // (edit it any time), a few a day, no links or contact details. Anyone can report a review; after a few
 // reports it's hidden until a moderator keeps or removes it (admin page).
 
 import express from 'express';
-import crypto from 'node:crypto';
-import { getDb, nowIso, parseJson } from './db.js';
-import { sessionUser, sameOrigin } from './auth.js';
+import { getDb, nowIso, parseJson, authorKey, reporterKey } from './db.js';
+import { sessionUser, sameOrigin, onAccountDelete } from './auth.js';
 import { rateLimit } from './ratelimit.js';
-import { config } from './config.js';
 
 export const LIMITS = { perDay: 8, total: 80, minChars: 40, maxChars: 2000, hideAfterReports: 3 };
 export const GRADES = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F', 'P', 'W'];
@@ -24,10 +24,17 @@ const TERM = /^(Spring|Summer|Fall|Winter) (20\d\d)$/;
 
 export class ReviewError extends Error { constructor(m, status = 400) { super(m); this.status = status; } }
 
-const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
-
 /** The words people type, tidied: no stray spaces, at most one blank line in a row. */
 export const tidy = s => String(s ?? '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+
+const words = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** True when the text names its writer: their full name, or the name part of their email address. */
+export function namesWriter(body, user = {}) {
+  const text = ` ${words(body)} `;
+  const full = words(user.name);
+  const local = words(String(user.email || '').split('@')[0]);
+  return [full, local].some(n => n.length >= 4 && /[a-z]/.test(n) && text.includes(` ${n} `));
+}
 
 /** What's wrong with a review's text, in words, or null. */
 export function textProblem(body) {
@@ -53,12 +60,12 @@ export function professorsOf(id) {
   return [...names].filter(n => !/^(unknown|tba|staff|instructor:?\s*tba)$/i.test(n.trim())).sort((a, b) => a.localeCompare(b));
 }
 
-const shape = (r, userId) => ({
+const shape = (r, me) => ({
   id: r.id, course: r.course_id, professor: r.professor || null, term: r.term || null,
   rating: r.rating, difficulty: r.difficulty ?? null, grade: r.grade || null, body: r.body,
   date: r.created_at.slice(0, 7), edited: r.updated_at !== r.created_at,
-  mine: !!userId && r.user_id === userId,
-  ...(userId && r.user_id === userId && r.status !== 'visible' ? { status: r.status } : {}),
+  mine: !!me && r.author === me,
+  ...(me && r.author === me && r.status !== 'visible' ? { status: r.status } : {}),
 });
 
 const avg = list => (list.length ? Math.round((list.reduce((n, x) => n + x, 0) / list.length) * 10) / 10 : null);
@@ -73,12 +80,13 @@ export function listReviews({ course = '', professor = '', userId = null } = {})
   const where = [], args = [];
   if (course) { where.push('course_id = ?'); args.push(course); }
   if (professor) { where.push('professor = ?'); args.push(professor); }
-  const rows = getDb().prepare(`SELECT * FROM reviews WHERE ${where.join(' AND ')} AND (status = 'visible' OR user_id = ?) ORDER BY created_at DESC LIMIT 300`).all(...args, userId ?? '');
+  const me = userId ? authorKey(userId) : null;
+  const rows = getDb().prepare(`SELECT * FROM reviews WHERE ${where.join(' AND ')} AND (status = 'visible' OR author = ?) ORDER BY created_at DESC LIMIT 300`).all(...args, me ?? '');
   const visible = rows.filter(r => r.status === 'visible');
   const byProf = {};
   for (const r of visible) if (r.professor) (byProf[r.professor] ??= []).push(r);
   return {
-    items: rows.map(r => shape(r, userId)),
+    items: rows.map(r => shape(r, me)),
     summary: summarize(visible),
     professors: Object.fromEntries(Object.entries(byProf).map(([n, l]) => [n, summarize(l)])),
   };
@@ -116,36 +124,40 @@ export function saveReview(user, input = {}) {
   const body = tidy(input.body);
   const bad = textProblem(body);
   if (bad) throw new ReviewError(bad);
+  if (namesWriter(body, user)) throw new ReviewError('Leave out your own name. Reviews are anonymous, so don’t sign them.');
 
   const db = getDb();
-  const existing = db.prepare('SELECT * FROM reviews WHERE user_id = ? AND course_id = ? AND professor = ?').get(user.id, course, professor);
+  const me = authorKey(user.id);
+  const existing = db.prepare('SELECT * FROM reviews WHERE author = ? AND course_id = ? AND professor = ?').get(me, course, professor);
   const now = nowIso();
   if (existing) {
     if (existing.status === 'removed') throw new ReviewError('A moderator removed your review of this class, so it can’t be changed.', 403);
     db.prepare('UPDATE reviews SET term = ?, rating = ?, difficulty = ?, grade = ?, body = ?, updated_at = ? WHERE id = ?').run(term || null, rating, difficulty, grade, body, now, existing.id);
     return { id: existing.id, updated: true };
   }
-  const today = db.prepare('SELECT COUNT(*) n FROM reviews WHERE user_id = ? AND created_at > ?').get(user.id, new Date(Date.now() - 86_400_000).toISOString()).n;
+  const today = db.prepare('SELECT COUNT(*) n FROM reviews WHERE author = ? AND created_at > ?').get(me, new Date(Date.now() - 86_400_000).toISOString()).n;
   if (today >= LIMITS.perDay) throw new ReviewError(`That’s ${LIMITS.perDay} reviews today. Come back tomorrow for more.`, 429);
-  const all = db.prepare('SELECT COUNT(*) n FROM reviews WHERE user_id = ?').get(user.id).n;
+  const all = db.prepare('SELECT COUNT(*) n FROM reviews WHERE author = ?').get(me).n;
   if (all >= LIMITS.total) throw new ReviewError(`You’ve written ${LIMITS.total} reviews, the most one account can.`, 429);
-  const r = db.prepare('INSERT INTO reviews (user_id, course_id, professor, term, rating, difficulty, grade, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(user.id, course, professor, term || null, rating, difficulty, grade, body, now, now);
+  const r = db.prepare('INSERT INTO reviews (author, course_id, professor, term, rating, difficulty, grade, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(me, course, professor, term || null, rating, difficulty, grade, body, now, now);
   return { id: Number(r.lastInsertRowid), updated: false };
 }
 
 export function deleteReview(user, id) {
-  const r = getDb().prepare(`DELETE FROM reviews WHERE id = ? AND user_id = ? AND status != 'removed'`).run(id, user.id);
+  const r = getDb().prepare(`DELETE FROM reviews WHERE id = ? AND author = ? AND status != 'removed'`).run(id, authorKey(user.id));
   if (!r.changes) throw new ReviewError('That review isn’t yours, or it’s gone.', 404);
   return { deleted: true };
 }
 
-export function reportReview({ id, reporter, reason }) {
+/** `who`: { userId } when signed in, else { ip }. Only a keyed code for either is stored. */
+export function reportReview({ id, who = {}, reason }) {
   if (!REPORT_REASONS[reason]) throw new ReviewError('Pick a reason.');
   const db = getDb();
   const r = db.prepare('SELECT * FROM reviews WHERE id = ?').get(id);
   if (!r || r.status === 'removed') throw new ReviewError('That review is gone.', 404);
-  if (r.user_id === reporter) throw new ReviewError('That’s your own review. Edit or delete it instead.');
+  if (who.userId && r.author === authorKey(who.userId)) throw new ReviewError('That’s your own review. Edit or delete it instead.');
+  const reporter = reporterKey(who);
   const added = db.prepare('INSERT OR IGNORE INTO review_reports (review_id, reporter, reason, created_at) VALUES (?, ?, ?, ?)').run(id, reporter, reason, nowIso()).changes;
   if (added) {
     const n = db.prepare('SELECT COUNT(*) n FROM review_reports WHERE review_id = ?').get(id).n;
@@ -155,13 +167,18 @@ export function reportReview({ id, reporter, reason }) {
 }
 
 // ---------------------------------------------------------------- moderators (admin page)
+// Moderators never see who wrote a review either. They get a short writer code instead, the same for all of
+// one person's reviews, so they can tell when one writer keeps breaking the rules.
 export function moderationQueue() {
   const db = getDb();
-  const rows = db.prepare(`SELECT r.*, u.email FROM reviews r JOIN users u ON u.id = r.user_id
-    WHERE r.reports > 0 AND r.status != 'removed' ORDER BY r.status = 'hidden' DESC, r.reports DESC, r.updated_at DESC LIMIT 100`).all();
-  const recent = db.prepare(`SELECT r.*, u.email FROM reviews r JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 30`).all();
+  const rows = db.prepare(`SELECT * FROM reviews WHERE reports > 0 AND status != 'removed' ORDER BY status = 'hidden' DESC, reports DESC, updated_at DESC LIMIT 100`).all();
+  const recent = db.prepare(`SELECT * FROM reviews ORDER BY created_at DESC LIMIT 30`).all();
   const reasons = id => db.prepare('SELECT reason, COUNT(*) n FROM review_reports WHERE review_id = ? GROUP BY reason').all(id).map(x => `${REPORT_REASONS[x.reason] || x.reason} (${x.n})`);
-  const full = r => ({ ...shape(r, null), status: r.status, reports: r.reports, author: r.email, reasons: reasons(r.id), note: r.moderator_note || null });
+  const writer = a => {
+    const n = db.prepare(`SELECT COUNT(*) n, SUM(status = 'removed') removed FROM reviews WHERE author = ?`).get(a);
+    return { code: a.slice(0, 8), reviews: n.n, removed: n.removed || 0 };
+  };
+  const full = r => ({ ...shape(r, null), status: r.status, reports: r.reports, writer: writer(r.author), reasons: reasons(r.id), note: r.moderator_note || null });
   return { reported: rows.map(full), recent: recent.map(full), counts: db.prepare('SELECT status, COUNT(*) n FROM reviews GROUP BY status').all() };
 }
 
@@ -203,7 +220,14 @@ reviewsRouter.post('/reviews', sameOrigin, rateLimit('review-write', 30, 3600_00
 reviewsRouter.delete('/reviews/:id', sameOrigin, signedIn, wrap(async (req, res) => res.json(deleteReview(req.user, parseInt(req.params.id, 10)))));
 reviewsRouter.post('/reviews/:id/report', sameOrigin, rateLimit('review-report', 20, 3600_000), wrap(async (req, res) => {
   const u = sessionUser(req, res);
-  // Signed out, one report per address (hashed, never stored as is).
-  const reporter = u?.id || `ip:${sha(`${req.ip}:${config.adminToken || 'terplaunch'}`).slice(0, 32)}`;
-  res.json(reportReview({ id: parseInt(req.params.id, 10), reporter, reason: String(req.body?.reason || '') }));
+  // Signed out, one report per address. Either way only a keyed code is stored, never the account or address.
+  res.json(reportReview({ id: parseInt(req.params.id, 10), who: u ? { userId: u.id } : { ip: req.ip }, reason: String(req.body?.reason || '') }));
 }));
+
+// Deleting an account deletes its reviews and reports. Reviews don't point to the account, so the
+// database can't do this by itself; the account's author code finds them.
+onAccountDelete.push(userId => {
+  const db = getDb();
+  db.prepare('DELETE FROM reviews WHERE author = ?').run(authorKey(userId));
+  db.prepare('DELETE FROM review_reports WHERE reporter = ?').run(reporterKey({ userId }));
+});

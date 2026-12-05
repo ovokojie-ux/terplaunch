@@ -1,6 +1,6 @@
 // TerpLaunch reviews of a class (and the professor who taught it), in an index-card dialog.
 // Read: anyone. Write, edit, delete: signed in (one review per class + professor). Report: anyone.
-// Reviews are shown without names. Outside ratings come from PlanetTerp only.
+// Reviews are anonymous: no names, not even for moderators. Outside ratings come from PlanetTerp only.
 import { openModal, closeModal } from './modal.js';
 import { toast } from './toast.js';
 import { openSignIn } from './signin.js';
@@ -64,7 +64,7 @@ export function openReviews({ course = '', title = '', professor = '', planetTer
         ${course ? `<button type="button" class="btn small" data-write>${mine ? 'Edit your review' : 'Write a review'}</button>` : ''}
       </div>
       ${data.items.length ? `<ul class="rv-list">${data.items.map(item).join('')}</ul>` : ''}
-      <p class="muted rv-fine">Written by UMD students on TerpLaunch, shown without names. ${planetTerp ? `More reviews on <a href="${esc(planetTerp)}" target="_blank" rel="noopener">PlanetTerp ↗</a>, a student-run site.` : ''}</p>`;
+      <p class="muted rv-fine">Written by UMD students on TerpLaunch. Anonymous: nobody can see who wrote a review. ${planetTerp ? `More reviews on <a href="${esc(planetTerp)}" target="_blank" rel="noopener">PlanetTerp ↗</a>, a student-run site.` : ''}</p>`;
   }
 
   const item = r => `<li class="rv-item${r.status ? ' held' : ''}" data-id="${r.id}">
@@ -79,7 +79,7 @@ export function openReviews({ course = '', title = '', professor = '', planetTer
 
   function form(existing = filter ? data.items.find(r => r.mine && r.professor === filter) : null) {
     if (!data.signedIn) {
-      body.innerHTML = `<p>Sign in to write a review. It keeps things fair: one review per person for each class and professor. Your name never shows.</p>
+      body.innerHTML = `<p>Sign in to write a review. It keeps things fair: one review per person for each class and professor. Reviews are anonymous: your name and email never show, not even to moderators.</p>
         <div class="row"><button type="button" class="btn" data-signin>Sign in</button><button type="button" class="btn line" data-back>Back to reviews</button></div>`;
       return;
     }
@@ -97,7 +97,7 @@ export function openReviews({ course = '', title = '', professor = '', planetTer
       <label class="field"><span class="label">What should someone know before taking it?</span>
         <textarea class="blank rv-text" name="body" rows="6" maxlength="${data.limits.maxChars}" placeholder="How the class is run, the workload, exams and projects, and tips for doing well.">${esc(x.body)}</textarea></label>
       <p class="muted rv-count" data-count></p>
-      <div class="rv-rules"><b>Guidelines.</b> Write about the class and the teaching, from your own experience. No insults, nothing about someone’s looks or private life, no names of other students, no links or contact details. Reviews that break these are removed. One review per class and professor; you can edit it any time.</div>
+      <div class="rv-rules"><b>Guidelines.</b> Write about the class and the teaching, from your own experience. No insults, nothing about someone’s looks or private life, no names of other students, no links or contact details. Don’t sign it: reviews are anonymous. In a small class, the semester and grade can hint at who you are, so leave them blank if you like. Reviews that break these are removed. One review per class and professor; you can edit it any time.</div>
       <label class="check"><input type="checkbox" name="agree"><span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span>I took this class, and my review follows the guidelines.</span></label>
       <div class="row"><button class="btn">${existing ? 'Save changes' : 'Post my review'}</button><button type="button" class="btn line" data-back>Cancel</button><span class="form-error" role="alert" data-err></span></div>
     </form>`;

@@ -1,6 +1,7 @@
 // SQLite storage via Node's built-in node:sqlite (Node >= 22.13). No native build step.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from './config.js';
 
@@ -9,6 +10,7 @@ let db;
 const SCHEMA = `
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
+PRAGMA secure_delete = ON;
 
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY,
@@ -180,12 +182,13 @@ CREATE TABLE IF NOT EXISTS seat_alerts (
 );
 CREATE INDEX IF NOT EXISTS seat_alerts_watching ON seat_alerts(status, term);
 
--- TerpLaunch's own reviews of a class, optionally with the professor who taught it. Shown without names.
--- One per person per class + professor (they can edit it). status: visible, hidden (reported, waiting for
--- a moderator), removed (a moderator took it down).
+-- TerpLaunch's own reviews of a class, optionally with the professor who taught it. Anonymous: a review
+-- doesn't point to an account. "author" is a keyed hash of the account (see authorKey below), enough to
+-- keep one review per person per class + professor and let them edit it, not to tell who wrote it.
+-- status: visible, hidden (reported, waiting for a moderator), removed (a moderator took it down).
 CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  author TEXT NOT NULL,
   course_id TEXT NOT NULL,
   professor TEXT NOT NULL DEFAULT '',
   term TEXT,
@@ -198,16 +201,22 @@ CREATE TABLE IF NOT EXISTS reviews (
   moderator_note TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  UNIQUE(user_id, course_id, professor)
+  UNIQUE(author, course_id, professor)
 );
 CREATE INDEX IF NOT EXISTS reviews_course ON reviews(course_id, status);
 CREATE INDEX IF NOT EXISTS reviews_professor ON reviews(professor, status);
 CREATE TABLE IF NOT EXISTS review_reports (
   review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
-  reporter TEXT NOT NULL,          -- a user id, or a hash of the address for someone signed out
+  reporter TEXT NOT NULL,          -- a keyed hash of the account, or of the address for someone signed out
   reason TEXT NOT NULL,
   created_at TEXT NOT NULL,
   PRIMARY KEY (review_id, reporter)
+);
+
+-- Secrets the server makes for itself the first time it needs one (only when not set in .env).
+CREATE TABLE IF NOT EXISTS app_secrets (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 
 -- Optional accounts (sign in with Google or an emailed code). Only the profile and appearance settings sync.
@@ -333,7 +342,60 @@ export function getDb() {
   if (config.dbPath !== ':memory:') fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
   db = new DatabaseSync(config.dbPath);
   db.exec(SCHEMA);
+  anonymizeOldReviews(db);
   return db;
+}
+
+// ---------------------------------------------------------------- anonymous reviews
+// The key behind review authors. REVIEW_SECRET in .env if set (then the database alone can't link a review
+// to an account); otherwise one made once and kept in the database. Changing it later means people can't
+// edit reviews they already wrote.
+let reviewKey;
+function reviewSecret(d = getDb()) {
+  if (reviewKey) return reviewKey;
+  if (config.reviewSecret) return (reviewKey = config.reviewSecret);
+  const row = d.prepare(`SELECT value FROM app_secrets WHERE name = 'reviews'`).get();
+  if (row) return (reviewKey = row.value);
+  const made = crypto.randomBytes(32).toString('hex');
+  d.prepare(`INSERT OR IGNORE INTO app_secrets (name, value) VALUES ('reviews', ?)`).run(made);
+  return (reviewKey = d.prepare(`SELECT value FROM app_secrets WHERE name = 'reviews'`).get().value);
+}
+const keyed = (what, d) => crypto.createHmac('sha256', reviewSecret(d)).update(what).digest('hex');
+/** The anonymous author code for an account: the same every time, and not reversible without the key. */
+export const authorKey = (userId, d) => keyed(`author:${userId}`, d);
+/** The code stored for someone who reports a review: their account, or their address when signed out. */
+export const reporterKey = ({ userId, ip }, d) => (userId ? `u:${keyed(`reporter:${userId}`, d)}` : `ip:${keyed(`ip:${ip}`, d).slice(0, 32)}`);
+
+// Reviews written before they were anonymous were stored with the account id. Swap it for the author code
+// (and the same for reports), once.
+function anonymizeOldReviews(d) {
+  const cols = d.prepare('PRAGMA table_info(reviews)').all().map(c => c.name);
+  if (!cols.includes('user_id')) return;
+  const rows = d.prepare('SELECT * FROM reviews').all();
+  const reports = d.prepare('SELECT * FROM review_reports').all();
+  d.exec('PRAGMA foreign_keys = OFF');
+  d.exec('BEGIN');
+  try {
+    d.exec(`CREATE TABLE reviews_anon (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, author TEXT NOT NULL, course_id TEXT NOT NULL, professor TEXT NOT NULL DEFAULT '',
+      term TEXT, rating INTEGER NOT NULL, difficulty INTEGER, grade TEXT, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'visible',
+      reports INTEGER NOT NULL DEFAULT 0, moderator_note TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      UNIQUE(author, course_id, professor))`);
+    const put = d.prepare(`INSERT INTO reviews_anon (id, author, course_id, professor, term, rating, difficulty, grade, body, status, reports, moderator_note, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const r of rows) put.run(r.id, authorKey(r.user_id, d), r.course_id, r.professor, r.term, r.rating, r.difficulty, r.grade, r.body, r.status, r.reports, r.moderator_note, r.created_at, r.updated_at);
+    d.exec('DROP TABLE reviews');
+    d.exec('ALTER TABLE reviews_anon RENAME TO reviews');
+    d.exec('CREATE INDEX IF NOT EXISTS reviews_course ON reviews(course_id, status)');
+    d.exec('CREATE INDEX IF NOT EXISTS reviews_professor ON reviews(professor, status)');
+    const fix = d.prepare('UPDATE OR IGNORE review_reports SET reporter = ? WHERE review_id = ? AND reporter = ?');
+    for (const x of reports) if (!/^(ip|u):/.test(x.reporter)) fix.run(reporterKey({ userId: x.reporter }, d), x.review_id, x.reporter);
+    d.exec(`DELETE FROM review_reports WHERE reporter NOT LIKE 'ip:%' AND reporter NOT LIKE 'u:%'`);
+    d.exec('COMMIT');
+  } catch (e) { d.exec('ROLLBACK'); throw e; }
+  finally { d.exec('PRAGMA foreign_keys = ON'); }
+  d.exec('VACUUM'); // don't leave the old account ids in free pages of the file
+  d.exec('PRAGMA wal_checkpoint(TRUNCATE)');
 }
 
 export function nowIso() { return new Date().toISOString(); }

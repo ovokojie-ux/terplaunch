@@ -22,7 +22,7 @@ async function load() {
   try { rv = await call('/reviews'); } catch { /* older server */ }
   const review = (r, queue) => `<div class="rewrite"><div class="spread small"><b>${esc(r.course)}${r.professor ? ` · ${esc(r.professor)}` : ''} · ${'★'.repeat(r.rating)}</b><span class="badge ${r.status === 'visible' ? 'platform' : 'flagged'}">${esc(r.status)}${r.reports ? ` · ${r.reports} report${r.reports === 1 ? '' : 's'}` : ''}</span></div>
     <p class="small" style="white-space:pre-line">${esc(r.body)}</p>
-    <div class="tiny muted">By ${esc(r.author)} · ${esc(r.date)}${r.reasons?.length ? ` · ${esc(r.reasons.join('; '))}` : ''}${r.note ? ` · note: ${esc(r.note)}` : ''}</div>
+    <div class="tiny muted">${r.writer ? `Anonymous writer ${esc(r.writer.code)} (${r.writer.reviews} review${r.writer.reviews === 1 ? '' : 's'}${r.writer.removed ? `, ${r.writer.removed} removed` : ''})` : 'Anonymous'} · ${esc(r.date)}${r.reasons?.length ? ` · ${esc(r.reasons.join('; '))}` : ''}${r.note ? ` · note: ${esc(r.note)}` : ''}</div>
     ${r.status !== 'removed' ? `<div class="row" style="margin-top:8px">${queue || r.status !== 'visible' ? `<button class="btn sm primary" data-rev="${r.id}" data-a="keep">Keep</button>` : ''}<button class="btn sm" data-rev="${r.id}" data-a="remove">Remove</button></div>` : ''}</div>`;
   const latest = new Map();
   for (const r of d.runs) if (!latest.has(r.source)) latest.set(r.source, r);

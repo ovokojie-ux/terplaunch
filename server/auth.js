@@ -309,8 +309,13 @@ authRouter.put('/account/data', sameOrigin, rateLimit('account-data', 600, 3600_
   res.json({ ok: true });
 });
 
+// Other parts of the site that keep data without a direct link to the account (anonymous reviews) add a
+// clean-up here; each gets the account id just before the account is deleted.
+export const onAccountDelete = [];
+
 authRouter.delete('/account', sameOrigin, requireUser, (req, res) => {
   const db = getDb();
+  for (const fn of onAccountDelete) fn(req.user.id);
   db.prepare('DELETE FROM login_codes WHERE email = ?').run(req.user.email);
   db.prepare('DELETE FROM users WHERE id = ?').run(req.user.id); // sessions and synced data go with it
   res.clearCookie(SESSION_COOKIE, cookieOpts());

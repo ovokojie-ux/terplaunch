@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 102 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
+npm test                # 103 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
 ```
 
 ### Preview the interface with fictional data
@@ -130,9 +130,10 @@ Source health (last run, counts, errors) is visible in **`/admin.html`** (set `A
 
 Students review classes (and, if they like, the professor who taught them) on TerpLaunch: from a class's side panel on the schedule page ("Student reviews"), a professor's "Reviews" link, or a class on the four-year plan. Outside ratings come from **PlanetTerp only**; we don't link to or copy RateMyProfessors.
 
-- **Signed in to write** (Google or email code). Reviews show **without names**. One review per person per class + professor (posting again edits it), at most 8 new reviews a day and 80 in all, 40 to 2,000 characters, no links, email addresses or phone numbers. Professors must be ones Testudo or PlanetTerp lists for that class.
-- **Anyone can report** a review (one report per person; signed-out reports count once per address, stored only as a hash). After 3 reports it's hidden until a moderator looks.
-- **Moderators** use the admin page (`/admin.html`, `ADMIN_TOKEN`): "Reported reviews" shows hidden and reported ones with who wrote them and why they were reported; **Keep** shows it again and clears its reports, **Remove** takes it down for good. The newest reviews are listed there too.
+- **Signed in to write** (Google or email code). Reviews are **anonymous** (see below). One review per person per class + professor (posting again edits it), at most 8 new reviews a day and 80 in all, 40 to 2,000 characters, no links, email addresses, phone numbers or the writer's own name. Professors must be ones Testudo or PlanetTerp lists for that class.
+- **Anonymous all the way down.** Nobody sees who wrote a review: not other students, not moderators. The database doesn't link a review to an account either: it stores a writer code (an HMAC of the account id, keyed with `REVIEW_SECRET`), which is enough for one-review-per-person, editing and limits. Public reviews show the month only, not the exact time. Set `REVIEW_SECRET` in `.env` so that someone holding only the database file can't recompute the codes; without it the server makes a key and keeps it in the database. Keep the same secret once set: changing it means people can't edit the reviews they already wrote.
+- **Anyone can report** a review (one report per person; signed-out reports count once per address). Reporters are stored only as keyed codes too. After 3 reports it's hidden until a moderator looks.
+- **Moderators** use the admin page (`/admin.html`, `ADMIN_TOKEN`): "Reported reviews" shows hidden and reported ones with an anonymous writer code (the same for all of one person's reviews, with how many they've written and how many were removed) and why they were reported; **Keep** shows it again and clears its reports, **Remove** takes it down for good. The newest reviews are listed there too.
 - API: `GET /api/reviews?course=&professor=`, `POST /api/reviews`, `DELETE /api/reviews/:id`, `POST /api/reviews/:id/report`; admin `GET /api/admin/reviews`, `POST /api/admin/reviews/:id` (`{ action: keep|remove, note }`). Code: `server/reviews.js`, `public/js/ui/reviews.js`.
 
 ## Sign-in (optional)
@@ -154,7 +155,7 @@ The same verified email or phone is used for event and deadline reminders and fo
 - Profile, saved jobs, and resume results live in the student's browser (`localStorage`). There are no accounts.
 - **Resume text is parsed in the browser.** Only the list of detected skill names is sent to rank jobs. The text goes to the server (and to Anthropic's API) only if the student clicks **Get AI feedback**.
 - The server stores verified reminder contacts (email/phone), their reminders and seat alerts. Unsubscribing disables the contact and cancels everything.
-- Reviews are stored with the account that wrote them (so limits and editing work, and moderators can act), but they are shown without names or emails. Deleting the account deletes its reviews.
+- Reviews are anonymous: shown without names or emails, moderators see only a writer code, and the database stores a keyed code instead of the account. Deleting the account still deletes its reviews (the server recomputes the code to find them). Reviews written before this change were converted on first start, and the old account links were wiped from the file.
 
 ## Optional AI (Claude)
 

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 const auth = await import('../server/auth.js');
 const R = await import('../server/reviews.js');
 const { createApp } = await import('../server/index.js');
-const { getDb } = await import('../server/db.js');
+const { getDb, authorKey } = await import('../server/db.js');
 
 const codes = {};
 auth.__setAuthTestHooks({ codeSink: (email, code) => { codes[email] = code; } });
@@ -95,7 +95,10 @@ test('reviews: reports hide a review until a moderator keeps or removes it', asy
   const q = await (await fetch(`${base}/admin/reviews`, { headers: admin })).json();
   const item = q.reported.find(r => r.id === id);
   assert.equal(item.reports, 3);
-  assert.equal(item.author, 'a2@terpmail.umd.edu');
+  assert.match(item.writer.code, /^[0-9a-f]{8}$/, 'moderators get a writer code, not a name');
+  assert.equal(item.writer.reviews, 1);
+  const a2 = db.prepare(`SELECT id FROM users WHERE email = 'a2@terpmail.umd.edu'`).get().id;
+  assert.ok(!JSON.stringify(q).includes('terpmail') && !JSON.stringify(q).includes(a2), 'no emails or account ids for moderators');
   assert.ok(item.reasons.some(x => /Personal attack/.test(x)));
   await fetch(`${base}/admin/reviews/${id}`, req('POST', { action: 'keep' }, null, admin));
   list = await (await fetch(`${base}/reviews?course=CMSC131`)).json();
@@ -114,18 +117,52 @@ test('reviews: daily limit, and deleting your own', async () => {
   const now = new Date().toISOString();
   for (let i = 0; i < R.LIMITS.perDay; i++) {
     db.prepare(`INSERT INTO courses (term, id, dept, level, title, credits_min, credits_max, gen_ed_json, grading_json, reqs_json, prereq_ids_json, description) VALUES ('202701', ?, 'TEST', 100, 'T', 3, 3, '[]', '[]', '{}', '[]', '')`).run(`TEST1${String(i).padStart(2, '0')}`);
-    db.prepare(`INSERT INTO reviews (user_id, course_id, professor, rating, body, created_at, updated_at) VALUES (?, ?, '', 4, 'x', ?, ?)`).run(uid, `TEST1${String(i).padStart(2, '0')}`, now, now);
+    db.prepare(`INSERT INTO reviews (author, course_id, professor, rating, body, created_at, updated_at) VALUES (?, ?, '', 4, 'x', ?, ?)`).run(authorKey(uid), `TEST1${String(i).padStart(2, '0')}`, now, now);
   }
   const more = await fetch(`${base}/reviews`, req('POST', good, d));
   assert.equal(more.status, 429);
   assert.match((await more.json()).error, /reviews today/);
-  const id = db.prepare('SELECT id FROM reviews WHERE user_id = ? LIMIT 1').get(uid).id;
+  const id = db.prepare('SELECT id FROM reviews WHERE author = ? LIMIT 1').get(authorKey(uid)).id;
   const other = await signIn('e@terpmail.umd.edu');
   assert.equal((await fetch(`${base}/reviews/${id}`, req('DELETE', null, other))).status, 404, 'not yours');
   assert.equal((await fetch(`${base}/reviews/${id}`, req('DELETE', null, d))).status, 200);
-  // Deleting the account deletes its reviews.
-  db.prepare('DELETE FROM users WHERE id = ?').run(uid);
-  assert.equal(db.prepare('SELECT COUNT(*) n FROM reviews WHERE user_id = ?').get(uid).n, 0);
+  // Deleting the account deletes its reviews, even though they don't point to it.
+  assert.equal((await fetch(`${base}/account`, req('DELETE', null, d))).status, 200);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM reviews WHERE author = ?').get(authorKey(uid)).n, 0);
+});
+
+test('reviews: anonymous, in the database too', async () => {
+  const g = await signIn('jordan.smith@terpmail.umd.edu');
+  const uid = db.prepare(`SELECT id FROM users WHERE email = 'jordan.smith@terpmail.umd.edu'`).get().id;
+  db.prepare(`UPDATE users SET name = 'Jordan Smith' WHERE id = ?`).run(uid);
+  for (const body of ['Clear lectures and fair projects, start early. Hope this helps, Jordan Smith', 'Clear lectures and fair projects, start early. From jordan.smith on Discord, good luck all.']) {
+    const r = await fetch(`${base}/reviews`, req('POST', { ...good, body }, g));
+    assert.equal(r.status, 400);
+    assert.match((await r.json()).error, /your own name/);
+  }
+  // A first name alone, or the professor's name, is fine.
+  assert.ok(!R.namesWriter('Jordan from my discussion said the same: Pat Lee explains things well.', { name: 'Jordan Smith', email: 'jordan.smith@terpmail.umd.edu' }));
+  const { id } = await (await fetch(`${base}/reviews`, req('POST', good, g))).json();
+  // No column ties a review to an account: only the author code, which isn't the account id or email.
+  const cols = db.prepare('PRAGMA table_info(reviews)').all().map(c => c.name);
+  assert.ok(!cols.includes('user_id') && !cols.includes('email'));
+  const row = db.prepare('SELECT * FROM reviews WHERE id = ?').get(id);
+  assert.ok(!JSON.stringify(row).includes(uid) && !JSON.stringify(row).includes('jordan'));
+  assert.equal(row.author, authorKey(uid));
+  assert.notEqual(authorKey(uid), authorKey('someone-else'));
+  // Reports store a code too, not the reporter's account.
+  const h = await signIn('h@terpmail.umd.edu');
+  const hid = db.prepare(`SELECT id FROM users WHERE email = 'h@terpmail.umd.edu'`).get().id;
+  await fetch(`${base}/reviews/${id}/report`, req('POST', { reason: 'other' }, h));
+  const rep = db.prepare('SELECT reporter FROM review_reports WHERE review_id = ?').all(id).map(x => x.reporter);
+  assert.equal(rep.length, 1);
+  assert.match(rep[0], /^u:[0-9a-f]{64}$/);
+  assert.ok(!rep[0].includes(hid));
+  // Public answers say nothing about the writer.
+  const pub = await (await fetch(`${base}/reviews?course=CMSC131`)).json();
+  const it = pub.items.find(r => r.id === id);
+  assert.deepEqual(Object.keys(it).sort(), ['body', 'course', 'date', 'difficulty', 'edited', 'grade', 'id', 'mine', 'professor', 'rating', 'term']);
+  assert.match(it.date, /^\d{4}-\d{2}$/, 'month only, not the exact time');
 });
 
 test('reviews: requests from another site are blocked', async () => {
