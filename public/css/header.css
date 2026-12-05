@@ -31,7 +31,7 @@
 /* section menus: folder tabs sitting on the header line */
 .menus { display: flex; gap: .35rem; align-self: flex-end; }
 .menu { position: relative; }
-.menu-btn { display: inline-flex; align-items: center; gap: .4rem; font: 700 1rem var(--f-body); padding: .6rem 1.05rem .5rem; border-radius: 10px 10px 0 0; border: 1.5px solid var(--card-border); border-bottom: none; color: #22304F; background: var(--card); text-decoration: none; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.menu-btn { display: inline-flex; align-items: center; gap: .4rem; font: 700 1rem var(--f-body); padding: .6rem 1.05rem .5rem; border-radius: 10px 10px 0 0; border: 1.5px solid var(--card-border); border-bottom: none; color: #22304F; background: var(--card); text-decoration: none; cursor: var(--cur-go, pointer); transition: transform .18s ease, box-shadow .18s ease; }
 .menu-btn.tab-find { background: var(--tab1); } .menu-btn.tab-plan { background: var(--tab2); } .menu-btn.tab-launch { background: var(--tab3); }
 .menu-btn.tab-about { background: var(--card); color: var(--ink); }
 :root[data-theme="chalk"] .menu-btn:not(.tab-about) { filter: saturate(.72) brightness(.88); }
@@ -44,7 +44,7 @@
 
 /* settings: one round button for Me, Appearance, Help, Sign in */
 .menu-settings { align-self: center; padding-bottom: .3rem; }
-.settings-btn { display: inline-flex; align-items: center; gap: .45rem; font: 700 .9rem var(--f-body); border: 2px solid var(--ink); color: var(--ink); background: var(--card); border-radius: 999px; padding: .38rem .85rem .38rem .55rem; cursor: pointer; }
+.settings-btn { display: inline-flex; align-items: center; gap: .45rem; font: 700 .9rem var(--f-body); border: 2px solid var(--ink); color: var(--ink); background: var(--card); border-radius: 999px; padding: .38rem .85rem .38rem .55rem; cursor: var(--cur-go, pointer); }
 .settings-btn svg { width: 1.15rem; height: 1.15rem; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
 .settings-btn:hover svg, .settings-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
 .settings-btn:hover, .settings-btn[aria-expanded="true"] { background: var(--star-bg); }
@@ -64,7 +64,7 @@
 
 .menu-pop .mhead { position: relative; padding: .15rem 1.1rem .45rem; display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
 .menu-pop .mhead .t-note { font-size: calc(var(--s-note) * .85); }
-.mi { position: relative; display: block; width: 100%; text-align: left; border: none; background: none; font: inherit; color: inherit; text-decoration: none; padding: .5rem 1.1rem .5rem 2.4rem; line-height: 1.3; cursor: pointer; }
+.mi { position: relative; display: block; width: 100%; text-align: left; border: none; background: none; font: inherit; color: inherit; text-decoration: none; padding: .5rem 1.1rem .5rem 2.4rem; line-height: 1.3; cursor: var(--cur-go, pointer); }
 .mi b { display: block; font-size: 1rem; }
 .mi small { display: block; color: var(--pencil); font-size: .83rem; margin-top: .1rem; }
 .mi::before { content: ""; position: absolute; left: 1.1rem; top: .95rem; width: .62rem; height: .62rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); transition: background .15s ease, transform .15s ease; }
@@ -97,13 +97,17 @@
 }
 
 /* ------------------------------------------------------------------ cursors */
-:root[data-cursor="pencil"] body { cursor: url("/img/cursors/pencil.svg") 6 26, auto; }
-:root[data-cursor="pen"] body { cursor: url("/img/cursors/pen.svg") 6 26, auto; }
-:root[data-cursor="highlighter"] body { cursor: url("/img/cursors/highlighter.svg") 7 25, auto; }
-:root[data-cursor="crayon"] body { cursor: url("/img/cursors/crayon.svg") 6 26, auto; }
-:root[data-cursor="rocket"] body { cursor: url("/img/cursors/rocket.svg") 6 6, auto; }
-:root[data-cursor="candycane"] body { cursor: url("/img/cursors/candycane.svg") 6 26, auto; }
-:root:not([data-cursor="system"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, [contenteditable="true"]) { cursor: text; }
+:root[data-cursor="pencil"] { --cur: url("/img/cursors/pencil.svg") 6 26, auto; --cur-go: url("/img/cursors/pencil-go.svg") 6 26, pointer; }
+:root[data-cursor="pen"] { --cur: url("/img/cursors/pen.svg") 6 26, auto; --cur-go: url("/img/cursors/pen-go.svg") 6 26, pointer; }
+:root[data-cursor="highlighter"] { --cur: url("/img/cursors/highlighter.svg") 7 25, auto; --cur-go: url("/img/cursors/highlighter-go.svg") 7 25, pointer; }
+:root[data-cursor="crayon"] { --cur: url("/img/cursors/crayon.svg") 6 26, auto; --cur-go: url("/img/cursors/crayon-go.svg") 6 26, pointer; }
+:root[data-cursor="rocket"] { --cur: url("/img/cursors/rocket.svg") 6 6, auto; --cur-go: url("/img/cursors/rocket-go.svg") 6 6, pointer; }
+:root[data-cursor="candycane"] { --cur: url("/img/cursors/candycane.svg") 6 26, auto; --cur-go: url("/img/cursors/candycane-go.svg") 6 26, pointer; }
+/* --cur is the tool; --cur-go is the same tool with tap marks, for anything you can click. With "system" both are unset, so the browser's own arrow and hand come back. */
+body { cursor: var(--cur, auto); }
+:root:not([data-cursor="system"]) :is(a[href], button, select, summary, label[for], [role="button"], [role="tab"], [role="option"], [role="menuitem"], [role="menuitemradio"], [role="switch"], input[type="checkbox"], input[type="radio"], input[type="range"], input[type="submit"], input[type="button"], .dd-button, .dd-opt) { cursor: var(--cur-go); }
+:root:not([data-cursor="system"]) :is(button:disabled, [aria-disabled="true"], .dd-opt[aria-disabled="true"]) { cursor: var(--cur); }
+:root:not([data-cursor="system"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]) { cursor: text; }
 .drawer .cur-sw { width: 2rem; height: 2rem; display: grid; place-items: center; }
 .drawer .cur-sw img, .drawer .cur-sw svg { width: 1.8rem; height: 1.8rem; }
 

@@ -4,7 +4,7 @@
 main { display: block; min-height: 60vh; padding: 1.4rem 0 3rem; outline: none; }
 .site-foot { border-top: 2px dashed var(--rule); padding: 1.4rem 0 2.6rem; font-size: .88rem; color: var(--pencil); }
 .site-foot p + p { margin-top: .5rem; }
-.linkish { background: none; border: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+.linkish { background: none; border: none; padding: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: var(--cur-go, pointer); font: inherit; }
 
 /* page header */
 .page-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: .4rem; }
@@ -13,7 +13,7 @@ main { display: block; min-height: 60vh; padding: 1.4rem 0 3rem; outline: none; 
 
 /* start: where are you right now? */
 .start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2.2rem 0 1.4rem; }
-.stage-card { text-align: left; cursor: pointer; font: inherit; color: inherit; padding: 0; display: flex; flex-direction: column; }
+.stage-card { text-align: left; cursor: var(--cur-go, pointer); font: inherit; color: inherit; padding: 0; display: flex; flex-direction: column; }
 .stage-card .head { width: 100%; }
 .stage-card .body { flex: 1; display: flex; flex-direction: column; gap: .5rem; }
 .stage-card .who { font: 700 1.35rem/1.2 var(--f-body); }

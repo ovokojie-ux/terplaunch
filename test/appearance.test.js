@@ -60,6 +60,12 @@ test('synced settings are cleaned on the server', () => {
   assert.equal(a.cursor, 'pencil');
   assert.equal(a.holiday, 'christmas');
   assert.equal(a.theme, 'chalk');
-  // Every cursor has a picture.
-  for (const c of APPEARANCE_OPTIONS.cursor.filter(c => c !== 'system')) assert.ok(fs.existsSync(new URL(`../public/img/cursors/${c}.svg`, import.meta.url)), c);
+  // Every cursor has a picture, plus a "clickable" one used over links and buttons, and the styles use both.
+  const css = fs.readFileSync(new URL('../public/css/header.css', import.meta.url), 'utf8');
+  for (const c of APPEARANCE_OPTIONS.cursor.filter(c => c !== 'system')) {
+    for (const f of [`${c}.svg`, `${c}-go.svg`]) {
+      assert.ok(fs.existsSync(new URL(`../public/img/cursors/${f}`, import.meta.url)), f);
+      assert.ok(css.includes(`/img/cursors/${f}`), `header.css uses ${f}`);
+    }
+  }
 });

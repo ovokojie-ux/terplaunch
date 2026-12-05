@@ -8,7 +8,7 @@
 .fy-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 .2rem; }
 .fy-tags:empty { display: none; }
 .fy-tag { gap: .2rem; padding-right: .3rem; }
-.fy-x { border: none; background: none; color: var(--pencil); font: 700 1.15rem/1 var(--f-body); cursor: pointer; padding: .1rem .35rem; border-radius: 4px; }
+.fy-x { border: none; background: none; color: var(--pencil); font: 700 1.15rem/1 var(--f-body); cursor: var(--cur-go, pointer); padding: .1rem .35rem; border-radius: 4px; }
 .fy-x:hover { color: var(--pen-dark); background: var(--star-bg); }
 .fy-suggest { margin-top: .45rem; font-size: .88rem; color: var(--pencil); line-height: 1.7; }
 .fy-suggest .label { margin-right: .2rem; }
@@ -17,10 +17,10 @@
 /* dream job search: an index card of results under the blank */
 .fy-combo { position: relative; }
 .fy-results { position: absolute; z-index: 20; left: 0; right: 0; margin: .2rem 0 0; padding: .25rem 0; list-style: none; background: var(--card); border: 1px solid var(--card-border); border-radius: 3px; box-shadow: 2px 10px 22px -8px rgba(0, 0, 0, .38); max-height: 18rem; overflow: auto; }
-.fy-results li { padding: .45rem .9rem; cursor: pointer; line-height: 1.3; }
+.fy-results li { padding: .45rem .9rem; cursor: var(--cur-go, pointer); line-height: 1.3; }
 .fy-results li small { display: block; font: .76rem var(--f-type); color: var(--pencil); }
 .fy-results li:hover, .fy-results li[data-active] { background: var(--hl); }
-.fy-results li[aria-disabled] { cursor: default; font-style: italic; }
+.fy-results li[aria-disabled] { cursor: var(--cur, default); font-style: italic; }
 
 /* AP / IB rows */
 .fy-exam { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 5rem 2rem; gap: .6rem; align-items: end; margin: .2rem 0 .5rem; }
@@ -45,7 +45,7 @@
 .fy-term > .head .fy-yr { color: var(--pencil); font-weight: 400; }
 .fy-term { display: flex; flex-direction: column; }
 .fy-items { list-style: none; margin: 0; padding: .35rem 0 .6rem; flex: 1; background: repeating-linear-gradient(transparent 0, transparent 1.7rem, var(--rule) 1.7rem, var(--rule) calc(1.7rem + 1px)); }
-.fy-item { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) 1.8rem; column-gap: .6rem; width: 100%; text-align: left; border: none; background: none; color: inherit; padding: .5rem 1rem .5rem 1.1rem; cursor: pointer; font: inherit; line-height: 1.3; }
+.fy-item { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) 1.8rem; column-gap: .6rem; width: 100%; text-align: left; border: none; background: none; color: inherit; padding: .5rem 1rem .5rem 1.1rem; cursor: var(--cur-go, pointer); font: inherit; line-height: 1.3; }
 .fy-item:hover { background: color-mix(in srgb, var(--hl) 35%, transparent); }
 .fy-item:focus-visible { outline-offset: -3px; }
 .fy-code { grid-row: 1 / span 2; padding-top: .05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -83,7 +83,7 @@
 .fy-modal .code { font-size: 1.05rem; }
 .fy-modal-why { font-size: calc(var(--s-note) * .85); }
 .fy-alts { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; }
-.fy-alt { width: 100%; text-align: left; border: 1.5px solid var(--card-border); background: var(--card); color: inherit; border-radius: 6px; padding: .5rem .7rem; cursor: pointer; font: inherit; line-height: 1.3; }
+.fy-alt { width: 100%; text-align: left; border: 1.5px solid var(--card-border); background: var(--card); color: inherit; border-radius: 6px; padding: .5rem .7rem; cursor: var(--cur-go, pointer); font: inherit; line-height: 1.3; }
 .fy-alt:hover { border-color: var(--pen); background: var(--star-bg); }
 .fy-alt small { display: block; color: var(--pen-dark); font-size: .82rem; margin-top: .15rem; }
 .fy-own { align-items: flex-end; }
