@@ -1,15 +1,46 @@
 // Careers: O*NET 31.0 jobs (U.S. Department of Labor, CC BY 4.0), linked to UMD majors through
 // O*NET's program-code crosswalk, with UMD's own graduate earnings from College Scorecard.
 // Built by `npm run data:careers` into datasets/onet/careers.json; read-only here, loaded once.
+// Pay comes from BLS (OEWS), built by `npm run data:pay` into datasets/bls/pay.json; optional.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAJOR_BY_ID, programId } from '../../shared/umd.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/careers.json');
+const PAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/bls/pay.json');
 const ONET_PAGE = code => `https://www.onetonline.org/link/summary/${code}`;
+const BLS_PAGE = soc => `https://www.bls.gov/oes/current/oes${soc}.htm`;
 
-let data = null, byCode = null, majorsFor = null;
+let data = null, byCode = null, majorsFor = null, pay;
+
+/** Load (or swap in, for tests; null for none) BLS pay. Missing file: no pay shown, nothing made up. */
+export function loadPay(d) {
+  if (d !== undefined) return (pay = d);
+  try { pay = JSON.parse(fs.readFileSync(PAY_FILE, 'utf8')); } catch { pay = null; }
+  return pay;
+}
+const ensurePay = () => (pay === undefined ? loadPay() : pay);
+
+/** BLS pay for an O*NET job: U.S. range plus Maryland and DC-area middles, or null. */
+export function payFor(code) {
+  const p = ensurePay();
+  const soc = code.slice(0, 7).replace('-', '');
+  const j = p?.pay?.[soc];
+  if (!j?.us || (j.us.median == null && j.us.hourlyMedian == null)) return null;
+  const place = x => (x && (x.median != null || x.hourlyMedian != null) ? { median: x.median ?? null, hourlyMedian: x.hourlyMedian ?? null, employment: x.employment ?? null } : null);
+  return {
+    us: { ...place(j.us), p10: j.us.p10 ?? null, p25: j.us.p25 ?? null, p75: j.us.p75 ?? null, p90: j.us.p90 ?? null },
+    md: place(j.md), dc: place(j.dc), baltimore: place(j.baltimore),
+    notes: [...new Set(['us', 'md', 'dc', 'baltimore'].flatMap(a => j[a]?.notes || []))],
+    // O*NET splits some jobs more finely than BLS; then the pay is for BLS's wider group.
+    shared: code.slice(8) !== '00',
+    survey: p.about?.survey || null,
+    source: p.about?.source || null,
+    url: BLS_PAGE(soc),
+  };
+}
+export function payAbout() { return ensurePay()?.about || null; }
 
 /** Load (or swap in, for tests) the built dataset. */
 export function loadCareers(d) {
@@ -24,9 +55,12 @@ export function loadCareers(d) {
 }
 const ensure = () => data || loadCareers();
 
-export function careersAbout() { return ensure().about; }
+export function careersAbout() { return { ...ensure().about, pay: payAbout() }; }
 
-const summary = c => ({ code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, titles: c.titles.slice(0, 3) });
+const summary = c => {
+  const p = payFor(c.code);
+  return { code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, titles: c.titles.slice(0, 3), medianPay: p ? { annual: p.us.median, hourly: p.us.hourlyMedian } : null };
+};
 
 /** Search jobs by name, other job titles, and description. Name matches first. */
 export function searchCareers({ q = '', zone, limit = 30, offset = 0 } = {}) {
@@ -65,6 +99,7 @@ export function getCareer(code) {
     related: c.related.map(r => byCode.get(r)).filter(Boolean).map(summary),
     majors: (majorsFor.get(code) || []).map(id => ({ id, name: MAJOR_BY_ID[id]?.name || id })),
     onetUrl: ONET_PAGE(code),
+    pay: payFor(code),
   };
 }
 

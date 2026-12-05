@@ -61,6 +61,7 @@ export const config = {
     rapidApiKey: env.RAPIDAPI_KEY || '',
     umdCalendarToken: env.UMD_CALENDAR_TOKEN || '',
     anthropicKey: env.ANTHROPIC_API_KEY || '',
+    blsKey: env.BLS_API_KEY || '',
   },
   llm: {
     enabled: bool(env.LLM_ENRICH, !!env.ANTHROPIC_API_KEY),

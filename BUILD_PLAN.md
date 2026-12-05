@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [ ] pay data (your key) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [~] pay data (BLS; first import waiting on a session restart) · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
@@ -26,7 +26,7 @@ One route through UMD, in three modes:
 
 **Your to-dos (only you can do these)**
 - [ ] Sign-in setup on your computer (`docs/SIGN_IN_SETUP.md`): Google keys and a Gmail app password
-- [ ] CareerOneStop free API key (for 0.6g). I'll ask with a secure form when we get there.
+- [x] BLS free API key (for 0.6g pay): saved on the cloud environment as `BLS_API_KEY` (Dec 5). CareerOneStop stopped taking new sign-ups, so pay comes straight from BLS.
 - [ ] Later: an Anthropic API key for the AI features (Rounds 6–7)
 
 ---
@@ -209,7 +209,10 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - 13 codes the sources list aren't in Testudo or PlanetTerp at all (12 on Psychology's 2022 B.S. list, plus COMM100 on Finance's sheet). They're kept as written and marked "unverified".
     - Tests: each department's own sample plan passes its checklist and adds up to the department's total (CS 120, PSYC 120, FIN 120, BSCI 121, ME 124); broken plans get caught (only 2 CS areas, a STAT course without the MATH141 prerequisite, CMSC131 too late, Theme II missing, 4 PSYC courses in a semester, B.S. without a lab, two ECON electives, 3 labs in a semester, too few Biology area credits, no Academic Writing).
     - Next: the other 99 majors, after the plan builder works for these five.
-  - [ ] **0.6g Pay and outlook** from CareerOneStop. **Needs your free key.**
+  - [~] **0.6g Pay and outlook.** CareerOneStop no longer accepts sign-ups (Dec 5), so pay comes straight from its source, the U.S. Bureau of Labor Statistics (OEWS survey, public domain).
+    - Built: `npm run data:pay` (BLS's data service; your free key), pay on every career in the API, and "Typical pay" under the dream job on the four-year plan: U.S. middle pay with the lowest-10% and top-10% range, plus Maryland, DC-area and Baltimore middle pay, with BLS's own notes (for example, jobs paid by the hour).
+    - Waiting: the first full import, which runs once this cloud session restarts with your key (BLS's no-key allowance was used up for the day).
+    - Still to find: job outlook (10-year growth, openings). BLS's projections live on its website, which blocks automated downloads; O*NET's web service is the next thing to check.
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
     - Done so far: Testudo seats every 3 hours and the whole term weekly; PlanetTerp and registrar dates monthly; seats for one student's classes on demand. Still to do: programs, careers, AP charts and requirements on a yearly reminder.
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
@@ -315,7 +318,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 ## Round 7 — AI and alerts
 - [ ] **S2 Ask-a-Terp:** answers grounded in the site's own data (needs an Anthropic API key).
 - [ ] **S4 Milestone reminders** by text or email (uses the existing reminder system).
-- [ ] **S5 Career outlook** shown everywhere (CareerOneStop data).
+- [ ] **S5 Career outlook** shown everywhere (BLS pay; outlook source to be decided).
 
 ## Round 8 — Polish and ship
 - [ ] Accessibility (keyboard, screen reader, contrast), mobile, speed.
@@ -330,7 +333,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 - **Q2** Visual direction: **decided** — notebook look with more typed text (v4), approved Dec 3
 - **Q9** Appearance settings: **decided** — the list as shown, default theme matches the device
 - **Q3** Saving: **decided** — optional sign-in (no account needed; email sign-in syncs)
-- **Q4** Pay and outlook data: **decided** — CareerOneStop (free; you register for a key)
+- **Q4** Pay and outlook data: **decided** — BLS directly (free key). CareerOneStop was the first choice but stopped taking sign-ups (Dec 5).
 - **Q5** Transfer path (E9): later, in Round 4
 - **Q6** Anthropic API key for the AI features: later, in Rounds 6–7
 - **Q7** How you get updates: **decided** — GitHub, https://github.com/ovokojie-ux/terplaunch (branch `build`)

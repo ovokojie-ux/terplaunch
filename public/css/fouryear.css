@@ -7,6 +7,8 @@
 .fy-go { padding: 0 1.25rem 1.2rem; }
 .fy-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 .2rem; }
 .fy-tags:empty { display: none; }
+.fy-pay { display: grid; gap: .15rem; margin: .1rem 0 .35rem; }
+.fy-pay:empty { display: none; }
 .fy-tag { gap: .2rem; padding-right: .3rem; }
 .fy-x { border: none; background: none; color: var(--pencil); font: 700 1.15rem/1 var(--f-body); cursor: var(--cur-go, pointer); padding: .1rem .35rem; border-radius: 4px; }
 .fy-x:hover { color: var(--pen-dark); background: var(--star-bg); }

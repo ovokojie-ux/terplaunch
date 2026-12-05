@@ -28,6 +28,15 @@ function loadState() {
 }
 function saveState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: lasts for this visit */ } }
 
+const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
+const typical = x => (x?.median != null ? `${money(x.median)} a year` : x?.hourlyMedian != null ? `$${x.hourlyMedian.toFixed(2)} an hour` : null);
+function payHtml(p) {
+  const places = [['md', 'in Maryland'], ['dc', 'around DC'], ['baltimore', 'around Baltimore']].filter(([k]) => typical(p[k])).map(([k, w]) => `${p.us.median != null && p[k].median != null ? money(p[k].median) : typical(p[k])} ${w}`);
+  const range = p.us.p10 != null && p.us.p90 != null ? `<div class="tiny muted">Lowest 10% earn under ${money(p.us.p10)}; top 10% over ${money(p.us.p90)}.</div>` : '';
+  return `<div class="small"><b>Typical pay:</b> ${typical(p.us)} in the U.S.${places.length ? `, ${places.join(', ')}` : ''}.</div>${range}
+    <div class="tiny muted">Middle pay (half earn more, half less), all industries. ${p.shared ? 'BLS counts this job with similar ones, so this is for the wider group. ' : ''}${p.notes.map(esc).join(' ')} Source: <a href="${esc(p.url)}" target="_blank" rel="noopener">U.S. Bureau of Labor Statistics</a>${p.survey ? `, ${esc(p.survey)}` : ''}.</div>`;
+}
+
 async function getJson(url, body) {
   const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const data = await res.json().catch(() => ({}));
@@ -67,6 +76,7 @@ export function renderFourYear(main) {
           <div class="field fy-combo">
             <label class="label" for="fy-career">Dream job (optional)</label>
             <div class="fy-tags" data-career></div>
+            <div class="fy-pay" data-career-pay aria-live="polite"></div>
             <input class="blank" id="fy-career" maxlength="80" placeholder="Search jobs: data scientist, nurse…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fy-career-list" aria-autocomplete="list">
             <ul class="fy-results" id="fy-career-list" role="listbox" hidden></ul>
             <div class="fy-suggest" data-career-suggest></div>
@@ -200,6 +210,19 @@ export function renderFourYear(main) {
     form.querySelector('[data-career]').innerHTML = state.career ? `<span class="chip fy-tag">${esc(state.career.title)}<button type="button" class="fy-x" data-del-career aria-label="Remove ${esc(state.career.title)}">×</button></span>` : '';
     careerInput.hidden = !!state.career;
     form.querySelector('[data-career-suggest]').hidden = !!state.career;
+    drawPay();
+  }
+  // What the job pays, from BLS. Nothing shown when BLS has no number for it.
+  let payAsk = 0;
+  async function drawPay() {
+    const box = form.querySelector('[data-career-pay]');
+    box.innerHTML = '';
+    if (!state.career) return;
+    const ask = ++payAsk;
+    let p;
+    try { p = (await getJson(`/api/careers/${encodeURIComponent(state.career.code)}`)).pay; } catch { return; }
+    if (ask !== payAsk || !p) return;
+    box.innerHTML = payHtml(p);
   }
   function setCareer(c) {
     state.career = c;
