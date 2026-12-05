@@ -27,6 +27,7 @@ import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSect
 import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, careersAbout } from '../data/careers.js';
+import { freshness } from '../data/freshness.js';
 import { planCatalog } from '../data/catalog.js';
 import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
 import { validatePlan } from '../../shared/requirements.js';
@@ -611,6 +612,7 @@ api.get('/admin/overview', requireAdmin, wrap(async (req, res) => {
     submissions: db.prepare(`SELECT * FROM submissions WHERE status = 'pending' ORDER BY id DESC LIMIT 100`).all().map(s => ({ ...s, payload: parseJson(s.payload_json, {}) })),
     reminders: db.prepare(`SELECT status, COUNT(*) n FROM reminders GROUP BY status`).all(),
     outbox: db.prepare('SELECT id, channel, to_addr, subject, substr(body, 1, 300) body, provider, status, error, created_at FROM outbox ORDER BY id DESC LIMIT 30').all(),
+    freshness: freshness(),
   });
 }));
 

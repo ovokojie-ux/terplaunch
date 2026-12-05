@@ -11,6 +11,7 @@ import { invalidateJobsCache } from './routes/api.js';
 import { currentTerm, importTerm, refreshSeats, courseTerms } from './data/testudo.js';
 import { importPlanetTerp, lastPlanetTerpRun } from './data/planetterp.js';
 import { importTermDates, lastTermDatesRun } from './data/termDates.js';
+import { freshness, recordExamChartCheck } from './data/freshness.js';
 
 const locks = new Set();
 async function guarded(name, fn) {
@@ -48,7 +49,19 @@ async function keepCoursesFresh() {
     const r = await importTermDates();
     console.log(`[courses] Registrar dates: ${r.map(d => d.label).join(', ')}`);
   }
+  // The registrar's AP/IB credit charts: a read-only check, monthly. A change is fixed by hand.
+  const charts = getDb().prepare(`SELECT finished_at at FROM data_runs WHERE name = 'exam-charts'`).get();
+  if (age(charts?.at) > 30 * DAY) {
+    const r = await recordExamChartCheck();
+    console.log(`[data] AP/IB charts: ${r.changed ? 'CHANGED, update shared/data/exam-credit.js by hand (npm run data:credit)' : 'no change'}`);
+  }
+  // Once a day, say in the log if anything kept by hand is due for its yearly refresh.
+  if (age(lastDueNote) > DAY) {
+    lastDueNote = new Date().toISOString();
+    for (const f of freshness().filter(x => x.state === 'due' && !x.auto)) console.log(`[data] ${f.name} is due for a refresh: ${f.todo}`);
+  }
 }
+let lastDueNote = null;
 
 export function startScheduler() {
   if (!config.scheduler.enabled) { console.log('[scheduler] disabled (SCHEDULER=0)'); return; }
@@ -71,5 +84,5 @@ export function startScheduler() {
     const n = getDb().prepare('SELECT COUNT(*) n FROM jobs WHERE demo = 0').get().n;
     if (!n) setTimeout(() => guarded('jobs', async () => { await runJobIngest({ log }); await runEventIngest({ log }); await verifyJobs({ limit: s.verifyBatch, log }); }), 3000).unref();
   }
-  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses every 3h (seats) and weekly (catalog), seat alerts every ${s.seatAlertsEveryMinutes}m, PlanetTerp and registrar dates monthly' : ''}`);
+  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? `, UMD courses every 3h (seats) and weekly (catalog), seat alerts every ${s.seatAlertsEveryMinutes}m, PlanetTerp, registrar dates and the AP/IB chart check monthly` : ''}`);
 }

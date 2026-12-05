@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data (waiting on your O*NET key) · [review] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
@@ -213,8 +213,9 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Built: `npm run data:pay` (BLS's data service; your free key), pay on every career in the API, and "Typical pay" under the dream job on the four-year plan: U.S. middle pay with the lowest-10% and top-10% range, plus Maryland, DC-area and Baltimore middle pay, with BLS's own notes (for example, jobs paid by the hour).
     - Imported Dec 5 (BLS May 2025 survey): pay for 818 of the 867 job codes behind our 1,016 careers; 716 have a Maryland figure and 692 a DC-area one. The other 49 codes BLS doesn't publish separately (it groups them or holds the estimate back), so no pay is shown for them. Checked: software developers match BLS ($135,980 U.S., $138,680 Maryland, $154,930 DC area), and the low-to-high pay range is in order for all 813 jobs that have it.
     - Still to find: job outlook (10-year growth, openings). BLS's projections live on its website, which blocks automated downloads; O*NET's web service is the next thing to check.
-  - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
-    - Done so far: Testudo seats every 3 hours and the whole term weekly; PlanetTerp and registrar dates monthly; seats for one student's classes on demand. Still to do: programs, careers, AP charts and requirements on a yearly reminder.
+  - [review] **0.6h Refresh schedule.** What refreshes itself: open seats every 3 hours, the semester's classes weekly (and a new semester as soon as Testudo shows it), PlanetTerp and registrar dates monthly, and now a monthly read-only check of the registrar's AP/IB charts. What's rebuilt by hand once a year, because a new version can change what the site says: majors (catalog), four-year plan links, degree requirements, careers and graduate earnings, and pay (BLS publishes each spring).
+    - The admin page has a "Data freshness" card: each kind of data, when it was last updated, how often, and Fresh / Due soon / Due, with the exact step when something's due. `npm run data:status` prints the same list, and the server log says once a day when a yearly item is due.
+    - Pay is "due" by BLS's calendar, not just age: from June, last May's survey should be out.
 - [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
 - [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
 

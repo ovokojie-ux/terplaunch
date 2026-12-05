@@ -24,7 +24,8 @@
     "data:plans": "node --no-warnings scripts/data/plans.js",
     "data:requirements": "node --no-warnings scripts/data/requirements.js",
     "data:dates": "node --no-warnings scripts/data/dates.js",
-    "data:pay": "node --no-warnings scripts/data/pay.js"
+    "data:pay": "node --no-warnings scripts/data/pay.js",
+    "data:status": "node --no-warnings scripts/data/status.js"
   },
   "license": "MIT",
   "dependencies": {

@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 106 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
+npm test                # 109 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
 ```
 
 ### Preview the interface with fictional data
@@ -125,6 +125,10 @@ Trust levels:
 Source health (last run, counts, errors) is visible in **`/admin.html`** (set `ADMIN_TOKEN`). The admin page can also trigger runs, moderate event submissions, and remove flagged jobs.
 
 ---
+
+### Keeping data fresh
+
+Some data refreshes itself while the server runs: open seats every 3 hours, the semester's classes weekly, PlanetTerp grades and registrar dates monthly, and a monthly check of the registrar's AP/IB charts (it only reports a change; the copy is updated by hand). The rest are files in this project, rebuilt by hand once a year when the source publishes a new version, so a person can check what changed: majors (`npm run data:programs`), four-year plan links (`data:plans`), degree requirements (`data:requirements`), careers (`data:careers`) and pay (`data:pay`, each spring). `npm run data:status` lists everything with its age and what to do; the admin page shows the same as "Data freshness", and the server log says once a day when something is due.
 
 ## Student reviews
 
