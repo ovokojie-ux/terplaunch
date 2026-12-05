@@ -22,7 +22,7 @@ One route through UMD, in three modes:
 
 **Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [review] D4 PlanetTerp only, plus TerpLaunch's own reviews (anonymous, even to moderators)
 
-**Round 1, Find it core:** [review] E1 About you · [ ] E2 field explorer · [ ] E3 major matches · [ ] E4 compare majors · [ ] E7 first-year plan
+**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [ ] E3 major matches · [ ] E4 compare majors · [ ] E7 first-year plan
 
 **On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
 
@@ -240,7 +240,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Results: the 3 best-fit fields with the reasons ("You'd rather build an app…", "AP Computer Science A"), what you'd study, what people do, and the subfields with their UMD majors. Every field, ranked, is in a side panel.
     - AP/IB and college classes also fill the four-year plan's "credits coming in" if it's still empty.
     - Find it page, home (high school route) and the Find it menu now open the game. First-visit tour added. Screenshots: `docs/design/find/`.
-- [ ] **E2 Field explorer:** clickable fields → subfields → careers, with day-to-day work and DC-area employers.
+- [review] **E2 Field explorer** (Dec 5): clickable fields → subfields → careers, with day-to-day work and DC-area employers. Pages `/find/fields` and `/find/fields/:id`.
+    - The map: every field as a card, best fits first once you've played About you. A field page: pick a subfield, see its UMD majors (with summaries and Limited Enrollment marked) and its careers (typical pay, usual education).
+    - A career opens in a side panel: what the job is and "a typical day" (O*NET tasks), skills and tools, pay in the U.S., Maryland and the DC area (BLS), how many people do it in the DC area and around Baltimore (BLS), and **hiring near campus**: real listings on our jobs board within 50 miles whose titles match the career (`shared/careerTitles.js`, using O*NET's own job titles), grouped by employer, with each employer's UMD tie when we have one. "Search the jobs board" opens the jobs board with that search (`/launch/jobs?q=`).
+    - A major opens in a side panel: summary, the department's page, where graduates work (Census), and UMD graduates' earnings (College Scorecard).
+    - "DC-area employers" comes only from real listings and BLS counts; we don't list employers we can't back up. About you results now link to each field's page.
+    - I couldn't open UMD's Limited Enrollment page to link it (the fetch was blocked), so the panel explains it in general terms and links the department's own page.
+    - Tours added. Screenshots: `docs/design/find/fields-*.png`.
 - [ ] **E3 Major matches:** ranked UMD majors with "why" reasons; flags Limited Enrollment Programs.
 - [ ] **E4 Compare majors:** side-by-side math load, sample courses, first jobs, overlap.
 - [ ] **E7 First-year plan:** first two semesters plus programs to apply to (Honors, Scholars, FIRE, Gemstone…), and a four-year outline linked to the official template.

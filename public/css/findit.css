@@ -71,3 +71,54 @@
   .ay-results { grid-template-columns: 1fr; }
   .ay-skip { margin-left: 0; }
 }
+.ay-field-top h3 a { color: inherit; text-decoration: none; } .ay-field-top h3 a:hover { text-decoration: underline; text-decoration-color: var(--pen); }
+.ay-explore { margin-top: .9rem; }
+
+/* Field explorer (E2). Page: public/js/pages/fields.js. */
+.fx-page { max-width: 64rem; }
+.fx-head-more { margin-left: auto; }
+.fx-sorted { margin: .2rem 0 1.2rem; }
+.fx-sorted .star { padding: .1rem .5rem; margin-right: .3rem; }
+.fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.2rem; }
+.fx-field { display: grid; align-content: start; gap: .55rem; padding: 1.1rem 1.2rem 1.2rem; color: var(--ink); text-decoration: none; transform: rotate(calc(var(--r, 0deg) * var(--tilt))); }
+.fx-field:hover { border-color: var(--pen); }
+.fx-field:hover b { text-decoration: underline; text-decoration-color: var(--pen); }
+.fx-field-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; }
+.fx-study { font-size: .95rem; }
+.fx-count { margin-top: .2rem; }
+.fx-fit.fx-strong, .ay-level.ay-strong { border-color: var(--pen); color: var(--pen); }
+.fx-draft { margin-top: 1.6rem; }
+.fx-crumb { margin: 0 0 .3rem; }
+.fx-subs { margin: 1.2rem 0 1.2rem; }
+.fx-sub-card { max-width: 46rem; transform: rotate(calc(var(--r, 0deg) * var(--tilt))); }
+.fx-sub-card p { margin: .4rem 0; }
+.fx-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; margin-top: 1.6rem; }
+.fx-cols h3 { margin: 0 0 .6rem; }
+.fx-n { font: 400 .95rem var(--f-body); }
+.fx-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
+.fx-item { display: grid; gap: .2rem; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--card-border); border-left: 3px solid var(--card-border); padding: .6rem .8rem; cursor: var(--cur-go, pointer); }
+.fx-item:hover { border-left-color: var(--pen); }
+.fx-item-name { font-weight: 700; }
+.fx-item-sub { font-size: .88rem; color: var(--ink-soft); }
+.fx-lep { font-size: .75rem; padding: .1rem .45rem; vertical-align: middle; }
+.fx-h { margin: 1.4rem 0 .5rem; }
+.fx-tasks { padding-left: 1.2rem; margin: 0; } .fx-tasks li { margin: .3rem 0; }
+.fx-pay { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; margin: .2rem 0 .5rem; }
+.fx-pay div { display: grid; }
+.fx-pay b { font: 700 1.35rem var(--f-head); }
+.fx-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .3rem 0 .8rem; }
+.fx-emp, .fx-jobs { padding-left: 1.2rem; margin: .3rem 0 .8rem; }
+.fx-emp li, .fx-jobs li { margin: .3rem 0; }
+.fx-tie { display: block; }
+.fx-grads { padding-left: 1.4rem; margin: .4rem 0; }
+.fx-grads li { margin: .25rem 0; }
+.fx-grads li span { margin-right: .5rem; }
+.fx-lep-note .chip { margin-right: .3rem; }
+.fx-sources li { margin: .5rem 0; }
+.fx-src { margin-top: 1.4rem; }
+
+@media (max-width: 760px) {
+  .fx-cols { grid-template-columns: 1fr; }
+}
+.fx-links { list-style: none; padding: 0; margin: .2rem 0; display: grid; gap: .35rem; }
+.fx-links .linkish { text-align: left; }

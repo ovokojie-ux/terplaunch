@@ -41,6 +41,13 @@ export const TOURS = {
     { target: '.ay-steps', title: 'Four short steps', text: 'Then your favorite subjects, your classes, and what matters to you. Answers save as you go, so you can stop and come back.' },
     { target: '[data-pop="ay-more"]', title: 'More', text: 'How we rank fields, or start over.' },
   ],
+  fields: [
+    { target: '.fx-grid', title: 'Every field', text: 'All of UMD’s majors, grouped into fields. Played “About you”? The ones that fit you come first.' },
+  ],
+  field: [
+    { target: '.fx-subs, .fx-sub-card', title: 'Subfields', text: 'Pick a subfield to see its UMD majors and the careers it leads to.' },
+    { target: '.fx-cols', title: 'Majors and careers', text: 'Click a career to see a typical day, pay, and who’s hiring near campus. Click a major to see where its graduates work.' },
+  ],
   resume: [
     { target: '.rs-drop', title: 'Your resume stays here', text: 'It’s read and scored in this browser. Only the skills we find are used, to rank jobs for you.' },
   ],
@@ -62,6 +69,8 @@ export const TOURS = {
 export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
+  if (path === '/find/fields') return { id: 'fields', steps: TOURS.fields, waitFor: '.fx-grid' };
+  if (/^\/find\/fields\/[a-z-]+$/.test(path)) return { id: 'field', steps: TOURS.field, waitFor: '.fx-cols' };
   if (path === '/find/about-you') return { id: 'aboutYou', steps: TOURS.aboutYou, waitFor: '.ay-pair' };
   if (path === '/plan/four-year') return { id: 'fourYear', steps: TOURS.fourYear, waitFor: '.fy-term' };
   if (path === '/plan/schedule') return { id: 'schedule', steps: TOURS.schedule, waitFor: '.sc-dayname' };

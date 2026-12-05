@@ -17,7 +17,8 @@ import { createSeatAlert, listSeatAlerts, cancelSeatAlert } from '../notify/seat
 import { reviewStats, moderationQueue, moderate, ReviewError } from '../reviews.js';
 import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipeline/llm.js';
 import { analyzeJob } from '../../shared/jobAnalysis.js';
-import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES } from '../../shared/umd.js';
+import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer } from '../../shared/umd.js';
+import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
 import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
@@ -428,6 +429,32 @@ api.get('/careers', rateLimit('careers', 240, 600_000), wrap(async (req, res) =>
   const { q = '', zone, limit, offset } = req.query;
   if (zone && !/^[1-5]$/.test(String(zone))) return res.status(400).json({ error: 'zone is 1 to 5.' });
   res.json(searchCareers({ q: String(q).slice(0, 100), zone, limit, offset }));
+}));
+
+// Jobs on our board near campus whose titles match a career (E2). Only real listings; none are made up.
+const NEAR_MILES = 50;
+api.get('/careers/:code/hiring', wrap(async (req, res) => {
+  const code = String(req.params.code);
+  if (!/^\d{2}-\d{4}\.\d{2}$/.test(code)) return res.status(400).json({ error: 'That isn’t a job code (like 15-1252.00).' });
+  const c = getCareer(code);
+  if (!c) return res.status(404).json({ error: 'No job with that code.' });
+  const phrases = careerPhrases(c);
+  const near = loadJobs().filter(j => {
+    if (!titleMatches(j.title, phrases)) return false;
+    const mi = milesFromCampus(j);
+    return mi != null && mi <= NEAR_MILES;
+  });
+  const by = new Map();
+  for (const j of near) by.set(j.company, (by.get(j.company) || 0) + 1);
+  // The jobs-board search to suggest: the phrase that matched the most of these jobs.
+  const hits = phrases.map(p => [p, near.filter(j => titleMatches(j.title, [p])).length]).sort((a, b) => b[1] - a[1]);
+  const t = j => new Date(j.postedAt || j.firstSeenAt).getTime();
+  res.json({
+    code, miles: NEAR_MILES, total: near.length, phrases, search: hits[0]?.[1] ? hits[0][0] : (phrases[0] || c.title),
+    employers: [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10)
+      .map(([name, count]) => ({ name, count, tie: findUmdEmployer(name)?.basis || null })),
+    jobs: near.sort((a, b) => t(b) - t(a)).slice(0, 6).map(j => ({ id: j.id, title: j.title, company: j.company, location: j.location, demo: j.demo })),
+  });
 }));
 
 api.get('/careers/:code', wrap(async (req, res) => {

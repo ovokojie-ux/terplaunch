@@ -21,7 +21,7 @@ function hero(key) {
     head: 'Find your field and your UMD major',
     text: 'Start with the “About you” game: a few this-or-that questions, your favorite subjects and your classes. You’ll see which fields fit you and why, then the UMD majors in each one.',
     primary: { label: savedWork().aboutYou ? 'See the fields that fit you' : 'Play “About you”', href: '/find/about-you' },
-    secondary: { label: 'Preview a major’s four years', href: '/plan/four-year' },
+    secondary: { label: 'Explore fields and careers', href: '/find/fields' },
     note: 'about 5 minutes',
   };
   if (key === 'plan') {

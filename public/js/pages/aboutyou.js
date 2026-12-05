@@ -180,11 +180,12 @@ export function renderAboutYou(main) {
     return `<article class="card ay-field" style="--r:${['-.35deg', '.3deg', '-.2deg'][i % 3]}">
       ${i === 0 ? '<span class="tape"></span>' : ''}
       <div class="body">
-        <div class="ay-field-top"><h3 class="t-head3">${esc(r.name)}</h3><span class="chip ay-level ay-${r.level}">${LEVEL[r.level]}</span></div>
+        <div class="ay-field-top"><h3 class="t-head3"><a href="/find/fields/${r.id}" data-link>${esc(r.name)}</a></h3><span class="chip ay-level ay-${r.level}">${LEVEL[r.level]}</span></div>
         <p><b>What you’d study:</b> ${esc(f.study)}</p>
         <p><b>What people do:</b> ${esc(f.work)}</p>
         ${r.reasons.length ? `<p class="label ay-because">Because</p><ul class="ay-reasons">${r.reasons.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
         <details class="ay-subs"><summary>Subfields and UMD majors (${f.subfields.length})</summary><ul>${subs}</ul></details>
+        <a class="btn small line ay-explore" href="/find/fields/${r.id}" data-link>Explore careers in ${esc(r.name)} →</a>
       </div></article>`;
   }
   function drawResults() {
@@ -206,6 +207,7 @@ export function renderAboutYou(main) {
           <p>Until then, see any major’s four years, class by class.</p>
           <a class="btn small" href="/plan/four-year" data-link>Preview a major’s four years</a>
           <button type="button" class="linkish ay-all" data-all>See every field, ranked (${ranked.length})</button>
+          <a class="linkish ay-all" href="/find/fields" data-link>Explore every field and its careers</a>
         </aside>
       </div>
     </section>`;

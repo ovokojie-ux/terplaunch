@@ -153,7 +153,7 @@ export function careersForMajor(id) {
 // ---------------------------------------------------------------- fields map (0.7)
 
 const brief = code => { const c = byCode.get(code); return c ? summary(c) : null; };
-const majorBrief = id => { const m = MAJOR_BY_ID[id]; return m ? { id, name: m.name, college: m.college, lep: !!m.lep, summary: MAJOR_SUMMARIES[id] || null } : null; };
+const majorBrief = id => { const m = MAJOR_BY_ID[id]; return m ? { id, name: m.name, college: m.college, lep: !!m.lep, url: m.url || null, summary: MAJOR_SUMMARIES[id] || null } : null; };
 const subfieldOut = s => ({ id: s.id, name: s.name, study: s.study, work: s.work, majors: s.majors.map(majorBrief).filter(Boolean), careers: s.careers.map(brief).filter(Boolean) });
 
 /** The whole map: fields, their subfields, majors and careers (with BLS pay where there is some). */
