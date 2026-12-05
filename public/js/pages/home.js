@@ -27,7 +27,7 @@ const LATER = {
   matches: { t: 'See which UMD majors fit you', href: '/find/majors' },
   fields: { t: 'Explore fields and careers', href: '/find/fields' },
   firstYear: { t: 'Plan your first year at UMD', href: '/find/first-year' },
-  dream: { t: 'Pick a dream job', soon: 'Round 2' },
+  dream: w => (w.dream ? { t: `Your dream job: ${w.dream}`, href: '/plan/dream-job' } : { t: 'Pick a dream job', href: '/plan/dream-job' }),
   schedule: { t: 'Make this semester’s schedule', href: '/plan/schedule' },
   fourYear: { t: 'Build your four-year plan', href: '/plan/four-year' },
   look: { t: 'Make it yours: Settings → Appearance', appearance: true },
@@ -35,7 +35,7 @@ const LATER = {
 
 function route(stage, w) {
   if (stage === 'hs') return [STEP.game(w), w.aboutYou ? [LATER.firstYear, LATER.fields] : [LATER.matches, LATER.firstYear]];
-  if (stage === 'umd') return w.major ? [STEP.schedule(w), [LATER.dream, LATER.resume, LATER.events]] : [STEP.fourYear(w), [LATER.schedule, LATER.dream, LATER.resume]];
+  if (stage === 'umd') return w.major ? [STEP.schedule(w), [LATER.dream(w), LATER.resume, LATER.events]] : [STEP.fourYear(w), [LATER.dream(w), LATER.schedule, LATER.resume]];
   if (stage === 'grad') return [STEP.jobs(w), [LATER.tracker, LATER.resume]];
   return [STEP.where(w), [LATER.fourYear, LATER.look]];
 }

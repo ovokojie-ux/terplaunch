@@ -268,7 +268,14 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Tour added. Screenshots: `docs/design/find/first-year-*.png`.
 
 ## Round 2 — Plan it core
-- [ ] **P1 Pick a dream job** from real listings or career titles.
+- [review] **P1 Pick a dream job** (Dec 5). Page: **Plan it → Pick a dream job** (`/plan/dream-job`).
+  - Two ways to pick: search all 1,016 O*NET career titles, or search real listings on our jobs board (every level, internships included).
+  - A real listing is matched to O*NET careers only by the words in its title, using O*NET's own names for each job (`careersForTitle` in `server/data/careers.js`, API `GET /api/careers/for-title?title=`). Most specific match first; "All Other" groups last. When no title matches, it says so plainly and offers a career-title search instead of guessing. The listing's skills are kept with the pick (for the readiness check, P2).
+  - Ideas before you type: the most common jobs for your major (BLS employment, now also the order everywhere a major's careers are listed) and for your top field in About you.
+  - Your dream job card: what it is (O*NET), typical pay in the U.S. and around DC (BLS, May 2025), the education most people have, how many people do it around DC, listings near campus, skills, knowledge and tools, and the UMD majors that lead to it. "A typical day, and similar jobs" opens the career side panel, which now has "Make this my dream job". More menu: search the jobs board, O*NET's page, clear it, sources.
+  - Saved in the profile (`goals.dream`, so it syncs when signed in) and shared both ways with the four-year plan's dream job. Home and the Plan it page now start from it.
+  - Known limit: our O*NET copy keeps up to 8 other names per job (the ones My Next Move shows), so common listing titles like "Data Analyst" or "Cybersecurity Analyst" don't match exactly. Adding O*NET's full alternate-titles file would fix that; not done yet.
+  - Tour added. Screenshots: `docs/design/plan/dream-job-*.png`.
 - [ ] **P2 Readiness score and skill-gap chart.**
 - [~] **P3 Personalized 4-year plan builder** (asked for Dec 4). Starts from UMD's official plan for your major, then fills the open slots (electives, Gen Ed, "choose one of" groups) with courses that fit your interests and dream job. It uses your AP/IB credit, adds a minor if you have one, checks prerequisites and when courses are usually offered, keeps semesters at 12 to 17 credits, and shows a live checklist proving every requirement is covered. You can swap any course; the checklist updates. Advisor-ready export (UMD requires an advisor-approved plan in your first semester).
   - [x] Engine (Dec 4), `shared/planBuilder.js`. It fills each semester of the department's sample plan in order:

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAJOR_BY_ID, programId } from '../../shared/umd.js';
+import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { FIELDS, FIELDS_STATUS } from '../../shared/data/fields.js';
 import { MAJOR_SUMMARIES, SUMMARIES_STATUS } from '../../shared/data/major-summaries.js';
 
@@ -72,6 +73,7 @@ export function whereGradsWork(majorId) {
 export function loadCareers(d) {
   data = d ?? JSON.parse(fs.readFileSync(FILE, 'utf8'));
   byCode = new Map(data.careers.map(c => [c.code, c]));
+  phraseCache = null;
   majorsFor = new Map();
   for (const [id, m] of Object.entries(data.majors)) for (const code of m.careers) {
     if (!majorsFor.has(code)) majorsFor.set(code, []);
@@ -80,6 +82,7 @@ export function loadCareers(d) {
   return data;
 }
 const ensure = () => data || loadCareers();
+const commonRank = c => (/, All Other$/.test(c.title) ? -1 : c.code.endsWith('.00') ? payFor(c.code)?.us?.employment || 0 : 0);
 
 export function careersAbout() { return { ...ensure().about, pay: payAbout() }; }
 
@@ -145,7 +148,8 @@ export function careersForMajor(id) {
       // Scorecard reports by field family, so several UMD majors can share one set of numbers.
       sharedWith: field.majors.filter(x => x !== mid).map(x => ({ id: x, name: MAJOR_BY_ID[x]?.name || x })),
     } : null,
-    careers: m.careers.map(code => summary(byCode.get(code))),
+    // Most common jobs first (BLS), as in Compare majors; catch-all groups and O*NET detail codes last.
+    careers: m.careers.map(code => byCode.get(code)).sort((a, b) => commonRank(b) - commonRank(a)).map(summary),
     whereGradsWork: whereGradsWork(mid),
   };
 }
@@ -176,4 +180,45 @@ export function getField(id) {
   ensure();
   const f = FIELDS.find(x => x.id === id);
   return f ? { status: FIELDS_STATUS, summariesStatus: SUMMARIES_STATUS, id: f.id, name: f.name, study: f.study, work: f.work, subfields: f.subfields.map(subfieldOut) } : null;
+}
+
+// ---------------------------------------------------------------- dream job from a listing (P1)
+
+let phraseCache = null;
+// Words in a listing title that say the level or schedule, not the kind of job.
+const LEVEL_WORDS = /\b(senior|sr|junior|jr|lead|principal|staff|associate|assistant|entry[- ]level|entry|early[- ]career|new grad(uate)?|graduate|intern(ship)?|co-?op|trainee|apprentice|fellow(ship)?|part[- ]time|full[- ]time|temporary|contract|remote|hybrid|i{1,3}|iv|level \d|\d)\b/gi;
+
+/**
+ * Which careers a job-board title is (E2's phrase matching, run the other way round).
+ * Longer matching phrases are more specific, so they come first; ties go to the more common job (BLS).
+ * When no career's titles appear in it, falls back to a word search and says so (how: 'words').
+ */
+export function careersForTitle(title, limit = 5) {
+  ensure();
+  phraseCache ??= data.careers.map(c => [c, careerPhrases(c)]);
+  const emp = c => payFor(c.code)?.us?.employment || 0;
+  const catchAll = c => /, all other$/i.test(c.title);
+  const hits = [];
+  for (const [c, phrases] of phraseCache) {
+    const m = phrases.filter(p => titleMatches(title, [p]));
+    if (!m.length) continue;
+    const best = m.sort((a, b) => b.length - a.length)[0];
+    // phrases[0] is the career's own name ("software developer"); the rest are O*NET's other titles.
+    hits.push({ c, best, words: best.split(' ').length, own: titleMatches(title, [phrases[0]]) });
+  }
+  hits.sort((a, b) => catchAll(a.c) - catchAll(b.c) || b.words - a.words || b.own - a.own || emp(b.c) - emp(a.c));
+  if (hits.length) return { how: 'title', careers: hits.slice(0, limit).map(h => ({ ...summary(h.c), matched: h.best })) };
+  // No career's titles are in it. Every remaining word has to be in a career's name or other titles.
+  const words = String(title).toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s[-–—|:]\s.*$|[,/].*$/, ' ').replace(LEVEL_WORDS, ' ')
+    .replace(/[^a-z0-9+# ]/g, ' ').split(/\s+/).filter(w => w.length > 2).slice(0, 6);
+  if (!words.length) return { how: 'none', careers: [] };
+  const found = [];
+  for (const c of data.careers) {
+    const name = c.title.toLowerCase(), alt = c.titles.join(' | ').toLowerCase();
+    let score = 0;
+    for (const w of words) { const re = new RegExp(`\\b${w.replace(/[+#]/g, '\\$&')}(s|es)?\\b`); if (re.test(name)) score += 3; else if (re.test(alt)) score += 2; else { score = -1; break; } }
+    if (score > 0) found.push([score, c]);
+  }
+  found.sort((a, b) => catchAll(a[1]) - catchAll(b[1]) || b[0] - a[0] || emp(b[1]) - emp(a[1]));
+  return { how: found.length ? 'words' : 'none', careers: found.slice(0, limit).map(([, c]) => summary(c)) };
 }

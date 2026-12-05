@@ -1,0 +1,38 @@
+/* Plan it core (Round 2). Pick a dream job (P1): dj-* */
+.dj-page { display: grid; gap: 1.4rem; }
+.dj-page .page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.dj-head-more { margin-left: auto; }
+.dj-page .page-lede { margin: -.6rem 0 0; max-width: 46rem; }
+
+.dj-card .dj-title { margin: .1rem 0 .5rem; }
+.dj-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1rem; margin: 1.1rem 0 .6rem; }
+.dj-fact { display: grid; gap: .15rem; padding: .9rem 1rem .8rem; }
+.dj-fact b { font: 700 1.35rem/1.15 var(--f-head, inherit); }
+.dj-fact .small { color: rgba(29, 29, 27, .75); }
+.dj-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.4rem; margin-top: .8rem; }
+.dj-cols .label { margin: .6rem 0 .1rem; }
+.dj-go { gap: .8rem; flex-wrap: wrap; margin: 1rem 0 .4rem; }
+
+.dj-modes { display: flex; gap: .5rem; flex-wrap: wrap; margin: .3rem 0 .9rem; }
+.dj-search { max-width: 34rem; }
+.dj-search input { width: 100%; }
+.dj-list { list-style: none; padding: 0; margin: .3rem 0 .6rem; display: grid; }
+.dj-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .4rem 1rem; align-items: center; padding: .55rem 0; border-bottom: 1px dashed var(--rule, rgba(0, 0, 0, .15)); }
+.dj-row-main { display: grid; gap: .1rem; min-width: 0; }
+.dj-row-main b { overflow-wrap: anywhere; }
+.dj-pay { white-space: nowrap; }
+.dj-acts { display: flex; gap: .8rem; align-items: center; justify-content: flex-end; }
+.dj-ideas-h { margin: 1rem 0 0; }
+.dj-match { list-style: none; padding: .6rem 0 .9rem; }
+.dj-which { padding: 1rem 1.1rem .7rem; }
+.dj-which .dj-row { border-bottom-color: rgba(29, 29, 27, .2); }
+.dj-which .linkish { color: var(--sticky-ink); }
+.dj-keep { margin: .2rem 0 .4rem; }
+.fx-pick { margin: 0 0 .8rem; }
+
+@media (max-width: 760px) {
+  .dj-cols { grid-template-columns: 1fr; gap: .4rem; }
+  .dj-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .dj-pay { display: none; }
+  .dj-row .dj-acts { grid-column: 1 / -1; justify-content: flex-start; }
+}

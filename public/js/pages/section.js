@@ -12,7 +12,8 @@ export function savedWork() {
   const sc = read('tl.schedule');
   const term = sc?.terms?.[sc.term];
   const classes = term ? Math.max(0, ...Object.values(term).map(p => p?.courses?.length || 0)) : 0;
-  return { major: fy?.major ? (fy.majorName || 'your major') : '', classes, aboutYou: !!read('tl.profile')?.find?.doneAt };
+  const p = read('tl.profile');
+  return { major: fy?.major ? (fy.majorName || 'your major') : '', classes, aboutYou: !!p?.find?.doneAt, dream: p?.goals?.dream?.title || fy?.career?.title || '' };
 }
 
 function hero(key) {
@@ -26,11 +27,27 @@ function hero(key) {
   };
   if (key === 'plan') {
     const w = savedWork();
+    if (!w.major && !w.dream) return {
+      kicker: 'For current UMD students',
+      head: 'Start with a dream job',
+      text: 'Pick one from real job listings or 1,016 career titles. Then turn your major into a four-year plan that aims at it, with every requirement checked.',
+      primary: { label: 'Pick a dream job', href: '/plan/dream-job' },
+      secondary: { label: 'Build my four-year plan', href: '/plan/four-year' },
+      note: 'it can change anytime',
+    };
+    if (!w.major) return {
+      kicker: 'For current UMD students',
+      head: 'Turn your major into a four-year plan',
+      text: `You’re aiming for ${w.dream}. We start from your department’s own sample plan and fill the open spots with classes for it, checking every requirement as you go.`,
+      primary: { label: 'Build my four-year plan', href: '/plan/four-year' },
+      secondary: { label: 'My dream job', href: '/plan/dream-job' },
+      note: 'then pick your sections',
+    };
     return {
       kicker: 'For current UMD students',
       head: w.major ? `Your four-year plan: ${w.major}` : 'Turn your major into a four-year plan',
       text: w.major
-        ? 'It’s saved in this browser. Swap classes, check every requirement, and print a copy for your advisor.'
+        ? `It’s saved in this browser${w.dream ? `, aiming for ${w.dream}` : ''}. Swap classes, check every requirement, and print a copy for your advisor.`
         : 'We start from your department’s own sample plan, fill the open spots with classes that fit you, and check every requirement as you go.',
       primary: { label: w.major ? 'Open my four-year plan' : 'Build my four-year plan', href: '/plan/four-year' },
       secondary: { label: w.classes ? `This semester’s schedule (${w.classes} class${w.classes === 1 ? '' : 'es'})` : 'Make this semester’s schedule', href: '/plan/schedule' },

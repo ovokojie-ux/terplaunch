@@ -27,7 +27,7 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
-import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField, majorFacts } from '../data/careers.js';
+import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField, majorFacts, careersForTitle } from '../data/careers.js';
 import { freshness } from '../data/freshness.js';
 import { compareMajors } from '../data/compare.js';
 import { planCatalog } from '../data/catalog.js';
@@ -430,6 +430,13 @@ api.get('/careers', rateLimit('careers', 240, 600_000), wrap(async (req, res) =>
   const { q = '', zone, limit, offset } = req.query;
   if (zone && !/^[1-5]$/.test(String(zone))) return res.status(400).json({ error: 'zone is 1 to 5.' });
   res.json(searchCareers({ q: String(q).slice(0, 100), zone, limit, offset }));
+}));
+
+// Dream job from a real listing (P1): the careers a job title is, closest first.
+api.get('/careers/for-title', wrap(async (req, res) => {
+  const title = String(req.query.title || '').trim().slice(0, 160);
+  if (title.length < 2) return res.status(400).json({ error: 'Give a job title.' });
+  res.json({ title, ...careersForTitle(title) });
 }));
 
 // Jobs on our board near campus whose titles match a career (E2). Only real listings; none are made up.

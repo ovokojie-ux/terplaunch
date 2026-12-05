@@ -39,10 +39,25 @@ export function emptyProfile() {
   return {
     v: PROFILE_VERSION, stage: '', name: '',
     school: { hsGrade: '', majorIds: [], minorIds: [], gradTerm: '' },
-    goals: { families: [], cities: [], remoteOk: true, minSalary: null, wantInternships: false },
+    goals: { families: [], cities: [], remoteOk: true, minSalary: null, wantInternships: false, dream: null },
     eligibility: { citizen: '', needsSponsorship: false, clearance: 'none' },
     find: emptyFind(),
     createdAt: null, updatedAt: null,
+  };
+}
+
+const CAREER_CODE = /^\d{2}-\d{4}\.\d{2}$/;
+/** The dream job (P1): an O*NET career, and the real listing it was picked from, if any. */
+export function sanitizeDream(d) {
+  if (!d || typeof d !== 'object' || !CAREER_CODE.test(String(d.code)) || !str(d.title)) return null;
+  const l = d.listing && typeof d.listing === 'object' && str(d.listing.id) ? d.listing : null;
+  return {
+    code: d.code, title: str(d.title, 120),
+    listing: l ? {
+      id: str(l.id, 80), title: str(l.title, 160), company: str(l.company, 120), location: str(l.location, 120),
+      skills: [...new Set((Array.isArray(l.skills) ? l.skills : []).map(x => str(x, 40)).filter(Boolean))].slice(0, 25),
+    } : null,
+    at: str(d.at, 30) || null,
   };
 }
 
@@ -67,6 +82,7 @@ export function sanitizeProfile(input) {
       remoteOk: g.remoteOk !== false,
       minSalary: salary,
       wantInternships: !!g.wantInternships,
+      dream: sanitizeDream(g.dream), // Plan it → dream job (P1)
     },
     eligibility: {
       citizen: oneOf(e.citizen, CITIZEN, ''),

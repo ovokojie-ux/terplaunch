@@ -4,6 +4,7 @@
 // One main thing on the page: the plan. Before there is one, the setup form is the page. After that,
 // the form lives in a side sheet ("Change my answers"), and so does the requirement checklist.
 import { currentProfile } from '../state/profile.js';
+import { dreamJob, setDreamJob } from '../state/dreamJob.js';
 import { examList, estimate } from '/shared/examCredit.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
@@ -46,6 +47,8 @@ async function getJson(url, body) {
 
 export function renderFourYear(main) {
   const state = loadState();
+  // The dream job is shared with Plan it → Pick a dream job.
+  { const d = dreamJob(); state.career = d ? { code: d.code, title: d.title } : null; }
   let majors = [];
   let readOn = '';      // when we last read the departments' requirement sheets
   let plan = null;       // the last plan from the server
@@ -227,6 +230,8 @@ export function renderFourYear(main) {
   function setCareer(c) {
     state.career = c;
     saveState(state);
+    const prev = dreamJob();
+    setDreamJob(c ? { ...c, listing: prev?.code === c.code ? prev.listing : null } : null);
     closeCareerList();
     careerInput.value = '';
     drawCareer();

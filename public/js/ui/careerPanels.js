@@ -1,5 +1,6 @@
 // Side panels for a career and a UMD major, shared by the field explorer (E2) and major matches (E3).
 //   const panels = careerPanels();  panels.openCareer(code, fromButton);  panels.openMajor(id, fromButton)
+//   careerPanels({ pick: { current: () => code, onPick: ({ code, title }) => ... } }) adds "Make this my dream job".
 // A career: what it is, a typical day (O*NET), pay and DC-area counts (BLS), and real listings near campus.
 // A major: summary, department page, where graduates work (Census), UMD graduates' earnings (Scorecard).
 // Buttons with data-career or data-major inside either panel open that panel.
@@ -26,7 +27,7 @@ export const SOURCES_HTML = `<ul class="fx-sources">
       <li><b>Majors, Limited Enrollment and interest tags:</b> UMD Admissions’ list of programs.</li>
     </ul>`;
 
-export function careerPanels() {
+export function careerPanels({ pick } = {}) {
   const careerSheet = sheet({ title: 'Career', kicker: 'What it’s like', className: 'fx-sheet' });
   const majorSheet = sheet({ title: 'Major', kicker: 'UMD major', className: 'fx-sheet' });
 
@@ -48,7 +49,9 @@ export function careerPanels() {
       <p class="small muted">Middle pay (half earn more, half less) for a year of work, all experience levels, so first jobs usually pay less. ${p.us.p10 != null && p.us.p90 != null ? `Lowest 10% earn under ${money(p.us.p10)}; top 10% over ${money(p.us.p90)}. ` : ''}${p.shared ? 'BLS counts this job with similar ones, so this is for the wider group. ' : ''}Source: <a href="${esc(p.url)}" target="_blank" rel="noopener">BLS ↗</a>${p.survey ? `, ${esc(p.survey)}` : ''}.</p>
       ${p.dc?.employment ? `<p><b>${people(p.dc.employment)}</b> people do this job in the DC area${p.baltimore?.employment ? `, and ${people(p.baltimore.employment)} around Baltimore` : ''}.</p>` : ''}`
       : '<p class="muted">BLS doesn’t publish pay for this job.</p>';
+    const mine = pick && pick.current() === c.code;
     careerSheet.body.innerHTML = `
+      ${pick ? `<p class="fx-pick">${mine ? '<span class="chip">Your dream job</span>' : `<button type="button" class="btn small" data-pick-dream="${esc(c.code)}" data-title="${esc(c.title)}">Make this my dream job</button>`}</p>` : ''}
       <p>${esc(c.description)}</p>
       ${c.titles?.length ? `<p class="small muted">Also called: ${c.titles.map(esc).join(', ')}</p>` : ''}
       <h3 class="t-head3 fx-h">A typical day</h3>
@@ -109,7 +112,8 @@ export function careerPanels() {
 
   const onClick = e => {
     const t = e.target.closest('button');
-    if (t?.dataset.career) openCareer(t.dataset.career, t);
+    if (t?.dataset.pickDream && pick) { careerSheet.close(); pick.onPick({ code: t.dataset.pickDream, title: t.dataset.title }); }
+    else if (t?.dataset.career) openCareer(t.dataset.career, t);
     else if (t?.dataset.major) openMajor(t.dataset.major, t);
   };
   careerSheet.el.addEventListener('click', onClick);
