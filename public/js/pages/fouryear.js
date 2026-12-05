@@ -17,9 +17,13 @@ const CHECK_SVG = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L1
 const X_SVG = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 6 L24 24 M24 6 L6 24" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
 const tilts = ['-.4deg', '.35deg', '.25deg', '-.3deg'];
 
-const blankState = () => ({ major: '', option: '', interests: [], career: null, exams: [], swaps: {} });
+const blankState = () => ({ major: '', option: '', interests: [], career: null, exams: [], college: [], swaps: {} });
+const CODE = /^[A-Z]{4}\d{3}[A-Z]?$/;
+// Where to look up what a college class transfers as, and UMD's grade rule for transfer credit.
+const TRANSFER_DB = 'https://app.transfercredit.umd.edu/inst-search.html?searchType=master';
+const TRANSFER_RULES = 'https://academiccatalog.umd.edu/undergraduate/registration-academic-requirements-regulations/transfer-credit/';
 function loadState() {
-  try { return { ...blankState(), ...JSON.parse(localStorage.getItem(KEY) || 'null') }; } catch { return blankState(); }
+  try { const s = { ...blankState(), ...JSON.parse(localStorage.getItem(KEY) || 'null') }; if (!Array.isArray(s.college)) s.college = []; return s; } catch { return blankState(); }
 }
 function saveState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: lasts for this visit */ } }
 
@@ -66,11 +70,18 @@ export function renderFourYear(main) {
             <ul class="fy-results" id="fy-career-list" role="listbox" hidden></ul>
             <div class="fy-suggest" data-career-suggest></div>
           </div>
+          <div class="fy-incoming" data-incoming aria-live="polite"></div>
           <div class="field">
             <span class="label">AP and IB scores (optional)</span>
             <div data-exams></div>
             <button type="button" class="linkish" data-add-exam>+ Add an exam</button>
             <p class="hint muted" data-exam-sum></p>
+          </div>
+          <div class="field">
+            <span class="label">College classes from high school (dual enrollment, optional)</span>
+            <div data-college></div>
+            <button type="button" class="linkish" data-add-college>+ Add a college class</button>
+            <p class="hint muted">Look up what each class counts as at UMD in the <a href="${TRANSFER_DB}" target="_blank" rel="noopener">Transfer Course Database ↗</a> and type that code (like PSYC100). No code, or it says “elective”? Leave it blank: the credits still count toward your 120. UMD accepts classes from Maryland public colleges with a D- or better, and from other schools with a C- or better (<a href="${TRANSFER_RULES}" target="_blank" rel="noopener">UMD catalog ↗</a>). Credit that transfers doesn’t always meet a specific requirement, so check with your advisor.</p>
           </div>
         </div>
       </div>
@@ -99,12 +110,12 @@ export function renderFourYear(main) {
   function drawSummary() {
     const m = majors.find(x => x.id === state.major);
     const opt = m?.options?.find(o => o.id === (state.option || m.options.find(x => x.default)?.id));
-    const exams = state.exams.filter(x => x.exam && x.score).length;
+    const inc = incoming();
     summaryBar.querySelector('[data-sum-major]').textContent = m ? `${m.name}${opt ? `, ${opt.name}` : ''}` : state.majorName || 'your major';
     summaryBar.querySelector('[data-sum-rest]').textContent = [
       state.interests.length ? `into ${state.interests.slice(0, 3).join(', ')}${state.interests.length > 3 ? '…' : ''}` : '',
       state.career ? `aiming for ${state.career.title}` : '',
-      exams ? `${exams} AP/IB score${exams === 1 ? '' : 's'}` : '',
+      inc.total ? `coming in with ${inc.total} credit${inc.total === 1 ? '' : 's'}` : '',
     ].filter(Boolean).map(t => ` · ${t}`).join('');
   }
   main.querySelector('[data-edit-setup]').addEventListener('click', e => setupSheet.toggle(e.currentTarget));
@@ -268,13 +279,14 @@ export function renderFourYear(main) {
     }).join('');
     drawExamSum();
   }
-  const examCredit = () => estimate(state.exams.filter(x => x.exam && x.score));
+  function examCredit() { return estimate(state.exams.filter(x => x.exam && x.score)); }
   function drawExamSum() {
     const est = examCredit();
     const box = form.querySelector('[data-exam-sum]');
-    if (!est.items.length) { box.textContent = state.exams.length ? '' : 'From UMD’s official AP and IB credit charts.'; return; }
+    if (!est.items.length) { box.textContent = state.exams.length ? '' : 'From UMD’s official AP and IB credit charts.'; drawIncoming(); return; }
     const placed = est.courses.length ? `Counts as ${est.courses.join(', ')}.` : 'No specific UMD courses.';
     const other = est.total - est.items.filter(i => i.courses.length).reduce((n, i) => n + i.credits, 0);
+    drawIncoming();
     box.textContent = `${placed} ${est.total} credits in all.${other > 0 ? ` ${other} of them are elective or Gen Ed credit; they count toward your 120, and your advisor will place them.` : ''}${est.overlaps.length ? ` Two exams both give ${est.overlaps.join(', ')}; you only get it once.` : ''}`;
   }
   examBox.addEventListener('change', e => {
@@ -302,6 +314,76 @@ export function renderFourYear(main) {
   });
   drawExams();
 
+  // ---------------------------------------------------------------- college classes (dual enrollment)
+  const collegeBox = form.querySelector('[data-college]');
+  function drawCollege() {
+    collegeBox.innerHTML = state.college.map((x, i) => `<div class="fy-college" data-col-row="${i}">
+      <label class="field"><span class="label">Class and college</span><input class="blank" data-c="name" maxlength="80" placeholder="PSY 101, Montgomery College" value="${esc(x.name || '')}"></label>
+      <label class="field"><span class="label">Credits</span><select class="blank" data-c="credits">${[1, 2, 3, 4, 5, 6].map(n => `<option ${n === +x.credits ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="field"><span class="label">UMD code</span><input class="blank" data-c="code" maxlength="8" placeholder="optional" value="${esc(x.code || '')}" autocapitalize="characters"></label>
+      <button type="button" class="fy-x" data-del-college="${i}" aria-label="Remove this class">×</button>
+      ${x.code && !CODE.test(x.code) ? '<p class="fy-col-bad">That doesn’t look like a UMD code (four letters and three numbers, like PSYC100). Leave it blank if there isn’t one.</p>' : ''}
+    </div>`).join('');
+    drawIncoming();
+  }
+  collegeBox.addEventListener('input', e => {
+    const row = e.target.closest('[data-col-row]');
+    if (!row) return;
+    const x = state.college[+row.dataset.colRow];
+    const k = e.target.dataset.c;
+    x[k] = k === 'code' ? e.target.value.toUpperCase().replace(/\s+/g, '') : k === 'credits' ? +e.target.value : e.target.value;
+    state.swaps = {};
+    saveState(state);
+    drawIncoming();
+  });
+  collegeBox.addEventListener('change', e => { if (e.target.dataset.c === 'code') drawCollege(); });
+  form.addEventListener('click', e => {
+    if (e.target.closest('[data-add-college]')) {
+      if (state.college.length >= 20) return;
+      state.college.push({ name: '', credits: 3, code: '' });
+      saveState(state);
+      drawCollege();
+      collegeBox.lastElementChild?.querySelector('[data-c=name]')?.focus();
+    }
+    const del = e.target.closest('[data-del-college]');
+    if (del) { state.college.splice(+del.dataset.delCollege, 1); state.swaps = {}; saveState(state); drawCollege(); }
+  });
+
+  // Everything you're coming in with. Specific UMD courses go to the plan as courses you have; the rest is
+  // elective credit that counts toward your 120.
+  function incoming() {
+    const est = examCredit();
+    const apCourses = est.items.filter(i => i.courses.length).reduce((n, i) => n + i.credits, 0);
+    const ap = est.total;
+    const apOther = Math.max(0, ap - apCourses);
+    const rows = state.college.filter(x => +x.credits > 0 && (x.name?.trim() || x.code));
+    const deCourses = rows.filter(x => CODE.test(x.code || '') && !est.courses.includes(x.code));
+    const deDup = rows.filter(x => CODE.test(x.code || '') && est.courses.includes(x.code));
+    const deOther = rows.filter(x => !CODE.test(x.code || '')).reduce((n, x) => n + +x.credits, 0);
+    const de = deCourses.reduce((n, x) => n + +x.credits, 0) + deOther;
+    return {
+      ap, de, total: ap + de, apCapped: est.capped,
+      specific: Math.min(ap, apCourses) + deCourses.reduce((n, x) => n + +x.credits, 0),
+      elective: apOther + deOther,
+      dup: deDup.map(x => x.code),
+      prior: [...est.courses, ...deCourses.map(x => ({ code: x.code, credits: +x.credits }))],
+      priorCredits: apOther + deOther,
+    };
+  }
+  function drawIncoming() {
+    const inc = incoming();
+    const box = form.querySelector('[data-incoming]');
+    box.innerHTML = inc.total
+      ? `<span class="label">You’re coming in with</span><b class="fy-inc-n">${inc.total} credit${inc.total === 1 ? '' : 's'}</b>
+        <span class="fy-inc-parts">${[inc.ap ? `${inc.ap} from AP/IB` : '', inc.de ? `${inc.de} from college classes` : ''].filter(Boolean).join(' + ')}</span>
+        <span class="fy-inc-note">${inc.specific ? `${inc.specific} count as specific UMD courses` : ''}${inc.specific && inc.elective ? '; ' : ''}${inc.elective ? `${inc.elective} ${inc.elective === 1 ? 'is' : 'are'} elective credit toward your 120` : ''}. ${120 - inc.total > 0 ? `That leaves about ${120 - inc.total} to earn at UMD.` : ''}</span>
+        ${inc.apCapped ? '<span class="fy-inc-note">UMD counts at most 60 credits from AP, IB and other exams.</span>' : ''}
+        ${inc.dup.length ? `<span class="fy-inc-note">${esc(inc.dup.join(', '))}: you have it from an exam already, so it counts once.</span>` : ''}`
+      : '<span class="label">Credits coming in</span><span class="fy-inc-note">Add AP or IB scores and college classes below, and we’ll add up how many credits you’re starting with.</span>';
+    if (!summaryBar.hidden) drawSummary();
+  }
+  drawCollege();
+
   // ---------------------------------------------------------------- build
   form.addEventListener('submit', e => { e.preventDefault(); if (interestInput.value.trim()) { addInterest(interestInput.value); interestInput.value = ''; } build({ scroll: true }); });
 
@@ -319,7 +401,8 @@ export function renderFourYear(main) {
         option: state.option || m?.options?.find(o => o.default)?.id || undefined,
         interests: state.interests,
         career: state.career?.code,
-        prior: examCredit().courses,
+        prior: incoming().prior,
+        priorCredits: incoming().priorCredits,
         swaps: state.swaps,
       };
       const p = await getJson('/api/plans/build', body);
@@ -362,7 +445,7 @@ export function renderFourYear(main) {
           <div class="tape left"></div>
           <span class="label">The checklist says</span>
           <p class="fy-big">${toFix ? `${toFix} thing${toFix > 1 ? 's' : ''} to fix` : open ? `Covered, with ${open} open pick${open > 1 ? 's' : ''}` : 'Every requirement is covered'}</p>
-          <p>${c.credits} credits${c.prior.length ? ` (including ${c.prior.reduce((n, x) => n + x.credits, 0)} from AP/IB)` : ''} · ${p.terms.length} semesters</p>
+          <p>${c.credits} credits${p.incoming?.total ? ` (including the ${p.incoming.total} you’re coming in with)` : ''} · ${p.terms.length} semesters</p>
           ${p.career ? `<p>Aimed at: <b>${esc(p.career.title)}</b></p>` : ''}
           <button type="button" class="btn small fy-see" data-checklist>See the checklist</button>
         </div>

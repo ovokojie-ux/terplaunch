@@ -13,6 +13,7 @@ import { buildIcs, googleCalendarUrl } from '../events/ics.js';
 import { easternIso } from '../events/time.js';
 import { providerStatus } from '../notify/providers.js';
 import { startVerification, confirmVerification, createReminders, listReminders, cancelReminder, UserError } from '../notify/reminders.js';
+import { createSeatAlert, listSeatAlerts, cancelSeatAlert } from '../notify/seatAlerts.js';
 import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipeline/llm.js';
 import { analyzeJob } from '../../shared/jobAnalysis.js';
 import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES } from '../../shared/umd.js';
@@ -367,7 +368,7 @@ api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (re
     if (!c) { missing.push(id); continue; }
     courses.push({
       id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo,
-      avgGpa: courseGpa(id), planetTerp: courseUrl(id), gradesFrom: grades[id] ? { from: grades[id].from, to: grades[id].to } : null,
+      description: c.description || '', grading: c.grading, avgGpa: courseGpa(id), planetTerp: courseUrl(id), gradesFrom: grades[id] ? { from: grades[id].from, to: grades[id].to } : null,
       sections: withPeople(id, c.sections, grades[id]),
     });
   }
@@ -388,7 +389,7 @@ api.get('/schedule/candidates', rateLimit('schedule-fill', 60, 600_000), wrap(as
   const ranked = rankCandidates(rows, { need, interests, exclude, maxLevel, skipReqs: req.query.skipReqs !== '0', openOnly: req.query.open !== '0', limit: 40 });
   const courses = ranked.map(r => {
     const c = getCourse(r.id, term);
-    return { id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo, avgGpa: courseGpa(c.id), planetTerp: courseUrl(c.id),
+    return { id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo, description: c.description || '', grading: c.grading, avgGpa: courseGpa(c.id), planetTerp: courseUrl(c.id),
       covers: r.covers, interests: r.interests, sections: withPeople(c.id, c.sections, null) };
   });
   res.json({ term, courses });
@@ -471,7 +472,7 @@ api.post('/plans/build', rateLimit('plans', 60, 600_000), wrap(async (req, res) 
     if (/^\d{1,2}:\d{1,2}$/.test(k) && code.split('+').every(c => COURSE_CODE.test(c))) swaps[k] = code;
   }
   const catalog = planCatalog();
-  const plan = buildPlan({ program, option: b.option || undefined, catalog, interests, career, prior: priorParam(b.prior), swaps });
+  const plan = buildPlan({ program, option: b.option || undefined, catalog, interests, career, prior: priorParam(b.prior), priorCredits: Math.max(0, Math.min(90, parseInt(b.priorCredits, 10) || 0)), swaps });
   res.json({ ...plan, major: { id: program.id, name: program.name, degree: program.degree, sources: program.sources }, career: career && { code: career.code, title: career.title }, interests, catalog: { source: catalog.source, terms: catalog.terms } });
 }));
 
@@ -485,7 +486,7 @@ api.post('/plans/check', rateLimit('plans-check', 240, 600_000), wrap(async (req
   }));
   if (!terms.length) throw new UserError('The plan has no semesters.', 400);
   const catalog = planCatalog();
-  res.json(validatePlan(program, { terms, prior: priorParam(b.plan?.prior) }, { facts: catalog.facts, option: b.option || undefined }));
+  res.json(validatePlan(program, { terms, prior: priorParam(b.plan?.prior), priorCredits: Math.max(0, Math.min(90, parseInt(b.plan?.priorCredits, 10) || 0)) }, { facts: catalog.facts, option: b.option || undefined }));
 }));
 
 api.get('/skills/demand', wrap(async (req, res) => {
@@ -577,6 +578,22 @@ api.post('/reminders', rateLimit('rem', 60, 3600_000), wrap(async (req, res) => 
   res.json(createReminders({ token: req.get('x-contact-token'), kind, itemId, offsets }));
 }));
 api.delete('/reminders/:id', wrap(async (req, res) => res.json(cancelReminder(req.get('x-contact-token'), parseInt(req.params.id, 10)))));
+
+// Seat alerts: a text or email when a seat opens in a full section ('' section = any section).
+api.get('/seat-alerts', wrap(async (req, res) => res.json({ items: listSeatAlerts(req.get('x-contact-token')) })));
+api.post('/seat-alerts', rateLimit('seat-alerts', 60, 3600_000), wrap(async (req, res) => {
+  const b = req.body || {};
+  const section = String(b.section || '');
+  if (section && !/^[A-Z0-9]{1,6}$/i.test(section)) return res.status(400).json({ error: 'That section number doesn’t look right.' });
+  const [course] = courseIds(String(b.course || ''));
+  if (!course) return res.status(400).json({ error: 'Add a course code like CMSC131.' });
+  res.json(createSeatAlert({ token: req.get('x-contact-token'), term: termParam(b.term), courseId: course, section: section.toUpperCase() }));
+}));
+api.delete('/seat-alerts', wrap(async (req, res) => {
+  const b = req.body || {};
+  const [course] = courseIds(String(b.course || ''));
+  res.json(cancelSeatAlert(req.get('x-contact-token'), { id: parseInt(b.id, 10) || null, term: termParam(b.term), course, section: String(b.section || '').toUpperCase() }));
+}));
 
 // ------------------------------------------------------------------ admin
 api.get('/admin/overview', requireAdmin, wrap(async (req, res) => {

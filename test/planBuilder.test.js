@@ -74,7 +74,7 @@ test('AP credit frees required slots and makes semesters lighter instead of addi
   const ap = build('mechanical-engineering', { prior: ['MATH140', 'MATH141', 'PHYS161'] });
   assert.equal(ap.check.ok, true);
   assert.ok(!codes(ap).includes('MATH140') && !codes(ap).includes('MATH141'));
-  assert.ok(ap.notes.some(n => /MATH140: covered by AP/.test(n)));
+  assert.ok(ap.notes.some(n => /MATH140: covered by credit you’re coming in with/.test(n)));
   assert.ok(ap.terms.some(t => t.lighter > 0), 'some semester got lighter');
   // Total counts the AP credit and stays close to the department's plan, not 11 credits over it.
   const plain = build('mechanical-engineering');
@@ -129,4 +129,19 @@ test('many interests, jobs and AP credit: every plan still covers every requirem
       });
     }
   }
+});
+
+test('credit coming in (AP elective credit, college classes) counts toward 120 and can lighten semesters', () => {
+  const none = build('psychology', { interests: ['sports'] });
+  const sum = p => p.terms.reduce((n, t) => n + t.credits, 0);
+  // 3 credits of PSYC100 from a college class, plus 24 elective credits with no specific UMD course.
+  const some = build('psychology', { interests: ['sports'], prior: [{ code: 'PSYC100', credits: 3 }], priorCredits: 24 });
+  assert.deepEqual(some.incoming, { courses: 3, other: 24, total: 27 });
+  assert.equal(some.check.ok, true);
+  assert.equal(some.check.credits, sum(some) + 27, 'incoming credit is part of the total');
+  assert.ok(sum(some) < sum(none), 'fewer credits left to take at UMD');
+  assert.ok(some.terms.every(t => t.credits >= 12), 'every semester stays full-time');
+  assert.ok(!codes(some).includes('PSYC100'), 'a course you have is not planned again');
+  // Nothing coming in: nothing changes.
+  assert.deepEqual(build('psychology', { interests: ['sports'], priorCredits: 0 }).incoming, { courses: 0, other: 0, total: 0 });
 });

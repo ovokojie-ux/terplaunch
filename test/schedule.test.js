@@ -167,6 +167,49 @@ test('schedule API: sections with PlanetTerp grades and RateMyProfessors links; 
   assert.equal(calls, 1, 'cached');
   await T.liveSections('202701', ['CMSC131'], { fetchText: async () => { calls++; return fresh; }, now: now + (T.LIVE_MINUTES + 1) * 60_000 });
   assert.equal(calls, 2, 'asks again after a few minutes');
+
+  // Seat alerts: watch a full section, get one message when a seat opens, then the alert stops.
+  const rem = await import('../server/notify/reminders.js');
+  const SA = await import('../server/notify/seatAlerts.js');
+  const full = T.getCourse('CMSC131').sections[0].section;
+  const openSec = T.getCourse('CMSC131').sections.find(s => s.open > 0);
+  assert.throws(() => SA.createSeatAlert({ token: 'nope', term: '202701', courseId: 'CMSC131', section: full }), /Verify/);
+  const start = await rem.startVerification({ channel: 'email', address: 'terp@example.com', consent: true });
+  const code = db.prepare(`SELECT body FROM outbox ORDER BY id DESC`).get().body.match(/\d{6}/)[0];
+  const { token } = rem.confirmVerification({ contactId: start.contactId, code });
+  if (openSec) assert.throws(() => SA.createSeatAlert({ token, term: '202701', courseId: 'CMSC131', section: openSec.section }), /open seats right now/);
+  assert.throws(() => SA.createSeatAlert({ token, term: '202701', courseId: 'CMSC131', section: '9999' }), /no section 9999/);
+  SA.createSeatAlert({ token, term: '202701', courseId: 'CMSC131', section: full });
+  assert.deepEqual(SA.listSeatAlerts(token).map(a => [a.course, a.section, a.status]), [['CMSC131', full, 'watching']]);
+  // Still full: nothing sent.
+  let r2 = await SA.checkSeatAlerts({ fetchText: async () => fresh, now: now + 20 * 60_000 });
+  assert.deepEqual([r2.watching, r2.sent], [1, 0]);
+  // A seat opens.
+  const opened = fx('testudo-cmsc-sections.html').replace(/class="open-seats-count">\s*\d+/, 'class="open-seats-count">2');
+  r2 = await SA.checkSeatAlerts({ fetchText: async () => opened, now: now + 40 * 60_000 });
+  assert.equal(r2.sent, 1);
+  const msg = db.prepare(`SELECT to_addr, subject, body FROM outbox ORDER BY id DESC`).get();
+  assert.equal(msg.to_addr, 'terp@example.com');
+  assert.match(msg.subject, new RegExp(`A seat opened: CMSC131 section ${full}`));
+  assert.match(msg.body, /2 of \d+ seats? open/);
+  assert.equal(SA.listSeatAlerts(token)[0].status, 'sent');
+  assert.equal((await SA.checkSeatAlerts({ fetchText: async () => opened, now: now + 60 * 60_000 })).sent, 0, 'one message per alert');
+  // Turning it on again, then off.
+  db.prepare(`UPDATE course_sections SET open_seats = 0 WHERE term = '202701' AND course_id = 'CMSC131' AND section = ?`).run(full);
+  SA.createSeatAlert({ token, term: '202701', courseId: 'CMSC131', section: full });
+  assert.equal(SA.cancelSeatAlert(token, { term: '202701', course: 'CMSC131', section: full }).cancelled, 1);
+  assert.equal(SA.listSeatAlerts(token).filter(a => a.status === 'watching').length, 0);
+
+  // Over HTTP: no verified contact means 401.
+  const server2 = createApp().listen(0);
+  try {
+    const res = await fetch(`http://127.0.0.1:${server2.address().port}/api/seat-alerts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ term: '202701', course: 'CMSC131', section: full }) });
+    assert.equal(res.status, 401);
+    const ok = await fetch(`http://127.0.0.1:${server2.address().port}/api/seat-alerts`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Contact-Token': token }, body: JSON.stringify({ term: '202701', course: 'CMSC131', section: full }) });
+    assert.equal(ok.status, 200);
+    const c = await (await fetch(`http://127.0.0.1:${server2.address().port}/api/schedule/courses?term=202701&ids=CMSC131`)).json();
+    assert.equal(typeof c.courses[0].description, 'string', 'class info for the About section');
+  } finally { server2.close(); }
 });
 
 test('the schedule maker keeps only the professor you asked for, and can sort by rating', () => {

@@ -1,13 +1,15 @@
 // Build a personal 4-year plan: start from the department's own sample plan (shared/data/requirements/), keep every
 // required course, and fill each open slot (a "choose from" requirement, a Gen Ed, a free elective) with a real UMD
 // course that fits the student's interests and dream job, is offered that semester, and has its prerequisites earlier
-// in the plan. AP/IB credit takes courses off the plan and frees those slots. Then the plan is checked against
+// in the plan. Credit coming in (AP/IB, college classes) takes courses off the plan and frees those slots. Then the plan is checked against
 // every requirement with validatePlan, so the student can see it covers everything.
 //
-// buildPlan({ program, option, catalog, interests, career, prior, swaps }) -> { terms, check, notes }
+// buildPlan({ program, option, catalog, interests, career, prior, priorCredits, swaps }) -> { terms, check, notes, incoming }
 //   catalog   shared/courseFacts.js catalogFrom(...) (the server passes one built from the full database)
 //   interests ['robotics', 'music', ...]     career   an O*NET career ({ title, description, tasks, skills, knowledge, hotTechnology })
-//   prior     course codes already earned (AP/IB/transfer)
+//   prior     course codes already earned (AP/IB/transfer), or { code, credits }
+//   priorCredits  other credit coming in that isn't a specific UMD course (elective AP credit, college classes
+//                 with no UMD equivalent). It counts toward the 120, not toward a requirement.
 //   swaps     { 'termIndex:itemIndex': 'CODE' } the student's own picks, kept as they are
 import { validatePlan, parseSlot, matchesPattern, isPattern, parseItem, GEN_ED_SLOTS, GEN_ED_TITLES } from './requirements.js';
 import { prereqStatus, prereqSummary, prereqCodes } from './prereqs.js';
@@ -143,11 +145,18 @@ const slotNeed = (slot, program) => {
   return 'Required';
 };
 
-function planFor(terms, prior) {
-  return { prior, terms: terms.map(t => ({ label: t.label, items: t.slots.map(s => s.value) })) };
+function planFor(terms, prior, priorCredits = 0) {
+  return { prior, priorCredits, terms: terms.map(t => ({ label: t.label, items: t.slots.map(s => s.value) })) };
 }
 
-export function buildPlan({ program, option, catalog, interests = [], career = null, prior = [], swaps = {} }) {
+export function buildPlan(args) {
+  // Incoming credit may also replace the sample plan's free electives. Credit estimates are made before the
+  // electives are filled, so if that leaves the plan short of its total, build again without it.
+  const plan = build(args, true);
+  return plan.check.rules.some(r => r.type === 'totalCredits' && r.status !== 'met') && plan.droppedElectives ? build(args, false) : plan;
+}
+
+function build({ program, option, catalog, interests = [], career = null, prior = [], priorCredits: otherCredits = 0, swaps = {} }, dropElectives) {
   const opt = option || program.options?.find(o => o.default)?.id || null;
   const groups = Object.fromEntries(program.groups.filter(g => !g.option || g.option === opt).map(g => [g.id, g]));
   const labs = new Set([...(program.labs || []), ...Object.values(groups).flatMap(g => g.labs || [])]);
@@ -156,6 +165,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
   const taste = makeTaste({ interests, career, major: program.name, catalog });
   const majorNames = [program.name, ...(program.track ? [program.track] : []), ...Object.values(groups).flatMap(g => groupDepts(g)).map(d => d)];
   const notes = [];
+  let droppedElectives = false;
   const credit = code => catalog.get(code)?.credits ?? 3;
 
   // 1. The department's sample plan, slot by slot.
@@ -170,14 +180,14 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     s.freed = why;
   };
 
-  // 2. AP/IB credit: a required course you already have frees its slot.
+  // 2. Credit coming in (AP/IB, college classes): a required course you already have frees its slot.
   for (const t of terms) for (const s of t.slots) {
     if (s.slot.type !== 'course') continue;
     const alt = s.slot.alts.find(a => a.every(c => priorSet.has(c)));
     if (alt) {
       const cr = s.slot.credits ?? alt.reduce((n, c) => n + credit(c), 0);
-      toElective(s, cr, `${alt.join(' + ')} is covered by your AP/IB credit.`);
-      notes.push(`${alt.join(' + ')}: covered by AP/IB credit.`);
+      toElective(s, cr, `${alt.join(' + ')} is covered by credit you’re coming in with (AP/IB or a college class).`);
+      notes.push(`${alt.join(' + ')}: covered by credit you’re coming in with.`);
     }
   }
   // Requirements that aren't part of this degree option (B.S. courses in a B.A. plan) are free electives.
@@ -185,7 +195,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
 
   // 3. Gen Ed: drop placeholders that nothing needs any more, and turn "any Gen Ed" into the specific ones still open.
   {
-    const check = validatePlan(program, planFor(terms, priorCodes), { facts: catalog.facts, option: opt });
+    const check = validatePlan(program, planFor(terms, prior, otherCredits), { facts: catalog.facts, option: opt });
     terms.forEach((t, ti) => t.slots.forEach((s, ii) => {
       if (s.slot.type !== 'genEd') return;
       const counts = check.items[ti][ii].genEd;
@@ -201,19 +211,22 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
   // reaches the department's plan (counting AP/IB credit) and each semester stays full-time (12+ credits).
   {
     const slotCredits = s => s.slot.credits ?? (s.slot.type === 'course' ? s.slot.alts[0].reduce((n, c) => n + credit(c), 0) : 3);
-    const priorCredits = prior.reduce((n, p) => n + (typeof p === 'string' ? credit(p) : p.credits ?? credit(p.code)), 0);
+    const priorCredits = otherCredits + prior.reduce((n, p) => n + (typeof p === 'string' ? credit(p) : p.credits ?? credit(p.code)), 0);
     const sampleTotal = program.sample.reduce((n, t) => n + t.items.reduce((m, raw) => { const sl = parseSlot(raw); return m + (sl.credits ?? (sl.type === 'course' ? sl.alts[0].reduce((k, c) => k + credit(c), 0) : 3)); }, 0), 0);
     const target = Math.max(sampleTotal, program.rules?.find(r => r.type === 'totalCredits')?.min || 120);
     let total = priorCredits + terms.reduce((n, t) => n + t.slots.reduce((m, s) => m + slotCredits(s), 0), 0);
     for (const t of terms) {
       for (let i = t.slots.length - 1; i >= 0; i--) {
         const s = t.slots[i];
-        if (!s.freed || !priorCredits) continue;
+        // Slots credit can replace: ones your credit freed, and the sample plan's own free electives.
+        const elective = !s.freed && dropElectives && s.slot.type === 'elective' && !s.slot.upper;
+        if (!priorCredits || !(s.freed || elective)) continue;
         const termCredits = t.slots.reduce((m, x) => m + slotCredits(x), 0);
         const cr = slotCredits(s);
         if (total - cr < target || termCredits - cr < 12) continue;
         t.slots.splice(i, 1);
         total -= cr;
+        if (elective) droppedElectives = true;
         t.lighter = (t.lighter || 0) + cr;
       }
       if (t.lighter) notes.push(`${t.label} is ${t.lighter} credit${t.lighter > 1 ? 's' : ''} lighter thanks to credit you already have.`);
@@ -248,7 +261,7 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
     creditsBefore += t.slots.reduce((n, s) => n + (s.credits ?? s.slot.credits ?? 3), 0);
   });
 
-  const check = validatePlan(program, planFor(terms, priorCodes), { facts: catalog.facts, option: opt });
+  const check = validatePlan(program, planFor(terms, prior, otherCredits), { facts: catalog.facts, option: opt });
   return {
     program: program.id, option: opt, notes,
     terms: terms.map((t, ti) => ({
@@ -261,7 +274,9 @@ export function buildPlan({ program, option, catalog, interests = [], career = n
         counts: { groups: check.items[ti][ii].groups, genEd: check.items[ti][ii].genEd },
       })),
     })),
-    check,
+    check, droppedElectives,
+    // Credit you're coming in with: specific UMD courses, plus elective credit that only counts toward the 120.
+    incoming: (() => { const courses = check.prior.reduce((n, x) => n + x.credits, 0); return { courses, other: otherCredits, total: courses + otherCredits }; })(),
   };
 
   // ---------- helpers (they share the state above)

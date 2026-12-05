@@ -6,6 +6,7 @@ import { verifyJobs } from './pipeline/verify.js';
 import { enrichPending } from './pipeline/llm.js';
 import { runEventIngest } from './events/ingest.js';
 import { dispatchDue } from './notify/reminders.js';
+import { checkSeatAlerts } from './notify/seatAlerts.js';
 import { invalidateJobsCache } from './routes/api.js';
 import { currentTerm, importTerm, refreshSeats, courseTerms } from './data/testudo.js';
 import { importPlanetTerp, lastPlanetTerpRun } from './data/planetterp.js';
@@ -60,6 +61,8 @@ export function startScheduler() {
   setInterval(() => guarded('reminders', () => dispatchDue()), s.remindersEverySeconds * 1000).unref();
   if (s.courses && !config.demo) {
     every(60, () => guarded('courses', keepCoursesFresh));
+    // Seat alerts: one Testudo request for every watched class, every few minutes.
+    every(s.seatAlertsEveryMinutes, () => guarded('seat-alerts', async () => { const r = await checkSeatAlerts(); if (r.sent || r.failed) console.log(`[seat-alerts] ${r.sent} sent, ${r.failed} failed, ${r.watching} watching`); }));
     setTimeout(() => guarded('courses', keepCoursesFresh), 15_000).unref();
   }
 
@@ -68,5 +71,5 @@ export function startScheduler() {
     const n = getDb().prepare('SELECT COUNT(*) n FROM jobs WHERE demo = 0').get().n;
     if (!n) setTimeout(() => guarded('jobs', async () => { await runJobIngest({ log }); await runEventIngest({ log }); await verifyJobs({ limit: s.verifyBatch, log }); }), 3000).unref();
   }
-  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses every 3h (seats) and weekly (catalog), PlanetTerp and registrar dates monthly' : ''}`);
+  console.log(`[scheduler] jobs every ${s.ingestEveryMinutes}m, events every ${s.eventsEveryMinutes}m, verification every ${s.verifyEveryMinutes}m, reminders every ${s.remindersEverySeconds}s${s.courses && !config.demo ? ', UMD courses every 3h (seats) and weekly (catalog), seat alerts every ${s.seatAlertsEveryMinutes}m, PlanetTerp and registrar dates monthly' : ''}`);
 }

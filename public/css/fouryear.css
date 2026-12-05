@@ -160,3 +160,15 @@
   .fy-fine { color: #333; font-size: 8pt; }
   a { color: #000; text-decoration: none; }
 }
+
+/* Credits coming in (AP/IB + dual enrollment) */
+.fy-incoming { display: flex; flex-direction: column; gap: .15rem; background: var(--star-bg); border-radius: 4px; padding: .7rem .9rem; margin-bottom: 1.1rem; box-shadow: 1px 2px 0 var(--shadow); }
+.fy-inc-n { font: 800 1.7rem/1.1 var(--f-head, var(--f-body)); color: var(--ink); }
+.fy-inc-parts { font-weight: 700; font-size: .92rem; }
+.fy-inc-note { font-size: .84rem; color: var(--ink-soft); line-height: 1.4; }
+.fy-college { display: grid; grid-template-columns: minmax(0, 1fr) 4.2rem 6.2rem 2rem; gap: .6rem; align-items: end; margin: .2rem 0 .6rem; }
+.fy-college .field { margin: 0; }
+.fy-college .label { font-size: .62rem; }
+.fy-col-bad { grid-column: 1 / -1; margin: -.2rem 0 0; font-size: .8rem; color: var(--pen-dark); }
+.fy-setup-sheet .fy-college { grid-template-columns: minmax(0, 1fr) 4rem 5.6rem 2rem; }
+@media (max-width: 560px) { .fy-college { grid-template-columns: minmax(0, 1fr) 4rem 2rem; } .fy-college .field:nth-child(3) { grid-column: 1 / span 2; } }

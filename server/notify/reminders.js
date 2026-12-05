@@ -36,7 +36,7 @@ export function fmtWhen(iso) {
   return new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 }
 
-async function deliver(contact, { subject, text, sms }) {
+export async function deliver(contact, { subject, text, sms }) {
   const unsub = `${config.publicUrl}/u/${contact.unsubscribe_token}`;
   if (contact.channel === 'email') {
     const html = `<div style="font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:560px;color:#1a1a1a">
@@ -157,6 +157,7 @@ export function unsubscribe(unsubToken) {
   if (!c) return false;
   db.prepare('UPDATE contacts SET disabled = 1, token_hash = NULL WHERE id = ?').run(c.id);
   db.prepare(`UPDATE reminders SET status = 'cancelled' WHERE contact_id = ? AND status = 'scheduled'`).run(c.id);
+  db.prepare(`UPDATE seat_alerts SET status = 'cancelled' WHERE contact_id = ? AND status = 'watching'`).run(c.id);
   return true;
 }
 

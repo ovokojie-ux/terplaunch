@@ -13,12 +13,21 @@ export function popButton(id, label, { cls = 'btn small line', align = 'left' } 
 }
 
 // items(): [{ label, sub?, href?, external?, act?, disabled?, sep? }]. Called on every open, so it is always current.
+// One click listener per root, however often a page binds: the router keeps <main> between pages, so a
+// listener per call piled up and the second one closed the menu the first had just opened.
+const bound = new WeakMap(); // root -> Map(id -> items)
 export function bindPop(root, id, items) {
-  root.addEventListener('click', e => {
-    const btn = e.target.closest(`[data-pop="${CSS.escape(id)}"]`);
-    if (!btn) return;
-    if (openOne?.btn === btn) closePop(); else openPop(btn, items());
-  });
+  let menus = bound.get(root);
+  if (!menus) {
+    bound.set(root, menus = new Map());
+    root.addEventListener('click', e => {
+      const btn = e.target.closest('[data-pop]');
+      const list = btn && menus.get(btn.dataset.pop);
+      if (!list) return;
+      if (openOne?.btn === btn) closePop(); else openPop(btn, list());
+    });
+  }
+  menus.set(id, items);
 }
 
 function openPop(btn, list) {

@@ -20,7 +20,7 @@ One route through UMD, in three modes:
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
-**Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [ ] D3 schedule generator from your constraints · [ ] D4 PlanetTerp only, plus TerpLaunch's own reviews
+**Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [ ] D4 PlanetTerp only, plus TerpLaunch's own reviews
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
@@ -271,7 +271,15 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Four-year plan: the plan is the page. Before you have one, the setup form is. After that, your answers sit in a one-line summary with "Change my answers" (side panel), the checklist opens from the verdict note, and spreadsheet and copy go under "More ways to save". The printout still has the checklist and signature lines.
   - Schedule: the week calendar is the page. Your classes are chips above it; click a chip or a class on the calendar to pick its section in a side panel (hover to preview). "Make schedules for me", "Ready to register" and "More" (seats, key dates, calendar file, print) each open their own panel or menu.
   - Cursor fix: links, buttons and menus kept switching to the browser's hand. Each cursor now has a clickable version (same tool with tap marks).
-- [ ] **D3 Schedule generator from constraints.** Tell it credits, must-take classes, Gen Eds still needed, interests, days and times; it picks the classes and the sections.
+- [review] **D3 Schedule generator from constraints.** Tell it credits, must-take classes, Gen Eds still needed, interests, days and times; it picks the classes and the sections.
+  - Schedule maker has two modes. "Arrange my classes" finds the best sections for your classes. "Fill my semester" also picks classes: a credit goal, Gen Eds you need, interests, class level, and whether to skip classes with prerequisites. Only classes with open seats, and never a time conflict.
+  - Professors you want: one choice per class, with PlanetTerp rating and GPA. Sort: best-rated professors.
+  - Results show as small week previews; click one to see it on the calendar. "Use this schedule" adds suggested classes.
+  - Unlimited plans per semester: + new, copy, rename, delete. Old empty Plans B and C are cleaned up once.
+  - Clicking a class shows "About this class": description, Gen Eds, prerequisites and restrictions, grading. Suggested classes have the same, inside the maker.
+  - Seat alerts: "Alert me" on a full section. Verify an email or phone once (same as reminders), and we check Testudo every 10 minutes and send one message when a seat opens. More → Seat alerts lists and turns them off.
+  - Fixed: the More menu closed itself after you left the page and came back. Drop-down menus are now plain options (no checklist circles). Pop-up boxes have proper padding.
+  - Four-year plan: "College classes from high school (dual enrollment)" next to AP/IB, and "You're coming in with N credits" (AP/IB + college classes; which are specific UMD courses and which are elective credit). Elective credit now counts toward the 120 and can make semesters lighter. Links to UMD's Transfer Course Database and transfer rules.
 - [ ] **D4 Reviews.** PlanetTerp only for outside ratings. Students can write reviews of professors and classes on TerpLaunch (sign-in, limits, report button, removal).
 
 ## Round 3 — Shared core

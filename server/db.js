@@ -163,6 +163,23 @@ CREATE TABLE IF NOT EXISTS reminders (
 );
 CREATE INDEX IF NOT EXISTS reminders_due ON reminders(status, send_at);
 
+-- "Tell me when a seat opens": one row per person and section ('' = any section of the class).
+-- Checked every few minutes while status = 'watching'; one message, then status = 'sent'.
+CREATE TABLE IF NOT EXISTS seat_alerts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  contact_id INTEGER NOT NULL REFERENCES contacts(id) ON DELETE CASCADE,
+  term TEXT NOT NULL,
+  course_id TEXT NOT NULL,
+  section TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'watching',
+  created_at TEXT NOT NULL,
+  checked_at TEXT,
+  sent_at TEXT,
+  error TEXT,
+  UNIQUE(contact_id, term, course_id, section)
+);
+CREATE INDEX IF NOT EXISTS seat_alerts_watching ON seat_alerts(status, term);
+
 -- Optional accounts (sign in with Google or an emailed code). Only the profile and appearance settings sync.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,

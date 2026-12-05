@@ -11,7 +11,7 @@ export function savedWork() {
   const fy = read('tl.fourYear');
   const sc = read('tl.schedule');
   const term = sc?.terms?.[sc.term];
-  const classes = term ? Math.max(0, ...['A', 'B', 'C'].map(p => term[p]?.courses?.length || 0)) : 0;
+  const classes = term ? Math.max(0, ...Object.values(term).map(p => p?.courses?.length || 0)) : 0;
   return { major: fy?.major ? (fy.majorName || 'your major') : '', classes };
 }
 

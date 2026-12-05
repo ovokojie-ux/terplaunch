@@ -18,15 +18,12 @@
 .sc-bar .sc-combo { flex: 1 1 15rem; max-width: 22rem; }
 .sc-actions { margin-left: auto; gap: .5rem; flex-wrap: wrap; }
 .sc-term { margin: 0; min-width: 12rem; }
-.sc-plans { display: flex; gap: .35rem; align-self: flex-end; }
-.sc-plan { font: 700 .95rem var(--f-body); padding: .5rem 1rem .4rem; border: 1.5px solid var(--card-border); border-bottom: none; border-radius: 9px 9px 0 0; background: var(--card); color: var(--ink); cursor: var(--cur-go, pointer); }
-.sc-plan:nth-child(1) { background: color-mix(in srgb, var(--tab1) 55%, var(--card)); }
-.sc-plan:nth-child(2) { background: color-mix(in srgb, var(--tab2) 55%, var(--card)); }
-.sc-plan:nth-child(3) { background: color-mix(in srgb, var(--tab3) 55%, var(--card)); }
-.sc-plan[aria-selected="true"] { box-shadow: 0 3px 0 var(--pen); color: #22304F; }
-.sc-plan[aria-selected="true"]:nth-child(1) { background: var(--tab1); }
-.sc-plan[aria-selected="true"]:nth-child(2) { background: var(--tab2); }
-.sc-plan[aria-selected="true"]:nth-child(3) { background: var(--tab3); }
+.sc-plans-wrap { display: flex; align-items: flex-end; gap: .35rem; align-self: flex-end; min-width: 0; max-width: 100%; }
+.sc-plans { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: thin; min-width: 0; max-width: min(34rem, 100%); }
+.sc-plan { flex: none; font: 700 .95rem var(--f-body); padding: .5rem 1rem .4rem; border: 1.5px solid var(--card-border); border-bottom: none; border-radius: 9px 9px 0 0; background: color-mix(in srgb, var(--tc, var(--card)) 55%, var(--card)); color: var(--ink); cursor: var(--cur-go, pointer); white-space: nowrap; }
+.sc-plan[aria-selected="true"] { background: var(--tc); box-shadow: inset 0 -3px 0 var(--pen); color: #22304F; }
+.sc-plan-add, .sc-plan-more { background: var(--card); padding: .5rem .75rem .4rem; }
+.sc-plan-more .pop-caret { display: none; }
 
 /* your classes, as chips above the calendar */
 .sc-chips-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin: 1.1rem 0 1rem; }
@@ -92,12 +89,20 @@
 .sc-found { margin: 1rem 0 .5rem; font-size: .92rem; }
 .sc-kept { margin: 1rem 0 0; font-size: .85rem; color: var(--ink-soft); }
 .sc-none { margin-top: 1rem; color: var(--pen-dark); font-weight: 700; }
-.sc-opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; background: var(--star-bg); padding: .6rem .5rem; border-radius: 4px; }
-.sc-opt .pill-btn { padding: .3rem .7rem; }
-.sc-opt .pill-btn[disabled] { opacity: .35; cursor: var(--cur, default); }
-.sc-opt-body { display: flex; flex-direction: column; gap: .2rem; line-height: 1.35; font-size: .9rem; }
+/* Generated schedules: a grid of small week pictures. The chosen one is shown big on the calendar. */
+.sc-thumbs { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: .55rem; }
+.sc-thumb { display: flex; flex-direction: column; gap: .3rem; width: 100%; padding: .4rem .4rem .35rem; background: var(--card); border: 1.5px solid var(--card-border); border-radius: 4px; font: inherit; color: inherit; text-align: left; cursor: var(--cur-go, pointer); transition: border-color .12s ease, box-shadow .12s ease; }
+.sc-thumb:hover { border-color: var(--ink-soft); }
+.sc-thumb[aria-pressed="true"] { border-color: var(--pen); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pen) 30%, transparent); }
+.sc-mini { display: grid; grid-template-columns: repeat(var(--days), 1fr); gap: 2px; height: 5.2rem; background: repeating-linear-gradient(to bottom, transparent 0 calc(10% - 1px), var(--rule) calc(10% - 1px) 10%); }
+.sc-mini-day { position: relative; border-left: 1px solid var(--rule); }
+.sc-mini-b { position: absolute; left: 1px; right: 1px; border-radius: 2px; background: color-mix(in srgb, var(--cc) 75%, var(--card)); }
+.sc-mini-b.suggested { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cc) 75%, var(--card)) 0 3px, var(--card) 3px 5px); outline: 1px solid var(--cc); }
+.sc-thumb-cap { font-size: .74rem; line-height: 1.25; color: var(--ink-soft); }
+.sc-thumb-cap b { color: var(--ink); font-family: var(--f-type); margin-right: .15rem; }
+.sc-opt-body { display: flex; flex-direction: column; gap: .2rem; line-height: 1.35; font-size: .9rem; margin-top: .8rem; background: var(--star-bg); padding: .6rem .7rem; border-radius: 4px; }
 .sc-opt-body small { color: var(--ink-soft); font-size: .82rem; }
-.sc-opt + .row { margin-top: .7rem; font-size: .85rem; }
+.sc-opt-body + .row { margin-top: .7rem; font-size: .85rem; }
 
 /* the week: graph paper */
 .sc-week > .head { flex-wrap: wrap; padding-top: .4rem; padding-bottom: .4rem; }
@@ -191,3 +196,34 @@ button.sc-block:hover, button.sc-block:focus-visible { box-shadow: 1px 2px 0 var
 .sc-chip.suggested { border-style: dashed; border-color: var(--pen); box-shadow: none; background: color-mix(in srgb, var(--cc) 18%, var(--card)); }
 .sc-chip.suggested .sc-chip-main { cursor: inherit; }
 .sc-block.suggested { border: 2px dashed var(--ink); background: color-mix(in srgb, var(--cc) 70%, var(--card)); }
+
+/* About this class (the class sheet, and suggested classes in the schedule maker) */
+.sc-about-wrap { margin: .2rem 0 1rem; border-top: 1.5px dashed var(--rule); border-bottom: 1.5px dashed var(--rule); padding: .45rem 0; }
+.sc-about-wrap > summary, .sc-added-info > summary { font: 700 .74rem var(--f-type); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); cursor: var(--cur-go, pointer); }
+.sc-about { display: flex; flex-direction: column; gap: .55rem; padding-top: .55rem; font-size: .9rem; line-height: 1.45; }
+.sc-desc { margin: 0; }
+.sc-desc.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-desc-more { align-self: flex-start; font-size: .84rem; margin-top: -.35rem; }
+.sc-tags { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .35rem; }
+.sc-tag { font: 700 .7rem var(--f-type); letter-spacing: .05em; border: 1.5px solid var(--ink-soft); border-radius: 4px; padding: .05rem .3rem; }
+.sc-tag-name { font-size: .82rem; color: var(--ink-soft); margin-right: .4rem; }
+.sc-reqs { margin: 0; display: flex; flex-direction: column; gap: .35rem; }
+.sc-reqs dt { font-weight: 700; font-size: .82rem; }
+.sc-reqs dd { margin: 0; font-size: .86rem; color: var(--ink-soft); }
+.sc-grading { margin: 0; font-size: .82rem; }
+.sc-sec-head { margin: .2rem 0 .1rem; }
+.sc-added-info { margin-top: .3rem; }
+.sc-added-info .sc-about { font-size: .84rem; }
+.sc-sec-tools { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; flex-direction: column; gap: .3rem; align-items: flex-end; }
+.sc-alert-btn.on { border-color: var(--pen); color: var(--pen-dark); }
+
+/* Seat alerts: the email-or-text check, and the list */
+.sc-verify .sc-mode-btn { position: relative; }
+.sc-verify .sc-mode-btn input { position: absolute; opacity: 0; pointer-events: none; }
+.sc-verify .sc-mode-btn:has(input:checked) { border-color: var(--pen); box-shadow: inset 0 0 0 2px var(--pen); background: color-mix(in srgb, var(--hl) 35%, var(--card)); }
+.sc-verify .sc-mode-btn:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sc-verify-form { display: flex; flex-direction: column; gap: .6rem; margin-top: .6rem; }
+.sc-fine-print { font-size: .8rem; margin: 0; }
+.sc-alert-list { list-style: none; padding: 0; margin: .6rem 0; }
+.sc-alert-list li { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; border-top: 1px solid var(--rule); }
+.sc-alert-list li .sc-hide { margin-left: auto; }
