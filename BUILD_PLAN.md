@@ -22,7 +22,7 @@ One route through UMD, in three modes:
 
 **Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [review] D4 PlanetTerp only, plus TerpLaunch's own reviews (anonymous, even to moderators)
 
-**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [ ] E3 major matches · [ ] E4 compare majors · [ ] E7 first-year plan
+**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [ ] E4 compare majors · [ ] E7 first-year plan
 
 **On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
 
@@ -247,7 +247,12 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - "DC-area employers" comes only from real listings and BLS counts; we don't list employers we can't back up. About you results now link to each field's page.
     - I couldn't open UMD's Limited Enrollment page to link it (the fetch was blocked), so the panel explains it in general terms and links the department's own page.
     - Tours added. Screenshots: `docs/design/find/fields-*.png`.
-- [ ] **E3 Major matches:** ranked UMD majors with "why" reasons; flags Limited Enrollment Programs.
+- [review] **E3 Major matches** (Dec 5): ranked UMD majors with "why" reasons; flags Limited Enrollment Programs. Page `/find/majors`.
+    - Ranking (`shared/majorMatch.js`): the major's field fit from About you counts most (65%), then UMD Admissions' own interest tags for the major matched to your favorite subjects and values (25%). Pay (10%) only counts if you picked "Earning a high salary", using UMD graduates' earnings a year out in the major's field (College Scorecard, `GET /api/majors/facts`, 62 majors). AP/IB scores nudge a major up only when they could count for a course its requirements name (the 5 majors with requirements as data).
+    - Every major shows its reasons ("It's in Computing and Data…", "UMD lists it under “Data & Analysis”…", the Scorecard number, the AP courses). Majors that match none of your answers aren't ranked; the page says how many and points to the fields map.
+    - Limited Enrollment majors are marked, with a note to keep a second choice in mind. Filters (hide Limited Enrollment, by college) are in a side panel. "More about it" opens the same major panel as the field explorer (now shared: `public/js/ui/careerPanels.js`).
+    - The subject/value → interest-tag links (`shared/data/about-you.js`) are a **draft** for your review, like the rest of About you.
+    - Find it page, home (after About you) and About you's results now lead here. Tour added. Screenshots: `docs/design/find/majors-*.png`.
 - [ ] **E4 Compare majors:** side-by-side math load, sample courses, first jobs, overlap.
 - [ ] **E7 First-year plan:** first two semesters plus programs to apply to (Honors, Scholars, FIRE, Gemstone…), and a four-year outline linked to the official template.
 

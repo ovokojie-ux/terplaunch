@@ -27,7 +27,7 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
-import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField } from '../data/careers.js';
+import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField, majorFacts } from '../data/careers.js';
 import { freshness } from '../data/freshness.js';
 import { planCatalog } from '../data/catalog.js';
 import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
@@ -465,6 +465,7 @@ api.get('/careers/:code', wrap(async (req, res) => {
   res.json(c);
 }));
 
+api.get('/majors/facts', wrap(async (req, res) => res.json(majorFacts())));
 api.get('/majors/:id/careers', wrap(async (req, res) => {
   const m = careersForMajor(String(req.params.id).slice(0, 120));
   if (!m) return res.status(404).json({ error: 'No UMD major with that name.' });

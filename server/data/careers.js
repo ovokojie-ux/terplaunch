@@ -150,6 +150,17 @@ export function careersForMajor(id) {
   };
 }
 
+/** For major matches (E3): each major's UMD earnings one year out (College Scorecard, by field). */
+export function majorFacts() {
+  ensure();
+  const out = {};
+  for (const [id, m] of Object.entries(data.majors)) {
+    const f = m.family ? data.umdFields[m.family] : null;
+    if (f?.earnings1yr) out[id] = { earnings1yr: f.earnings1yr, field: f.title };
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- fields map (0.7)
 
 const brief = code => { const c = byCode.get(code); return c ? summary(c) : null; };

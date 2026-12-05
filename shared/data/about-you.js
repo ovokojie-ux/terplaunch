@@ -91,3 +91,39 @@ export const EXAM_FIELDS = [
   [/art|music|dance|theatre/, ['arts']],
   [/language|chinese|french|german|italian|japanese|spanish|arabic|hebrew|hindi|korean|persian|portuguese|russian|swahili|thai/, ['languages']],
 ];
+
+// Major matches (E3): favorite subjects and values → UMD Admissions' own interest tags for majors
+// (shared/data/programs.js INTERESTS). Same draft status as above: judgment calls, waiting for review.
+export const SUBJECT_INTERESTS = {
+  math: ['Data & Analysis', 'Natural & Physical Sciences'],
+  biology: ['Natural & Physical Sciences', 'Health & Wellness', 'Plants & Animals'],
+  chemistry: ['Natural & Physical Sciences'],
+  physics: ['Natural & Physical Sciences', 'Engineering & Technology'],
+  'computer-science': ['Data & Analysis', 'Engineering & Technology'],
+  engineering: ['Engineering & Technology', 'Design & Planning'],
+  environmental: ['Environment & Natural Resources', 'Plants & Animals'],
+  health: ['Health & Wellness'],
+  english: ['Communication & Literature'],
+  history: ['Cultures & Languages', 'Policy & Social Justice'],
+  government: ['Policy & Social Justice'],
+  economics: ['Business & Entrepreneurship', 'Data & Analysis'],
+  business: ['Business & Entrepreneurship'],
+  psychology: ['Human Behavior & Social Thought'],
+  languages: ['Cultures & Languages'],
+  art: ['Art & Performance', 'Design & Planning'],
+  music: ['Art & Performance'],
+  theater: ['Art & Performance'],
+  journalism: ['Communication & Literature'],
+  teaching: ['Education & Human Development'],
+};
+export const VALUE_INTERESTS = {
+  helping: ['Health & Wellness', 'Education & Human Development'],
+  creating: ['Art & Performance', 'Design & Planning'],
+  building: ['Engineering & Technology', 'Design & Planning'],
+  puzzles: ['Data & Analysis'],
+  outdoors: ['Environment & Natural Resources', 'Plants & Animals'],
+  leading: ['Business & Entrepreneurship'],
+  fairness: ['Policy & Social Justice', 'Human Behavior & Social Thought'],
+  discovering: ['Natural & Physical Sciences'],
+  world: ['Cultures & Languages'],
+};

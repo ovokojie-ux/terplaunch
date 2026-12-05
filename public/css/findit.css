@@ -122,3 +122,34 @@
 }
 .fx-links { list-style: none; padding: 0; margin: .2rem 0; display: grid; gap: .35rem; }
 .fx-links .linkish { text-align: left; }
+
+/* Majors that fit you (E3). Page: public/js/pages/majors.js. */
+.mj-page { max-width: 64rem; }
+.mj-head-more { margin-left: auto; }
+.mj-empty { max-width: 38rem; margin-top: 1rem; transform: rotate(calc(var(--r, 0deg) * var(--tilt))); }
+.mj-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin: .4rem 0 1rem; }
+.mj-bar p { margin: 0; }
+.mj-layout { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1.6rem; align-items: start; }
+.mj-list { display: grid; gap: 1.1rem; }
+.mj-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: 1rem 1.2rem 1.1rem; transform: rotate(calc(var(--r, 0deg) * var(--tilt))); }
+.mj-rank { font: 700 1.6rem var(--f-grade); color: var(--pen); min-width: 2rem; text-align: center; line-height: 1.2; }
+.mj-main { display: grid; gap: .35rem; min-width: 0; }
+.mj-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; }
+.mj-top h3 { margin: 0; }
+.mj-name { font: inherit; color: inherit; background: none; border: none; padding: 0; text-align: left; cursor: var(--cur-go, pointer); }
+.mj-name:hover { text-decoration: underline; text-decoration-color: var(--pen); }
+.mj-fit.mj-strong { border-color: var(--pen); color: var(--pen); }
+.mj-meta { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+.mj-why { margin: .2rem 0 0; padding-left: 1.2rem; font-size: .95rem; }
+.mj-why li { margin: .2rem 0; }
+.mj-go { gap: .5rem 1rem; margin-top: .5rem; align-items: center; }
+.mj-more { justify-self: center; }
+.mj-side { display: grid; gap: 1.4rem; position: sticky; top: 6rem; }
+.mj-side p { margin: .4rem 0 .6rem; }
+.mj-fl { margin: 1rem 0 0; }
+.mj-colleges .check { padding: .3rem 0; }
+
+@media (max-width: 860px) {
+  .mj-layout { grid-template-columns: 1fr; }
+  .mj-side { position: static; }
+}

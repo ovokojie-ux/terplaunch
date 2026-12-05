@@ -203,9 +203,8 @@ export function renderAboutYou(main) {
         <div class="ay-fields">${top.map(fieldCard).join('')}</div>
         <aside class="sticky ay-next" style="--r:1.2deg">
           <span class="label">Next up</span>
-          <p><b>Majors that fit you</b> uses these same answers to rank UMD majors. It’s the next tool we’re building (Round 1).</p>
-          <p>Until then, see any major’s four years, class by class.</p>
-          <a class="btn small" href="/plan/four-year" data-link>Preview a major’s four years</a>
+          <p><b>Majors that fit you</b> uses these same answers to rank all of UMD’s majors, with the reasons.</p>
+          <a class="btn small" href="/find/majors" data-link>See majors that fit you</a>
           <button type="button" class="linkish ay-all" data-all>See every field, ranked (${ranked.length})</button>
           <a class="linkish ay-all" href="/find/fields" data-link>Explore every field and its careers</a>
         </aside>

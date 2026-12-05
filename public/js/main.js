@@ -24,6 +24,7 @@ import { renderJobs, renderJob } from './pages/jobs.js';
 import { renderTracker } from './pages/tracker.js';
 import { renderAboutYou } from './pages/aboutyou.js';
 import { renderFields, renderField } from './pages/fields.js';
+import { renderMajors } from './pages/majors.js';
 import { renderResume } from './pages/resume.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderClubs } from './pages/clubs.js';
@@ -37,6 +38,7 @@ const ROUTES = [
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
   { re: /^\/about$/, title: 'About', render: m => renderAbout(m) },
   { re: /^\/find\/about-you$/, title: 'About you', render: m => renderAboutYou(m) },
+  { re: /^\/find\/majors$/, title: 'Majors that fit you', render: m => renderMajors(m) },
   { re: /^\/find\/fields$/, title: 'Fields and careers', render: m => renderFields(m) },
   { re: /^\/find\/fields\/([a-z-]+)$/, title: 'Field', render: (el, ctx, m) => renderField(el, m[1]) },
   { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
