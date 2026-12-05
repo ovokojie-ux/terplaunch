@@ -8,7 +8,7 @@ export const SECTIONS = {
     note: 'start with the “About you” game',
     groups: [
       ['Core tools', [
-        { id: 'E1', title: 'About you', blurb: 'A quick this-or-that game, plus the classes you’ve taken and what matters to you.', round: 1 },
+        { id: 'E1', title: 'About you', blurb: 'A quick this-or-that game, plus the classes you’ve taken and what matters to you.', now: true, fresh: true, href: '/find/about-you' },
         { id: 'E2', title: 'Fields → subfields → careers', blurb: 'Click through every field, see what people actually do, and where it leads.', round: 1 },
         { id: 'E3', title: 'Majors that fit you', blurb: 'UMD majors ranked for you, with the reasons why.', round: 1 },
         { id: 'E4', title: 'Compare majors', blurb: 'Side by side: math load, sample classes, first jobs, and overlap.', round: 1 },

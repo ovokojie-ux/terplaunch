@@ -22,6 +22,7 @@ import { renderSchedule } from './pages/schedule.js';
 import { renderAbout } from './pages/about.js';
 import { renderJobs, renderJob } from './pages/jobs.js';
 import { renderTracker } from './pages/tracker.js';
+import { renderAboutYou } from './pages/aboutyou.js';
 import { renderResume } from './pages/resume.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderClubs } from './pages/clubs.js';
@@ -34,6 +35,7 @@ const ROUTES = [
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
   { re: /^\/about$/, title: 'About', render: m => renderAbout(m) },
+  { re: /^\/find\/about-you$/, title: 'About you', render: m => renderAboutYou(m) },
   { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
   { re: /^\/plan\/schedule$/, title: 'Semester schedule', render: m => renderSchedule(m) },
   { re: /^\/plan\/resume$/, title: 'Resume check', render: m => renderResume(m) },

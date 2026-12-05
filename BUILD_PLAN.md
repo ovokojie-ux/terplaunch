@@ -22,12 +22,16 @@ One route through UMD, in three modes:
 
 **Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [review] D4 PlanetTerp only, plus TerpLaunch's own reviews (anonymous, even to moderators)
 
-**Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
+**Round 1, Find it core:** [review] E1 About you · [ ] E2 field explorer · [ ] E3 major matches · [ ] E4 compare majors · [ ] E7 first-year plan
+
+**On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
+
+**Then:** Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
 **Your to-dos (only you can do these)**
 - [ ] Sign-in setup on your computer (`docs/SIGN_IN_SETUP.md`): Google keys and a Gmail app password
 - [x] BLS free API key (for 0.6g pay): saved on the cloud environment as `BLS_API_KEY` (Dec 5). CareerOneStop stopped taking new sign-ups, so pay comes straight from BLS.
-- [ ] Later: an Anthropic API key for the AI features (Rounds 6–7)
+- [ ] Later (backburner): an Anthropic API key for the AI features (Rounds 6–7)
 
 ---
 
@@ -230,7 +234,12 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - First-visit tours added for the jobs board, tracker, resume check and calendar. Screenshots: `docs/design/launch/`.
 
 ## Round 1 — Find it core
-- [ ] **E1 About you:** this-or-that interest game, high school classes (AP/IB/dual enrollment), favorite subjects, values.
+- [review] **E1 About you** (Dec 5): this-or-that interest game, high school classes (AP/IB/dual enrollment), favorite subjects, values. Page `/find/about-you`.
+    - 16 this-or-that pairs (with "both" and "neither"), up to 4 favorite subjects, AP/IB classes and college classes, up to 3 things that matter. Answers save to the profile as you go (`profile.find`), so they sync when signed in.
+    - Each answer points at one or two fields (`shared/data/about-you.js`, a **draft** of judgment calls waiting for your review). `shared/aboutYou.js` ranks the fields: the game counts most and is scored as a share of how often each field came up, so no field wins just by appearing more. Pay, a steady job and a flexible schedule don't push any field; E3 uses them with pay data.
+    - Results: the 3 best-fit fields with the reasons ("You'd rather build an app…", "AP Computer Science A"), what you'd study, what people do, and the subfields with their UMD majors. Every field, ranked, is in a side panel.
+    - AP/IB and college classes also fill the four-year plan's "credits coming in" if it's still empty.
+    - Find it page, home (high school route) and the Find it menu now open the game. First-visit tour added. Screenshots: `docs/design/find/`.
 - [ ] **E2 Field explorer:** clickable fields → subfields → careers, with day-to-day work and DC-area employers.
 - [ ] **E3 Major matches:** ranked UMD majors with "why" reasons; flags Limited Enrollment Programs.
 - [ ] **E4 Compare majors:** side-by-side math load, sample courses, first jobs, overlap.

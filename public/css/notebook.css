@@ -118,6 +118,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .sticky a { color: var(--sticky-ink); }
 .sticky .btn { --btn: #22304F; --btn-ink: #FFFFFF; }
 .sticky .btn.line { background: #FFFFFF; color: #22304F; border-color: #22304F; }
+.sticky a.btn { color: var(--btn-ink); text-decoration: none; } .sticky a.btn.line { color: #22304F; }
 .tape { position: absolute; width: 6.5rem; height: 1.6rem; background: var(--tape); top: -.8rem; left: calc(50% - 3.25rem); transform: rotate(-3deg); pointer-events: none; }
 .tape.left { left: 1.5rem; transform: rotate(4deg); }
 

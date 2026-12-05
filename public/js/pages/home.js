@@ -12,6 +12,9 @@ import { savedWork } from './section.js';
 const STEP = {
   fourYear: w => ({ head: w.major ? `Keep going on your four-year plan (${w.major})` : 'Build your four-year plan', text: 'Your department’s own sample plan, filled in with classes that fit you, with every requirement checked.', go: w.major ? 'Open my plan' : 'Build my plan', href: '/plan/four-year' }),
   schedule: w => ({ head: w.classes ? 'Finish this semester’s schedule' : 'Make this semester’s schedule', text: 'Pick sections on a week calendar with live Testudo seats, or let it make every schedule with no conflicts.', go: w.classes ? 'Open my schedule' : 'Make my schedule', href: '/plan/schedule' }),
+  game: w => (w.aboutYou
+    ? { head: 'Look over the fields that fit you', text: 'From your “About you” answers, with the reasons and the UMD majors in each field. Major matches are next.', go: 'See my fields', href: '/find/about-you' }
+    : { head: 'Find the fields that fit you', text: 'A quick this-or-that game, plus your favorite subjects and classes. See which fields fit you and why.', go: 'Play “About you”', href: '/find/about-you' }),
   preview: () => ({ head: 'Preview a UMD major’s four years', text: 'See what you’d take each semester, straight from the department’s own plan. Major matches arrive in Round 1.', go: 'Preview a major', href: '/plan/four-year' }),
   jobs: () => ({ head: 'Browse verified entry-level jobs', text: 'Jobs from many sites in one list, each checked to make sure it’s real and still open.', go: 'Open the jobs board', href: '/launch/jobs' }),
   where: () => ({ head: 'Tell us where you are', text: 'High school, at UMD, or graduating: it takes ten seconds and gives you a route that fits.', go: 'Pick where I am', href: '/start' }),
@@ -20,7 +23,7 @@ const LATER = {
   tracker: { t: 'Track your applications', href: '/launch/tracker' },
   resume: { t: 'Check your resume', href: '/plan/resume' },
   events: { t: 'Browse campus events', href: '/plan/calendar' },
-  game: { t: 'Play the “About you” game', soon: 'Round 1' },
+  preview: { t: 'Preview a UMD major’s four years', href: '/plan/four-year' },
   matches: { t: 'See which UMD majors fit you', soon: 'Round 1' },
   dream: { t: 'Pick a dream job', soon: 'Round 2' },
   schedule: { t: 'Make this semester’s schedule', href: '/plan/schedule' },
@@ -29,7 +32,7 @@ const LATER = {
 };
 
 function route(stage, w) {
-  if (stage === 'hs') return [STEP.preview(w), [LATER.game, LATER.matches]];
+  if (stage === 'hs') return [STEP.game(w), [LATER.matches, LATER.preview]];
   if (stage === 'umd') return w.major ? [STEP.schedule(w), [LATER.dream, LATER.resume, LATER.events]] : [STEP.fourYear(w), [LATER.schedule, LATER.dream, LATER.resume]];
   if (stage === 'grad') return [STEP.jobs(w), [LATER.tracker, LATER.resume]];
   return [STEP.where(w), [LATER.fourYear, LATER.look]];

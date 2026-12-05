@@ -2,6 +2,7 @@
 // Everything is validated against known lists so an imported or old profile can't inject junk.
 import { MAJORS, MINORS, CITIES, programId } from './umd.js';
 import { ROLE_FAMILIES } from './roles.js';
+import { sanitizeFind, emptyFind } from './aboutYou.js';
 
 export const PROFILE_VERSION = 2;
 export const STAGE_KEYS = ['hs', 'umd', 'grad', 'browsing'];
@@ -40,6 +41,7 @@ export function emptyProfile() {
     school: { hsGrade: '', majorIds: [], minorIds: [], gradTerm: '' },
     goals: { families: [], cities: [], remoteOk: true, minSalary: null, wantInternships: false },
     eligibility: { citizen: '', needsSponsorship: false, clearance: 'none' },
+    find: emptyFind(),
     createdAt: null, updatedAt: null,
   };
 }
@@ -71,6 +73,7 @@ export function sanitizeProfile(input) {
       needsSponsorship: !!e.needsSponsorship,
       clearance: oneOf(e.clearance, CLEARANCE.map(x => x[0]), 'none'),
     },
+    find: sanitizeFind(p.find), // "About you" answers (Find it, E1)
     createdAt: typeof p.createdAt === 'string' ? p.createdAt.slice(0, 30) : null,
     updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt.slice(0, 30) : null,
   };
@@ -101,7 +104,7 @@ export function toClassic(p) {
 export function mergeProfile(base, patch) {
   const b = sanitizeProfile(base);
   const out = { ...b, ...patch };
-  for (const k of ['school', 'goals', 'eligibility']) if (patch && patch[k]) out[k] = { ...b[k], ...patch[k] };
+  for (const k of ['school', 'goals', 'eligibility', 'find']) if (patch && patch[k]) out[k] = { ...b[k], ...patch[k] };
   return sanitizeProfile(out);
 }
 

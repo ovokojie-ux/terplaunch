@@ -12,16 +12,17 @@ export function savedWork() {
   const sc = read('tl.schedule');
   const term = sc?.terms?.[sc.term];
   const classes = term ? Math.max(0, ...Object.values(term).map(p => p?.courses?.length || 0)) : 0;
-  return { major: fy?.major ? (fy.majorName || 'your major') : '', classes };
+  return { major: fy?.major ? (fy.majorName || 'your major') : '', classes, aboutYou: !!read('tl.profile')?.find?.doneAt };
 }
 
 function hero(key) {
   if (key === 'find') return {
     kicker: 'For high schoolers and transfer students',
     head: 'Find your field and your UMD major',
-    text: 'The “About you” game and your major matches arrive in Round 1. Until then, you can open any of our majors and see its four years, class by class, from the department’s own plan.',
-    primary: { label: 'Preview a major’s four years', href: '/plan/four-year' },
-    note: 'major matches are coming',
+    text: 'Start with the “About you” game: a few this-or-that questions, your favorite subjects and your classes. You’ll see which fields fit you and why, then the UMD majors in each one.',
+    primary: { label: savedWork().aboutYou ? 'See the fields that fit you' : 'Play “About you”', href: '/find/about-you' },
+    secondary: { label: 'Preview a major’s four years', href: '/plan/four-year' },
+    note: 'about 5 minutes',
   };
   if (key === 'plan') {
     const w = savedWork();
