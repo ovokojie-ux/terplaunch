@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAJOR_BY_ID, programId } from '../../shared/umd.js';
 import { FIELDS, FIELDS_STATUS } from '../../shared/data/fields.js';
+import { MAJOR_SUMMARIES, SUMMARIES_STATUS } from '../../shared/data/major-summaries.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/careers.json');
 const PAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/bls/pay.json');
@@ -136,7 +137,7 @@ export function careersForMajor(id) {
   if (!m) return null;
   const field = m.family ? data.umdFields[m.family] : null;
   return {
-    major: { id: mid, name: MAJOR_BY_ID[mid]?.name || mid },
+    major: { id: mid, name: MAJOR_BY_ID[mid]?.name || mid, summary: MAJOR_SUMMARIES[mid] || null },
     cip: m.cip, cipTitle: m.cipTitle,
     umd: field ? {
       field: field.title, graduates: field.graduates,
@@ -152,16 +153,16 @@ export function careersForMajor(id) {
 // ---------------------------------------------------------------- fields map (0.7)
 
 const brief = code => { const c = byCode.get(code); return c ? summary(c) : null; };
-const majorBrief = id => { const m = MAJOR_BY_ID[id]; return m ? { id, name: m.name, college: m.college, lep: !!m.lep } : null; };
+const majorBrief = id => { const m = MAJOR_BY_ID[id]; return m ? { id, name: m.name, college: m.college, lep: !!m.lep, summary: MAJOR_SUMMARIES[id] || null } : null; };
 const subfieldOut = s => ({ id: s.id, name: s.name, study: s.study, work: s.work, majors: s.majors.map(majorBrief).filter(Boolean), careers: s.careers.map(brief).filter(Boolean) });
 
 /** The whole map: fields, their subfields, majors and careers (with BLS pay where there is some). */
 export function fieldsMap() {
   ensure();
-  return { status: FIELDS_STATUS, fields: FIELDS.map(f => ({ id: f.id, name: f.name, study: f.study, work: f.work, subfields: f.subfields.map(subfieldOut) })) };
+  return { status: FIELDS_STATUS, summariesStatus: SUMMARIES_STATUS, fields: FIELDS.map(f => ({ id: f.id, name: f.name, study: f.study, work: f.work, subfields: f.subfields.map(subfieldOut) })) };
 }
 export function getField(id) {
   ensure();
   const f = FIELDS.find(x => x.id === id);
-  return f ? { status: FIELDS_STATUS, id: f.id, name: f.name, study: f.study, work: f.work, subfields: f.subfields.map(subfieldOut) } : null;
+  return f ? { status: FIELDS_STATUS, summariesStatus: SUMMARIES_STATUS, id: f.id, name: f.name, study: f.study, work: f.work, subfields: f.subfields.map(subfieldOut) } : null;
 }

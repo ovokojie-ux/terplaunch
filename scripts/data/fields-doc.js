@@ -20,7 +20,7 @@ export function fieldsDoc() {
     '',
     `Generated from \`shared/data/fields.js\` by \`npm run docs:fields\`. ${m.fields.length} fields, ${subs} subfields, ${majors} UMD majors.`,
     '',
-    `**Status: ${status}.** The "study" and "work" lines are general descriptions written for TerpLaunch, not UMD's words. Check that each major sits in the right place and that nothing reads wrong for UMD. Careers are O*NET jobs; pay in brackets is the U.S. middle pay from BLS (\`datasets/bls/pay.json\`).`,
+    `**Status: ${status}.** The "study" and "work" lines are general descriptions written for TerpLaunch, not UMD's words. Each major also has a one- or two-sentence summary (\`shared/data/major-summaries.js\`, also a draft), written to sit next to UMD's own description. Check that each major sits in the right place and that nothing reads wrong for UMD. Careers are O*NET jobs; pay in brackets is the U.S. middle pay from BLS (\`datasets/bls/pay.json\`).`,
     '',
     ...m.fields.map(f => `- [${f.name}](#${f.id})`),
     '',
@@ -29,8 +29,8 @@ export function fieldsDoc() {
     out.push(`<a id="${f.id}"></a>`, `## ${f.name}`, '', `**Study:** ${f.study}  `, `**Work:** ${f.work}`, '');
     for (const s of f.subfields) {
       out.push(`### ${s.name}`, '', `**Study:** ${s.study}  `, `**Work:** ${s.work}`, '');
-      out.push(`- **UMD majors:** ${s.majors.map(x => `${x.name}${x.lep ? ' (Limited Enrollment)' : ''}`).join(', ')}`);
-      out.push(`- **Careers:** ${s.careers.length ? s.careers.map(c => `${c.title}${pay(c)}`).join(', ') : 'depends on the plan'}`, '');
+      out.push('**UMD majors:**', '', ...s.majors.map(x => `- **${x.name}**${x.lep ? ' (Limited Enrollment)' : ''}: ${x.summary}`), '');
+      out.push(`**Careers:** ${s.careers.length ? s.careers.map(c => `${c.title}${pay(c)}`).join(', ') : 'depends on the plan'}`, '');
     }
   }
   return out.join('\n');

@@ -49,3 +49,18 @@ test('fields: the API and the review page', async () => {
   assert.match(doc, /104 UMD majors/);
   assert.equal(fs.readFileSync(new URL('../docs/FIELDS.md', import.meta.url), 'utf8'), doc + '\n', 'docs/FIELDS.md is up to date (npm run docs:fields)');
 });
+
+test('fields: every major has a short plain-English summary, and only real majors do', async () => {
+  const { MAJOR_SUMMARIES, SUMMARIES_STATUS } = await import('../shared/data/major-summaries.js');
+  assert.deepEqual(MAJORS.filter(m => !MAJOR_SUMMARIES[m.id]).map(m => m.id), [], 'none missing');
+  assert.deepEqual(Object.keys(MAJOR_SUMMARIES).filter(id => !MAJORS.some(m => m.id === id)), [], 'none made up');
+  for (const [id, s] of Object.entries(MAJOR_SUMMARIES)) {
+    assert.ok(s.length >= 60 && s.length <= 260, `${id}: ${s.length} characters`);
+    assert.ok(s.split(/(?<=\.)\s/).length <= 2, `${id}: at most two sentences`);
+    assert.doesNotMatch(s, /\b(UMD|Maryland|required|requirement|admission|ranked)\b/i, `${id}: no UMD-specific claims`);
+  }
+  assert.equal(SUMMARIES_STATUS.draft, true);
+  const { careersForMajor, fieldsMap } = await import('../server/data/careers.js');
+  assert.equal(careersForMajor('computer-science').major.summary, MAJOR_SUMMARIES['computer-science']);
+  assert.ok(fieldsMap().fields.every(f => f.subfields.every(s => s.majors.every(m => m.summary))));
+});

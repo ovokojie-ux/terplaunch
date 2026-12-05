@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 115 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
+npm test                # 116 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
 ```
 
 ### Preview the interface with fictional data

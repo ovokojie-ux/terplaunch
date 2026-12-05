@@ -16,7 +16,7 @@ One route through UMD, in three modes:
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
 - [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data (waiting on your O*NET key) · [review] refresh schedule
-- [~] 0.7 Fields → subfields map ([review] part 1: the map; [review] part 2: where grads work; [ ] part 3: major summaries) · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
+- [~] 0.7 Fields → subfields map ([review] part 1: the map; [review] part 2: where grads work; [review] part 3: major summaries) · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
@@ -219,7 +219,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 - [~] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
   - [review] **Part 1: the map** (`shared/data/fields.js`). 16 fields and 45 subfields, each with a short "what you study" and "what people do" (general descriptions, marked as a draft). All 104 UMD majors placed, each exactly once; 4 to 6 typical careers per subfield, all real O*NET jobs with BLS pay. API: `/api/fields`, `/api/fields/:id`. **To review: [docs/FIELDS.md](docs/FIELDS.md)** (regenerate with `npm run docs:fields`). Tests check no major is missing or doubled and every career exists.
   - [review] **Part 2: where grads actually work.** Built: each of the 104 majors matched by hand to one of the Census's 175 college majors (`datasets/umd/major-fod.json`: 58 same subject, 29 in a broader Census group, 17 judgment calls to review), and `npm run data:grads`, which counts the jobs of working 25 to 64 year olds by college major from the American Community Survey (2020-2024), leaving out groups too small to trust. Imported Dec 5: 76 Census fields from 2020-2024 survey data; only Data Science (a new Census category, 102 people in the sample) was too small to show. Spot checks: Computer Science grads most often work as software developers (31%); English, History and Philosophy grads most often teach or practice law. In the API as `whereGradsWork` on `/api/majors/:id/careers`; shown on the site with the Find it pages (E2, E3).
-  - [ ] **Part 3:** a plain-English summary per major, next to UMD's own description.
+  - [review] **Part 3:** a plain-English summary per major, next to UMD’s own description. Draft in `shared/data/major-summaries.js` (one or two sentences each, checked against UMD’s description, no UMD requirement or admission claims); in the API (`/api/fields`, `/api/majors/:id/careers`) and in `docs/FIELDS.md` for review.
 - [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
 
 ## Round 1 — Find it core
