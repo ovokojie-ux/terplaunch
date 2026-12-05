@@ -26,7 +26,7 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
-import { searchCareers, getCareer, careersForMajor, careersAbout } from '../data/careers.js';
+import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField } from '../data/careers.js';
 import { freshness } from '../data/freshness.js';
 import { planCatalog } from '../data/catalog.js';
 import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
@@ -416,6 +416,13 @@ api.post('/schedule/live', rateLimit('schedule-live', 30, 600_000), wrap(async (
 
 // ---- Careers (O*NET 31.0 + UMD graduate earnings; built by `npm run data:careers`) ----
 api.get('/careers/meta', wrap(async (req, res) => res.json(careersAbout())));
+// Fields -> subfields -> majors and careers (shared/data/fields.js; a draft until reviewed).
+api.get('/fields', wrap(async (req, res) => res.json(fieldsMap())));
+api.get('/fields/:id', wrap(async (req, res) => {
+  const f = getField(String(req.params.id).slice(0, 60));
+  if (!f) return res.status(404).json({ error: 'No such field.' });
+  res.json(f);
+}));
 
 api.get('/careers', rateLimit('careers', 240, 600_000), wrap(async (req, res) => {
   const { q = '', zone, limit, offset } = req.query;

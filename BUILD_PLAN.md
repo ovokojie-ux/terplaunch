@@ -16,7 +16,7 @@ One route through UMD, in three modes:
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
 - [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data (waiting on your O*NET key) · [review] refresh schedule
-- [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
+- [~] 0.7 Fields → subfields map ([review] part 1: the map; [ ] part 2: major write-ups and where grads work) · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
@@ -216,7 +216,9 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - [review] **0.6h Refresh schedule.** What refreshes itself: open seats every 3 hours, the semester's classes weekly (and a new semester as soon as Testudo shows it), PlanetTerp and registrar dates monthly, and now a monthly read-only check of the registrar's AP/IB charts. What's rebuilt by hand once a year, because a new version can change what the site says: majors (catalog), four-year plan links, degree requirements, careers and graduate earnings, and pay (BLS publishes each spring).
     - The admin page has a "Data freshness" card: each kind of data, when it was last updated, how often, and Fresh / Due soon / Due, with the exact step when something's due. `npm run data:status` prints the same list, and the server log says once a day when a yearly item is due.
     - Pay is "due" by BLS's calendar, not just age: from June, last May's survey should be out.
-- [ ] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
+- [~] **0.7 Fields → subfields map for all majors.** Plain-English write-ups for every field, subfield, and major: what you study, what people do, related careers. I draft; you or a reviewer check the UMD-specific parts.
+  - [review] **Part 1: the map** (`shared/data/fields.js`). 16 fields and 45 subfields, each with a short "what you study" and "what people do" (general descriptions, marked as a draft). All 104 UMD majors placed, each exactly once; 4 to 6 typical careers per subfield, all real O*NET jobs with BLS pay. API: `/api/fields`, `/api/fields/:id`. **To review: [docs/FIELDS.md](docs/FIELDS.md)** (regenerate with `npm run docs:fields`). Tests check no major is missing or doubled and every career exists.
+  - [ ] **Part 2:** a plain-English summary per major (next to UMD's own description), and a sourced "where grads actually work" view from the Census (field of degree by job), to replace thin career lists for humanities majors.
 - [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
 
 ## Round 1 — Find it core
