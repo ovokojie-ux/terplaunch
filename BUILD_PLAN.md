@@ -22,7 +22,7 @@ One route through UMD, in three modes:
 
 **Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [review] D4 PlanetTerp only, plus TerpLaunch's own reviews (anonymous, even to moderators)
 
-**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [review] E4 compare majors · [ ] E7 first-year plan
+**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [review] E4 compare majors · [review] E7 first-year plan (Round 1 built Dec 5)
 
 **On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
 
@@ -260,7 +260,12 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - **Math load and sample classes only exist for the 5 majors with requirements as data.** Other majors say "We don't have this major's requirements as data yet" and link the department's own 4-year plan. Adding more majors' requirements (0.6g) fills these in.
     - What they share, for each pair: fields, UMD interest tags, careers in common, and classes that count for both (only when both majors have requirement data).
     - Table scrolls sideways inside itself on phones (the page doesn't). Tour added. Screenshots: `docs/design/find/compare-*.png`.
-- [ ] **E7 First-year plan:** first two semesters plus programs to apply to (Honors, Scholars, FIRE, Gemstone…), and a four-year outline linked to the official template.
+- [review] **E7 First-year plan** (Dec 5): first two semesters plus programs to apply to (Honors, Scholars, FIRE, Gemstone…), and a four-year outline linked to the official template. Page `/find/first-year`.
+    - Pick a major (starts from your profile's major, your four-year plan, your compare list, or your top match). For the 5 majors with requirements as data, the first two semesters come from the plan builder (the department's sample plan), with the AP/IB and college credit from About you. "See all four years" opens the four-year plan for that major (and says so if it would switch a plan you already have). Every other major says we don't have its requirements yet and links the department's own plan.
+    - Programs worth applying to (`shared/data/first-year-programs.js`, read from each program's own umd.edu pages on Dec 5): Honors College and its living-learning programs (Gemstone, Integrated Life Sciences, Design Cultures & Creativity, Honors Humanities, ACES, Global Challenges, Interdisciplinary Business Honors), College Park Scholars, FIRE, Carillon, CIVICUS, and the engineering programs. Each has what it is, how to get in (including the self-nomination and short-application routes), and source links. Programs matching your fields come first (our judgment, `fits`).
+    - Notes with sources: you can be in only one special first-year program (FIRE's page), and the housing agreement deadline (Residence Life). We give steps, not exact dates where UMD's pages disagree, and say to check this year's dates.
+    - Sources: [Honors first-year admissions](https://honors.umd.edu/prospective-students/admissions-process/first-year/), [Honors FAQs](https://honors.umd.edu/faqs/), [Gemstone FAQ](https://gemstone.umd.edu/admissions/faq), [ILS admissions](https://www.ils.umd.edu/admissions), [DCC admissions](https://dcc.umd.edu/about/admissions/), [Scholars invited students](https://scholars-d8.umd.edu/scholars/invited-students), [FIRE join](https://www.fire.umd.edu/join-info), [Carillon FAQ](https://carillon.umd.edu/invited-students/frequently-asked-questions), [CIVICUS FAQs](https://civicus.umd.edu/about-us/faqs), [ResLife new students](https://reslife.umd.edu/terp-housing/apply/new-students).
+    - Tour added. Screenshots: `docs/design/find/first-year-*.png`.
 
 ## Round 2 — Plan it core
 - [ ] **P1 Pick a dream job** from real listings or career titles.

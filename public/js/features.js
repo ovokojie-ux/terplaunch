@@ -12,7 +12,7 @@ export const SECTIONS = {
         { id: 'E2', title: 'Fields → subfields → careers', blurb: 'Click through every field, see what people actually do, and where it leads.', now: true, fresh: true, href: '/find/fields' },
         { id: 'E3', title: 'Majors that fit you', blurb: 'UMD majors ranked for you, with the reasons why.', now: true, fresh: true, href: '/find/majors' },
         { id: 'E4', title: 'Compare majors', blurb: 'Side by side: math load, sample classes, earnings, careers, and what they share.', now: true, fresh: true, href: '/find/compare' },
-        { id: 'E7', title: 'Your first year at UMD', blurb: 'Your first two semesters and programs worth applying to.', round: 1 },
+        { id: 'E7', title: 'Your first year at UMD', blurb: 'Your first two semesters and programs worth applying to.', now: true, fresh: true, href: '/find/first-year' },
       ]],
       ['Extras', [
         { id: 'E5', title: 'AP/IB credit', blurb: 'See what your scores could count for, from UMD’s official charts.', round: 4 },

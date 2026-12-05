@@ -61,6 +61,7 @@ export function renderCompare(main) {
   bindPop(root, 'cmp-more', () => [
     { label: 'About this comparison', sub: 'Where each row comes from', act: () => about.open(root.querySelector('[data-pop="cmp-more"]')) },
     { label: 'Majors that fit you', href: '/find/majors' },
+    { label: 'Your first year at UMD', sub: 'First two semesters and programs to apply to', href: '/find/first-year' },
     { label: 'Clear all', sub: 'Start a new comparison', act: () => { picks = []; setComparePicks(picks); drawPick(); load(); } },
   ]);
 
