@@ -9,6 +9,8 @@ import { escapeHtml as esc } from '/shared/text.js';
 import { sheet } from '../ui/sheet.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 import { careerPanels, SOURCES_HTML } from '../ui/careerPanels.js';
+import { comparePicks, toggleCompare } from './compare.js';
+import { toast } from '../ui/toast.js';
 
 const LEVEL = { strong: 'Strong fit', good: 'Good fit', some: 'Some fit' };
 const STEP = 10;
@@ -75,6 +77,7 @@ export async function renderMajors(main) {
         <ul class="mj-why">${m.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
         <div class="row mj-go">
           <button type="button" class="btn small line" data-major="${esc(m.id)}">More about it</button>
+          <button type="button" class="btn small line mj-cmp" data-compare="${esc(m.id)}" aria-pressed="${comparePicks().includes(m.id)}">${comparePicks().includes(m.id) ? '✓ Comparing' : '+ Compare'}</button>
           ${place ? `<a class="linkish" href="/find/fields/${place.field}" data-link>Careers in ${esc(place.fieldName)} →</a>` : ''}
         </div>
       </div>
@@ -96,9 +99,9 @@ export async function renderMajors(main) {
         <aside class="mj-side">
           ${lep ? `<div class="sticky mj-lep" style="--r:1deg"><span class="label">Limited Enrollment</span>
             <p>More students want these majors than there’s room for, so there are extra steps to get in. Each department’s page (in “More about it”) says what they are. Have a second choice in mind too.</p></div>` : ''}
-          <div class="sticky alt mj-next" style="--r:-.8deg"><span class="label">Next up</span>
-            <p><b>Compare majors</b> side by side is the next tool we’re building (Round 1).</p>
-            <a class="btn small line" href="/find/about-you" data-link>Change my answers</a></div>
+          <div class="sticky alt mj-next" style="--r:-.8deg"><span class="label">Compare</span>
+            <p>Tap <b>+ Compare</b> on up to 3 majors to see their math, classes, earnings and careers side by side.</p>
+            <a class="btn small" href="/find/compare" data-link data-cmp-go>Compare majors${comparePicks().length ? ` (${comparePicks().length})` : ''}</a></div>
         </aside>
       </div>`;
   }
@@ -121,6 +124,14 @@ export async function renderMajors(main) {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.major) openMajor(t.dataset.major, t);
+    else if (t.dataset.compare) {
+      const r = toggleCompare(t.dataset.compare);
+      if (r.full) { toast('You can compare up to 3 majors. Remove one first.'); return; }
+      t.setAttribute('aria-pressed', String(r.on));
+      t.textContent = r.on ? '✓ Comparing' : '+ Compare';
+      const go = root.querySelector('[data-cmp-go]');
+      if (go) go.textContent = `Compare majors${comparePicks().length ? ` (${comparePicks().length})` : ''}`;
+    }
     else if (t.hasAttribute('data-more')) { const n = shown; shown += STEP; draw(); root.querySelectorAll('.mj-name')[n]?.focus(); }
     else if (t.hasAttribute('data-filters')) { drawFilters(); filt.toggle(t); }
   });

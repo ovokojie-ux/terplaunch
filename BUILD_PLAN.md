@@ -22,7 +22,7 @@ One route through UMD, in three modes:
 
 **Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [review] D4 PlanetTerp only, plus TerpLaunch's own reviews (anonymous, even to moderators)
 
-**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [ ] E4 compare majors · [ ] E7 first-year plan
+**Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [review] E4 compare majors · [ ] E7 first-year plan
 
 **On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
 
@@ -253,7 +253,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Limited Enrollment majors are marked, with a note to keep a second choice in mind. Filters (hide Limited Enrollment, by college) are in a side panel. "More about it" opens the same major panel as the field explorer (now shared: `public/js/ui/careerPanels.js`).
     - The subject/value → interest-tag links (`shared/data/about-you.js`) are a **draft** for your review, like the rest of About you.
     - Find it page, home (after About you) and About you's results now lead here. Tour added. Screenshots: `docs/design/find/majors-*.png`.
-- [ ] **E4 Compare majors:** side-by-side math load, sample courses, first jobs, overlap.
+- [review] **E4 Compare majors** (Dec 5): side-by-side math load, sample courses, first jobs, overlap. Page `/find/compare`, API `GET /api/majors/compare?ids=a,b,c`.
+    - Pick 2 or 3 majors (any major, or your top matches; "+ Compare" on Majors that fit you adds them). Kept in this browser (`tl.compare`).
+    - Rows: in a sentence, field, **math load** (our rough Heavy/Medium/Light label from how many math and statistics courses every student takes, with the list), **sample required classes**, gateway courses for Limited Enrollment majors, earnings 1 and 4 years after UMD (Scorecard), where graduates work (Census), and careers (O*NET, most common first by BLS employment; catch-all "All Other" groups last).
+    - "First jobs": we don't have first-job data, so the closest real numbers stand in: earnings a year after graduating and the jobs graduates hold.
+    - **Math load and sample classes only exist for the 5 majors with requirements as data.** Other majors say "We don't have this major's requirements as data yet" and link the department's own 4-year plan. Adding more majors' requirements (0.6g) fills these in.
+    - What they share, for each pair: fields, UMD interest tags, careers in common, and classes that count for both (only when both majors have requirement data).
+    - Table scrolls sideways inside itself on phones (the page doesn't). Tour added. Screenshots: `docs/design/find/compare-*.png`.
 - [ ] **E7 First-year plan:** first two semesters plus programs to apply to (Honors, Scholars, FIRE, Gemstone…), and a four-year outline linked to the official template.
 
 ## Round 2 — Plan it core

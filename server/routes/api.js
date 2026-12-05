@@ -29,6 +29,7 @@ import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField, majorFacts } from '../data/careers.js';
 import { freshness } from '../data/freshness.js';
+import { compareMajors } from '../data/compare.js';
 import { planCatalog } from '../data/catalog.js';
 import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
 import { validatePlan } from '../../shared/requirements.js';
@@ -466,6 +467,13 @@ api.get('/careers/:code', wrap(async (req, res) => {
 }));
 
 api.get('/majors/facts', wrap(async (req, res) => res.json(majorFacts())));
+// Compare 2 or 3 majors side by side (E4): /api/majors/compare?ids=computer-science,information-science
+api.get('/majors/compare', wrap(async (req, res) => {
+  const ids = String(req.query.ids || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3);
+  const c = compareMajors(ids);
+  if (!c) return res.status(400).json({ error: 'Pick two or three UMD majors to compare.' });
+  res.json(c);
+}));
 api.get('/majors/:id/careers', wrap(async (req, res) => {
   const m = careersForMajor(String(req.params.id).slice(0, 120));
   if (!m) return res.status(404).json({ error: 'No UMD major with that name.' });

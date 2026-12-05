@@ -41,6 +41,11 @@ export const TOURS = {
     { target: '.ay-steps', title: 'Four short steps', text: 'Then your favorite subjects, your classes, and what matters to you. Answers save as you go, so you can stop and come back.' },
     { target: '[data-pop="ay-more"]', title: 'More', text: 'How we rank fields, or start over.' },
   ],
+  compare: [
+    { target: '.cmp-pick', title: 'Pick up to three', text: 'Choose any UMD majors, or tap one of your top matches.' },
+    { target: '.cmp-grid', title: 'Side by side', text: 'Math, sample classes, earnings, where graduates work, and careers. Click a name or a career for more.' },
+    { target: '.cmp-shared', title: 'What they share', text: 'Fields, classes that count for both, and careers in common. Shared classes keep both doors open.' },
+  ],
   majors: [
     { target: '.mj-card', title: 'Your best match', text: 'Majors are ranked from your About you answers. The reasons say why each one is here. Click a name to see where its graduates work.' },
     { target: '[data-filters]', title: 'Filters', text: 'Hide Limited Enrollment majors, or show one college at a time.' },
@@ -74,6 +79,7 @@ export const TOURS = {
 export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
+  if (path === '/find/compare') return { id: 'compare', steps: TOURS.compare, waitFor: '.cmp-grid, .cmp-empty' };
   if (path === '/find/majors') return { id: 'majors', steps: TOURS.majors, waitFor: '.mj-card' };
   if (path === '/find/fields') return { id: 'fields', steps: TOURS.fields, waitFor: '.fx-grid' };
   if (/^\/find\/fields\/[a-z-]+$/.test(path)) return { id: 'field', steps: TOURS.field, waitFor: '.fx-cols' };
