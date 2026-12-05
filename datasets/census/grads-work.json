@@ -1,0 +1,5011 @@
+{
+ "about": {
+  "source": "U.S. Census Bureau, American Community Survey Public Use Microdata Sample (PUMS), 2020-2024 5-year",
+  "url": "https://www.census.gov/programs-surveys/acs/microdata.html",
+  "who": "People aged 25 to 64 with a job, by the field of their (first) bachelor’s degree, across the U.S. Shares use the Census weights.",
+  "note": "A job is listed only if at least 30 people in the sample hold it, and a field only if at least 300 do. These are survey estimates, so small shares are rough.",
+  "license": "Public domain (U.S. government work)",
+  "builtAt": "2026-12-05T07:50:09.147Z"
+ },
+ "fields": {
+  "1100": {
+   "label": "General Agriculture",
+   "people": 107405,
+   "sample": 5674,
+   "gradDegree": 25.9,
+   "jobs": [
+    {
+     "occ": "0205",
+     "title": "Farmers, Ranchers, And Other Agricultural Managers",
+     "share": 9.2,
+     "sample": 704
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.6,
+     "sample": 247
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.8,
+     "sample": 126
+    },
+    {
+     "occ": "6050",
+     "title": "Other Agricultural Workers",
+     "share": 2.8,
+     "sample": 175
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.5,
+     "sample": 136
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 2.1,
+     "sample": 127
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.1,
+     "sample": 140
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2,
+     "sample": 106
+    },
+    {
+     "occ": "4760",
+     "title": "Retail Salespersons",
+     "share": 1.6,
+     "sample": 98
+    },
+    {
+     "occ": "9130",
+     "title": "Driver/Sales Workers And Truck Drivers",
+     "share": 1.5,
+     "sample": 69
+    }
+   ]
+  },
+  "1102": {
+   "label": "Agricultural Economics",
+   "people": 31834,
+   "sample": 1913,
+   "gradDegree": 28.7,
+   "jobs": [
+    {
+     "occ": "0205",
+     "title": "Farmers, Ranchers, And Other Agricultural Managers",
+     "share": 9,
+     "sample": 260
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.6,
+     "sample": 107
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 3.5,
+     "sample": 75
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 3.2,
+     "sample": 68
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.9,
+     "sample": 48
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 2.3,
+     "sample": 41
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 2.3,
+     "sample": 35
+    },
+    {
+     "occ": "0910",
+     "title": "Credit Counselors And Loan Officers",
+     "share": 2,
+     "sample": 53
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.5,
+     "sample": 35
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 1.3,
+     "sample": 32
+    }
+   ]
+  },
+  "1103": {
+   "label": "Animal Sciences",
+   "people": 150914,
+   "sample": 8459,
+   "gradDegree": 39,
+   "jobs": [
+    {
+     "occ": "3250",
+     "title": "Veterinarians",
+     "share": 12.2,
+     "sample": 1018
+    },
+    {
+     "occ": "0205",
+     "title": "Farmers, Ranchers, And Other Agricultural Managers",
+     "share": 5.9,
+     "sample": 679
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.2,
+     "sample": 357
+    },
+    {
+     "occ": "3424",
+     "title": "Veterinary Technologists and Technicians",
+     "share": 3.2,
+     "sample": 245
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.6,
+     "sample": 183
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.4,
+     "sample": 216
+    },
+    {
+     "occ": "6050",
+     "title": "Other Agricultural Workers",
+     "share": 2.3,
+     "sample": 224
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 2,
+     "sample": 175
+    },
+    {
+     "occ": "4350",
+     "title": "Animal Caretakers",
+     "share": 1.8,
+     "sample": 125
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 1.8,
+     "sample": 170
+    }
+   ]
+  },
+  "1104": {
+   "label": "Food Science",
+   "people": 39423,
+   "sample": 1968,
+   "gradDegree": 40.6,
+   "jobs": [
+    {
+     "occ": "1600",
+     "title": "Agricultural And Food Scientists",
+     "share": 6.7,
+     "sample": 133
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.6,
+     "sample": 133
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 3.1,
+     "sample": 62
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 3,
+     "sample": 46
+    },
+    {
+     "occ": "0140",
+     "title": "Industrial Production Managers",
+     "share": 2.7,
+     "sample": 59
+    },
+    {
+     "occ": "3030",
+     "title": "Dietitians And Nutritionists",
+     "share": 2.4,
+     "sample": 52
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.4,
+     "sample": 52
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.3,
+     "sample": 50
+    },
+    {
+     "occ": "0020",
+     "title": "General And Operations Managers",
+     "share": 1.7,
+     "sample": 32
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.6,
+     "sample": 30
+    }
+   ]
+  },
+  "1105": {
+   "label": "Plant Science And Agronomy",
+   "people": 86258,
+   "sample": 4715,
+   "gradDegree": 28,
+   "jobs": [
+    {
+     "occ": "0205",
+     "title": "Farmers, Ranchers, And Other Agricultural Managers",
+     "share": 7.6,
+     "sample": 447
+    },
+    {
+     "occ": "1600",
+     "title": "Agricultural And Food Scientists",
+     "share": 5.4,
+     "sample": 299
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.5,
+     "sample": 229
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.4,
+     "sample": 159
+    },
+    {
+     "occ": "6050",
+     "title": "Other Agricultural Workers",
+     "share": 3,
+     "sample": 131
+    },
+    {
+     "occ": "4251",
+     "title": "Landscaping And Groundskeeping Workers",
+     "share": 2.8,
+     "sample": 122
+    },
+    {
+     "occ": "4210",
+     "title": "First-Line Supervisors Of Landscaping, Lawn Service, And Groundskeeping Workers",
+     "share": 2.7,
+     "sample": 124
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 2.2,
+     "sample": 114
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 2.2,
+     "sample": 102
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 1.6,
+     "sample": 84
+    }
+   ]
+  },
+  "1301": {
+   "label": "Environmental Science",
+   "people": 244069,
+   "sample": 12077,
+   "gradDegree": 33.5,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6,
+     "sample": 763
+    },
+    {
+     "occ": "1745",
+     "title": "Environmental Scientists And Specialists, Including Health",
+     "share": 3.5,
+     "sample": 442
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.6,
+     "sample": 321
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.4,
+     "sample": 314
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 2.1,
+     "sample": 274
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.1,
+     "sample": 249
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 2.1,
+     "sample": 261
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 1.9,
+     "sample": 252
+    },
+    {
+     "occ": "0565",
+     "title": "Compliance Officers",
+     "share": 1.6,
+     "sample": 167
+    },
+    {
+     "occ": "1610",
+     "title": "Biological Scientists",
+     "share": 1.5,
+     "sample": 210
+    }
+   ]
+  },
+  "1401": {
+   "label": "Architecture",
+   "people": 405316,
+   "sample": 19319,
+   "gradDegree": 40.6,
+   "jobs": [
+    {
+     "occ": "1305",
+     "title": "Architects, Except Landscape And Naval",
+     "share": 26.6,
+     "sample": 5384
+    },
+    {
+     "occ": "2640",
+     "title": "Other Designers",
+     "share": 5.5,
+     "sample": 1031
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.5,
+     "sample": 830
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 4.2,
+     "sample": 802
+    },
+    {
+     "occ": "0220",
+     "title": "Construction Managers",
+     "share": 3.6,
+     "sample": 654
+    },
+    {
+     "occ": "1306",
+     "title": "Landscape Architects",
+     "share": 3.6,
+     "sample": 734
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.8,
+     "sample": 359
+    },
+    {
+     "occ": "1840",
+     "title": "Urban And Regional Planners",
+     "share": 1.8,
+     "sample": 387
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.6,
+     "sample": 336
+    },
+    {
+     "occ": "2635",
+     "title": "Interior Designers",
+     "share": 1.4,
+     "sample": 272
+    }
+   ]
+  },
+  "1501": {
+   "label": "Area Ethnic And Civilization Studies",
+   "people": 190656,
+   "sample": 9363,
+   "gradDegree": 50.8,
+   "jobs": [
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 5.4,
+     "sample": 522
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.9,
+     "sample": 463
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.5,
+     "sample": 446
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.2,
+     "sample": 382
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 3,
+     "sample": 274
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 1.9,
+     "sample": 211
+    },
+    {
+     "occ": "0420",
+     "title": "Social And Community Service Managers",
+     "share": 1.8,
+     "sample": 179
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.6,
+     "sample": 180
+    },
+    {
+     "occ": "0051",
+     "title": "Marketing Managers",
+     "share": 1.5,
+     "sample": 107
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 1.5,
+     "sample": 131
+    }
+   ]
+  },
+  "1901": {
+   "label": "Communications",
+   "people": 1411110,
+   "sample": 64620,
+   "gradDegree": 24.4,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.4,
+     "sample": 3476
+    },
+    {
+     "occ": "0051",
+     "title": "Marketing Managers",
+     "share": 3.2,
+     "sample": 2057
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.1,
+     "sample": 2010
+    },
+    {
+     "occ": "0630",
+     "title": "Human Resources Workers",
+     "share": 2.5,
+     "sample": 1571
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 2.4,
+     "sample": 1383
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.1,
+     "sample": 1449
+    },
+    {
+     "occ": "0735",
+     "title": "Market Research Analysts And Marketing Specialists",
+     "share": 2,
+     "sample": 1242
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 2,
+     "sample": 1286
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 1.7,
+     "sample": 1215
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.6,
+     "sample": 1109
+    }
+   ]
+  },
+  "1902": {
+   "label": "Journalism",
+   "people": 461074,
+   "sample": 21961,
+   "gradDegree": 27,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.9,
+     "sample": 1135
+    },
+    {
+     "occ": "2810",
+     "title": "News Analysts, Reporters, And Journalists",
+     "share": 4.1,
+     "sample": 841
+    },
+    {
+     "occ": "0051",
+     "title": "Marketing Managers",
+     "share": 4,
+     "sample": 892
+    },
+    {
+     "occ": "2850",
+     "title": "Writers And Authors",
+     "share": 3,
+     "sample": 702
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.9,
+     "sample": 656
+    },
+    {
+     "occ": "2830",
+     "title": "Editors",
+     "share": 2.8,
+     "sample": 604
+    },
+    {
+     "occ": "0735",
+     "title": "Market Research Analysts And Marketing Specialists",
+     "share": 2.5,
+     "sample": 526
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.5,
+     "sample": 576
+    },
+    {
+     "occ": "2710",
+     "title": "Producers And Directors",
+     "share": 2.3,
+     "sample": 501
+    },
+    {
+     "occ": "2825",
+     "title": "Public Relations Specialists",
+     "share": 2.3,
+     "sample": 499
+    }
+   ]
+  },
+  "2102": {
+   "label": "Computer Science",
+   "people": 1479821,
+   "sample": 68244,
+   "gradDegree": 33.4,
+   "jobs": [
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 30.8,
+     "sample": 21115
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.3,
+     "sample": 3064
+    },
+    {
+     "occ": "0110",
+     "title": "Computer And Information Systems Managers",
+     "share": 4,
+     "sample": 2916
+    },
+    {
+     "occ": "1108",
+     "title": "Computer Occupations, All Other",
+     "share": 4,
+     "sample": 2511
+    },
+    {
+     "occ": "1010",
+     "title": "Computer Programmers",
+     "share": 3.6,
+     "sample": 2612
+    },
+    {
+     "occ": "1006",
+     "title": "Computer Systems Analysts",
+     "share": 2.5,
+     "sample": 1716
+    },
+    {
+     "occ": "1050",
+     "title": "Computer Support Specialists",
+     "share": 2.5,
+     "sample": 1610
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.9,
+     "sample": 1376
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.5,
+     "sample": 1062
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 1.5,
+     "sample": 1001
+    }
+   ]
+  },
+  "2105": {
+   "label": "Information Sciences",
+   "people": 151457,
+   "sample": 6979,
+   "gradDegree": 29.9,
+   "jobs": [
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 14.4,
+     "sample": 996
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.6,
+     "sample": 399
+    },
+    {
+     "occ": "0110",
+     "title": "Computer And Information Systems Managers",
+     "share": 5.3,
+     "sample": 413
+    },
+    {
+     "occ": "1108",
+     "title": "Computer Occupations, All Other",
+     "share": 4.7,
+     "sample": 316
+    },
+    {
+     "occ": "1006",
+     "title": "Computer Systems Analysts",
+     "share": 4.2,
+     "sample": 301
+    },
+    {
+     "occ": "1050",
+     "title": "Computer Support Specialists",
+     "share": 4.1,
+     "sample": 277
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 3.2,
+     "sample": 209
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.7,
+     "sample": 170
+    },
+    {
+     "occ": "1007",
+     "title": "Information Security Analysts",
+     "share": 2.4,
+     "sample": 167
+    },
+    {
+     "occ": "1010",
+     "title": "Computer Programmers",
+     "share": 1.8,
+     "sample": 133
+    }
+   ]
+  },
+  "2304": {
+   "label": "Elementary Education",
+   "people": 1189580,
+   "sample": 63573,
+   "gradDegree": 49.4,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 43.7,
+     "sample": 28192
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 6.2,
+     "sample": 3963
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 4.5,
+     "sample": 2907
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 4,
+     "sample": 2653
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 3.4,
+     "sample": 2290
+    },
+    {
+     "occ": "2545",
+     "title": "Teaching Assistants",
+     "share": 1.6,
+     "sample": 1080
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.5,
+     "sample": 853
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 1.3,
+     "sample": 870
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.3,
+     "sample": 795
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1.2,
+     "sample": 759
+    }
+   ]
+  },
+  "2305": {
+   "label": "Mathematics Teacher Education",
+   "people": 95542,
+   "sample": 5218,
+   "gradDegree": 58.9,
+   "jobs": [
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 33.6,
+     "sample": 1803
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 19.3,
+     "sample": 958
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 4.7,
+     "sample": 252
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.7,
+     "sample": 188
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.1,
+     "sample": 55
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1,
+     "sample": 62
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 0.9,
+     "sample": 52
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 0.9,
+     "sample": 40
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 0.8,
+     "sample": 49
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 0.8,
+     "sample": 40
+    }
+   ]
+  },
+  "2307": {
+   "label": "Early Childhood Education",
+   "people": 246191,
+   "sample": 12012,
+   "gradDegree": 41.9,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 29.8,
+     "sample": 3609
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 17.1,
+     "sample": 2095
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 5.1,
+     "sample": 627
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 3.6,
+     "sample": 451
+    },
+    {
+     "occ": "2545",
+     "title": "Teaching Assistants",
+     "share": 2.4,
+     "sample": 311
+    },
+    {
+     "occ": "4600",
+     "title": "Childcare Workers",
+     "share": 2.2,
+     "sample": 231
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.2,
+     "sample": 264
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 1.4,
+     "sample": 192
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.3,
+     "sample": 150
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1.2,
+     "sample": 140
+    }
+   ]
+  },
+  "2308": {
+   "label": "Science And Computer Teacher Education",
+   "people": 68542,
+   "sample": 3555,
+   "gradDegree": 56.9,
+   "jobs": [
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 24.3,
+     "sample": 944
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 18.3,
+     "sample": 637
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 4.7,
+     "sample": 184
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.2,
+     "sample": 116
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 2,
+     "sample": 68
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.5,
+     "sample": 43
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 1.5,
+     "sample": 30
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.2,
+     "sample": 38
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 1.2,
+     "sample": 47
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 1.1,
+     "sample": 30
+    }
+   ]
+  },
+  "2310": {
+   "label": "Special Needs Education",
+   "people": 225806,
+   "sample": 11544,
+   "gradDegree": 61.4,
+   "jobs": [
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 29.1,
+     "sample": 3417
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 19.3,
+     "sample": 2257
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 5.5,
+     "sample": 676
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 5.4,
+     "sample": 629
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 2.7,
+     "sample": 330
+    },
+    {
+     "occ": "2545",
+     "title": "Teaching Assistants",
+     "share": 1.9,
+     "sample": 206
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.7,
+     "sample": 204
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.6,
+     "sample": 177
+    },
+    {
+     "occ": "2555",
+     "title": "Other Educational Instruction And Library Workers",
+     "share": 1.3,
+     "sample": 176
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1.1,
+     "sample": 126
+    }
+   ]
+  },
+  "2311": {
+   "label": "Social Science Or History Teacher Education",
+   "people": 121294,
+   "sample": 6393,
+   "gradDegree": 51,
+   "jobs": [
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 20.7,
+     "sample": 1368
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 16.4,
+     "sample": 1097
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 6.2,
+     "sample": 405
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.3,
+     "sample": 142
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 2.3,
+     "sample": 156
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 2.2,
+     "sample": 146
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 1.6,
+     "sample": 114
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.3,
+     "sample": 87
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 1.3,
+     "sample": 85
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.1,
+     "sample": 79
+    }
+   ]
+  },
+  "2313": {
+   "label": "Language And Drama Education",
+   "people": 201305,
+   "sample": 10381,
+   "gradDegree": 57.2,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 23.8,
+     "sample": 2453
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 19.1,
+     "sample": 2122
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 4.5,
+     "sample": 448
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.9,
+     "sample": 405
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 1.9,
+     "sample": 206
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 1.9,
+     "sample": 189
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1.9,
+     "sample": 185
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.7,
+     "sample": 196
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 1.5,
+     "sample": 150
+    },
+    {
+     "occ": "2435",
+     "title": "Librarians And Media Collections Specialists",
+     "share": 1.2,
+     "sample": 137
+    }
+   ]
+  },
+  "2314": {
+   "label": "Art And Music Education",
+   "people": 229797,
+   "sample": 11923,
+   "gradDegree": 47.6,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 24.5,
+     "sample": 2964
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 20.4,
+     "sample": 2503
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 4.1,
+     "sample": 495
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.5,
+     "sample": 432
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 3,
+     "sample": 354
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1.3,
+     "sample": 171
+    },
+    {
+     "occ": "2752",
+     "title": "Musicians and Singers",
+     "share": 1.2,
+     "sample": 172
+    },
+    {
+     "occ": "2545",
+     "title": "Teaching Assistants",
+     "share": 1.2,
+     "sample": 116
+    },
+    {
+     "occ": "2751",
+     "title": "Music Directors and Composers",
+     "share": 1.1,
+     "sample": 131
+    },
+    {
+     "occ": "2040",
+     "title": "Clergy",
+     "share": 1.1,
+     "sample": 151
+    }
+   ]
+  },
+  "2401": {
+   "label": "Aerospace Engineering",
+   "people": 115830,
+   "sample": 5868,
+   "gradDegree": 49.6,
+   "jobs": [
+    {
+     "occ": "1320",
+     "title": "Aerospace Engineers",
+     "share": 17.4,
+     "sample": 1057
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 8.8,
+     "sample": 509
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 7.4,
+     "sample": 421
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.9,
+     "sample": 400
+    },
+    {
+     "occ": "9030",
+     "title": "Aircraft Pilots And Flight Engineers",
+     "share": 5.4,
+     "sample": 314
+    },
+    {
+     "occ": "1360",
+     "title": "Civil Engineers",
+     "share": 3.6,
+     "sample": 217
+    },
+    {
+     "occ": "1460",
+     "title": "Mechanical Engineers",
+     "share": 3.6,
+     "sample": 207
+    },
+    {
+     "occ": "0300",
+     "title": "Architectural And Engineering Managers",
+     "share": 2.9,
+     "sample": 175
+    },
+    {
+     "occ": "1430",
+     "title": "Industrial Engineers, Including Health And Safety",
+     "share": 1.9,
+     "sample": 104
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.9,
+     "sample": 124
+    }
+   ]
+  },
+  "2404": {
+   "label": "Biomedical Engineering",
+   "people": 94726,
+   "sample": 4582,
+   "gradDegree": 61.8,
+   "jobs": [
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 10.4,
+     "sample": 471
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 5.4,
+     "sample": 267
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 5.2,
+     "sample": 253
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.9,
+     "sample": 228
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 3.8,
+     "sample": 176
+    },
+    {
+     "occ": "1430",
+     "title": "Industrial Engineers, Including Health And Safety",
+     "share": 3.3,
+     "sample": 145
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.1,
+     "sample": 162
+    },
+    {
+     "occ": "1340",
+     "title": "Biomedical And Agricultural Engineers",
+     "share": 2.9,
+     "sample": 138
+    },
+    {
+     "occ": "1650",
+     "title": "Other Life Scientists",
+     "share": 2.4,
+     "sample": 103
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 2.3,
+     "sample": 111
+    }
+   ]
+  },
+  "2405": {
+   "label": "Chemical Engineering",
+   "people": 329402,
+   "sample": 16153,
+   "gradDegree": 48.4,
+   "jobs": [
+    {
+     "occ": "1350",
+     "title": "Chemical Engineers",
+     "share": 8.5,
+     "sample": 1363
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 7.7,
+     "sample": 1314
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 6.4,
+     "sample": 1063
+    },
+    {
+     "occ": "1430",
+     "title": "Industrial Engineers, Including Health And Safety",
+     "share": 4.2,
+     "sample": 628
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 3.5,
+     "sample": 572
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 3.1,
+     "sample": 504
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.9,
+     "sample": 442
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.5,
+     "sample": 429
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 2.3,
+     "sample": 365
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.2,
+     "sample": 363
+    }
+   ]
+  },
+  "2406": {
+   "label": "Civil Engineering",
+   "people": 512581,
+   "sample": 24907,
+   "gradDegree": 38.1,
+   "jobs": [
+    {
+     "occ": "1360",
+     "title": "Civil Engineers",
+     "share": 30.5,
+     "sample": 7743
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 7,
+     "sample": 1755
+    },
+    {
+     "occ": "0220",
+     "title": "Construction Managers",
+     "share": 6.3,
+     "sample": 1524
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.9,
+     "sample": 1271
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 3.4,
+     "sample": 861
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.3,
+     "sample": 599
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2.2,
+     "sample": 504
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.9,
+     "sample": 450
+    },
+    {
+     "occ": "0300",
+     "title": "Architectural And Engineering Managers",
+     "share": 1.8,
+     "sample": 477
+    },
+    {
+     "occ": "1420",
+     "title": "Environmental Engineers",
+     "share": 1,
+     "sample": 291
+    }
+   ]
+  },
+  "2407": {
+   "label": "Computer Engineering",
+   "people": 442504,
+   "sample": 20502,
+   "gradDegree": 40.7,
+   "jobs": [
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 35.5,
+     "sample": 7302
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5,
+     "sample": 1024
+    },
+    {
+     "occ": "0110",
+     "title": "Computer And Information Systems Managers",
+     "share": 3.4,
+     "sample": 760
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 3.1,
+     "sample": 636
+    },
+    {
+     "occ": "1108",
+     "title": "Computer Occupations, All Other",
+     "share": 2.2,
+     "sample": 444
+    },
+    {
+     "occ": "1006",
+     "title": "Computer Systems Analysts",
+     "share": 2.1,
+     "sample": 390
+    },
+    {
+     "occ": "1010",
+     "title": "Computer Programmers",
+     "share": 1.9,
+     "sample": 390
+    },
+    {
+     "occ": "1050",
+     "title": "Computer Support Specialists",
+     "share": 1.9,
+     "sample": 357
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.7,
+     "sample": 379
+    },
+    {
+     "occ": "0300",
+     "title": "Architectural And Engineering Managers",
+     "share": 1.7,
+     "sample": 369
+    }
+   ]
+  },
+  "2408": {
+   "label": "Electrical Engineering",
+   "people": 1052506,
+   "sample": 51117,
+   "gradDegree": 48.5,
+   "jobs": [
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 14.5,
+     "sample": 7456
+    },
+    {
+     "occ": "1410",
+     "title": "Electrical And Electronics Engineers",
+     "share": 11.3,
+     "sample": 5714
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 8.5,
+     "sample": 4436
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.8,
+     "sample": 3073
+    },
+    {
+     "occ": "0300",
+     "title": "Architectural And Engineering Managers",
+     "share": 2.6,
+     "sample": 1469
+    },
+    {
+     "occ": "0110",
+     "title": "Computer And Information Systems Managers",
+     "share": 2.2,
+     "sample": 1161
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.2,
+     "sample": 1180
+    },
+    {
+     "occ": "1360",
+     "title": "Civil Engineers",
+     "share": 1.9,
+     "sample": 965
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.9,
+     "sample": 961
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 1.7,
+     "sample": 874
+    }
+   ]
+  },
+  "2413": {
+   "label": "Materials Engineering And Materials Science",
+   "people": 36876,
+   "sample": 1837,
+   "gradDegree": 50.2,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 9.3,
+     "sample": 148
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 8.8,
+     "sample": 154
+    },
+    {
+     "occ": "1450",
+     "title": "Materials Engineers",
+     "share": 4.7,
+     "sample": 79
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.8,
+     "sample": 63
+    },
+    {
+     "occ": "1430",
+     "title": "Industrial Engineers, Including Health And Safety",
+     "share": 3.6,
+     "sample": 78
+    },
+    {
+     "occ": "0300",
+     "title": "Architectural And Engineering Managers",
+     "share": 3.2,
+     "sample": 59
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2.7,
+     "sample": 57
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 2.7,
+     "sample": 50
+    },
+    {
+     "occ": "1460",
+     "title": "Mechanical Engineers",
+     "share": 2.6,
+     "sample": 52
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.3,
+     "sample": 51
+    }
+   ]
+  },
+  "2414": {
+   "label": "Mechanical Engineering",
+   "people": 951702,
+   "sample": 46246,
+   "gradDegree": 39.9,
+   "jobs": [
+    {
+     "occ": "1460",
+     "title": "Mechanical Engineers",
+     "share": 14.2,
+     "sample": 6559
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 8.6,
+     "sample": 4137
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.4,
+     "sample": 3100
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 5.1,
+     "sample": 2252
+    },
+    {
+     "occ": "1430",
+     "title": "Industrial Engineers, Including Health And Safety",
+     "share": 3.9,
+     "sample": 1734
+    },
+    {
+     "occ": "0300",
+     "title": "Architectural And Engineering Managers",
+     "share": 3.6,
+     "sample": 1741
+    },
+    {
+     "occ": "1360",
+     "title": "Civil Engineers",
+     "share": 3.6,
+     "sample": 1647
+    },
+    {
+     "occ": "1320",
+     "title": "Aerospace Engineers",
+     "share": 3.3,
+     "sample": 1645
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.5,
+     "sample": 1219
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.3,
+     "sample": 1072
+    }
+   ]
+  },
+  "2499": {
+   "label": "Miscellaneous Engineering",
+   "people": 103154,
+   "sample": 4962,
+   "gradDegree": 36.2,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.9,
+     "sample": 311
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 5.8,
+     "sample": 273
+    },
+    {
+     "occ": "0220",
+     "title": "Construction Managers",
+     "share": 5.5,
+     "sample": 257
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 4.6,
+     "sample": 236
+    },
+    {
+     "occ": "1430",
+     "title": "Industrial Engineers, Including Health And Safety",
+     "share": 3.9,
+     "sample": 181
+    },
+    {
+     "occ": "1360",
+     "title": "Civil Engineers",
+     "share": 3.5,
+     "sample": 155
+    },
+    {
+     "occ": "1460",
+     "title": "Mechanical Engineers",
+     "share": 2.7,
+     "sample": 123
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.6,
+     "sample": 143
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2,
+     "sample": 108
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.8,
+     "sample": 92
+    }
+   ]
+  },
+  "2601": {
+   "label": "Linguistics And Comparative Language And Literature",
+   "people": 110356,
+   "sample": 5327,
+   "gradDegree": 49.6,
+   "jobs": [
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 6.4,
+     "sample": 342
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 5.6,
+     "sample": 287
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.4,
+     "sample": 240
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.6,
+     "sample": 152
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.6,
+     "sample": 139
+    },
+    {
+     "occ": "2861",
+     "title": "Interpreters and Translators",
+     "share": 2.2,
+     "sample": 120
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2.2,
+     "sample": 111
+    },
+    {
+     "occ": "3230",
+     "title": "Speech-Language Pathologists",
+     "share": 1.8,
+     "sample": 112
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 1.8,
+     "sample": 75
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.7,
+     "sample": 99
+    }
+   ]
+  },
+  "2602": {
+   "label": "French German Latin And Other Common Foreign Language Studies",
+   "people": 299127,
+   "sample": 15016,
+   "gradDegree": 53.2,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 7.2,
+     "sample": 1098
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 6.8,
+     "sample": 1041
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 5.2,
+     "sample": 791
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.3,
+     "sample": 598
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 4,
+     "sample": 622
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2.4,
+     "sample": 405
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 2.2,
+     "sample": 357
+    },
+    {
+     "occ": "2861",
+     "title": "Interpreters and Translators",
+     "share": 1.5,
+     "sample": 213
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 1.5,
+     "sample": 219
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.4,
+     "sample": 209
+    }
+   ]
+  },
+  "2603": {
+   "label": "Other Foreign Languages",
+   "people": 79711,
+   "sample": 4020,
+   "gradDegree": 46.9,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 5.4,
+     "sample": 197
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.9,
+     "sample": 230
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.1,
+     "sample": 167
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 3.5,
+     "sample": 148
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.7,
+     "sample": 132
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2.3,
+     "sample": 87
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2,
+     "sample": 69
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 1.8,
+     "sample": 76
+    },
+    {
+     "occ": "2040",
+     "title": "Clergy",
+     "share": 1.8,
+     "sample": 82
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.7,
+     "sample": 68
+    }
+   ]
+  },
+  "2901": {
+   "label": "Family And Consumer Sciences",
+   "people": 395873,
+   "sample": 19375,
+   "gradDegree": 34.8,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 9.3,
+     "sample": 1827
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 5,
+     "sample": 950
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 3.3,
+     "sample": 623
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.1,
+     "sample": 570
+    },
+    {
+     "occ": "2014",
+     "title": "Social Workers, All Other",
+     "share": 2.5,
+     "sample": 531
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 2.5,
+     "sample": 420
+    },
+    {
+     "occ": "2545",
+     "title": "Teaching Assistants",
+     "share": 2.1,
+     "sample": 410
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 2,
+     "sample": 386
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 1.8,
+     "sample": 370
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 1.6,
+     "sample": 324
+    }
+   ]
+  },
+  "3301": {
+   "label": "English Language And Literature",
+   "people": 1398349,
+   "sample": 69122,
+   "gradDegree": 48.6,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 6.5,
+     "sample": 4340
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 5.3,
+     "sample": 3780
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.9,
+     "sample": 3516
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 4.8,
+     "sample": 3427
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4,
+     "sample": 2840
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2.6,
+     "sample": 1902
+    },
+    {
+     "occ": "2850",
+     "title": "Writers And Authors",
+     "share": 2.2,
+     "sample": 1511
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.8,
+     "sample": 1223
+    },
+    {
+     "occ": "2435",
+     "title": "Librarians And Media Collections Specialists",
+     "share": 1.6,
+     "sample": 1204
+    },
+    {
+     "occ": "2830",
+     "title": "Editors",
+     "share": 1.5,
+     "sample": 1075
+    }
+   ]
+  },
+  "3600": {
+   "label": "Biology",
+   "people": 1904667,
+   "sample": 92210,
+   "gradDegree": 61.9,
+   "jobs": [
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 14.4,
+     "sample": 13636
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.4,
+     "sample": 3253
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 3.3,
+     "sample": 2935
+    },
+    {
+     "occ": "3010",
+     "title": "Dentists",
+     "share": 3.2,
+     "sample": 2993
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.1,
+     "sample": 3015
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 3,
+     "sample": 2803
+    },
+    {
+     "occ": "3050",
+     "title": "Pharmacists",
+     "share": 2.7,
+     "sample": 2389
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.2,
+     "sample": 2137
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2,
+     "sample": 2123
+    },
+    {
+     "occ": "1650",
+     "title": "Other Life Scientists",
+     "share": 1.8,
+     "sample": 1680
+    }
+   ]
+  },
+  "3601": {
+   "label": "Biochemical Sciences",
+   "people": 246739,
+   "sample": 12061,
+   "gradDegree": 68.6,
+   "jobs": [
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 17.2,
+     "sample": 2168
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 7.1,
+     "sample": 914
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.7,
+     "sample": 570
+    },
+    {
+     "occ": "3050",
+     "title": "Pharmacists",
+     "share": 4.6,
+     "sample": 544
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.2,
+     "sample": 482
+    },
+    {
+     "occ": "1650",
+     "title": "Other Life Scientists",
+     "share": 3,
+     "sample": 374
+    },
+    {
+     "occ": "3010",
+     "title": "Dentists",
+     "share": 2.3,
+     "sample": 286
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 1.9,
+     "sample": 217
+    },
+    {
+     "occ": "1720",
+     "title": "Chemists And Materials Scientists",
+     "share": 1.8,
+     "sample": 204
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 1.6,
+     "sample": 202
+    }
+   ]
+  },
+  "3611": {
+   "label": "Neuroscience",
+   "people": 80432,
+   "sample": 3642,
+   "gradDegree": 64,
+   "jobs": [
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 22.1,
+     "sample": 791
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.1,
+     "sample": 163
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.5,
+     "sample": 118
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 3.5,
+     "sample": 127
+    },
+    {
+     "occ": "1650",
+     "title": "Other Life Scientists",
+     "share": 2.6,
+     "sample": 101
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 2.5,
+     "sample": 99
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2,
+     "sample": 64
+    },
+    {
+     "occ": "3110",
+     "title": "Physician Assistants",
+     "share": 1.8,
+     "sample": 75
+    },
+    {
+     "occ": "3050",
+     "title": "Pharmacists",
+     "share": 1.7,
+     "sample": 67
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 1.6,
+     "sample": 46
+    }
+   ]
+  },
+  "3700": {
+   "label": "Mathematics",
+   "people": 598942,
+   "sample": 29811,
+   "gradDegree": 52.3,
+   "jobs": [
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 7.5,
+     "sample": 2458
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 7.3,
+     "sample": 2251
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 7,
+     "sample": 2138
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.4,
+     "sample": 1327
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.4,
+     "sample": 1317
+    },
+    {
+     "occ": "1240",
+     "title": "Other Mathematical Science Occupations",
+     "share": 4.3,
+     "sample": 1257
+    },
+    {
+     "occ": "1200",
+     "title": "Actuaries",
+     "share": 2,
+     "sample": 622
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.9,
+     "sample": 581
+    },
+    {
+     "occ": "1006",
+     "title": "Computer Systems Analysts",
+     "share": 1.9,
+     "sample": 525
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.9,
+     "sample": 580
+    }
+   ]
+  },
+  "4000": {
+   "label": "Multi/Interdisciplinary Studies",
+   "people": 117245,
+   "sample": 5594,
+   "gradDegree": 33.2,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 16.7,
+     "sample": 938
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 4.1,
+     "sample": 207
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.6,
+     "sample": 195
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 3.3,
+     "sample": 196
+    },
+    {
+     "occ": "2300",
+     "title": "Preschool And Kindergarten Teachers",
+     "share": 2.6,
+     "sample": 137
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 2.2,
+     "sample": 113
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.6,
+     "sample": 99
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 1.6,
+     "sample": 85
+    },
+    {
+     "occ": "5940",
+     "title": "Other Office And Administrative Support Workers",
+     "share": 1.5,
+     "sample": 63
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 1.3,
+     "sample": 76
+    }
+   ]
+  },
+  "4002": {
+   "label": "Nutrition Sciences",
+   "people": 118356,
+   "sample": 5725,
+   "gradDegree": 47.1,
+   "jobs": [
+    {
+     "occ": "3030",
+     "title": "Dietitians And Nutritionists",
+     "share": 20,
+     "sample": 1194
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 3.8,
+     "sample": 224
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 3.8,
+     "sample": 223
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.2,
+     "sample": 195
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.1,
+     "sample": 123
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2,
+     "sample": 115
+    },
+    {
+     "occ": "3050",
+     "title": "Pharmacists",
+     "share": 1.8,
+     "sample": 90
+    },
+    {
+     "occ": "0350",
+     "title": "Medical And Health Services Managers",
+     "share": 1.6,
+     "sample": 92
+    },
+    {
+     "occ": "3110",
+     "title": "Physician Assistants",
+     "share": 1.4,
+     "sample": 84
+    },
+    {
+     "occ": "4621",
+     "title": "Exercise Trainers And Group Fitness Instructors",
+     "share": 1.4,
+     "sample": 72
+    }
+   ]
+  },
+  "4007": {
+   "label": "Interdisciplinary Social Sciences",
+   "people": 96062,
+   "sample": 4392,
+   "gradDegree": 45.6,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.9,
+     "sample": 194
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.7,
+     "sample": 181
+    },
+    {
+     "occ": "2014",
+     "title": "Social Workers, All Other",
+     "share": 3.3,
+     "sample": 138
+    },
+    {
+     "occ": "2001",
+     "title": "Substance Abuse And Behavioral Disorder Counselors",
+     "share": 3.2,
+     "sample": 130
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 3,
+     "sample": 114
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.9,
+     "sample": 79
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 1.8,
+     "sample": 77
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.7,
+     "sample": 75
+    },
+    {
+     "occ": "0420",
+     "title": "Social And Community Service Managers",
+     "share": 1.7,
+     "sample": 86
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 1.6,
+     "sample": 76
+    }
+   ]
+  },
+  "4009": {
+   "label": "Data Science and Data Analytics",
+   "people": 1912,
+   "sample": 102,
+   "tooSmall": true,
+   "jobs": []
+  },
+  "4101": {
+   "label": "Physical Fitness Parks Recreation And Leisure",
+   "people": 756329,
+   "sample": 35012,
+   "gradDegree": 36.8,
+   "jobs": [
+    {
+     "occ": "3160",
+     "title": "Physical Therapists",
+     "share": 5.7,
+     "sample": 2096
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.4,
+     "sample": 1575
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.5,
+     "sample": 1294
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 3.4,
+     "sample": 1152
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 2.5,
+     "sample": 876
+    },
+    {
+     "occ": "4621",
+     "title": "Exercise Trainers And Group Fitness Instructors",
+     "share": 2.2,
+     "sample": 759
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 2.1,
+     "sample": 653
+    },
+    {
+     "occ": "2722",
+     "title": "Coaches and Scouts",
+     "share": 2,
+     "sample": 652
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.8,
+     "sample": 629
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 1.7,
+     "sample": 502
+    }
+   ]
+  },
+  "4801": {
+   "label": "Philosophy And Religious Studies",
+   "people": 343231,
+   "sample": 17026,
+   "gradDegree": 56.6,
+   "jobs": [
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 9,
+     "sample": 1555
+    },
+    {
+     "occ": "2040",
+     "title": "Clergy",
+     "share": 7.1,
+     "sample": 1584
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 5.6,
+     "sample": 963
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.2,
+     "sample": 646
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.1,
+     "sample": 477
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2.1,
+     "sample": 342
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2,
+     "sample": 325
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2,
+     "sample": 344
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 1.8,
+     "sample": 301
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.7,
+     "sample": 305
+    }
+   ]
+  },
+  "5001": {
+   "label": "Astronomy And Astrophysics",
+   "people": 12537,
+   "sample": 638,
+   "gradDegree": 63.7,
+   "jobs": [
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 8.5,
+     "sample": 66
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 7.4,
+     "sample": 54
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 7.3,
+     "sample": 58
+    }
+   ]
+  },
+  "5002": {
+   "label": "Atmospheric Sciences And Meteorology",
+   "people": 26945,
+   "sample": 1360,
+   "gradDegree": 45.4,
+   "jobs": [
+    {
+     "occ": "1710",
+     "title": "Atmospheric And Space Scientists",
+     "share": 19,
+     "sample": 256
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 4.3,
+     "sample": 83
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.2,
+     "sample": 55
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.1,
+     "sample": 49
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 3.3,
+     "sample": 49
+    },
+    {
+     "occ": "1240",
+     "title": "Other Mathematical Science Occupations",
+     "share": 2.4,
+     "sample": 31
+    }
+   ]
+  },
+  "5003": {
+   "label": "Chemistry",
+   "people": 540313,
+   "sample": 26842,
+   "gradDegree": 65.1,
+   "jobs": [
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 9.3,
+     "sample": 2649
+    },
+    {
+     "occ": "1720",
+     "title": "Chemists And Materials Scientists",
+     "share": 6.7,
+     "sample": 1861
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 6.7,
+     "sample": 1830
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 6,
+     "sample": 1604
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.3,
+     "sample": 1478
+    },
+    {
+     "occ": "3050",
+     "title": "Pharmacists",
+     "share": 2.9,
+     "sample": 724
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.2,
+     "sample": 667
+    },
+    {
+     "occ": "1650",
+     "title": "Other Life Scientists",
+     "share": 2.1,
+     "sample": 551
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 1.8,
+     "sample": 479
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 1.7,
+     "sample": 446
+    }
+   ]
+  },
+  "5004": {
+   "label": "Geology And Earth Science",
+   "people": 152476,
+   "sample": 7782,
+   "gradDegree": 46,
+   "jobs": [
+    {
+     "occ": "1750",
+     "title": "Geoscientists And Hydrologists, Except Geographers",
+     "share": 15,
+     "sample": 1170
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.2,
+     "sample": 483
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.4,
+     "sample": 359
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.2,
+     "sample": 233
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 3,
+     "sample": 245
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.5,
+     "sample": 221
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.3,
+     "sample": 192
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.9,
+     "sample": 144
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 1.7,
+     "sample": 128
+    },
+    {
+     "occ": "1745",
+     "title": "Environmental Scientists And Specialists, Including Health",
+     "share": 1.6,
+     "sample": 121
+    }
+   ]
+  },
+  "5007": {
+   "label": "Physics",
+   "people": 276862,
+   "sample": 14080,
+   "gradDegree": 67.5,
+   "jobs": [
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 9.5,
+     "sample": 1382
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 9.5,
+     "sample": 1323
+    },
+    {
+     "occ": "1760",
+     "title": "Physical Scientists, All Other",
+     "share": 6.1,
+     "sample": 875
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.9,
+     "sample": 677
+    },
+    {
+     "occ": "1530",
+     "title": "Other Engineers",
+     "share": 4.6,
+     "sample": 671
+    },
+    {
+     "occ": "1700",
+     "title": "Astronomers And Physicists",
+     "share": 2.8,
+     "sample": 400
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.6,
+     "sample": 384
+    },
+    {
+     "occ": "1240",
+     "title": "Other Mathematical Science Occupations",
+     "share": 2.4,
+     "sample": 327
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2,
+     "sample": 283
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 1.8,
+     "sample": 247
+    }
+   ]
+  },
+  "5200": {
+   "label": "Psychology",
+   "people": 2602969,
+   "sample": 121987,
+   "gradDegree": 50.3,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.1,
+     "sample": 5046
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.5,
+     "sample": 4400
+    },
+    {
+     "occ": "2014",
+     "title": "Social Workers, All Other",
+     "share": 3.4,
+     "sample": 4003
+    },
+    {
+     "occ": "1825",
+     "title": "Other Psychologists",
+     "share": 2.8,
+     "sample": 3560
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 2.4,
+     "sample": 2791
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 2.4,
+     "sample": 2993
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.3,
+     "sample": 2985
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.1,
+     "sample": 2690
+    },
+    {
+     "occ": "2004",
+     "title": "Mental Health Counselors",
+     "share": 2.1,
+     "sample": 2545
+    },
+    {
+     "occ": "0630",
+     "title": "Human Resources Workers",
+     "share": 2.1,
+     "sample": 2426
+    }
+   ]
+  },
+  "5402": {
+   "label": "Public Policy",
+   "people": 47614,
+   "sample": 2256,
+   "gradDegree": 53.3,
+   "jobs": [
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 9.1,
+     "sample": 255
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 7.7,
+     "sample": 154
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 4.6,
+     "sample": 100
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 3.9,
+     "sample": 96
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2.3,
+     "sample": 38
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.2,
+     "sample": 49
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.1,
+     "sample": 43
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.1,
+     "sample": 41
+    },
+    {
+     "occ": "0420",
+     "title": "Social And Community Service Managers",
+     "share": 1.8,
+     "sample": 48
+    },
+    {
+     "occ": "0750",
+     "title": "Business Operations Specialists, All Other",
+     "share": 1.5,
+     "sample": 39
+    }
+   ]
+  },
+  "5501": {
+   "label": "Economics",
+   "people": 1104262,
+   "sample": 52392,
+   "gradDegree": 42.7,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.9,
+     "sample": 3684
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 4.9,
+     "sample": 2800
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 4.5,
+     "sample": 2389
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 4,
+     "sample": 2241
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 3.2,
+     "sample": 1713
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 3.1,
+     "sample": 1650
+    },
+    {
+     "occ": "0845",
+     "title": "Financial And Investment Analysts",
+     "share": 2.3,
+     "sample": 1188
+    },
+    {
+     "occ": "0850",
+     "title": "Personal Financial Advisors",
+     "share": 2.3,
+     "sample": 1241
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.3,
+     "sample": 1297
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2,
+     "sample": 1040
+    }
+   ]
+  },
+  "5502": {
+   "label": "Anthropology And Archeology",
+   "people": 244781,
+   "sample": 12171,
+   "gradDegree": 48.1,
+   "jobs": [
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 4.8,
+     "sample": 574
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.1,
+     "sample": 528
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.8,
+     "sample": 464
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.9,
+     "sample": 348
+    },
+    {
+     "occ": "1860",
+     "title": "Other Social Scientists",
+     "share": 2.9,
+     "sample": 360
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 2.6,
+     "sample": 327
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2.1,
+     "sample": 255
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 1.6,
+     "sample": 197
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.6,
+     "sample": 184
+    },
+    {
+     "occ": "0420",
+     "title": "Social And Community Service Managers",
+     "share": 1.6,
+     "sample": 191
+    }
+   ]
+  },
+  "5503": {
+   "label": "Criminology",
+   "people": 129106,
+   "sample": 5719,
+   "gradDegree": 29.4,
+   "jobs": [
+    {
+     "occ": "3870",
+     "title": "Police Officers",
+     "share": 7.4,
+     "sample": 425
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 5,
+     "sample": 273
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.5,
+     "sample": 220
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.9,
+     "sample": 160
+    },
+    {
+     "occ": "3820",
+     "title": "Detectives And Criminal Investigators",
+     "share": 2.2,
+     "sample": 127
+    },
+    {
+     "occ": "2145",
+     "title": "Paralegals And Legal Assistants",
+     "share": 2.1,
+     "sample": 121
+    },
+    {
+     "occ": "2015",
+     "title": "Probation Officers And Correctional Treatment Specialists",
+     "share": 1.8,
+     "sample": 113
+    },
+    {
+     "occ": "2014",
+     "title": "Social Workers, All Other",
+     "share": 1.7,
+     "sample": 96
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 1.5,
+     "sample": 80
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 1.5,
+     "sample": 78
+    }
+   ]
+  },
+  "5504": {
+   "label": "Geography",
+   "people": 151870,
+   "sample": 7660,
+   "gradDegree": 34.5,
+   "jobs": [
+    {
+     "occ": "1108",
+     "title": "Computer Occupations, All Other",
+     "share": 6.7,
+     "sample": 518
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.2,
+     "sample": 488
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 2.6,
+     "sample": 196
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.5,
+     "sample": 215
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.3,
+     "sample": 172
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.1,
+     "sample": 153
+    },
+    {
+     "occ": "1310",
+     "title": "Surveyors, Cartographers, And Photogrammetrists",
+     "share": 2,
+     "sample": 148
+    },
+    {
+     "occ": "1840",
+     "title": "Urban And Regional Planners",
+     "share": 1.8,
+     "sample": 151
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 1.6,
+     "sample": 114
+    },
+    {
+     "occ": "0110",
+     "title": "Computer And Information Systems Managers",
+     "share": 1.4,
+     "sample": 111
+    }
+   ]
+  },
+  "5505": {
+   "label": "International Relations",
+   "people": 173181,
+   "sample": 8593,
+   "gradDegree": 55.4,
+   "jobs": [
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 8.7,
+     "sample": 765
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 7.7,
+     "sample": 735
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 4,
+     "sample": 322
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.7,
+     "sample": 251
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.4,
+     "sample": 206
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.2,
+     "sample": 194
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 1.8,
+     "sample": 176
+    },
+    {
+     "occ": "0420",
+     "title": "Social And Community Service Managers",
+     "share": 1.7,
+     "sample": 166
+    },
+    {
+     "occ": "0630",
+     "title": "Human Resources Workers",
+     "share": 1.6,
+     "sample": 127
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 1.6,
+     "sample": 130
+    }
+   ]
+  },
+  "5506": {
+   "label": "Political Science And Government",
+   "people": 1232126,
+   "sample": 59018,
+   "gradDegree": 52.8,
+   "jobs": [
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 17,
+     "sample": 10385
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.7,
+     "sample": 3540
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.9,
+     "sample": 1820
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.2,
+     "sample": 1341
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.2,
+     "sample": 1368
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 2.2,
+     "sample": 1379
+    },
+    {
+     "occ": "2145",
+     "title": "Paralegals And Legal Assistants",
+     "share": 1.6,
+     "sample": 870
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.5,
+     "sample": 962
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 1.5,
+     "sample": 920
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 1.4,
+     "sample": 855
+    }
+   ]
+  },
+  "5507": {
+   "label": "Sociology",
+   "people": 731605,
+   "sample": 34357,
+   "gradDegree": 39.3,
+   "jobs": [
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.4,
+     "sample": 1542
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.2,
+     "sample": 1489
+    },
+    {
+     "occ": "2014",
+     "title": "Social Workers, All Other",
+     "share": 3.8,
+     "sample": 1390
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.9,
+     "sample": 1066
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 2.3,
+     "sample": 861
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2.3,
+     "sample": 749
+    },
+    {
+     "occ": "0630",
+     "title": "Human Resources Workers",
+     "share": 1.9,
+     "sample": 653
+    },
+    {
+     "occ": "0420",
+     "title": "Social And Community Service Managers",
+     "share": 1.8,
+     "sample": 662
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 1.7,
+     "sample": 491
+    },
+    {
+     "occ": "2002",
+     "title": "Educational, Guidance, And Career Counselors And Advisors",
+     "share": 1.5,
+     "sample": 549
+    }
+   ]
+  },
+  "6001": {
+   "label": "Drama And Theater Arts",
+   "people": 246961,
+   "sample": 11838,
+   "gradDegree": 28.5,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.7,
+     "sample": 552
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.9,
+     "sample": 478
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.3,
+     "sample": 432
+    },
+    {
+     "occ": "2710",
+     "title": "Producers And Directors",
+     "share": 3,
+     "sample": 354
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 2.7,
+     "sample": 321
+    },
+    {
+     "occ": "2700",
+     "title": "Actors",
+     "share": 2.3,
+     "sample": 256
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 2.1,
+     "sample": 200
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 1.7,
+     "sample": 202
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.7,
+     "sample": 204
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.7,
+     "sample": 215
+    }
+   ]
+  },
+  "6002": {
+   "label": "Music",
+   "people": 411489,
+   "sample": 19971,
+   "gradDegree": 46,
+   "jobs": [
+    {
+     "occ": "2752",
+     "title": "Musicians and Singers",
+     "share": 7.9,
+     "sample": 1565
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 6.7,
+     "sample": 1381
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 6.2,
+     "sample": 1155
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 5.4,
+     "sample": 1156
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 3.9,
+     "sample": 834
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3,
+     "sample": 615
+    },
+    {
+     "occ": "2751",
+     "title": "Music Directors and Composers",
+     "share": 2.3,
+     "sample": 462
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 1.8,
+     "sample": 359
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 1.8,
+     "sample": 346
+    },
+    {
+     "occ": "2040",
+     "title": "Clergy",
+     "share": 1.6,
+     "sample": 346
+    }
+   ]
+  },
+  "6004": {
+   "label": "Commercial Art And Graphic Design",
+   "people": 611130,
+   "sample": 28559,
+   "gradDegree": 12.1,
+   "jobs": [
+    {
+     "occ": "2634",
+     "title": "Graphic Designers",
+     "share": 12.8,
+     "sample": 3797
+    },
+    {
+     "occ": "2640",
+     "title": "Other Designers",
+     "share": 7.2,
+     "sample": 2064
+    },
+    {
+     "occ": "2635",
+     "title": "Interior Designers",
+     "share": 4.5,
+     "sample": 1315
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.3,
+     "sample": 1241
+    },
+    {
+     "occ": "2600",
+     "title": "Artists And Related Workers",
+     "share": 3.4,
+     "sample": 1034
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2.2,
+     "sample": 616
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 1.9,
+     "sample": 567
+    },
+    {
+     "occ": "0051",
+     "title": "Marketing Managers",
+     "share": 1.8,
+     "sample": 540
+    },
+    {
+     "occ": "4760",
+     "title": "Retail Salespersons",
+     "share": 1.7,
+     "sample": 499
+    },
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 1.6,
+     "sample": 488
+    }
+   ]
+  },
+  "6005": {
+   "label": "Film Video And Photographic Arts",
+   "people": 197922,
+   "sample": 9193,
+   "gradDegree": 16.3,
+   "jobs": [
+    {
+     "occ": "2710",
+     "title": "Producers And Directors",
+     "share": 6.2,
+     "sample": 563
+    },
+    {
+     "occ": "2920",
+     "title": "Television, Video, And Film Camera Operators And Editors",
+     "share": 5.1,
+     "sample": 483
+    },
+    {
+     "occ": "2910",
+     "title": "Photographers",
+     "share": 5.1,
+     "sample": 492
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.5,
+     "sample": 412
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2,
+     "sample": 175
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.8,
+     "sample": 164
+    },
+    {
+     "occ": "2600",
+     "title": "Artists And Related Workers",
+     "share": 1.7,
+     "sample": 147
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 1.7,
+     "sample": 157
+    },
+    {
+     "occ": "2830",
+     "title": "Editors",
+     "share": 1.6,
+     "sample": 147
+    },
+    {
+     "occ": "4760",
+     "title": "Retail Salespersons",
+     "share": 1.5,
+     "sample": 135
+    }
+   ]
+  },
+  "6006": {
+   "label": "Art History And Criticism",
+   "people": 119029,
+   "sample": 5936,
+   "gradDegree": 45.6,
+   "jobs": [
+    {
+     "occ": "2400",
+     "title": "Archivists, Curators, And Museum Technicians",
+     "share": 4.3,
+     "sample": 232
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.1,
+     "sample": 247
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.8,
+     "sample": 253
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.7,
+     "sample": 228
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.8,
+     "sample": 158
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2.4,
+     "sample": 140
+    },
+    {
+     "occ": "5740",
+     "title": "Secretaries And Administrative Assistants, Except Legal, Medical, And Executive",
+     "share": 2.2,
+     "sample": 117
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2,
+     "sample": 141
+    },
+    {
+     "occ": "2600",
+     "title": "Artists And Related Workers",
+     "share": 1.9,
+     "sample": 109
+    },
+    {
+     "occ": "2435",
+     "title": "Librarians And Media Collections Specialists",
+     "share": 1.8,
+     "sample": 115
+    }
+   ]
+  },
+  "6007": {
+   "label": "Studio Arts",
+   "people": 102715,
+   "sample": 5170,
+   "gradDegree": 27.6,
+   "jobs": [
+    {
+     "occ": "2600",
+     "title": "Artists And Related Workers",
+     "share": 5.7,
+     "sample": 313
+    },
+    {
+     "occ": "2634",
+     "title": "Graphic Designers",
+     "share": 4.3,
+     "sample": 196
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 4.3,
+     "sample": 224
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.9,
+     "sample": 216
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.7,
+     "sample": 201
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 3.5,
+     "sample": 175
+    },
+    {
+     "occ": "2640",
+     "title": "Other Designers",
+     "share": 2.1,
+     "sample": 118
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 1.9,
+     "sample": 104
+    },
+    {
+     "occ": "2360",
+     "title": "Other Teachers and Instructors",
+     "share": 1.7,
+     "sample": 83
+    },
+    {
+     "occ": "4760",
+     "title": "Retail Salespersons",
+     "share": 1.6,
+     "sample": 73
+    }
+   ]
+  },
+  "6099": {
+   "label": "Miscellaneous Fine Arts",
+   "people": 24647,
+   "sample": 1116,
+   "gradDegree": 15.9,
+   "jobs": [
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 6.6,
+     "sample": 72
+    },
+    {
+     "occ": "2600",
+     "title": "Artists And Related Workers",
+     "share": 4,
+     "sample": 58
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 3.8,
+     "sample": 59
+    }
+   ]
+  },
+  "6102": {
+   "label": "Communication Disorders Sciences And Services",
+   "people": 243848,
+   "sample": 12172,
+   "gradDegree": 79.9,
+   "jobs": [
+    {
+     "occ": "3230",
+     "title": "Speech-Language Pathologists",
+     "share": 42.1,
+     "sample": 5293
+    },
+    {
+     "occ": "3140",
+     "title": "Audiologists",
+     "share": 4.5,
+     "sample": 537
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 3.5,
+     "sample": 423
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 2.8,
+     "sample": 337
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 2.2,
+     "sample": 247
+    },
+    {
+     "occ": "2330",
+     "title": "Special Education Teachers",
+     "share": 1.8,
+     "sample": 214
+    },
+    {
+     "occ": "3050",
+     "title": "Pharmacists",
+     "share": 1.7,
+     "sample": 187
+    },
+    {
+     "occ": "0350",
+     "title": "Medical And Health Services Managers",
+     "share": 1.6,
+     "sample": 177
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 1.3,
+     "sample": 161
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 1.2,
+     "sample": 145
+    }
+   ]
+  },
+  "6110": {
+   "label": "Community And Public Health",
+   "people": 184994,
+   "sample": 8008,
+   "gradDegree": 44.2,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.4,
+     "sample": 455
+    },
+    {
+     "occ": "3255",
+     "title": "Registered Nurses",
+     "share": 5,
+     "sample": 391
+    },
+    {
+     "occ": "3090",
+     "title": "Physicians",
+     "share": 3,
+     "sample": 237
+    },
+    {
+     "occ": "0350",
+     "title": "Medical And Health Services Managers",
+     "share": 2.9,
+     "sample": 232
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 2.4,
+     "sample": 189
+    },
+    {
+     "occ": "5940",
+     "title": "Other Office And Administrative Support Workers",
+     "share": 2,
+     "sample": 142
+    },
+    {
+     "occ": "1650",
+     "title": "Other Life Scientists",
+     "share": 1.8,
+     "sample": 140
+    },
+    {
+     "occ": "2025",
+     "title": "Other Community and Social Service Specialists",
+     "share": 1.8,
+     "sample": 138
+    },
+    {
+     "occ": "1980",
+     "title": "Occupational Health And Safety Specialists and Technicians",
+     "share": 1.7,
+     "sample": 148
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.6,
+     "sample": 139
+    }
+   ]
+  },
+  "6201": {
+   "label": "Accounting",
+   "people": 1976579,
+   "sample": 93913,
+   "gradDegree": 32.6,
+   "jobs": [
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 32.9,
+     "sample": 31112
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 7.7,
+     "sample": 7641
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.5,
+     "sample": 4213
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 3.9,
+     "sample": 4076
+    },
+    {
+     "occ": "0845",
+     "title": "Financial And Investment Analysts",
+     "share": 1.8,
+     "sample": 1743
+    },
+    {
+     "occ": "5120",
+     "title": "Bookkeeping, Accounting, And Auditing Clerks",
+     "share": 1.8,
+     "sample": 1754
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.6,
+     "sample": 1536
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 1.3,
+     "sample": 1288
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 1.1,
+     "sample": 1048
+    },
+    {
+     "occ": "0850",
+     "title": "Personal Financial Advisors",
+     "share": 1.1,
+     "sample": 1008
+    }
+   ]
+  },
+  "6203": {
+   "label": "Business Management And Administration",
+   "people": 3266523,
+   "sample": 153538,
+   "gradDegree": 25.6,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.7,
+     "sample": 10451
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 3.8,
+     "sample": 6060
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 3.3,
+     "sample": 5296
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.8,
+     "sample": 4625
+    },
+    {
+     "occ": "0630",
+     "title": "Human Resources Workers",
+     "share": 2.3,
+     "sample": 3311
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2.3,
+     "sample": 3340
+    },
+    {
+     "occ": "0020",
+     "title": "General And Operations Managers",
+     "share": 2.1,
+     "sample": 3077
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 2,
+     "sample": 2916
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.9,
+     "sample": 2908
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 1.7,
+     "sample": 2677
+    }
+   ]
+  },
+  "6204": {
+   "label": "Operations Logistics And E-Commerce",
+   "people": 144378,
+   "sample": 6439,
+   "gradDegree": 23.4,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 9.4,
+     "sample": 630
+    },
+    {
+     "occ": "0150",
+     "title": "Purchasing Managers",
+     "share": 3.8,
+     "sample": 245
+    },
+    {
+     "occ": "0700",
+     "title": "Logisticians",
+     "share": 3.8,
+     "sample": 215
+    },
+    {
+     "occ": "0160",
+     "title": "Transportation, Storage, And Distribution Managers",
+     "share": 3.4,
+     "sample": 232
+    },
+    {
+     "occ": "0020",
+     "title": "General And Operations Managers",
+     "share": 3.2,
+     "sample": 216
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 3,
+     "sample": 191
+    },
+    {
+     "occ": "0530",
+     "title": "Purchasing Agents, Except Wholesale, Retail, And Farm Products",
+     "share": 2.7,
+     "sample": 183
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2.1,
+     "sample": 126
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2,
+     "sample": 153
+    },
+    {
+     "occ": "5600",
+     "title": "Production, Planning, And Expediting Clerks",
+     "share": 2,
+     "sample": 130
+    }
+   ]
+  },
+  "6206": {
+   "label": "Marketing And Marketing Research",
+   "people": 1281934,
+   "sample": 58907,
+   "gradDegree": 18.8,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.9,
+     "sample": 3481
+    },
+    {
+     "occ": "0051",
+     "title": "Marketing Managers",
+     "share": 5.8,
+     "sample": 3388
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 3.8,
+     "sample": 2247
+    },
+    {
+     "occ": "0735",
+     "title": "Market Research Analysts And Marketing Specialists",
+     "share": 3.3,
+     "sample": 1898
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2.9,
+     "sample": 1660
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.9,
+     "sample": 1793
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 2.5,
+     "sample": 1441
+    },
+    {
+     "occ": "0052",
+     "title": "Sales Managers",
+     "share": 2.3,
+     "sample": 1364
+    },
+    {
+     "occ": "4840",
+     "title": "Sales Representatives Of Services, Except Advertising, Insurance, Financial Services, And Travel",
+     "share": 2.3,
+     "sample": 1327
+    },
+    {
+     "occ": "4760",
+     "title": "Retail Salespersons",
+     "share": 2.2,
+     "sample": 1328
+    }
+   ]
+  },
+  "6207": {
+   "label": "Finance",
+   "people": 1272493,
+   "sample": 58376,
+   "gradDegree": 30.9,
+   "jobs": [
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 8.8,
+     "sample": 5229
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.5,
+     "sample": 3774
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 5.7,
+     "sample": 3370
+    },
+    {
+     "occ": "0850",
+     "title": "Personal Financial Advisors",
+     "share": 4.9,
+     "sample": 2729
+    },
+    {
+     "occ": "0845",
+     "title": "Financial And Investment Analysts",
+     "share": 4.3,
+     "sample": 2442
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 4.2,
+     "sample": 2622
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 2.5,
+     "sample": 1487
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2.2,
+     "sample": 1427
+    },
+    {
+     "occ": "0910",
+     "title": "Credit Counselors And Loan Officers",
+     "share": 1.9,
+     "sample": 1156
+    },
+    {
+     "occ": "4820",
+     "title": "Securities, Commodities, And Financial Services Sales Agents",
+     "share": 1.9,
+     "sample": 1095
+    }
+   ]
+  },
+  "6210": {
+   "label": "International Business",
+   "people": 155549,
+   "sample": 7138,
+   "gradDegree": 32.8,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.9,
+     "sample": 512
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 3.4,
+     "sample": 237
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 3.3,
+     "sample": 248
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 2.6,
+     "sample": 184
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 2.5,
+     "sample": 207
+    },
+    {
+     "occ": "4850",
+     "title": "Sales Representatives, Wholesale And Manufacturing",
+     "share": 2.3,
+     "sample": 148
+    },
+    {
+     "occ": "0020",
+     "title": "General And Operations Managers",
+     "share": 2.3,
+     "sample": 163
+    },
+    {
+     "occ": "0051",
+     "title": "Marketing Managers",
+     "share": 2.2,
+     "sample": 149
+    },
+    {
+     "occ": "5240",
+     "title": "Customer Service Representatives",
+     "share": 2,
+     "sample": 144
+    },
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 2,
+     "sample": 123
+    }
+   ]
+  },
+  "6212": {
+   "label": "Management Information Systems And Statistics",
+   "people": 258058,
+   "sample": 12368,
+   "gradDegree": 25.6,
+   "jobs": [
+    {
+     "occ": "1021",
+     "title": "Software Developers",
+     "share": 8.2,
+     "sample": 1072
+    },
+    {
+     "occ": "0110",
+     "title": "Computer And Information Systems Managers",
+     "share": 6.8,
+     "sample": 886
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 6.3,
+     "sample": 815
+    },
+    {
+     "occ": "1108",
+     "title": "Computer Occupations, All Other",
+     "share": 4.4,
+     "sample": 536
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 4.1,
+     "sample": 478
+    },
+    {
+     "occ": "1006",
+     "title": "Computer Systems Analysts",
+     "share": 3.9,
+     "sample": 440
+    },
+    {
+     "occ": "1050",
+     "title": "Computer Support Specialists",
+     "share": 3.6,
+     "sample": 430
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2.6,
+     "sample": 323
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2.5,
+     "sample": 316
+    },
+    {
+     "occ": "1007",
+     "title": "Information Security Analysts",
+     "share": 1.8,
+     "sample": 222
+    }
+   ]
+  },
+  "6299": {
+   "label": "Miscellaneous Business and Medical Administration",
+   "people": 149114,
+   "sample": 6843,
+   "gradDegree": 23.2,
+   "jobs": [
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 5.8,
+     "sample": 411
+    },
+    {
+     "occ": "4920",
+     "title": "Real Estate Brokers And Sales Agents",
+     "share": 3.8,
+     "sample": 260
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 3.3,
+     "sample": 222
+    },
+    {
+     "occ": "0410",
+     "title": "Property, Real Estate, And Community Association Managers",
+     "share": 2.6,
+     "sample": 150
+    },
+    {
+     "occ": "0020",
+     "title": "General And Operations Managers",
+     "share": 2.4,
+     "sample": 116
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 2.3,
+     "sample": 139
+    },
+    {
+     "occ": "0800",
+     "title": "Accountants And Auditors",
+     "share": 2.1,
+     "sample": 157
+    },
+    {
+     "occ": "0705",
+     "title": "Project Management Specialists",
+     "share": 2,
+     "sample": 133
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.8,
+     "sample": 125
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 1.7,
+     "sample": 139
+    }
+   ]
+  },
+  "6402": {
+   "label": "History",
+   "people": 991710,
+   "sample": 48634,
+   "gradDegree": 50.7,
+   "jobs": [
+    {
+     "occ": "2100",
+     "title": "Lawyers, And Judges, Magistrates, And Other Judicial Workers",
+     "share": 9.2,
+     "sample": 4475
+    },
+    {
+     "occ": "2310",
+     "title": "Elementary And Middle School Teachers",
+     "share": 5.5,
+     "sample": 2710
+    },
+    {
+     "occ": "2320",
+     "title": "Secondary School Teachers",
+     "share": 4.8,
+     "sample": 2462
+    },
+    {
+     "occ": "0440",
+     "title": "Other Managers",
+     "share": 4.4,
+     "sample": 2168
+    },
+    {
+     "occ": "2205",
+     "title": "Postsecondary Teachers",
+     "share": 3.1,
+     "sample": 1650
+    },
+    {
+     "occ": "0230",
+     "title": "Education And Childcare Administrators",
+     "share": 2.5,
+     "sample": 1281
+    },
+    {
+     "occ": "0010",
+     "title": "Chief Executives And Legislators",
+     "share": 2,
+     "sample": 1020
+    },
+    {
+     "occ": "4700",
+     "title": "First-Line Supervisors Of Retail Sales Workers",
+     "share": 1.5,
+     "sample": 676
+    },
+    {
+     "occ": "0710",
+     "title": "Management Analysts",
+     "share": 1.4,
+     "sample": 706
+    },
+    {
+     "occ": "0120",
+     "title": "Financial Managers",
+     "share": 1.3,
+     "sample": 630
+    }
+   ]
+  }
+ }
+}
