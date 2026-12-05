@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [~] pay data (BLS; first import waiting on a session restart) · [ ] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data · [ ] refresh schedule
 - [ ] 0.7 Fields → subfields map · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
@@ -211,7 +211,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - Next: the other 99 majors, after the plan builder works for these five.
   - [~] **0.6g Pay and outlook.** CareerOneStop no longer accepts sign-ups (Dec 5), so pay comes straight from its source, the U.S. Bureau of Labor Statistics (OEWS survey, public domain).
     - Built: `npm run data:pay` (BLS's data service; your free key), pay on every career in the API, and "Typical pay" under the dream job on the four-year plan: U.S. middle pay with the lowest-10% and top-10% range, plus Maryland, DC-area and Baltimore middle pay, with BLS's own notes (for example, jobs paid by the hour).
-    - Waiting: the first full import, which runs once this cloud session restarts with your key (BLS's no-key allowance was used up for the day).
+    - Imported Dec 5 (BLS May 2025 survey): pay for 818 of the 867 job codes behind our 1,016 careers; 716 have a Maryland figure and 692 a DC-area one. The other 49 codes BLS doesn't publish separately (it groups them or holds the estimate back), so no pay is shown for them. Checked: software developers match BLS ($135,980 U.S., $138,680 Maryland, $154,930 DC area), and the low-to-high pay range is in order for all 813 jobs that have it.
     - Still to find: job outlook (10-year growth, openings). BLS's projections live on its website, which blocks automated downloads; O*NET's web service is the next thing to check.
   - [ ] **0.6h Refresh schedule** for the parts that change (seats daily, courses each semester, the rest yearly).
     - Done so far: Testudo seats every 3 hours and the whole term weekly; PlanetTerp and registrar dates monthly; seats for one student's classes on demand. Still to do: programs, careers, AP charts and requirements on a yearly reminder.
