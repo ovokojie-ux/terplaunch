@@ -20,7 +20,7 @@ One route through UMD, in three modes:
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
-**Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [ ] D2 one main feature per page, extras in menus · [ ] D3 schedule generator from your constraints · [ ] D4 PlanetTerp only, plus TerpLaunch's own reviews
+**Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [ ] D3 schedule generator from your constraints · [ ] D4 PlanetTerp only, plus TerpLaunch's own reviews
 
 **Then:** Round 1 Find it core · Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
 
@@ -264,7 +264,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Loading screen: the rocket shakes, lifts off its pad and leaves a red pencil trail. It plays on the first visit of a session and when you switch sections. With motion off it's skipped.
   - Cursor (Appearance → Cursor): pencil by default; pen, highlighter, crayon, rocket, candy cane, or normal. Text boxes keep the text cursor.
   - Holiday looks (Appearance → Holiday looks): on by themselves around Christmas (Dec 1–26), New Year, Valentine's, St. Patrick's, July 4th, Halloween and Thanksgiving week. Each changes the tab colors and hangs lights under the header; Christmas adds snow and a Santa hat on the rocket, New Year adds confetti. Pick one to keep it, or turn them off.
-- [ ] **D2 One main feature per page.** Each page leads with its main thing; extras move behind buttons, drawers and menus.
+- [review] **D2 One main feature per page.** Each page leads with its main thing; extras move behind buttons, side panels and menus.
+  - New pieces: a side panel that slides in from the right (on wide screens the page moves over so you can still use it) and small drop-down menus on page buttons.
+  - My route: one "Your next step" card with one button, an "After that" note, and "What you told us" in a side panel.
+  - Find it / Plan it / Launch: one main card each (Plan it: your four-year plan, then your schedule; Launch: the jobs board). "What's coming" opens in a side panel; every working tool is in the header menus.
+  - Four-year plan: the plan is the page. Before you have one, the setup form is. After that, your answers sit in a one-line summary with "Change my answers" (side panel), the checklist opens from the verdict note, and spreadsheet and copy go under "More ways to save". The printout still has the checklist and signature lines.
+  - Schedule: the week calendar is the page. Your classes are chips above it; click a chip or a class on the calendar to pick its section in a side panel (hover to preview). "Make schedules for me", "Ready to register" and "More" (seats, key dates, calendar file, print) each open their own panel or menu.
+  - Cursor fix: links, buttons and menus kept switching to the browser's hand. Each cursor now has a clickable version (same tool with tap marks).
 - [ ] **D3 Schedule generator from constraints.** Tell it credits, must-take classes, Gen Eds still needed, interests, days and times; it picks the classes and the sections.
 - [ ] **D4 Reviews.** PlanetTerp only for outside ratings. Students can write reviews of professors and classes on TerpLaunch (sign-in, limits, report button, removal).
 

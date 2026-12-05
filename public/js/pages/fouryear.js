@@ -1,11 +1,15 @@
 // Plan it → Four-year plan builder (P3). Starts from the department's own sample plan and fills the open
 // spots with classes that fit the student; the server checks every requirement (POST /api/plans/build).
 // The student can swap any class that isn't fixed, and print an advisor copy or download it.
+// One main thing on the page: the plan. Before there is one, the setup form is the page. After that,
+// the form lives in a side sheet ("Change my answers"), and so does the requirement checklist.
 import { currentProfile } from '../state/profile.js';
 import { examList, estimate } from '/shared/examCredit.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
+import { sheet } from '../ui/sheet.js';
+import { popButton, bindPop } from '../ui/popmenu.js';
 
 const KEY = 'tl.fourYear';
 const SUGGESTED_INTERESTS = ['machine learning', 'music', 'health', 'sustainability', 'business', 'sports', 'writing', 'design', 'law', 'video games', 'space', 'public policy', 'teaching', 'art', 'genetics', 'robotics'];
@@ -35,7 +39,11 @@ export function renderFourYear(main) {
 
   main.innerHTML = `
     <div class="page-head"><h1 class="t-head" tabindex="-1">Your four-year plan</h1><span class="label">Unofficial · bring it to your advisor</span></div>
-    <p class="page-lede">We start from your department’s own sample plan, then fill the open spots with classes that fit your interests and dream job. Every requirement is checked as you go.</p>
+    <p class="page-lede" data-intro>We start from your department’s own sample plan, then fill the open spots with classes that fit your interests and dream job. Every requirement is checked as you go.</p>
+    <div class="fy-summary" hidden>
+      <p><span class="label">Built for</span> <b data-sum-major></b><span class="fy-sum-rest" data-sum-rest></span></p>
+      <button type="button" class="btn small line" data-edit-setup>Change my answers</button>
+    </div>
     <form class="card fy-setup" style="--r:-.25deg" novalidate>
       <div class="head"><span class="label">Tell us about you</span><span class="muted fy-saved" aria-live="polite"></span></div>
       <div class="body fy-setup-grid">
@@ -77,6 +85,30 @@ export function renderFourYear(main) {
   const result = main.querySelector('.fy-result');
   const status = main.querySelector('[data-status]');
   const majorSel = form.querySelector('[name=major]');
+  const setupSheet = sheet({ title: 'Your answers', kicker: 'The plan is built from', className: 'fy-setup-sheet' });
+  const checkSheet = sheet({ title: 'Requirement checklist', kicker: 'Checked after every change', className: 'fy-check-sheet' });
+  const summaryBar = main.querySelector('.fy-summary');
+
+  // Once there's a plan, the form moves into the side sheet and a one-line summary takes its place.
+  function tuck() {
+    if (form.parentElement !== setupSheet.body) setupSheet.body.append(form);
+    summaryBar.hidden = false;
+    main.querySelector('[data-intro]').hidden = true;
+    drawSummary();
+  }
+  function drawSummary() {
+    const m = majors.find(x => x.id === state.major);
+    const opt = m?.options?.find(o => o.id === (state.option || m.options.find(x => x.default)?.id));
+    const exams = state.exams.filter(x => x.exam && x.score).length;
+    summaryBar.querySelector('[data-sum-major]').textContent = m ? `${m.name}${opt ? `, ${opt.name}` : ''}` : state.majorName || 'your major';
+    summaryBar.querySelector('[data-sum-rest]').textContent = [
+      state.interests.length ? `into ${state.interests.slice(0, 3).join(', ')}${state.interests.length > 3 ? '…' : ''}` : '',
+      state.career ? `aiming for ${state.career.title}` : '',
+      exams ? `${exams} AP/IB score${exams === 1 ? '' : 's'}` : '',
+    ].filter(Boolean).map(t => ` · ${t}`).join('');
+  }
+  main.querySelector('[data-edit-setup]').addEventListener('click', e => setupSheet.toggle(e.currentTarget));
+  if (state.major) tuck();
 
   // ---------------------------------------------------------------- setup: major and degree option
   getJson('/api/requirements').then(r => {
@@ -293,9 +325,14 @@ export function renderFourYear(main) {
       const p = await getJson('/api/plans/build', body);
       if (ask !== building) return;
       plan = p;
+      state.majorName = p.major.name;
+      saveState(state);
+      const first = form.parentElement !== setupSheet.body;
+      tuck();
       drawPlan();
       status.textContent = '';
-      if (scroll) result.scrollIntoView({ block: 'start' });
+      if (setupSheet.isOpen) setupSheet.close();
+      if (scroll || first) main.querySelector('.page-head').scrollIntoView({ block: 'start' });
     } catch (err) {
       if (ask === building) status.textContent = err.message;
     } finally {
@@ -327,17 +364,15 @@ export function renderFourYear(main) {
           <p class="fy-big">${toFix ? `${toFix} thing${toFix > 1 ? 's' : ''} to fix` : open ? `Covered, with ${open} open pick${open > 1 ? 's' : ''}` : 'Every requirement is covered'}</p>
           <p>${c.credits} credits${c.prior.length ? ` (including ${c.prior.reduce((n, x) => n + x.credits, 0)} from AP/IB)` : ''} · ${p.terms.length} semesters</p>
           ${p.career ? `<p>Aimed at: <b>${esc(p.career.title)}</b></p>` : ''}
+          <button type="button" class="btn small fy-see" data-checklist>See the checklist</button>
         </div>
         <div class="fy-actions">
-          <span class="label">Take it with you</span>
           <div class="row">
             <button type="button" class="btn small" data-print>Print for my advisor</button>
-            <button type="button" class="btn small line" data-csv>Download spreadsheet (.csv)</button>
-            <button type="button" class="btn small line" data-copy>Copy as text</button>
-            ${Object.keys(state.swaps).length ? '<button type="button" class="btn small line" data-reset>Undo all my swaps</button>' : ''}
+            ${popButton('export', 'More ways to save')}
+            ${Object.keys(state.swaps).length ? '<button type="button" class="linkish" data-reset>Undo all my swaps</button>' : ''}
           </div>
           <p class="muted fy-how">Click any class to see why it’s there and swap it. Required classes stay put.</p>
-          ${p.notes.length ? `<ul class="fy-notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
         </div>
       </div>
       <div class="fy-main">
@@ -348,13 +383,16 @@ export function renderFourYear(main) {
               <div class="fy-pair">${pair.map(([t, ti]) => termCard(t, ti, groupTitle, genEdTitle)).join('')}</div>
             </section>`).join('')}
         </div>
-        <aside class="card fy-check" style="--r:.3deg" aria-label="Requirement checklist">
+        <aside class="card fy-check fy-print-only" aria-hidden="true">
           <div class="head"><span class="label">Requirement checklist</span></div>
           <div class="body">${checklist(c)}</div>
         </aside>
       </div>
       <div class="fy-sign"><p>Advisor ______________________________ Date __________</p><p>Student ______________________________ Date __________</p></div>
       <p class="fy-fine muted">TerpLaunch is a student project, not UMD. This plan follows the department’s published sample plan and requirements as of ${esc(readOn ? new Date(readOn + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'when we last read them')}, and Testudo’s Fall 2026 and Spring 2027 schedules. Courses and requirements change; your advisor and the UMD catalog have the final word.</p>`;
+    checkSheet.setTitle(toFix ? `Requirement checklist: ${toFix} to fix` : 'Requirement checklist');
+    checkSheet.body.innerHTML = `${p.notes.length ? `<div class="sticky fy-sheet-notes" style="--r:-.5deg"><span class="label">Notes</span><ul class="fy-notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+      <div class="fy-check-body">${checklist(c)}</div>`;
   }
 
   function termCard(t, ti, groupTitle, genEdTitle) {
@@ -425,8 +463,7 @@ export function renderFourYear(main) {
     const b = e.target.closest('.fy-item');
     if (b) return openItem(+b.dataset.ti, +b.dataset.ii);
     if (e.target.closest('[data-print]')) return window.print();
-    if (e.target.closest('[data-csv]')) return downloadCsv();
-    if (e.target.closest('[data-copy]')) return copyText();
+    if (e.target.closest('[data-checklist]')) return checkSheet.toggle(e.target.closest('[data-checklist]'));
     if (e.target.closest('[data-reset]')) { state.swaps = {}; saveState(state); build(); }
   });
 
@@ -484,6 +521,11 @@ export function renderFourYear(main) {
   }
 
   // ---------------------------------------------------------------- export
+  bindPop(result, 'export', () => [
+    { label: 'Download a spreadsheet', sub: 'A .csv file for Excel or Google Sheets', act: downloadCsv },
+    { label: 'Copy as text', sub: 'Paste it into an email to your advisor', act: copyText },
+    { label: 'Print for my advisor', sub: 'With a line for signatures', act: () => window.print() },
+  ]);
   const rows = () => plan.terms.flatMap(t => t.items.map(it => ({
     term: t.label,
     course: it.status === 'open' ? '' : it.codes.join(' + '),

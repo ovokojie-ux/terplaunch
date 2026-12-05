@@ -1,16 +1,20 @@
-// Plan it → Semester schedule (P11). Add classes, pick sections on a week calendar, or let it
-// make every conflict-free schedule. Sections and seats come from Testudo's Schedule of Classes
-// (checked again for your classes when you open the page), professor ratings and GPAs from
-// PlanetTerp, and a RateMyProfessors search link for each professor (we don't copy their ratings).
+// Plan it → Semester schedule (P11). The week calendar is the page. Your classes sit above it as chips;
+// clicking one (or its block on the calendar) opens its sections in a side sheet, where hovering a
+// section previews it on the calendar. The schedule maker, the register list and the key dates each
+// open in their own sheet. Sections and seats come from Testudo's Schedule of Classes (checked again
+// for your classes when you open the page), professor ratings and GPAs from PlanetTerp, and a
+// RateMyProfessors search link for each professor (we don't copy their ratings).
 import { generate, conflicts, sectionBlocks, untimed, scheduleIcs, SORTS, DAYS, DAY_NAMES, fromMinutes } from '/shared/schedule.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
+import { sheet } from '../ui/sheet.js';
+import { popButton, bindPop } from '../ui/popmenu.js';
 
 const KEY = 'tl.schedule';
 const PLANS = ['A', 'B', 'C'];
 const MAX_COURSES = 12;
-const SHOW_SECTIONS = 8;
+const SHOW_SECTIONS = 10;
 const HOUR = 3.4; // rem per hour on the calendar
 const TIMES = [480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200];
 
@@ -53,58 +57,38 @@ export function renderSchedule(main) {
   let meta = null;       // terms, dates, sources
   const data = {};       // course id -> { id, title, credits, sections, ... } for the current term
   let checkedAt = null;  // when we last asked Testudo directly
+  let checking = false;
   let options = null;    // generated schedules
   let optIndex = 0;
   let preview = null;    // { id, section } shown as a dashed outline while hovering
+  let shown = null;      // the course open in the sections sheet
+  const showAll = new Set(); // courses showing every section
 
   main.innerHTML = `
     <div class="page-head"><h1 class="t-head" tabindex="-1">Your semester schedule</h1><span class="label">Unofficial · register on Testudo</span></div>
-    <p class="page-lede">Add your classes, then pick sections on the calendar or let us make every schedule with no time conflicts. Seats come from Testudo, professor ratings and grades from PlanetTerp.</p>
     <div class="sc-bar">
       <label class="field sc-term"><span class="label">Semester</span><select class="blank" data-term><option>Loading…</option></select></label>
       <div class="sc-plans" role="tablist" aria-label="Schedules">${PLANS.map(p => `<button type="button" role="tab" class="sc-plan" data-plan="${p}">Plan ${p}</button>`).join('')}</div>
-      <div class="sc-sync"><span class="muted" data-sync role="status"></span> <button type="button" class="btn line small" data-live>Check seats now</button></div>
-    </div>
-    <div class="sc-main">
-      <div class="sc-left">
-        <section class="card sc-classes" style="--r:-.2deg" aria-label="Your classes">
-          <div class="head"><span class="label">Your classes</span><span class="sc-credits" data-credits></span></div>
-          <div class="body">
-            <div class="field sc-combo">
-              <label class="label" for="sc-search">Add a class</label>
-              <input class="blank" id="sc-search" maxlength="60" placeholder="Course code or title: CMSC131, statistics…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sc-search-list" aria-autocomplete="list">
-              <ul class="sc-results" id="sc-search-list" role="listbox" hidden></ul>
-            </div>
-            <div data-courses></div>
-          </div>
-        </section>
-        <section class="card sc-maker" style="--r:.25deg" aria-label="Make schedules for me">
-          <div class="head"><span class="label">Make schedules for me</span></div>
-          <div class="body">
-            <div class="sc-filters" data-filters></div>
-            <div class="row sc-go"><button type="button" class="btn" data-make>Make schedules</button><span class="muted" data-make-status role="status"></span></div>
-            <div data-options></div>
-          </div>
-        </section>
+      <div class="field sc-combo">
+        <label class="label" for="sc-search">Add a class</label>
+        <input class="blank" id="sc-search" maxlength="60" placeholder="CMSC131, statistics…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sc-search-list" aria-autocomplete="list">
+        <ul class="sc-results" id="sc-search-list" role="listbox" hidden></ul>
       </div>
-      <div class="sc-right">
-        <section class="card sc-week" style="--r:.15deg" aria-label="Week calendar">
-          <div class="head"><span class="label" data-week-title>Week</span><span class="sc-warn" data-clash role="status"></span></div>
-          <div class="body sc-cal-wrap"><div class="sc-cal" data-cal></div><div data-untimed></div></div>
-        </section>
-        <div class="sc-under">
-          <section class="sticky sc-register" style="--r:-1deg" aria-label="To register">
-            <span class="tape"></span>
-            <h2 class="label">Section numbers for Testudo</h2>
-            <div data-register></div>
-          </section>
-          <section class="card sc-dates" style="--r:.3deg" aria-label="Key dates">
-            <div class="head"><span class="label">Key dates</span></div>
-            <div class="body" data-dates></div>
-          </section>
-        </div>
+      <div class="row sc-actions">
+        <button type="button" class="btn" data-make-open>Make schedules for me</button>
+        <button type="button" class="btn line" data-register-open>Ready to register</button>
+        ${popButton('more', 'More', { cls: 'btn line', align: 'right' })}
       </div>
     </div>
+    <div class="sc-chips-row">
+      <div class="sc-chips" data-chips aria-label="Your classes"></div>
+      <span class="muted sc-sync" data-sync role="status"></span>
+    </div>
+    <section class="card sc-week" style="--r:.1deg" aria-label="Week calendar">
+      <div class="head"><span class="label" data-week-title>Week</span><span class="sc-warn" data-clash role="status"></span></div>
+      <div class="body sc-cal-wrap"><div class="sc-cal" data-cal></div><div data-untimed></div></div>
+    </section>
+    <section class="sc-print-reg" aria-hidden="true" data-print-reg></section>
     <p class="muted sc-fine">Unofficial and not connected to the University of Maryland. Seat counts can change by the minute, so check Testudo before you register. Professor ratings and grade averages are from <a href="https://planetterp.com" target="_blank" rel="noopener">PlanetTerp</a>, a student-run site. RateMyProfessors links open their own search.</p>`;
 
   const $ = sel => main.querySelector(sel);
@@ -112,11 +96,21 @@ export function renderSchedule(main) {
   const plan = () => { const t = (state.terms[state.term] ??= { A: blankPlan(), B: blankPlan(), C: blankPlan() }); return (t[state.active] ??= blankPlan()); };
   const save = () => saveState(state);
   const courseList = () => plan().courses.map(id => data[id]).filter(Boolean);
+  const colorOf = () => Object.fromEntries(plan().courses.map((id, i) => [id, i % 8]));
+
+  const courseSheet = sheet({ title: 'Class', kicker: 'Pick a section', className: 'sc-sheet' });
+  const makerSheet = sheet({ title: 'Make schedules for me', kicker: 'Every combination with no conflicts', className: 'sc-sheet' });
+  const registerSheet = sheet({ title: 'Ready to register', kicker: 'Section numbers for Testudo', className: 'sc-sheet' });
+  const datesSheet = sheet({ title: 'Key dates', kicker: 'From the Registrar', className: 'sc-sheet' });
+  makerSheet.body.innerHTML = `<div class="sc-filters" data-filters></div>
+    <div class="row sc-go"><button type="button" class="btn" data-make>Make schedules</button><span class="muted" data-make-status role="status"></span></div>
+    <div data-options></div>`;
+  const mk = sel => makerSheet.body.querySelector(sel);
 
   // ---------------------------------------------------------------- loading
   getJson('/api/schedule/meta').then(async m => {
     meta = m;
-    if (!m.terms.length) { $('[data-courses]').innerHTML = '<p class="muted">No semester is loaded yet. Try again later.</p>'; return; }
+    if (!m.terms.length) { $('[data-chips]').innerHTML = '<p class="muted">No semester is loaded yet. Try again later.</p>'; return; }
     if (!m.terms.some(t => t.term === state.term)) state.term = m.term || m.terms[0].term;
     termSel.innerHTML = m.terms.map(t => `<option value="${esc(t.term)}" ${t.term === state.term ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
     termSel._ddSync?.();
@@ -135,11 +129,12 @@ export function renderSchedule(main) {
     }
     await loadCourses();
     liveCheck({ quiet: true });
-  }).catch(e => { $('[data-courses]').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
+  }).catch(e => { $('[data-chips]').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
 
   termSel.addEventListener('change', async () => {
     state.term = termSel.value;
     options = null;
+    courseSheet.close({ focus: false });
     save();
     for (const k of Object.keys(data)) delete data[k];
     await loadCourses();
@@ -163,12 +158,12 @@ export function renderSchedule(main) {
   }
 
   const termLabel = () => meta?.terms.find(t => t.term === state.term)?.label || 'this semester';
+  const syncAt = () => [checkedAt, meta?.terms.find(x => x.term === state.term)?.seatsAt].filter(Boolean).sort().at(-1);
 
   async function liveCheck({ quiet = false } = {}) {
     const ids = [...new Set(PLANS.flatMap(p => state.terms[state.term]?.[p]?.courses || []))];
-    if (!ids.length) { drawSync(); return; }
-    const btn = $('[data-live]');
-    btn.disabled = true;
+    if (!ids.length || checking) { drawSync(); return; }
+    checking = true;
     $('[data-sync]').textContent = 'Checking Testudo…';
     try {
       const r = await getJson('/api/schedule/live', { term: state.term, ids });
@@ -186,26 +181,35 @@ export function renderSchedule(main) {
       if (changes.length) toast(changes.join(' '), { ms: 4000 });
       else if (!quiet) toast('Seats are up to date.');
     } catch (e) { if (!quiet) toast(e.message, { ms: 3200 }); }
-    btn.disabled = false;
+    checking = false;
     drawAll();
   }
-  $('[data-live]').addEventListener('click', () => liveCheck());
 
   function drawSync() {
-    const t = meta?.terms.find(x => x.term === state.term);
-    const at = [checkedAt, t?.seatsAt].filter(Boolean).sort().at(-1);
-    $('[data-sync]').textContent = at ? `Seats checked ${ago(at)}` : '';
+    const at = syncAt();
+    if (!checking) $('[data-sync]').textContent = at ? `Seats checked ${ago(at)}` : '';
   }
 
-  // ---------------------------------------------------------------- plan tabs
+  // ---------------------------------------------------------------- toolbar
   main.querySelector('.sc-plans').addEventListener('click', e => {
     const b = e.target.closest('[data-plan]');
     if (!b) return;
     state.active = b.dataset.plan;
     options = null;
+    courseSheet.close({ focus: false });
     save();
     loadCourses();
   });
+  $('[data-make-open]').addEventListener('click', e => makerSheet.toggle(e.currentTarget));
+  $('[data-register-open]').addEventListener('click', e => registerSheet.toggle(e.currentTarget));
+  bindPop(main, 'more', () => [
+    { label: 'Check seats now', sub: syncAt() ? `Last checked ${ago(syncAt())}` : 'Ask Testudo about your classes', act: () => liveCheck(), disabled: checking || !plan().courses.length },
+    { label: 'Key dates', sub: 'First day, breaks, finals and deadlines', act: () => datesSheet.open($('[data-pop="more"]')) },
+    { sep: true },
+    { label: 'Add to my calendar', sub: 'A file for Google, Apple or Outlook', act: downloadIcs, disabled: !Object.keys(plan().picks).length },
+    { label: 'Print the week', act: () => window.print() },
+    { label: 'Open Testudo', sub: 'To register', href: 'https://app.testudo.umd.edu/', external: true },
+  ]);
 
   // ---------------------------------------------------------------- search and add
   const search = $('#sc-search'), results = $('#sc-search-list');
@@ -258,102 +262,147 @@ export function renderSchedule(main) {
     await loadCourses([id]);
     if (data[id]) {
       if (!data[id].sections.length) toast(`${id} has no sections listed yet.`);
+      else openCourse(id, search);
       liveCheck({ quiet: true });
     }
   }
 
-  // ---------------------------------------------------------------- the class list
-  const open = new Set(); // courses showing every section
-  const people = s => s.people.length ? s.people.map(p => `<span class="sc-prof">${esc(p.name)}${p.rating != null ? ` <a href="${esc(p.planetTerp)}" target="_blank" rel="noopener" class="sc-rating" title="PlanetTerp rating">★ ${p.rating.toFixed(1)}</a>` : ''}${p.gpa != null ? ` <span class="sc-gpa" title="Average grade ${esc(p.name)} gave in this class, ${p.gpaStudents} students (PlanetTerp)">GPA ${p.gpa.toFixed(2)}</span>` : ''} <a href="${esc(p.rmp)}" target="_blank" rel="noopener" class="sc-rmp" title="Search RateMyProfessors">RMP ↗</a></span>`).join('') : '<span class="sc-prof muted">Instructor not announced yet</span>';
-
-  function drawCourses() {
+  // ---------------------------------------------------------------- your classes: chips
+  function drawChips() {
     const p = plan();
-    const box = $('[data-courses]');
     const list = courseList();
+    const box = $('[data-chips]');
     if (!list.length) {
-      box.innerHTML = `<p class="muted sc-empty">No classes yet. Add the ones you want to take in ${esc(termLabel())}${p.courses.length ? '…' : '. Your four-year plan has a “Make this semester’s schedule” link too.'}</p>`;
+      box.innerHTML = `<p class="muted sc-empty">No classes yet. Add the ones you want to take in ${esc(termLabel())}${p.courses.length ? '…' : ' with the box above. Your four-year plan has a “Make this semester’s schedule” link too.'}</p>`;
       return;
     }
-    const color = Object.fromEntries(p.courses.map((id, i) => [id, i % 8]));
+    const color = colorOf();
+    const clashIds = new Set(conflicts(list, p.picks).flatMap(x => [x.a, x.b]));
+    const total = list.reduce((n, c) => n + credits(c), 0);
     box.innerHTML = list.map(c => {
-      const ex = p.excludes[c.id] || [];
-      const sections = c.sections;
-      const all = open.has(c.id);
-      const pick = p.picks[c.id];
-      // Once a section is picked, fold the list down to it.
-      const folded = pick && !all && sections.length > 1;
-      const shown = all ? sections : folded ? sections.filter(s => s.section === pick) : sections.filter((s, i) => i < SHOW_SECTIONS);
-      const openSeats = sections.reduce((n, s) => n + (s.open || 0), 0);
-      return `<article class="sc-course" data-course="${esc(c.id)}" style="--cc: var(--sc-c${color[c.id]})">
-        <header class="sc-course-head">
-          <span class="sc-swatch" aria-hidden="true"></span>
-          <div><span class="code">${esc(c.id)}</span> <b>${esc(c.title)}</b>
-            <small>${esc(String(c.credits))} credits · ${sections.length} section${sections.length === 1 ? '' : 's'} · ${openSeats} open seats${c.avgGpa ? ` · average GPA ${c.avgGpa.toFixed(2)}` : ''}
-            · <a href="${esc(c.testudo)}" target="_blank" rel="noopener">Testudo ↗</a> · <a href="${esc(c.planetTerp)}" target="_blank" rel="noopener">PlanetTerp ↗</a></small></div>
-          <button type="button" class="fy-x" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.id)}">×</button>
-        </header>
-        ${pick ? `<p class="sc-lockline">${p.locks[c.id] ? `You chose section <b>${esc(pick)}</b>. <button type="button" class="linkish" data-unlock="${esc(c.id)}">Let the schedule maker choose</button>` : `Section <b>${esc(pick)}</b> from the schedule maker.`}</p>` : ''}
-        ${sections.length ? `<ul class="sc-sections">${shown.map(s => {
-          const off = ex.includes(s.section);
-          const mine = s.section === pick;
-          return `<li class="sc-sec${mine ? ' on' : ''}${off ? ' off' : ''}${s.open > 0 ? '' : ' full'}" data-sec="${esc(s.section)}">
-            <button type="button" class="sc-pick" data-pick="${esc(s.section)}" aria-pressed="${mine}" ${off ? 'disabled' : ''}>
-              <span class="code">${esc(s.section)}</span>
-              <span class="sc-sec-main">${s.meetings.map(m => `<span>${esc(meetingText(m))}</span>`).join('')}<span class="sc-seats">${esc(seatText(s))}${s.delivery !== 'f2f' ? ` · ${s.delivery === 'online' ? 'online' : 'blended'}` : ''}</span></span>
-            </button>
-            <div class="sc-people">${people(s)}</div>
-            <button type="button" class="sc-hide" data-exclude="${esc(s.section)}" aria-pressed="${off}" title="${off ? 'Use this section again' : 'Never use this section'}">${off ? 'Use again' : 'Skip'}</button>
-          </li>`;
-        }).join('')}</ul>${folded ? `<button type="button" class="linkish sc-more" data-more="${esc(c.id)}">Change section (${sections.length - 1} more)</button>`
-          : all && pick ? `<button type="button" class="linkish sc-more" data-more="${esc(c.id)}">Fold up</button>`
-          : sections.length > SHOW_SECTIONS ? `<button type="button" class="linkish sc-more" data-more="${esc(c.id)}">${all ? 'Show fewer sections' : `Show all ${sections.length} sections`}</button>` : ''}`
-          : '<p class="muted">No sections listed for this semester yet.</p>'}
-      </article>`;
-    }).join('');
+      const s = c.sections.find(x => x.section === p.picks[c.id]);
+      const note = !c.sections.length ? 'no sections yet' : s ? (s.open > 0 ? `section ${s.section}` : `section ${s.section} · full`) : 'pick a section';
+      return `<span class="sc-chip${s ? '' : ' todo'}${clashIds.has(c.id) ? ' clash' : ''}${shown === c.id && courseSheet.isOpen ? ' on' : ''}" style="--cc: var(--sc-c${color[c.id]})">
+        <button type="button" class="sc-chip-main" data-open="${esc(c.id)}" title="${esc(c.title)}"><span class="sc-swatch" aria-hidden="true"></span><b class="code">${esc(c.id)}</b><small>${esc(note)}</small></button>
+        <button type="button" class="sc-chip-x" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.id)}">×</button>
+      </span>`;
+    }).join('') + `<span class="sc-credits">${total} credits</span>`;
   }
 
-  const coursesBox = $('[data-courses]');
-  coursesBox.addEventListener('click', e => {
+  $('[data-chips]').addEventListener('click', e => {
+    const open = e.target.closest('[data-open]');
+    const rm = e.target.closest('[data-remove]');
+    if (open) {
+      if (courseSheet.isOpen && shown === open.dataset.open) courseSheet.close();
+      else openCourse(open.dataset.open, open);
+    } else if (rm) removeCourse(rm.dataset.remove);
+  });
+
+  function removeCourse(id) {
     const p = plan();
-    const course = e.target.closest('[data-course]')?.dataset.course;
+    p.courses = p.courses.filter(x => x !== id);
+    delete p.picks[id]; delete p.locks[id]; delete p.excludes[id];
+    options = null;
+    if (shown === id) courseSheet.close({ focus: false });
+    save();
+    drawAll();
+  }
+
+  // ---------------------------------------------------------------- one class: its sections in a sheet
+  function openCourse(id, from) {
+    if (!data[id]) return;
+    shown = id;
+    drawCourseSheet();
+    if (!courseSheet.isOpen) courseSheet.open(from);
+    drawChips();
+  }
+  courseSheet.el.addEventListener('sheet:close', () => { preview = null; drawCalendar(); drawChips(); });
+
+  const people = s => s.people.length ? s.people.map(p => `<span class="sc-prof">${esc(p.name)}${p.rating != null ? ` <a href="${esc(p.planetTerp)}" target="_blank" rel="noopener" class="sc-rating" title="PlanetTerp rating">★ ${p.rating.toFixed(1)}</a>` : ''}${p.gpa != null ? ` <span class="sc-gpa" title="Average grade ${esc(p.name)} gave in this class, ${p.gpaStudents} students (PlanetTerp)">GPA ${p.gpa.toFixed(2)}</span>` : ''} <a href="${esc(p.rmp)}" target="_blank" rel="noopener" class="sc-rmp" title="Search RateMyProfessors">RMP ↗</a></span>`).join('') : '<span class="sc-prof muted">Instructor not announced yet</span>';
+
+  function drawCourseSheet() {
+    const c = data[shown];
+    if (!c || !plan().courses.includes(shown)) { courseSheet.close({ focus: false }); return; }
+    const p = plan();
+    const ex = p.excludes[c.id] || [];
+    const pick = p.picks[c.id];
+    const all = showAll.has(c.id);
+    // Always show the picked section, even past the first few.
+    const list = all ? c.sections : c.sections.filter((s, i) => i < SHOW_SECTIONS || s.section === pick);
+    const openSeats = c.sections.reduce((n, s) => n + (s.open || 0), 0);
+    const next = courseList().find(x => x.id !== c.id && !p.picks[x.id] && x.sections.length);
+    courseSheet.setTitle(`${c.id} · ${c.title}`, pick ? `Section ${pick}${p.locks[c.id] ? ', your pick' : ', from the schedule maker'}` : 'Pick a section');
+    courseSheet.body.innerHTML = `<div class="sc-course" style="--cc: var(--sc-c${colorOf()[c.id]})" data-course="${esc(c.id)}">
+      <p class="sc-course-facts">${esc(String(c.credits))} credits · ${c.sections.length} section${c.sections.length === 1 ? '' : 's'} · ${openSeats} open seats${c.avgGpa ? ` · average GPA ${c.avgGpa.toFixed(2)}` : ''}<br>
+        <a href="${esc(c.testudo)}" target="_blank" rel="noopener">Testudo ↗</a> · <a href="${esc(c.planetTerp)}" target="_blank" rel="noopener">PlanetTerp ↗</a></p>
+      ${pick && p.locks[c.id] ? `<p class="sc-lockline">The schedule maker will keep ${esc(pick)}. <button type="button" class="linkish" data-unlock>Let it choose instead</button></p>` : ''}
+      <p class="muted sc-hover-hint">Hover a section to see it on the calendar. Click to pick it.</p>
+      ${c.sections.length ? `<ul class="sc-sections">${list.map(s => {
+        const off = ex.includes(s.section);
+        const mine = s.section === pick;
+        return `<li class="sc-sec${mine ? ' on' : ''}${off ? ' off' : ''}${s.open > 0 ? '' : ' full'}" data-sec="${esc(s.section)}">
+          <button type="button" class="sc-pick" data-pick="${esc(s.section)}" aria-pressed="${mine}" ${off ? 'disabled' : ''}>
+            <span class="code">${esc(s.section)}</span>
+            <span class="sc-sec-main">${s.meetings.map(m => `<span>${esc(meetingText(m))}</span>`).join('')}<span class="sc-seats">${esc(seatText(s))}${s.delivery !== 'f2f' ? ` · ${s.delivery === 'online' ? 'online' : 'blended'}` : ''}</span></span>
+          </button>
+          <div class="sc-people">${people(s)}</div>
+          <button type="button" class="sc-hide" data-exclude="${esc(s.section)}" aria-pressed="${off}" title="${off ? 'Use this section again' : 'The schedule maker will never use this section'}">${off ? 'Use again' : 'Skip'}</button>
+        </li>`;
+      }).join('')}</ul>${c.sections.length > SHOW_SECTIONS ? `<button type="button" class="linkish sc-more" data-more>${all ? 'Show fewer sections' : `Show all ${c.sections.length} sections`}</button>` : ''}`
+        : '<p class="muted">No sections listed for this semester yet.</p>'}
+      <div class="row sc-sheet-foot">
+        ${next ? `<button type="button" class="btn small" data-next="${esc(next.id)}">Next: ${esc(next.id)} →</button>` : ''}
+        <button type="button" class="linkish" data-remove-shown>Remove ${esc(c.id)} from Plan ${esc(state.active)}</button>
+      </div>
+    </div>`;
+  }
+
+  courseSheet.body.addEventListener('click', e => {
+    const p = plan();
+    const id = shown;
     const t = e.target;
-    if (t.closest('[data-remove]')) {
-      const id = t.closest('[data-remove]').dataset.remove;
-      p.courses = p.courses.filter(x => x !== id);
-      delete p.picks[id]; delete p.locks[id]; delete p.excludes[id];
-      options = null;
-    } else if (t.closest('[data-pick]')) {
+    if (t.closest('[data-pick]')) {
       const sec = t.closest('[data-pick]').dataset.pick;
-      if (p.picks[course] === sec && p.locks[course]) { delete p.picks[course]; delete p.locks[course]; }
-      else { p.picks[course] = sec; p.locks[course] = true; open.delete(course); }
+      if (p.picks[id] === sec && p.locks[id]) { delete p.picks[id]; delete p.locks[id]; }
+      else { p.picks[id] = sec; p.locks[id] = true; }
       preview = null;
+      options = null;
     } else if (t.closest('[data-exclude]')) {
       const sec = t.closest('[data-exclude]').dataset.exclude;
-      const ex = (p.excludes[course] ??= []);
-      if (ex.includes(sec)) p.excludes[course] = ex.filter(x => x !== sec);
-      else { ex.push(sec); if (p.picks[course] === sec) { delete p.picks[course]; delete p.locks[course]; } }
+      const ex = (p.excludes[id] ??= []);
+      if (ex.includes(sec)) p.excludes[id] = ex.filter(x => x !== sec);
+      else { ex.push(sec); if (p.picks[id] === sec) { delete p.picks[id]; delete p.locks[id]; } }
       options = null;
     } else if (t.closest('[data-unlock]')) {
-      delete p.locks[course];
+      delete p.locks[id];
     } else if (t.closest('[data-more]')) {
-      open.has(course) ? open.delete(course) : open.add(course);
+      showAll.has(id) ? showAll.delete(id) : showAll.add(id);
+    } else if (t.closest('[data-next]')) {
+      openCourse(t.closest('[data-next]').dataset.next);
+      return;
+    } else if (t.closest('[data-remove-shown]')) {
+      removeCourse(id);
+      return;
     } else return;
     save();
     drawAll();
   });
   // Hovering a section shows where it would land on the calendar.
-  coursesBox.addEventListener('pointerover', e => {
+  courseSheet.body.addEventListener('pointerover', e => {
     const li = e.target.closest('.sc-sec');
-    const next = li && !li.classList.contains('on') ? { id: li.closest('[data-course]').dataset.course, section: li.dataset.sec } : null;
+    const next = li && !li.classList.contains('on') ? { id: shown, section: li.dataset.sec } : null;
     if (JSON.stringify(next) !== JSON.stringify(preview)) { preview = next; drawCalendar(); }
   });
-  coursesBox.addEventListener('pointerleave', () => { if (preview) { preview = null; drawCalendar(); } });
+  courseSheet.body.addEventListener('pointerleave', () => { if (preview) { preview = null; drawCalendar(); } });
 
   // ---------------------------------------------------------------- the week calendar
-  function drawCalendar(picks = plan().picks, { ghost = preview } = {}) {
-    const p = plan();
+  const optionPicks = () => (options?.schedules.length ? options.schedules[optIndex].picks : null);
+
+  function drawCalendar() {
+    const picks = optionPicks() || plan().picks;
+    const ghost = optionPicks() ? null : preview;
     const list = courseList();
-    const color = Object.fromEntries(p.courses.map((id, i) => [id, i % 8]));
+    const color = colorOf();
     const blocks = [];
     for (const c of list) {
       const s = c.sections.find(x => x.section === picks[c.id]);
@@ -380,21 +429,24 @@ export function renderSchedule(main) {
       return `<div class="sc-day" role="group" aria-label="${DAY_NAMES[d]}" style="height:${rem(to)}">
         ${mine.map(b => {
           const bad = !b.ghost && clashes.some(x => x.day === d && (x.a === b.id || x.b === b.id) && x.start < b.end && b.start < x.end);
-          return `<div class="sc-block${b.ghost ? ' ghost' : ''}${bad ? ' clash' : ''}" style="--cc: var(--sc-c${b.color}); top:${rem(b.start)}; height:${((b.end - b.start) / 60) * HOUR}rem; left:${(b.lane / b.lanes) * 100}%; width:${100 / b.lanes}%"
-            title="${esc(`${b.id} ${b.section} · ${b.type} · ${fromMinutes(b.start)}–${fromMinutes(b.end)}${b.where ? ` · ${b.where}` : ''}`)}">
-            <span class="sc-bcode">${esc(b.id)}${b.type !== 'Lecture' ? ` <small>${esc(b.type === 'Discussion' ? 'disc.' : b.type.toLowerCase())}</small>` : ''}</span><span class="sc-bmeta">${fromMinutes(b.start)}–${fromMinutes(b.end)}</span>${b.end - b.start >= 70 && b.where ? `<span class="sc-bmeta">${esc(b.where)}</span>` : ''}
-          </div>`;
+          const label = `${b.id} ${b.section} · ${b.type} · ${fromMinutes(b.start)}–${fromMinutes(b.end)}${b.where ? ` · ${b.where}` : ''}`;
+          const style = `--cc: var(--sc-c${b.color}); top:${rem(b.start)}; height:${((b.end - b.start) / 60) * HOUR}rem; left:${(b.lane / b.lanes) * 100}%; width:${100 / b.lanes}%`;
+          const inner = `<span class="sc-bcode">${esc(b.id)}${b.type !== 'Lecture' ? ` <small>${esc(b.type === 'Discussion' ? 'disc.' : b.type.toLowerCase())}</small>` : ''}</span><span class="sc-bmeta">${fromMinutes(b.start)}–${fromMinutes(b.end)}</span>${b.end - b.start >= 70 && b.where ? `<span class="sc-bmeta">${esc(b.where)}</span>` : ''}`;
+          return b.ghost
+            ? `<div class="sc-block ghost" style="${style}" title="${esc(label)}">${inner}</div>`
+            : `<button type="button" class="sc-block${bad ? ' clash' : ''}" style="${style}" data-open="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}. Open its sections.">${inner}</button>`;
         }).join('')}
       </div>`;
     }).join('');
-    $('[data-cal]').style.setProperty('--days', days.length);
-    $('[data-cal]').innerHTML = `
+    const cal = $('[data-cal]');
+    cal.style.setProperty('--days', days.length);
+    cal.style.setProperty('--hour', `${HOUR}rem`);
+    cal.innerHTML = `
       <div class="sc-corner"></div>${days.map(d => `<div class="sc-dayname"><span class="sc-long">${DAY_NAMES[d]}</span><span class="sc-short">${d}</span></div>`).join('')}
       <div class="sc-hours" style="height:${rem(to)}">${hourMarks.map(m => `<span style="top:${rem(m)}">${fromMinutes(m).replace(':00', '')}</span>`).join('')}</div>
       ${cols}`;
-    $('[data-cal]').style.setProperty('--hour', `${HOUR}rem`);
-    const n = real.length;
-    $('[data-week-title]').textContent = n ? `Week · ${termLabel()}` : `Week · ${termLabel()} · pick sections to fill it`;
+    $('[data-week-title]').textContent = optionPicks() ? `Option ${optIndex + 1} of ${options.schedules.length} · not saved yet`
+      : real.length ? `Plan ${state.active} · ${termLabel()}` : `Plan ${state.active} · ${termLabel()} · ${list.length ? 'click a class above to pick its section' : 'add a class to start'}`;
     const pairs = {};
     for (const x of clashes) (pairs[`${x.a} and ${x.b}`] ??= []).push(`${DAY_NAMES[x.day].slice(0, 3)} ${fromMinutes(x.start)}`);
     $('[data-clash]').textContent = Object.entries(pairs).map(([k, v]) => `${k} overlap: ${[...new Set(v)].join(', ')}`).join('; ');
@@ -402,24 +454,26 @@ export function renderSchedule(main) {
     const loose = list.map(c => [c, c.sections.find(x => x.section === picks[c.id])]).filter(([, s]) => s && untimed(s).length);
     $('[data-untimed]').innerHTML = loose.length ? `<p class="sc-loose"><span class="label">Not on the grid</span> ${loose.map(([c, s]) => `<span class="code">${esc(c.id)} ${esc(s.section)}</span>: ${esc(untimed(s).map(m => m.note || 'time to be announced').join('; '))}`).join(' · ')}</p>` : '';
   }
+  $('[data-cal]').addEventListener('click', e => {
+    const b = e.target.closest('[data-open]');
+    if (b) openCourse(b.dataset.open, b);
+  });
 
   // ---------------------------------------------------------------- the schedule maker
   const SLOT = m => (m == null ? '' : String(m));
   function drawFilters() {
     const f = state.filters;
-    $('[data-filters]').innerHTML = `
+    mk('[data-filters]').innerHTML = `
       <div class="sc-frow">
         <label class="field"><span class="label">Start no earlier than</span><select class="blank" data-f="earliest"><option value="">Any time</option>${TIMES.slice(0, 6).map(m => `<option value="${m}" ${SLOT(f.earliest) === String(m) ? 'selected' : ''}>${fromMinutes(m)}</option>`).join('')}</select></label>
         <label class="field"><span class="label">Done by</span><select class="blank" data-f="latest"><option value="">Any time</option>${TIMES.slice(6).map(m => `<option value="${m}" ${SLOT(f.latest) === String(m) ? 'selected' : ''}>${fromMinutes(m)}</option>`).join('')}</select></label>
       </div>
       <div class="field"><span class="label">Days off</span><div class="choice-row" role="group" aria-label="Days off">${['M', 'Tu', 'W', 'Th', 'F'].map(d => `<button type="button" class="choice-chip" data-off="${d}" aria-pressed="${f.daysOff.includes(d)}">${DAY_NAMES[d].slice(0, 3)}</button>`).join('')}</div></div>
       <div class="field"><span class="label">Taking it</span><div class="choice-row" role="group" aria-label="How you take classes">${[['f2f', 'In person'], ['blended', 'Blended'], ['online', 'Online']].map(([k, v]) => `<button type="button" class="choice-chip" data-how="${k}" aria-pressed="${!f.delivery.length || f.delivery.includes(k)}">${v}</button>`).join('')}</div></div>
-      <div class="sc-frow">
-        <label class="field"><span class="label">Best first</span><select class="blank" data-sort>${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${state.sort === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
-        <label class="sc-check"><input type="checkbox" data-f="openOnly" ${f.openOnly ? 'checked' : ''}> Only sections with open seats</label>
-      </div>`;
+      <label class="field"><span class="label">Best first</span><select class="blank" data-sort>${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${state.sort === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+      <label class="sc-check"><input type="checkbox" data-f="openOnly" ${f.openOnly ? 'checked' : ''}> Only sections with open seats</label>`;
   }
-  const filters = $('[data-filters]');
+  const filters = mk('[data-filters]');
   filters.addEventListener('change', e => {
     const t = e.target;
     if (t.matches('[data-sort]')) state.sort = t.value;
@@ -428,6 +482,7 @@ export function renderSchedule(main) {
     options = null;
     save();
     drawOptions();
+    drawCalendar();
   });
   filters.addEventListener('click', e => {
     const off = e.target.closest('[data-off]'), how = e.target.closest('[data-how]');
@@ -444,11 +499,12 @@ export function renderSchedule(main) {
     save();
     drawFilters();
     drawOptions();
+    drawCalendar();
   });
 
-  $('[data-make]').addEventListener('click', () => {
+  mk('[data-make]').addEventListener('click', () => {
     const list = courseList();
-    const status = $('[data-make-status]');
+    const status = mk('[data-make-status]');
     if (list.length < 2) { toast('Add at least two classes first.'); return; }
     const p = plan();
     const gpa = Object.fromEntries(list.map(c => [c.id, Object.fromEntries(c.sections.flatMap(s => s.people.filter(x => x.gpa != null).map(x => [x.name, x.gpa])))]));
@@ -460,9 +516,11 @@ export function renderSchedule(main) {
       optIndex = 0;
       status.textContent = '';
       drawOptions();
-      if (options.schedules.length) drawCalendar(options.schedules[0].picks, { ghost: null });
+      drawCalendar();
     }, 20);
   });
+  // Closing the maker without choosing goes back to your saved sections.
+  makerSheet.el.addEventListener('sheet:close', () => { if (options) { options = null; drawOptions(); drawCalendar(); } });
 
   function why(r) {
     const p = plan();
@@ -482,9 +540,9 @@ export function renderSchedule(main) {
   }
 
   function drawOptions() {
-    const box = $('[data-options]');
-    if (!options) { box.innerHTML = ''; return; }
-    if (!options.schedules.length) { box.innerHTML = `<p class="sc-none">${esc(why(options))}</p>`; drawCalendar(); return; }
+    const box = mk('[data-options]');
+    if (!options) { box.innerHTML = courseList().length < 2 ? '<p class="muted sc-maker-hint">Add at least two classes, then we’ll try every combination of their sections.</p>' : ''; return; }
+    if (!options.schedules.length) { box.innerHTML = `<p class="sc-none">${esc(why(options))}</p>`; return; }
     const o = options.schedules[optIndex];
     const m = o.measures;
     const same = Object.entries(o.same || {});
@@ -501,21 +559,22 @@ export function renderSchedule(main) {
         </div>
         <button type="button" class="pill-btn" data-step="1" ${optIndex >= options.schedules.length - 1 ? 'disabled' : ''} aria-label="Next schedule">→</button>
       </div>
-      <div class="row"><button type="button" class="btn small" data-use>Use this schedule</button><span class="muted">Shown on the calendar. Your sections stay until you choose this.</span></div>`;
+      <div class="row"><button type="button" class="btn small" data-use>Use this schedule</button><span class="muted">It’s on the calendar now. Your sections stay until you choose this.</span></div>`;
   }
-  $('[data-options]').addEventListener('click', e => {
+  mk('[data-options]').addEventListener('click', e => {
     if (e.target.closest('[data-step]')) {
       optIndex = Math.max(0, Math.min(options.schedules.length - 1, optIndex + +e.target.closest('[data-step]').dataset.step));
       drawOptions();
-      drawCalendar(options.schedules[optIndex].picks, { ghost: null });
+      drawCalendar();
     } else if (e.target.closest('[data-use]')) {
       const p = plan();
       p.picks = { ...options.schedules[optIndex].picks };
       for (const id of Object.keys(p.locks)) if (!p.picks[id]) delete p.locks[id];
       save();
       options = null;
+      makerSheet.close();
       drawAll();
-      toast('Saved to ' + `Plan ${state.active}.`);
+      toast(`Saved to Plan ${state.active}.`);
     }
   });
 
@@ -524,49 +583,57 @@ export function renderSchedule(main) {
     const p = plan();
     const list = courseList();
     const picked = list.filter(c => p.picks[c.id]);
-    const total = list.reduce((n, c) => n + credits(c), 0);
     const mine = picked.reduce((n, c) => n + credits(c), 0);
-    $('[data-credits]').textContent = list.length ? `${mine || total} credits` : '';
-    const box = $('[data-register]');
-    if (!picked.length) { box.innerHTML = '<p>Pick a section for each class (or use the schedule maker) and the numbers you’ll type into Testudo show up here.</p>'; return; }
+    const box = registerSheet.body;
+    const printBox = $('[data-print-reg]');
+    if (!picked.length) {
+      box.innerHTML = '<p>Pick a section for each class (click a class above the calendar, or use the schedule maker) and the numbers you’ll type into Testudo show up here.</p>';
+      printBox.innerHTML = '';
+      return;
+    }
     const lines = picked.map(c => `${c.id} ${p.picks[c.id]}`);
     const clash = conflicts(list, p.picks).length;
     const full = picked.filter(c => !(c.sections.find(s => s.section === p.picks[c.id])?.open > 0));
     const missing = list.filter(c => !p.picks[c.id]);
-    box.innerHTML = `<ol class="sc-reglist">${lines.map(l => `<li class="code">${esc(l)}</li>`).join('')}</ol>
-      <p class="sc-total">${mine} credits${missing.length ? ` · still to pick: ${missing.map(c => esc(c.id)).join(', ')}` : ''}</p>
+    const listHtml = `<ol class="sc-reglist">${lines.map(l => `<li class="code">${esc(l)}</li>`).join('')}</ol>
+      <p class="sc-total">${mine} credits${missing.length ? ` · still to pick: ${missing.map(c => esc(c.id)).join(', ')}` : ''}</p>`;
+    box.innerHTML = `<div class="sticky sc-register" style="--r:-.8deg"><span class="tape"></span>${listHtml}
       ${clash ? '<p class="sc-bad">Two of these overlap. Fix it before you register.</p>' : ''}
-      ${full.length ? `<p class="sc-bad">${full.map(c => esc(c.id)).join(', ')}: full right now, so you’d join the waitlist.</p>` : ''}
+      ${full.length ? `<p class="sc-bad">${full.map(c => esc(c.id)).join(', ')}: full right now, so you’d join the waitlist.</p>` : ''}</div>
       <div class="row sc-reg-actions">
-        <button type="button" class="btn small" data-copy>Copy</button>
+        <button type="button" class="btn small" data-copy>Copy the list</button>
         <button type="button" class="btn line small" data-ics>Add to my calendar</button>
-        <button type="button" class="btn line small" data-print>Print</button>
         <a class="btn line small" href="https://app.testudo.umd.edu/" target="_blank" rel="noopener">Testudo ↗</a>
       </div>`;
+    printBox.innerHTML = `<h2 class="label">Section numbers for Testudo</h2>${listHtml}`;
   }
-  $('[data-register]').addEventListener('click', async e => {
+  registerSheet.body.addEventListener('click', async e => {
+    const p = plan();
+    if (e.target.closest('[data-copy]')) {
+      const text = courseList().filter(c => p.picks[c.id]).map(c => `${c.id} ${p.picks[c.id]}`).join('\n');
+      try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Couldn’t copy. Select the list and copy it yourself.'); }
+    } else if (e.target.closest('[data-ics]')) downloadIcs();
+  });
+
+  function downloadIcs() {
     const p = plan();
     const list = courseList();
-    if (e.target.closest('[data-copy]')) {
-      const text = list.filter(c => p.picks[c.id]).map(c => `${c.id} ${p.picks[c.id]}`).join('\n');
-      try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Couldn’t copy. Select the list and copy it yourself.'); }
-    } else if (e.target.closest('[data-ics]')) {
-      const dates = meta?.terms.find(t => t.term === state.term)?.dates;
-      if (!dates?.firstDay) { toast('We don’t have this semester’s dates from the registrar yet.', { ms: 3000 }); return; }
-      const ics = scheduleIcs(list, p.picks, dates);
-      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: `${termLabel().replace(/\s+/g, '-')}-classes.ics` });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      openModal(`<div class="modal-body sc-ics-help"><h2 class="t-head3">Your calendar file is downloading</h2>
-        <p>Each class repeats weekly from ${esc(niceDate(dates.firstDay))} to ${esc(niceDate(dates.lastDay))}${dates.noClasses?.length ? `, skipping ${esc(dates.noClasses.map(b => b.name).join(', '))}` : ''}.</p>
-        <p><b>Google Calendar:</b> Settings → Import &amp; export → Import, then choose the file.<br><b>iPhone or Mac:</b> open the file and tap Add All.<br><b>Outlook:</b> drag the file onto your calendar.</p>
-        <div class="row"><button type="button" class="btn" data-close>Done</button></div></div>`, { label: 'Calendar file', onMount: box => box.querySelector('[data-close]').addEventListener('click', closeModal) });
-    } else if (e.target.closest('[data-print]')) window.print();
-  });
+    const dates = meta?.terms.find(t => t.term === state.term)?.dates;
+    if (!dates?.firstDay) { toast('We don’t have this semester’s dates from the registrar yet.', { ms: 3000 }); return; }
+    const ics = scheduleIcs(list, p.picks, dates);
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: `${termLabel().replace(/\s+/g, '-')}-classes.ics` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    openModal(`<div class="modal-body sc-ics-help"><h2 class="t-head3">Your calendar file is downloading</h2>
+      <p>Each class repeats weekly from ${esc(niceDate(dates.firstDay))} to ${esc(niceDate(dates.lastDay))}${dates.noClasses?.length ? `, skipping ${esc(dates.noClasses.map(b => b.name).join(', '))}` : ''}.</p>
+      <p><b>Google Calendar:</b> Settings → Import &amp; export → Import, then choose the file.<br><b>iPhone or Mac:</b> open the file and tap Add All.<br><b>Outlook:</b> drag the file onto your calendar.</p>
+      <div class="row"><button type="button" class="btn" data-close>Done</button></div></div>`, { label: 'Calendar file', onMount: box => box.querySelector('[data-close]').addEventListener('click', closeModal) });
+  }
 
   function drawDates() {
     const d = meta?.terms.find(t => t.term === state.term)?.dates;
-    const box = $('[data-dates]');
+    const box = datesSheet.body;
+    datesSheet.setTitle(`Key dates · ${termLabel()}`);
     if (!d) { box.innerHTML = '<p class="muted">The registrar hasn’t posted dates for this semester yet.</p>'; return; }
     const today = new Date().toISOString().slice(0, 10);
     const rows = [
@@ -575,7 +642,7 @@ export function renderSchedule(main) {
       ...d.noClasses.map(x => ({ ...x, name: `${x.name} (no classes)` })),
       { name: 'Last day of classes', from: d.lastDay, to: d.lastDay },
       ...(d.finals ? [{ name: 'Final exams', ...d.finals }] : []),
-    ].filter(x => x.from).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 9);
+    ].filter(x => x.from).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 12);
     box.innerHTML = `<ul class="sc-datelist">${rows.map(x => `<li><span class="code">${esc(niceDate(x.from))}${x.to && x.to !== x.from ? `–${esc(niceDate(x.to))}` : ''}</span> ${esc(x.name)}</li>`).join('')}</ul>
       <p class="muted sc-src">From the <a href="${esc(meta.sources.dates)}" target="_blank" rel="noopener">Registrar’s calendar ↗</a></p>`;
   }
@@ -591,12 +658,13 @@ export function renderSchedule(main) {
   function drawAll() {
     drawTabs();
     drawSync();
-    drawCourses();
-    drawCalendar(options?.schedules.length ? options.schedules[optIndex].picks : plan().picks, { ghost: options?.schedules.length ? null : preview });
+    drawChips();
+    drawCalendar();
     drawOptions();
     drawRegister();
     drawDates();
+    if (courseSheet.isOpen) drawCourseSheet();
   }
   drawFilters();
+  drawOptions();
 }
-

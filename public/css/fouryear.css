@@ -26,6 +26,24 @@
 .fy-exam { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 5rem 2rem; gap: .6rem; align-items: end; margin: .2rem 0 .5rem; }
 .fy-exam:has([data-k="level"]) { grid-template-columns: 4.2rem minmax(0, 1fr) 4rem 4.6rem 2rem; }
 
+/* once there's a plan: a one-line summary of the answers, and the form in a side sheet */
+.fy-summary { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; padding: .2rem 0 .8rem; border-bottom: 2px dashed var(--rule); }
+.fy-summary[hidden] { display: none; }
+.fy-summary .label { margin-right: .3rem; }
+.fy-sum-rest { color: var(--ink-soft); }
+.fy-setup-sheet .fy-setup { margin: 0; border: 0; box-shadow: none; transform: none; background: none; }
+.fy-setup-sheet .fy-setup > .head { display: none; }
+.fy-setup-sheet .fy-setup > .body { padding: 0; }
+.fy-setup-sheet .fy-setup-grid { grid-template-columns: 1fr; }
+.fy-setup-sheet .fy-go { position: sticky; bottom: -2.5rem; padding: .9rem 0 2.5rem; margin-top: .6rem; background: var(--card); border-top: 1.5px dashed var(--rule); }
+.fy-setup-sheet .fy-exam, .fy-setup-sheet .fy-exam:has([data-k="level"]) { grid-template-columns: 3.8rem minmax(0, 1fr) 4rem 2rem; }
+.fy-setup-sheet .fy-exam [data-k="level"] { grid-column: 3; }
+.fy-see { margin-top: .8rem; }
+.fy-sheet-notes { margin-bottom: 1.3rem; }
+.fy-sheet-notes .fy-notes { margin-top: .3rem; color: inherit; }
+.fy-check-body h3 { margin: 1.1rem 0 .3rem; }
+.fy-check-body h3:first-child { margin-top: 0; }
+
 /* result: verdict + actions */
 .fy-result { margin-top: 2.6rem; scroll-margin-top: 1rem; }
 .fy-result[aria-busy="true"] { opacity: .55; }
@@ -38,7 +56,8 @@
 .fy-notes { margin: .6rem 0 0; padding-left: 1.1rem; font-size: .92rem; color: var(--ink-soft); }
 
 /* the four years */
-.fy-main { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 2.2rem; margin-top: 2rem; align-items: start; }
+.fy-main { margin-top: 2rem; }
+.fy-print-only { display: none; }
 .fy-year + .fy-year { margin-top: 1.4rem; }
 .fy-year-title { margin-bottom: .5rem; }
 .fy-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
@@ -90,10 +109,6 @@
 .fy-fixed { margin-top: .4rem; }
 .fy-fine { margin-top: 2rem; font-size: .85rem; max-width: 52rem; }
 
-@media (max-width: 1100px) {
-  .fy-main { grid-template-columns: 1fr; }
-  .fy-check { position: static; max-height: none; }
-}
 @media (max-width: 760px) {
   .fy-setup-grid, .fy-top, .fy-pair { grid-template-columns: 1fr; }
   .fy-item { grid-template-columns: 5.4rem minmax(0, 1fr) 1.6rem; padding-left: .8rem; padding-right: .7rem; }
@@ -107,7 +122,7 @@
   :root { --tilt: 0; }
   html { font-size: 12px; }
   body { background: #fff !important; color: #000; font-size: 9.5pt; line-height: 1.3; }
-  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-actions, .fy-sched, .tour-note, .tour-mark, .toast { display: none !important; }
+  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-summary, .fy-see, .fy-actions, .fy-sched, .tour-note, .tour-mark, .toast { display: none !important; }
   .wrap { padding: 0 !important; max-width: none; }
   main { padding: 0; }
   .fy-result { margin: 0; opacity: 1 !important; }
@@ -136,6 +151,7 @@
   .fy-item { line-height: 1.2; }
   .fy-year-title .t-note { font-size: 13pt; }
   .hl { background: none; padding: 0; }
+  .fy-print-only { display: block; }
   .fy-check { margin-top: 1rem; break-before: page; position: static; max-height: none; }
   .fy-check h3 { break-after: avoid; }
   .fy-line { break-inside: avoid; }

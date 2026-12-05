@@ -1,5 +1,7 @@
 // TerpLaunch shell: routing between Find it / Plan it / Launch, the section loader, and header actions.
 import { withLoader, launchOnce } from './ui/loader.js';
+import { destroySheets } from './ui/sheet.js';
+import { closePop } from './ui/popmenu.js';
 import { initMenus, close as closeMenu, markSection } from './ui/menus.js';
 import { initSeasonal } from './ui/seasonal.js';
 import { openAppearance } from './ui/appearance.js';
@@ -39,6 +41,8 @@ const currentPath = () => location.pathname.replace(/\/+$/, '') || '/';
 
 function render() {
   const path = currentPath();
+  destroySheets();
+  closePop({ focus: false });
   if (tourActive()) stopTour('skipped'); // the page changed underneath the tour
   for (const r of ROUTES) {
     const m = path.match(r.re);

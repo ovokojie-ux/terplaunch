@@ -1,52 +1,82 @@
-// "My Route" home. Until the section tools are built, it points each person to their section.
+// "My route" home. One thing: your next step, with one button. What comes after is a short list beside
+// it, and what you told us sits behind a button in a side sheet.
 import { currentProfile, STAGES } from '../state/profile.js';
-import { SECTIONS } from '../features.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { HS_GRADES, majorName } from '/shared/profile.js';
 import { CITIES } from '/shared/umd.js';
 import { ROLE_FAMILIES } from '/shared/roles.js';
+import { sheet } from '../ui/sheet.js';
+import { savedWork } from './section.js';
 
-const TAB_VAR = { find: '--tab1', plan: '--tab2', launch: '--tab3' };
-const NEXT = {
-  hs: ['Play the “About you” game (Round 1)', 'See which UMD majors fit you (Round 1)', 'Map your first year at UMD (Round 1)'],
-  umd: ['Pick a dream job (Round 2)', 'Check your resume — available now', 'Browse campus events — available now'],
-  grad: ['Browse verified entry-level jobs — available now', 'Check your resume — available now', 'Track your applications — available now'],
-  browsing: ['Pick where you are to get a tailored route', 'Look through the three sections below', 'Try the Appearance settings to make it yours'],
+// Each step: what to do, why, and where the button goes. `old` pages use the previous design (full page load).
+const STEP = {
+  fourYear: w => ({ head: w.major ? `Keep going on your four-year plan (${w.major})` : 'Build your four-year plan', text: 'Your department’s own sample plan, filled in with classes that fit you, with every requirement checked.', go: w.major ? 'Open my plan' : 'Build my plan', href: '/plan/four-year' }),
+  schedule: w => ({ head: w.classes ? 'Finish this semester’s schedule' : 'Make this semester’s schedule', text: 'Pick sections on a week calendar with live Testudo seats, or let it make every schedule with no conflicts.', go: w.classes ? 'Open my schedule' : 'Make my schedule', href: '/plan/schedule' }),
+  preview: () => ({ head: 'Preview a UMD major’s four years', text: 'See what you’d take each semester, straight from the department’s own plan. Major matches arrive in Round 1.', go: 'Preview a major', href: '/plan/four-year' }),
+  jobs: () => ({ head: 'Browse verified entry-level jobs', text: 'Jobs from many sites in one list, each checked to make sure it’s real and still open.', go: 'Open the jobs board', href: '/classic.html#/jobs', old: true }),
+  where: () => ({ head: 'Tell us where you are', text: 'High school, at UMD, or graduating: it takes ten seconds and gives you a route that fits.', go: 'Pick where I am', href: '/start' }),
 };
+const LATER = {
+  tracker: { t: 'Track your applications', href: '/classic.html#/tracker', old: true },
+  resume: { t: 'Check your resume', href: '/classic.html#/resume', old: true },
+  events: { t: 'Browse campus events', href: '/classic.html#/events', old: true },
+  game: { t: 'Play the “About you” game', soon: 'Round 1' },
+  matches: { t: 'See which UMD majors fit you', soon: 'Round 1' },
+  dream: { t: 'Pick a dream job', soon: 'Round 2' },
+  schedule: { t: 'Make this semester’s schedule', href: '/plan/schedule' },
+  fourYear: { t: 'Build your four-year plan', href: '/plan/four-year' },
+  look: { t: 'Make it yours: Settings → Appearance', appearance: true },
+};
+
+function route(stage, w) {
+  if (stage === 'hs') return [STEP.preview(w), [LATER.game, LATER.matches]];
+  if (stage === 'umd') return w.major ? [STEP.schedule(w), [LATER.dream, LATER.resume, LATER.events]] : [STEP.fourYear(w), [LATER.schedule, LATER.dream, LATER.resume]];
+  if (stage === 'grad') return [STEP.jobs(w), [LATER.tracker, LATER.resume]];
+  return [STEP.where(w), [LATER.fourYear, LATER.look]];
+}
 
 export function renderHome(main, { navigate }) {
   const p = currentProfile();
   if (!p?.stage) { navigate('/start', { replace: true }); return; }
   const stage = STAGES[p.stage] || STAGES.browsing;
-  const mine = stage.section;
+  const [step, later] = route(p.stage, savedWork());
+  const laterItem = l => l.href ? `<a href="${esc(l.href)}"${l.old ? '' : ' data-link'}>${esc(l.t)}</a>`
+    : l.appearance ? `<button type="button" class="linkish" data-open-appearance>${esc(l.t)}</button>`
+    : `<span>${esc(l.t)}</span> <span class="when-tag">${esc(l.soon)}</span>`;
   main.innerHTML = `
-    <div class="page-head"><h1 class="t-head" tabindex="-1">My route</h1><span class="label">${esc(stage.label)}</span></div>
-    <p class="page-lede">This page will show your road map and next steps as each section is built. For now, here’s where to go.</p>
-    <div class="home-grid">
-      <div class="home-side">
-      <section class="sticky" style="--r:-1.2deg">
-        <div class="tape"></div>
-        <h2 class="t-head2" style="margin-bottom:.4rem">Your next steps</h2>
-        <ol class="t-sticky" style="padding-left:1.3rem;margin:0">${(NEXT[p.stage] || NEXT.browsing).map(t => `<li style="margin:.35rem 0">${esc(t)}</li>`).join('')}</ol>
-        <p style="margin-top:.8rem"><a href="/start" data-link>Change where I am</a></p>
-      </section>
-      ${summaryCard(p)}
+    <div class="page-head"><h1 class="t-head" tabindex="-1">My route${p.name ? `, ${esc(p.name)}` : ''}</h1><span class="label">${esc(stage.label)}</span></div>
+    <section class="hero" aria-labelledby="hero-h">
+      <div class="card hero-card" style="--r:-.4deg">
+        <span class="tape"></span>
+        <div class="body">
+          <span class="label">Your next step</span>
+          <h2 class="t-head2" id="hero-h">${esc(step.head)}</h2>
+          <p class="hero-text">${esc(step.text)}</p>
+          <div class="row hero-go"><a class="btn" href="${esc(step.href)}"${step.old ? '' : ' data-link'}>${esc(step.go)}</a></div>
+        </div>
       </div>
-      <section class="section-links">
-        ${Object.entries(SECTIONS).map(([k, s], i) => `
-          <a class="card lift section-link" href="/${k}" data-link style="--r:${['.4deg', '-.5deg', '.3deg'][i]}">
-            <span class="tabdot" style="background:var(${TAB_VAR[k]})">${s.name[0]}</span>
-            <span><b>${esc(s.name)}${k === mine ? ' <span class="t-note" style="font-size:1.15rem">← start here</span>' : ''}</b><span class="muted">${esc(s.title)}</span></span>
-          </a>`).join('')}
-      </section>
+      <div class="sticky hero-then" style="--r:1.3deg">
+        <span class="tape"></span>
+        <span class="label">After that</span>
+        <ol class="t-sticky">${later.map(l => `<li>${laterItem(l)}</li>`).join('')}</ol>
+      </div>
+    </section>
+    <div class="hero-more">
+      <button type="button" class="linkish" data-about-you>What you told us</button>
+      <a href="/start" data-link>Change where I am</a>
     </div>`;
+
+  const sh = sheet({ title: 'What you told us', kicker: 'About you' });
+  sh.body.innerHTML = summary(p);
+  main.querySelector('[data-about-you]').addEventListener('click', e => sh.toggle(e.currentTarget));
 }
 
-function summaryCard(p) {
+function summary(p) {
   const s = p.school, g = p.goals;
   const list = (arr, max = 3) => arr.length > max ? `${arr.slice(0, max).join(', ')} +${arr.length - max} more` : arr.join(', ');
   const line = (label, value) => `<li><span class="label">${label}</span><span>${value ? esc(value) : '<span class="blank-line">not filled in</span>'}</span></li>`;
   const rows = [];
+  if (p.name) rows.push(line('Name', p.name));
   if (p.stage === 'hs') rows.push(line('Grade', HS_GRADES.find(x => x[0] === s.hsGrade)?.[1] || ''));
   else {
     rows.push(line('Major', s.majorIds.map(majorName).join(' + ')));
@@ -54,8 +84,7 @@ function summaryCard(p) {
   }
   rows.push(line('Interests', list(g.families.map(f => ROLE_FAMILIES[f]?.label).filter(Boolean))));
   rows.push(line('Places', list(g.cities.map(c => CITIES.find(x => x.id === c)?.name.replace(/, [A-Z]{2}$/, '')).filter(Boolean))));
-  return `<section class="card" style="--r:.3deg">
-      <div class="head"><span class="label">About you${p.name ? ` · ${esc(p.name)}` : ''}</span><a href="/me" data-link style="font-weight:700;font-size:.92rem">Edit</a></div>
-      <div class="body"><ul class="profile-lines">${rows.join('')}</ul></div>
-    </section>`;
+  return `<ul class="profile-lines">${rows.join('')}</ul>
+    <div class="row" style="margin-top:1.2rem"><a class="btn small" href="/me" data-link>Edit on the Me page</a></div>
+    <p class="muted" style="margin-top:1rem;font-size:.88rem">Kept in this browser. Sign in from Settings to keep it on every device.</p>`;
 }

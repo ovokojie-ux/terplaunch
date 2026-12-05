@@ -8,9 +8,9 @@ export const TOURS = {
     { target: '[data-settings]', title: 'Settings', text: 'Your profile (Me), Appearance (colors, cursor, holiday looks), Help, and Sign in all live here.' },
   ],
   home: [
-    { target: '.home-side .sticky', title: 'Your next steps', text: 'What to do next, based on where you are. It fills in as each section is built.' },
-    { target: '.home-side .card', title: 'About you', text: 'A summary of your profile. Click Edit to change it.' },
-    { target: '.section-links', title: 'Where to start', text: '“Start here” marks the section for you, but every section is open to everyone.' },
+    { target: '.hero-card', title: 'Your next step', text: 'One thing to do next, picked for where you are. The button takes you straight there.' },
+    { target: '.hero-then', title: 'After that', text: 'What comes next. Grey tags mark tools that are still being built.' },
+    { target: '[data-about-you]', title: 'What you told us', text: 'Your answers open in a side panel. Change them on the Me page.' },
   ],
   me: [
     { target: '.me-grid > form .card', title: 'Saved as you go', text: 'Change anything here and it saves right away. No save button.' },
@@ -18,23 +18,22 @@ export const TOURS = {
     { target: '.me-data', title: 'Your data', text: 'Download a copy, load it in another browser, or erase everything.' },
   ],
   fourYear: [
-    { target: '.fy-setup', title: 'Start here', text: 'Pick your major, add a few interests and a dream job if you have one, and any AP or IB scores. It all saves in this browser.' },
-    { target: '[data-build]', title: 'Build it', text: 'We start from your department’s own sample plan and fill the open spots with classes that fit you.' },
-    { target: '.fy-term', title: 'Swap any class', text: 'Click a class to see why it’s there and pick another. Highlighted codes are our suggestions; required classes stay put.' },
-    { target: '.fy-check', title: 'The checklist', text: 'Every requirement, re-checked after each change. A dashed box is an open pick; red means something needs a fix.' },
-    { target: '[data-print]', title: 'For your advisor', text: 'UMD asks for an advisor-approved plan. Print this copy or download it as a spreadsheet.' },
+    { target: '.fy-term', title: 'Your plan', text: 'Your department’s own sample plan, filled in for you. Click any class to see why it’s there and swap it. Highlighted codes are our suggestions; required classes stay put.' },
+    { target: '[data-checklist]', title: 'The checklist', text: 'Every requirement, re-checked after each change. It opens in a side panel next to your plan.' },
+    { target: '[data-print]', title: 'For your advisor', text: 'UMD asks for an advisor-approved plan. Print it, or use “More ways to save” for a spreadsheet or text.' },
+    { target: '[data-edit-setup]', title: 'Change your answers', text: 'Your major, interests, dream job and AP or IB scores. Change them and the plan rebuilds.' },
   ],
   schedule: [
     { target: '#sc-search', title: 'Add your classes', text: 'Type a course code or a few words from the title. Sections, seats, and times come from Testudo’s Schedule of Classes.' },
-    { target: '.sc-classes', title: 'Pick a section', text: 'Click a section to put it on the calendar. Hover to preview it first. Each professor shows a PlanetTerp rating, the average grade they gave in this class, and a RateMyProfessors link.' },
-    { target: '.sc-maker', title: 'Or let us make them', text: 'Set your days off and hours, then we try every combination and show the ones with no time conflicts, best first.' },
-    { target: '[data-live]', title: 'Fresh seats', text: 'We ask Testudo about your classes each time you open this page. Click here to check again.' },
-    { target: '.sc-register', title: 'Ready to register', text: 'The section numbers to type into Testudo, plus a calendar file that skips breaks and holidays.' },
+    { target: '.sc-week', title: 'Your week', text: 'Your classes land here. Click a class (above, or on the calendar) to see every section, with seats and PlanetTerp ratings. Hover one to preview it first.' },
+    { target: '[data-make-open]', title: 'Or let us make them', text: 'Set your days off and hours, then we try every combination and show the ones with no time conflicts, best first.' },
+    { target: '[data-register-open]', title: 'Ready to register', text: 'The section numbers to type into Testudo, and a calendar file that skips breaks and holidays.' },
+    { target: '[data-pop="more"]', title: 'More', text: 'Check seats again, see key dates, add to your calendar, or print.' },
   ],
   section: [
-    { target: '.page-lede', title: 'What this section is for', text: 'Each section has a few tools that work together.' },
-    { target: '.feature[aria-disabled]', title: 'Coming soon', text: 'Cards like this are tools on the way. The tag says which build round they arrive in.' },
-    { target: 'a.feature', title: 'Ready now', text: 'These already work. Click one to use it.' },
+    { target: '.hero-card', title: 'The main tool here', text: 'Each section page opens on the one tool to start with.' },
+    { target: '.menus', title: 'Everything else', text: 'Every tool that works now is in the menus up here.' },
+    { target: '[data-soon]', title: 'Coming soon', text: 'The tools on the way, and which build round they arrive in.' },
   ],
 };
 
