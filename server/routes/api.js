@@ -21,7 +21,7 @@ import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
 import { rateLimit } from '../ratelimit.js';
-import { searchCourses, getCourse, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
+import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, careersAbout } from '../data/careers.js';
@@ -29,6 +29,8 @@ import { planCatalog } from '../data/catalog.js';
 import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
 import { validatePlan } from '../../shared/requirements.js';
 import { buildPlan } from '../../shared/planBuilder.js';
+import { rankCandidates } from '../../shared/schedule.js';
+import { GEN_ED_TITLES } from '../../shared/requirements.js';
 
 export const api = express.Router();
 
@@ -371,6 +373,25 @@ api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (re
   }
   const t = courseTerms().find(x => x.term === term);
   res.json({ term, label: t?.label || null, seatsAt: t?.seatsAt || null, courses, missing });
+}));
+
+// Classes the schedule maker could add ("Fill my semester"), best first, with their sections.
+// ?term&genEd=DSHS,DSHU&interests=music,design&maxLevel=200&skipReqs=1&open=1&exclude=CMSC131,MATH140
+api.get('/schedule/candidates', rateLimit('schedule-fill', 60, 600_000), wrap(async (req, res) => {
+  const term = termParam(req.query.term);
+  if (!term || !courseTerms().some(t => t.term === term)) return res.status(400).json({ error: 'We don’t have that semester.' });
+  const need = list(req.query.genEd).map(g => g.toUpperCase()).filter(g => GEN_ED_TITLES[g]).slice(0, 13);
+  const interests = list(req.query.interests).slice(0, 8).map(s => clampStr(s, 40));
+  const maxLevel = [100, 200, 300, 400].includes(+req.query.maxLevel) ? +req.query.maxLevel : 499;
+  const exclude = courseIds(req.query.exclude).slice(0, 12);
+  const rows = courseRows(term, maxLevel).map(c => ({ ...c, avgGpa: courseGpa(c.id) }));
+  const ranked = rankCandidates(rows, { need, interests, exclude, maxLevel, skipReqs: req.query.skipReqs !== '0', openOnly: req.query.open !== '0', limit: 40 });
+  const courses = ranked.map(r => {
+    const c = getCourse(r.id, term);
+    return { id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo, avgGpa: courseGpa(c.id), planetTerp: courseUrl(c.id),
+      covers: r.covers, interests: r.interests, sections: withPeople(c.id, c.sections, null) };
+  });
+  res.json({ term, courses });
 }));
 
 // "Check seats now": asks Testudo for just these courses (cached a few minutes per course).

@@ -89,10 +89,12 @@ export function measure(courses, picks, { gpa = {} } = {}) {
   return measureParts(parts);
 }
 const bestGpa = (gpa, id, s) => { const g = s.instructors.map(n => gpa[id]?.[n]).filter(x => x != null); return g.length ? Math.max(...g) : null; };
+// ratings: { 'Fawzi Emad': 4.4 } (PlanetTerp, 1-5). A section's rating is its best-rated instructor's.
+const bestRating = (ratings, s) => { const r = s.instructors.map(n => ratings[n]).filter(x => x != null); return r.length ? Math.max(...r) : null; };
 
 function measureParts(parts) {
   const byDay = {};
-  let open = Infinity, waitlisted = 0, gpaSum = 0, gpaN = 0, early = 0, earliest = Infinity, latest = -Infinity;
+  let open = Infinity, waitlisted = 0, gpaSum = 0, gpaN = 0, rateSum = 0, rateN = 0, early = 0, earliest = Infinity, latest = -Infinity;
   for (const p of parts) {
     for (const b of p.blocks) {
       (byDay[b.day] ??= []).push(b);
@@ -103,6 +105,7 @@ function measureParts(parts) {
     open = Math.min(open, p.section.open ?? 0);
     if (!(p.section.open > 0)) waitlisted++;
     if (p.gpa != null) { gpaSum += p.gpa; gpaN++; }
+    if (p.rating != null) { rateSum += p.rating; rateN++; }
   }
   let gaps = 0, days = 0;
   for (const list of Object.values(byDay)) {
@@ -120,6 +123,7 @@ function measureParts(parts) {
     minOpen: open === Infinity ? 0 : open,
     waitlisted,                // picks with no open seat
     gpa: gpaN ? Math.round((gpaSum / gpaN) * 100) / 100 : null,
+    rating: rateN ? Math.round((rateSum / rateN) * 100) / 100 : null, // average professor rating (PlanetTerp)
   };
 }
 
@@ -130,44 +134,59 @@ export const SORTS = {
   days: { label: 'Fewest days on campus', key: m => m.days * 1000 + m.waitlisted * 200 + m.gaps / 10 },
   gpa: { label: 'Highest average GPA', key: m => -(m.gpa ?? 0) * 100 + m.waitlisted * 50 },
   seats: { label: 'Most open seats', key: m => m.waitlisted * 1000 - m.minOpen },
+  rated: { label: 'Best-rated professors', key: m => -(m.rating ?? 0) * 100 + m.waitlisted * 50 + m.gaps / 60 },
 };
+
+const creditsOf = c => (typeof c.credits === 'number' ? c.credits : parseInt(c.credits, 10) || 0);
+export const genEdCodes = c => (c.genEd || []).map(g => (Array.isArray(g) ? g[0] : g));
+
+/**
+ * One course's usable sections, grouped by meeting times and ranked best first.
+ * profs: { CMSC131: 'Nora Burkhauser' } keeps only that professor's sections (a pin wins over it).
+ */
+function timeGroups(c, { filters = {}, pins = {}, excludes = {}, profs = {}, sort = 'balanced', gpa = {}, ratings = {} } = {}) {
+  const keyOf = (SORTS[sort] || SORTS.balanced).key;
+  const profGpa = s => Math.max(-1, ...s.instructors.map(n => gpa[c.id]?.[n] ?? -1));
+  const rate = s => bestRating(ratings, s) ?? -1;
+  const better = sort === 'gpa'
+    ? (a, b) => profGpa(b) - profGpa(a) || (b.open > 0) - (a.open > 0) || (b.open || 0) - (a.open || 0)
+    : sort === 'rated'
+      ? (a, b) => rate(b) - rate(a) || (b.open > 0) - (a.open > 0) || (b.open || 0) - (a.open || 0)
+      : (a, b) => (b.open > 0) - (a.open > 0) || profGpa(b) - profGpa(a) || (b.open || 0) - (a.open || 0);
+  const ok = c.sections.filter(s => {
+    if (pins[c.id]) return s.section === pins[c.id];
+    if ((excludes[c.id] || []).includes(s.section)) return false;
+    if (profs[c.id] && !s.instructors.includes(profs[c.id])) return false;
+    return !sectionFilteredOut(s, filters);
+  });
+  const groups = new Map();
+  for (const s of ok) {
+    const blocks = sectionBlocks(s);
+    const key = blocks.map(b => `${b.day}${b.start}-${b.end}`).sort().join(' ');
+    if (!groups.has(key)) groups.set(key, { blocks, members: [] });
+    groups.get(key).members.push(s);
+  }
+  return [...groups.values()].map(g => {
+    g.members.sort((a, b) => better(a, b) || a.section.localeCompare(b.section));
+    // Try the most promising time slots first, so a capped search still finds good ones.
+    g.part = { blocks: g.blocks, section: g.members[0], gpa: bestGpa(gpa, c.id, g.members[0]), rating: bestRating(ratings, g.members[0]) };
+    g.rank = keyOf(measureParts([g.part]));
+    return g;
+  }).sort((a, b) => a.rank - b.rank);
+}
 
 /**
  * Every combination of one section per course with no time conflicts, best first.
  * Sections of a course that meet at exactly the same times count as one choice (ENGL101 has
  * 90 sections but far fewer time slots); the best of them is picked (open seats, then GPA) and
  * the rest are listed in `same` so the student can take any of them.
- * pins: { CMSC131: '0101' } keeps that section; excludes: { CMSC131: ['0201'] } leaves sections out.
+ * pins: { CMSC131: '0101' } keeps that section; excludes: { CMSC131: ['0201'] } leaves sections out;
+ * profs: { CMSC131: 'Nora Burkhauser' } uses only that professor's sections; ratings: { name: 1-5 } for the 'rated' sort.
  * -> { schedules: [{ picks, same, measures }], total, capped, empty: [course ids with no usable section] }
  */
-export function generate(courses, { filters = {}, pins = {}, excludes = {}, sort = 'balanced', gpa = {}, limit = 60, maxVisit = 150000 } = {}) {
+export function generate(courses, { filters = {}, pins = {}, excludes = {}, profs = {}, sort = 'balanced', gpa = {}, ratings = {}, limit = 60, maxVisit = 150000 } = {}) {
   const keyOf = (SORTS[sort] || SORTS.balanced).key;
-  const profGpa = (c, s) => Math.max(-1, ...s.instructors.map(n => gpa[c.id]?.[n] ?? -1));
-  const better = sort === 'gpa'
-    ? (c, a, b) => profGpa(c, b) - profGpa(c, a) || (b.open > 0) - (a.open > 0) || (b.open || 0) - (a.open || 0)
-    : (c, a, b) => (b.open > 0) - (a.open > 0) || profGpa(c, b) - profGpa(c, a) || (b.open || 0) - (a.open || 0);
-  const pools = courses.map(c => {
-    const ok = c.sections.filter(s => {
-      if (pins[c.id]) return s.section === pins[c.id];
-      if ((excludes[c.id] || []).includes(s.section)) return false;
-      return !sectionFilteredOut(s, filters);
-    });
-    const groups = new Map();
-    for (const s of ok) {
-      const blocks = sectionBlocks(s);
-      const key = blocks.map(b => `${b.day}${b.start}-${b.end}`).sort().join(' ');
-      if (!groups.has(key)) groups.set(key, { blocks, members: [] });
-      groups.get(key).members.push(s);
-    }
-    const list = [...groups.values()].map(g => {
-      g.members.sort((a, b) => better(c, a, b) || a.section.localeCompare(b.section));
-      // Try the most promising time slots first, so a capped search still finds good ones.
-      g.part = { blocks: g.blocks, section: g.members[0], gpa: bestGpa(gpa, c.id, g.members[0]) };
-      g.rank = keyOf(measureParts([g.part]));
-      return g;
-    }).sort((a, b) => a.rank - b.rank);
-    return { c, list };
-  });
+  const pools = courses.map(c => ({ c, list: timeGroups(c, { filters, pins, excludes, profs, sort, gpa, ratings }) }));
   const empty = pools.filter(p => !p.list.length).map(p => p.c.id);
   if (empty.length) return { schedules: [], total: 0, capped: false, empty };
   // Courses with the fewest choices first, so dead ends are found early.
@@ -206,6 +225,121 @@ export function generate(courses, { filters = {}, pins = {}, excludes = {}, sort
     }),
     total, capped, empty: [],
   };
+}
+
+// ---------------------------------------------------------------- fill a semester
+
+const REQ_KEYS = ['Prerequisite', 'Restriction', 'Corequisite'];
+const words = s => String(s || '').toLowerCase();
+
+/**
+ * Rank classes the schedule maker could add. courses: [{ id, title, description, level, credits, genEd, reqs, openSeats, avgGpa }].
+ * Keeps classes that cover a needed Gen Ed or match an interest (any class when neither is given), at or under
+ * maxLevel, worth a whole number of credits, with an open seat when openOnly. skipReqs leaves out classes with a
+ * prerequisite, restriction or corequisite, since we can't tell whether you've met them. Classes that only give
+ * credit instead of one in `exclude` ("Credit only granted for CMSC131 or CMSC133") are left out too.
+ */
+export function rankCandidates(courses, { need = [], interests = [], exclude = [], maxLevel = 200, skipReqs = true, openOnly = true, limit = 40 } = {}) {
+  const ex = new Set(exclude);
+  const keys = interests.map(words).map(s => s.trim()).filter(s => s.length > 1);
+  const out = [];
+  const titles = new Set(); // cross-listed copies (HIST287 = JWST233) share a title: keep one
+  for (const c of [...courses].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (ex.has(c.id) || c.level > maxLevel || c.level >= 500 || typeof c.credits !== 'number' || c.credits < 1) continue;
+    if (openOnly && !(c.openSeats > 0)) continue;
+    const reqs = c.reqs || {};
+    if (skipReqs && (REQ_KEYS.some(k => reqs[k]) || /^(HNUH|HONR)/.test(c.id))) continue; // HNUH/HONR: Honors College only
+    const only = reqs['Credit only granted for'] || '';
+    if ([...ex].some(id => only.includes(id))) continue;
+    const gen = genEdCodes(c);
+    const covers = gen.filter(g => need.includes(g));
+    const title = words(c.title), desc = words(c.description);
+    const hits = keys.filter(k => title.includes(k) || desc.includes(k));
+    const titleHits = keys.filter(k => title.includes(k)).length;
+    if ((need.length || keys.length) && !covers.length && !hits.length) continue;
+    // One class counts for one Gen Ed, so covering two only helps a little (it gives the plan room to move).
+    const score = (covers.length ? 10 + covers.length - 1 : 0) + titleHits * 6 + hits.length * 3 + (gen.length ? 2 : 0)
+      + (c.avgGpa ? (c.avgGpa - 2.8) * 2 : 0) + Math.min(c.openSeats || 0, 60) / 30 - (c.level >= 300 ? 1 : 0);
+    if (titles.has(title)) continue;
+    titles.add(title);
+    out.push({ id: c.id, score, covers, interests: hits });
+  }
+  return out.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit);
+}
+
+/**
+ * Pick classes as well as sections. Keeps every course in `must` (with its pins, skips and professor
+ * choices), then adds courses from `candidates` (already ranked best first) until the credits reach
+ * `target`, covering the Gen Eds in `needGenEd` first where it can. Different starting choices give
+ * different options; each is a full, conflict-free set of picks.
+ * -> { schedules: [{ picks, same, added: [ids], credits, covers: [Gen Ed codes], missing: [Gen Ed codes], measures }], empty }
+ */
+export function fill(must, candidates, { target = 15, needGenEd = [], filters = {}, pins = {}, excludes = {}, profs = {}, sort = 'balanced', gpa = {}, ratings = {}, limit = 12, starts = 8 } = {}) {
+  const keyOf = (SORTS[sort] || SORTS.balanced).key;
+  const opts = { filters, pins, excludes, profs, sort, gpa, ratings };
+  const mustCredits = must.reduce((n, c) => n + creditsOf(c), 0);
+  const base = must.length ? generate(must, { ...opts, limit: 6 }) : { schedules: [{ picks: {}, same: {} }], empty: [] };
+  if (!base.schedules.length) return { schedules: [], empty: base.empty };
+  const mustIds = new Set(must.map(c => c.id));
+  const need = [...new Set(needGenEd)];
+  const pool = candidates
+    .filter(c => !mustIds.has(c.id) && creditsOf(c) > 0)
+    .map(c => ({ c, credits: creditsOf(c), gen: genEdCodes(c), list: timeGroups(c, { ...opts, pins: {}, profs: {} }) }))
+    .filter(x => x.list.length);
+  const cap = target + 2; // when nothing lands exactly on the goal, going a little over beats falling short
+  const results = new Map();
+  for (const b of base.schedules) {
+    const baseParts = must.map(c => {
+      const s = c.sections.find(x => x.section === b.picks[c.id]);
+      return s && { blocks: sectionBlocks(s), section: s, gpa: bestGpa(gpa, c.id, s), rating: bestRating(ratings, s) };
+    }).filter(Boolean);
+    const baseCovers = new Set();
+    for (const c of must) { const code = genEdCodes(c).find(g => need.includes(g) && !baseCovers.has(g)); if (code) baseCovers.add(code); }
+    for (let start = 0; start < Math.min(starts, Math.max(1, pool.length)); start++) {
+      const parts = baseParts.slice();
+      const covered = new Set(baseCovers);
+      const picks = { ...b.picks }, same = { ...b.same };
+      const added = [];
+      let credits = mustCredits;
+      const order = [pool[start], ...pool.filter((_, i) => i !== start)].filter(Boolean);
+      // Each step tries, in order: a class that covers a Gen Ed you still need and lands exactly on the goal,
+      // one that covers a needed Gen Ed, then any class that lands exactly, then any class at all.
+      while (credits < target) {
+        let best = null;
+        const left = target - credits;
+        const open = need.filter(g => !covered.has(g));
+        for (const [needed, exact] of [[true, true], [true, false], [false, true], [false, false]]) {
+          if (needed && !open.length) continue;
+          if (exact && left > 4) continue;
+          for (const x of order) {
+            if (picks[x.c.id] || credits + x.credits > cap) continue;
+            if (exact && x.credits !== left) continue;
+            if (needed && !x.gen.some(g => open.includes(g))) continue;
+            const g = x.list.find(gr => !parts.some(p => clash(gr.blocks, p.blocks))); // groups are ranked: first that fits
+            if (g) { best = { x, g }; break; } // classes are ranked too: take the first one that fits
+          }
+          if (best) break;
+        }
+        if (!best) break;
+        const { x, g } = best;
+        parts.push(g.part);
+        picks[x.c.id] = g.members[0].section;
+        if (g.members.length > 1) same[x.c.id] = g.members.slice(1).map(s => s.section);
+        added.push(x.c.id);
+        credits += x.credits;
+        const code = x.gen.find(g => need.includes(g) && !covered.has(g)); // one class counts for one Gen Ed
+        if (code) covered.add(code);
+      }
+      const key = Object.entries(picks).map(([k, v]) => `${k}${v}`).sort().join(' ');
+      if (results.has(key)) continue;
+      const measures = measureParts(parts);
+      const missing = need.filter(g => !covered.has(g));
+      results.set(key, { picks, same, added, credits, covers: need.filter(g => covered.has(g)), missing, measures,
+        score: Math.max(0, target - credits) * 100 + Math.max(0, credits - target) * 30 + missing.length * 40 + keyOf(measures) });
+    }
+  }
+  const schedules = [...results.values()].sort((a, b) => a.score - b.score).slice(0, limit).map(({ score, ...r }) => r);
+  return { schedules, empty: [] };
 }
 
 // ---------------------------------------------------------------- calendar file

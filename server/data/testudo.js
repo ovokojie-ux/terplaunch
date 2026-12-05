@@ -204,6 +204,12 @@ export function getCourse(id, term = latestTerm()) {
   return c;
 }
 
+/** Every undergraduate course in a term at or under a level, with open seats, for the schedule maker to rank. */
+export function courseRows(term, maxLevel = 499) {
+  return getDb().prepare(`SELECT c.*, (SELECT COALESCE(SUM(open_seats), 0) FROM course_sections s WHERE s.term = c.term AND s.course_id = c.id) AS open_seats
+    FROM courses c WHERE c.term = ? AND c.level <= ? AND c.level < 500`).all(term, maxLevel).map(r => ({ ...rowToCourse(r), openSeats: r.open_seats }));
+}
+
 /** Search courses. q matches id or title or description; filters: dept, genEd code, level, open (has open seats). */
 export function searchCourses({ q = '', term = latestTerm(), dept = '', genEd = '', level = 0, open = false, grad = false, limit = 30, offset = 0 } = {}) {
   if (!term) return { term: null, total: 0, results: [] };

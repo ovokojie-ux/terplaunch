@@ -171,3 +171,23 @@ button.sc-block:hover, button.sc-block:focus-visible { box-shadow: 1px 2px 0 var
 }
 .sticky .sc-bad { color: #8E1C21; }
 @media (hover: none) { .sc-hover-hint { display: none; } }
+
+/* schedule maker: two modes, fill settings, professors */
+.sc-mode { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.1rem; }
+.sc-mode-btn { display: flex; flex-direction: column; gap: .15rem; text-align: left; border: 2px solid var(--card-border); border-radius: 10px; background: var(--card); color: var(--ink); padding: .55rem .7rem; font: inherit; line-height: 1.2; cursor: var(--cur-go, pointer); }
+.sc-mode-btn b { font-size: .95rem; }
+.sc-mode-btn small { font-size: .78rem; color: var(--pencil); }
+.sc-mode-btn[aria-checked="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 2px var(--pen); background: color-mix(in srgb, var(--hl) 35%, var(--card)); }
+.sc-fill, .sc-profs, .sc-when { border: none; margin: 0 0 1.1rem; padding: 0 0 .9rem; border-bottom: 1.5px dashed var(--rule); min-width: 0; }
+.sc-fill > legend, .sc-profs > legend, .sc-when > legend { font-size: .82rem; color: var(--ink); padding: 0; margin-bottom: .6rem; }
+.sc-have { font-size: .86rem; margin: -.4rem 0 .9rem; }
+.sc-gened { gap: .35rem; }
+.sc-gened .choice-chip { font-size: .78rem; padding: .25rem .55rem; }
+.sc-profs .field { margin-bottom: .7rem; }
+.sc-added { list-style: none; margin: .2rem 0 .3rem; padding: 0; display: grid; gap: .35rem; }
+.sc-added li { border-left: 3px dashed var(--pen); padding-left: .5rem; }
+.sc-added small { display: block; }
+.sc-miss { color: var(--pen-dark); font-weight: 700; }
+.sc-chip.suggested { border-style: dashed; border-color: var(--pen); box-shadow: none; background: color-mix(in srgb, var(--cc) 18%, var(--card)); }
+.sc-chip.suggested .sc-chip-main { cursor: inherit; }
+.sc-block.suggested { border: 2px dashed var(--ink); background: color-mix(in srgb, var(--cc) 70%, var(--card)); }

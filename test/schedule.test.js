@@ -5,7 +5,7 @@ process.env.SCHEDULER = '0';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { toMinutes, fromMinutes, parseDays, sectionBlocks, untimed, clash, conflicts, generate, sectionFilteredOut, scheduleIcs, SORTS } from '../shared/schedule.js';
+import { toMinutes, fromMinutes, parseDays, sectionBlocks, untimed, clash, conflicts, generate, fill, rankCandidates, sectionFilteredOut, scheduleIcs, SORTS } from '../shared/schedule.js';
 
 const T = await import('../server/data/testudo.js');
 const D = await import('../server/data/termDates.js');
@@ -167,4 +167,73 @@ test('schedule API: sections with PlanetTerp grades and RateMyProfessors links; 
   assert.equal(calls, 1, 'cached');
   await T.liveSections('202701', ['CMSC131'], { fetchText: async () => { calls++; return fresh; }, now: now + (T.LIVE_MINUTES + 1) * 60_000 });
   assert.equal(calls, 2, 'asks again after a few minutes');
+});
+
+test('the schedule maker keeps only the professor you asked for, and can sort by rating', () => {
+  const a = { id: 'AAAA101', credits: 3, sections: [
+    sec('0101', [M('MW', '9:00am', '9:50am')], { instructors: ['Ann Ames'] }),
+    sec('0201', [M('MW', '11:00am', '11:50am')], { instructors: ['Bo Brown'] }),
+  ] };
+  const b = { id: 'BBBB101', credits: 3, sections: [sec('0101', [M('TuTh', '9:30am', '10:45am')], { instructors: ['Cy Cole'] })] };
+  const r = generate([a, b], { profs: { AAAA101: 'Bo Brown' } });
+  assert.equal(r.schedules.length, 1);
+  assert.equal(r.schedules[0].picks.AAAA101, '0201');
+  // A professor with no section left says which class can't be placed.
+  assert.deepEqual(generate([a, b], { profs: { AAAA101: 'Bo Brown' }, filters: { latest: 660 } }).empty, ['AAAA101']);
+  // A pin beats the professor choice.
+  assert.equal(generate([a, b], { profs: { AAAA101: 'Bo Brown' }, pins: { AAAA101: '0101' } }).schedules[0].picks.AAAA101, '0101');
+  const rated = generate([a, b], { sort: 'rated', ratings: { 'Ann Ames': 2.1, 'Bo Brown': 4.8 } });
+  assert.equal(rated.schedules[0].picks.AAAA101, '0201');
+  assert.equal(rated.schedules[0].measures.rating, 4.8);
+});
+
+test('classes to add are ranked by the Gen Eds you need and your interests', () => {
+  const c = (id, extra) => ({ id, title: 'A class', description: '', level: 100, credits: 3, genEd: [], reqs: {}, openSeats: 10, avgGpa: 3, ...extra });
+  const rows = [
+    c('HIST110', { genEd: [['DSHS', 'History']], title: 'Ancient worlds' }),
+    c('MUSC130', { genEd: [['DSHU', 'Humanities']], title: 'Music of the world' }),
+    c('PHYS161', { genEd: [['DSNS', 'Natural Sciences']], reqs: { Prerequisite: 'MATH140.' } }),
+    c('ARTT150', { genEd: [['DSSP', 'Practice']], openSeats: 0 }),
+    c('HIST420', { genEd: [['DSHS', 'History']], level: 400 }),
+    c('HNUH200', { genEd: [['DSHS', 'History']] }),
+    c('CMSC133', { reqs: { 'Credit only granted for': 'CMSC131, CMSC133 or CMSC141.' }, title: 'Music programming' }),
+    c('JWST233', { genEd: [['DSHS', 'History']], title: 'Same class' }),
+    c('HIST287', { genEd: [['DSHS', 'History']], title: 'Same class' }),
+  ];
+  const r = rankCandidates(rows, { need: ['DSHS', 'DSHU', 'DSNS', 'DSSP'], interests: ['music'], exclude: ['CMSC131'], maxLevel: 200 });
+  const ids = r.map(x => x.id);
+  assert.equal(ids[0], 'MUSC130', 'a Gen Ed you need plus an interest comes first');
+  assert.ok(ids.includes('HIST110'));
+  assert.ok(!ids.includes('PHYS161'), 'has a prerequisite');
+  assert.ok(!ids.includes('ARTT150'), 'no open seats');
+  assert.ok(!ids.includes('HIST420'), 'above the level asked for');
+  assert.ok(!ids.includes('HNUH200'), 'Honors College only');
+  assert.ok(!ids.includes('CMSC133'), 'only credit instead of a class you have');
+  assert.equal(ids.filter(id => id === 'JWST233' || id === 'HIST287').length, 1, 'cross-listed copies appear once');
+  // With prerequisites allowed, PHYS161 comes back.
+  assert.ok(rankCandidates(rows, { need: ['DSNS'], skipReqs: false }).some(x => x.id === 'PHYS161'));
+});
+
+test('fill my semester keeps your classes and adds classes to reach the credit goal', () => {
+  const must = [{ id: 'CMSC131', credits: 4, genEd: [], sections: [sec('0101', [M('MWF', '9:00am', '9:50am')])] }];
+  const cand = (id, credits, gen, meetings) => ({ id, credits, genEd: gen.map(g => [g, g]), sections: [sec('0101', meetings)] });
+  const candidates = [
+    cand('CLASH101', 3, ['DSHS'], [M('MWF', '9:00am', '9:50am')]), // same time as CMSC131: never added
+    cand('HIST110', 3, ['DSHS'], [M('TuTh', '9:30am', '10:45am')]),
+    cand('MUSC130', 3, ['DSHU'], [M('TuTh', '11:00am', '12:15pm')]),
+    cand('ARTT100', 3, [], [M('MW', '1:00pm', '2:15pm')]),
+    cand('BSCI105', 4, ['DSNL'], [M('MW', '3:00pm', '4:15pm')]),
+    cand('ONE101', 1, [], [M('F', '1:00pm', '1:50pm')]),
+  ];
+  const r = fill(must, candidates, { target: 14, needGenEd: ['DSHS', 'DSHU'] });
+  assert.ok(r.schedules.length > 0);
+  const best = r.schedules[0];
+  assert.equal(best.picks.CMSC131, '0101', 'your class stays');
+  assert.ok(!best.added.includes('CLASH101'));
+  assert.ok(best.added.includes('HIST110') && best.added.includes('MUSC130'), 'covers the Gen Eds you need first');
+  assert.deepEqual(best.missing, []);
+  assert.equal(best.credits, 14, 'lands exactly on the goal (4 + 3 + 3 + 4)');
+  for (const o of r.schedules) assert.equal(conflicts([...must, ...candidates], o.picks).length, 0, 'never a time conflict');
+  // A class you must take that can't fit at all says so.
+  assert.deepEqual(fill(must, candidates, { filters: { daysOff: ['M'] } }).empty, ['CMSC131']);
 });

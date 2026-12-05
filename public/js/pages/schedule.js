@@ -4,7 +4,8 @@
 // open in their own sheet. Sections and seats come from Testudo's Schedule of Classes (checked again
 // for your classes when you open the page), professor ratings and GPAs from PlanetTerp, and a
 // RateMyProfessors search link for each professor (we don't copy their ratings).
-import { generate, conflicts, sectionBlocks, untimed, scheduleIcs, SORTS, DAYS, DAY_NAMES, fromMinutes } from '/shared/schedule.js';
+import { generate, fill, genEdCodes, conflicts, sectionBlocks, untimed, scheduleIcs, SORTS, DAYS, DAY_NAMES, fromMinutes } from '/shared/schedule.js';
+import { GEN_ED_TITLES } from '/shared/requirements.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
@@ -18,12 +19,19 @@ const SHOW_SECTIONS = 10;
 const HOUR = 3.4; // rem per hour on the calendar
 const TIMES = [480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 1200];
 
-const blankPlan = () => ({ courses: [], picks: {}, locks: {}, excludes: {} });
-const blankState = () => ({ term: '', active: 'A', terms: {}, filters: { openOnly: true, earliest: null, latest: null, daysOff: [], delivery: [] }, sort: 'balanced' });
+const blankPlan = () => ({ courses: [], picks: {}, locks: {}, excludes: {}, profs: {} });
+// fill: "Fill my semester" settings (pick classes as well as sections).
+const blankFill = () => ({ on: false, target: 15, genEd: [], interests: '', level: 200, skipReqs: true });
+const blankState = () => ({ term: '', active: 'A', terms: {}, filters: { openOnly: true, earliest: null, latest: null, daysOff: [], delivery: [] }, sort: 'balanced', fill: blankFill() });
 function loadState() {
   try {
     const s = { ...blankState(), ...JSON.parse(localStorage.getItem(KEY) || 'null') };
     s.filters = { ...blankState().filters, ...s.filters };
+    s.fill = { ...blankFill(), ...s.fill };
+    if (!s.fill.interests) {
+      // Start from the interests on the four-year plan, if there are any.
+      try { s.fill.interests = (JSON.parse(localStorage.getItem('tl.fourYear') || 'null')?.interests || []).join(', '); } catch { /* none */ }
+    }
     return s;
   } catch { return blankState(); }
 }
@@ -62,6 +70,7 @@ export function renderSchedule(main) {
   let optIndex = 0;
   let preview = null;    // { id, section } shown as a dashed outline while hovering
   let shown = null;      // the course open in the sections sheet
+  const extra = {};      // classes the schedule maker suggested (Fill my semester), by id
   const showAll = new Set(); // courses showing every section
 
   main.innerHTML = `
@@ -96,7 +105,12 @@ export function renderSchedule(main) {
   const plan = () => { const t = (state.terms[state.term] ??= { A: blankPlan(), B: blankPlan(), C: blankPlan() }); return (t[state.active] ??= blankPlan()); };
   const save = () => saveState(state);
   const courseList = () => plan().courses.map(id => data[id]).filter(Boolean);
-  const colorOf = () => Object.fromEntries(plan().courses.map((id, i) => [id, i % 8]));
+  const shownOption = () => (options?.schedules.length ? options.schedules[optIndex] : null);
+  const addedIds = () => shownOption()?.added || [];
+  // On the calendar: your classes, plus the ones a "Fill my semester" option would add.
+  const calCourses = () => [...courseList(), ...addedIds().map(id => extra[id]).filter(Boolean)];
+  const colorOf = () => Object.fromEntries([...plan().courses, ...addedIds()].map((id, i) => [id, i % 8]));
+  const profsOf = () => (plan().profs ??= {});
 
   const courseSheet = sheet({ title: 'Class', kicker: 'Pick a section', className: 'sc-sheet' });
   const makerSheet = sheet({ title: 'Make schedules for me', kicker: 'Every combination with no conflicts', className: 'sc-sheet' });
@@ -272,7 +286,7 @@ export function renderSchedule(main) {
     const p = plan();
     const list = courseList();
     const box = $('[data-chips]');
-    if (!list.length) {
+    if (!list.length && !addedIds().length) {
       box.innerHTML = `<p class="muted sc-empty">No classes yet. Add the ones you want to take in ${esc(termLabel())}${p.courses.length ? '…' : ' with the box above. Your four-year plan has a “Make this semester’s schedule” link too.'}</p>`;
       return;
     }
@@ -286,7 +300,9 @@ export function renderSchedule(main) {
         <button type="button" class="sc-chip-main" data-open="${esc(c.id)}" title="${esc(c.title)}"><span class="sc-swatch" aria-hidden="true"></span><b class="code">${esc(c.id)}</b><small>${esc(note)}</small></button>
         <button type="button" class="sc-chip-x" data-remove="${esc(c.id)}" aria-label="Remove ${esc(c.id)}">×</button>
       </span>`;
-    }).join('') + `<span class="sc-credits">${total} credits</span>`;
+    }).join('') + addedIds().map(id => extra[id]).filter(Boolean).map(c => `<span class="sc-chip suggested" style="--cc: var(--sc-c${color[c.id]})" title="${esc(c.title)}">
+        <span class="sc-chip-main"><span class="sc-swatch" aria-hidden="true"></span><b class="code">${esc(c.id)}</b><small>suggested · ${esc(shownOption().picks[c.id] || '')}</small></span></span>`).join('')
+      + `<span class="sc-credits">${shownOption()?.added ? `${shownOption().credits} credits with suggestions` : `${total} credits`}</span>`;
   }
 
   $('[data-chips]').addEventListener('click', e => {
@@ -396,12 +412,12 @@ export function renderSchedule(main) {
   courseSheet.body.addEventListener('pointerleave', () => { if (preview) { preview = null; drawCalendar(); } });
 
   // ---------------------------------------------------------------- the week calendar
-  const optionPicks = () => (options?.schedules.length ? options.schedules[optIndex].picks : null);
+  const optionPicks = () => shownOption()?.picks || null;
 
   function drawCalendar() {
     const picks = optionPicks() || plan().picks;
     const ghost = optionPicks() ? null : preview;
-    const list = courseList();
+    const list = calCourses();
     const color = colorOf();
     const blocks = [];
     for (const c of list) {
@@ -434,6 +450,7 @@ export function renderSchedule(main) {
           const inner = `<span class="sc-bcode">${esc(b.id)}${b.type !== 'Lecture' ? ` <small>${esc(b.type === 'Discussion' ? 'disc.' : b.type.toLowerCase())}</small>` : ''}</span><span class="sc-bmeta">${fromMinutes(b.start)}–${fromMinutes(b.end)}</span>${b.end - b.start >= 70 && b.where ? `<span class="sc-bmeta">${esc(b.where)}</span>` : ''}`;
           return b.ghost
             ? `<div class="sc-block ghost" style="${style}" title="${esc(label)}">${inner}</div>`
+            : extra[b.id] && !plan().courses.includes(b.id) ? `<div class="sc-block suggested${bad ? ' clash' : ''}" style="${style}" title="${esc(label)} (suggested)">${inner}</div>`
             : `<button type="button" class="sc-block${bad ? ' clash' : ''}" style="${style}" data-open="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}. Open its sections.">${inner}</button>`;
         }).join('')}
       </div>`;
@@ -461,31 +478,79 @@ export function renderSchedule(main) {
 
   // ---------------------------------------------------------------- the schedule maker
   const SLOT = m => (m == null ? '' : String(m));
+  const GEN_EDS = Object.keys(GEN_ED_TITLES);
+  const LEVELS = [[100, '100-level only'], [200, '100- and 200-level'], [300, 'Up to 300-level'], [400, 'Any undergraduate level']];
+  const profName = p => `${p.name}${p.rating != null ? ` · ★ ${p.rating.toFixed(1)}` : ''}${p.gpa != null ? ` · GPA ${p.gpa.toFixed(2)}` : ''}`;
+
+  // Professors who teach a class this semester, best-rated first.
+  function professorsOf(c) {
+    const seen = new Map();
+    for (const s of c.sections) for (const p of s.people) if (!seen.has(p.name) || (p.gpa != null && seen.get(p.name).gpa == null)) seen.set(p.name, p);
+    return [...seen.values()].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
+  }
+
   function drawFilters() {
-    const f = state.filters;
+    const f = state.filters, fl = state.fill;
+    const mine = courseList();
+    const myCredits = mine.reduce((n, c) => n + credits(c), 0);
+    const profs = profsOf();
+    const withChoice = mine.filter(c => !plan().locks[c.id] && professorsOf(c).length > 1);
     mk('[data-filters]').innerHTML = `
-      <div class="sc-frow">
-        <label class="field"><span class="label">Start no earlier than</span><select class="blank" data-f="earliest"><option value="">Any time</option>${TIMES.slice(0, 6).map(m => `<option value="${m}" ${SLOT(f.earliest) === String(m) ? 'selected' : ''}>${fromMinutes(m)}</option>`).join('')}</select></label>
-        <label class="field"><span class="label">Done by</span><select class="blank" data-f="latest"><option value="">Any time</option>${TIMES.slice(6).map(m => `<option value="${m}" ${SLOT(f.latest) === String(m) ? 'selected' : ''}>${fromMinutes(m)}</option>`).join('')}</select></label>
+      <div class="sc-mode" role="radiogroup" aria-label="What to make">
+        <button type="button" role="radio" class="sc-mode-btn" data-mode="arrange" aria-checked="${!fl.on}"><b>Arrange my classes</b><small>Best sections for the classes you added</small></button>
+        <button type="button" role="radio" class="sc-mode-btn" data-mode="fill" aria-checked="${fl.on}"><b>Fill my semester</b><small>Keeps your classes and adds more</small></button>
       </div>
-      <div class="field"><span class="label">Days off</span><div class="choice-row" role="group" aria-label="Days off">${['M', 'Tu', 'W', 'Th', 'F'].map(d => `<button type="button" class="choice-chip" data-off="${d}" aria-pressed="${f.daysOff.includes(d)}">${DAY_NAMES[d].slice(0, 3)}</button>`).join('')}</div></div>
-      <div class="field"><span class="label">Taking it</span><div class="choice-row" role="group" aria-label="How you take classes">${[['f2f', 'In person'], ['blended', 'Blended'], ['online', 'Online']].map(([k, v]) => `<button type="button" class="choice-chip" data-how="${k}" aria-pressed="${!f.delivery.length || f.delivery.includes(k)}">${v}</button>`).join('')}</div></div>
-      <label class="field"><span class="label">Best first</span><select class="blank" data-sort>${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${state.sort === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
-      <label class="sc-check"><input type="checkbox" data-f="openOnly" ${f.openOnly ? 'checked' : ''}> Only sections with open seats</label>`;
+      ${fl.on ? `<fieldset class="sc-fill">
+        <legend class="label">Classes to add</legend>
+        <label class="field"><span class="label">Aim for</span><select class="blank" data-fill="target">${[12, 13, 14, 15, 16, 17, 18].map(n => `<option value="${n}" ${fl.target === n ? 'selected' : ''}>${n} credits</option>`).join('')}</select></label>
+        <p class="muted sc-have">${mine.length ? `Your ${mine.length} class${mine.length === 1 ? '' : 'es'} (${myCredits} credits) always stay in.` : 'Add classes you must take first, or let us pick them all.'}</p>
+        <div class="field"><span class="label">Gen Eds you still need</span>
+          <div class="choice-row sc-gened" role="group" aria-label="Gen Eds you still need">${GEN_EDS.map(g => `<button type="button" class="choice-chip" data-gened="${g}" aria-pressed="${fl.genEd.includes(g)}" title="${esc(GEN_ED_TITLES[g])}">${esc(GEN_ED_TITLES[g])}</button>`).join('')}</div></div>
+        <label class="field"><span class="label">Interests</span><input class="blank" data-fill="interests" maxlength="200" value="${esc(fl.interests)}" placeholder="music, psychology, design…" autocomplete="off"></label>
+        <label class="field"><span class="label">Class levels</span><select class="blank" data-fill="level">${LEVELS.map(([v, l]) => `<option value="${v}" ${fl.level === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="sc-check"><input type="checkbox" data-fill="skipReqs" ${fl.skipReqs ? 'checked' : ''}> Skip classes with prerequisites or restrictions</label>
+      </fieldset>` : ''}
+      ${withChoice.length ? `<fieldset class="sc-profs">
+        <legend class="label">Professors you want</legend>
+        ${withChoice.map(c => `<label class="field"><span class="label">${esc(c.id)}</span><select class="blank" data-prof="${esc(c.id)}"><option value="">Any professor</option>${professorsOf(c).map(p => `<option value="${esc(p.name)}" ${profs[c.id] === p.name ? 'selected' : ''}>${esc(profName(p))}</option>`).join('')}</select></label>`).join('')}
+        <p class="muted sc-src">Ratings and grade averages from PlanetTerp. Classes where you picked a section keep that section.</p>
+      </fieldset>` : ''}
+      <fieldset class="sc-when">
+        <legend class="label">When</legend>
+        <div class="sc-frow">
+          <label class="field"><span class="label">Start no earlier than</span><select class="blank" data-f="earliest"><option value="">Any time</option>${TIMES.slice(0, 6).map(m => `<option value="${m}" ${SLOT(f.earliest) === String(m) ? 'selected' : ''}>${fromMinutes(m)}</option>`).join('')}</select></label>
+          <label class="field"><span class="label">Done by</span><select class="blank" data-f="latest"><option value="">Any time</option>${TIMES.slice(6).map(m => `<option value="${m}" ${SLOT(f.latest) === String(m) ? 'selected' : ''}>${fromMinutes(m)}</option>`).join('')}</select></label>
+        </div>
+        <div class="field"><span class="label">Days off</span><div class="choice-row" role="group" aria-label="Days off">${['M', 'Tu', 'W', 'Th', 'F'].map(d => `<button type="button" class="choice-chip" data-off="${d}" aria-pressed="${f.daysOff.includes(d)}">${DAY_NAMES[d].slice(0, 3)}</button>`).join('')}</div></div>
+        <div class="field"><span class="label">Taking it</span><div class="choice-row" role="group" aria-label="How you take classes">${[['f2f', 'In person'], ['blended', 'Blended'], ['online', 'Online']].map(([k, v]) => `<button type="button" class="choice-chip" data-how="${k}" aria-pressed="${!f.delivery.length || f.delivery.includes(k)}">${v}</button>`).join('')}</div></div>
+        <label class="sc-check"><input type="checkbox" data-f="openOnly" ${f.openOnly ? 'checked' : ''}> Only sections with open seats</label>
+      </fieldset>
+      <label class="field"><span class="label">Best first</span><select class="blank" data-sort>${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${state.sort === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>`;
+    mk('[data-make]').textContent = fl.on ? 'Find classes and make schedules' : 'Make schedules';
   }
   const filters = mk('[data-filters]');
+  const changed = ({ redraw = false } = {}) => {
+    options = null;
+    save();
+    if (redraw) drawFilters();
+    drawOptions();
+    drawCalendar();
+    drawChips();
+  };
   filters.addEventListener('change', e => {
     const t = e.target;
     if (t.matches('[data-sort]')) state.sort = t.value;
     else if (t.dataset.f === 'openOnly') state.filters.openOnly = t.checked;
     else if (t.dataset.f) state.filters[t.dataset.f] = t.value === '' ? null : +t.value;
-    options = null;
-    save();
-    drawOptions();
-    drawCalendar();
+    else if (t.dataset.prof) { if (t.value) profsOf()[t.dataset.prof] = t.value; else delete profsOf()[t.dataset.prof]; }
+    else if (t.dataset.fill === 'target' || t.dataset.fill === 'level') state.fill[t.dataset.fill] = +t.value;
+    else if (t.dataset.fill === 'skipReqs') state.fill.skipReqs = t.checked;
+    else if (t.dataset.fill === 'interests') state.fill.interests = t.value.slice(0, 200);
+    else return;
+    changed();
   });
   filters.addEventListener('click', e => {
-    const off = e.target.closest('[data-off]'), how = e.target.closest('[data-how]');
+    const off = e.target.closest('[data-off]'), how = e.target.closest('[data-how]'), mode = e.target.closest('[data-mode]'), gen = e.target.closest('[data-gened]');
     const f = state.filters;
     if (off) { const d = off.dataset.off; f.daysOff = f.daysOff.includes(d) ? f.daysOff.filter(x => x !== d) : [...f.daysOff, d]; }
     else if (how) {
@@ -494,33 +559,62 @@ export function renderSchedule(main) {
       on = on.includes(how.dataset.how) ? on.filter(x => x !== how.dataset.how) : [...on, how.dataset.how];
       if (!on.length) { toast('Keep at least one way to take classes.'); return; }
       f.delivery = on.length === all.length ? [] : on;
-    } else return;
-    options = null;
-    save();
-    drawFilters();
-    drawOptions();
-    drawCalendar();
+    } else if (mode) state.fill.on = mode.dataset.mode === 'fill';
+    else if (gen) { const g = gen.dataset.gened, l = state.fill.genEd; state.fill.genEd = l.includes(g) ? l.filter(x => x !== g) : [...l, g]; }
+    else return;
+    const y = makerSheet.body.scrollTop;
+    changed({ redraw: true });
+    makerSheet.body.scrollTop = y;
+    (mode ? mk(`[data-mode="${mode.dataset.mode}"]`) : null)?.focus();
   });
 
-  mk('[data-make]').addEventListener('click', () => {
+  const ratingsOf = list => Object.fromEntries(list.flatMap(c => c.sections.flatMap(s => s.people.filter(p => p.rating != null).map(p => [p.name, p.rating]))));
+  const gpaOf = list => Object.fromEntries(list.map(c => [c.id, Object.fromEntries(c.sections.flatMap(s => s.people.filter(x => x.gpa != null).map(x => [x.name, x.gpa])))]));
+
+  mk('[data-make]').addEventListener('click', async () => {
     const list = courseList();
     const status = mk('[data-make-status]');
-    if (list.length < 2) { toast('Add at least two classes first.'); return; }
+    const fl = state.fill;
+    if (!fl.on && list.length < 2) { toast('Add at least two classes first, or switch to “Fill my semester”.'); return; }
     const p = plan();
-    const gpa = Object.fromEntries(list.map(c => [c.id, Object.fromEntries(c.sections.flatMap(s => s.people.filter(x => x.gpa != null).map(x => [x.name, x.gpa])))]));
     const pins = Object.fromEntries(Object.keys(p.locks).filter(id => p.picks[id] && data[id]).map(id => [id, p.picks[id]]));
-    status.textContent = 'Working…';
-    setTimeout(() => {
-      options = generate(list, { filters: state.filters, pins, excludes: p.excludes, sort: state.sort, gpa });
-      options.kept = Object.entries(pins);
-      optIndex = 0;
-      status.textContent = '';
-      drawOptions();
-      drawCalendar();
-    }, 20);
+    const profs = Object.fromEntries(Object.entries(profsOf()).filter(([id]) => data[id] && !pins[id]));
+    const btn = mk('[data-make]');
+    btn.disabled = true;
+    if (fl.on) {
+      const have = list.reduce((n, c) => n + credits(c), 0);
+      if (have >= fl.target) { btn.disabled = false; toast(`Your classes already make ${have} credits. Raise “Aim for”, or use “Arrange my classes”.`, { ms: 3600 }); return; }
+      status.textContent = 'Finding classes…';
+      let found;
+      try {
+        const q = new URLSearchParams({ term: state.term, genEd: fl.genEd.join(','), interests: fl.interests, maxLevel: fl.level, skipReqs: fl.skipReqs ? '1' : '0', open: state.filters.openOnly ? '1' : '0', exclude: plan().courses.join(',') });
+        found = (await getJson(`/api/schedule/candidates?${q}`)).courses;
+      } catch (e) { status.textContent = ''; btn.disabled = false; toast(e.message); return; }
+      for (const c of found) extra[c.id] = c;
+      status.textContent = 'Making schedules…';
+      await new Promise(r => setTimeout(r, 20));
+      const all = [...list, ...found];
+      options = fill(list, found, { target: fl.target, needGenEd: fl.genEd, filters: state.filters, pins, excludes: p.excludes, profs, sort: state.sort, gpa: gpaOf(all), ratings: ratingsOf(all) });
+      options.fill = true;
+      options.found = found.length;
+    } else {
+      status.textContent = 'Working…';
+      await new Promise(r => setTimeout(r, 20));
+      options = generate(list, { filters: state.filters, pins, excludes: p.excludes, profs, sort: state.sort, gpa: gpaOf(list), ratings: ratingsOf(list) });
+    }
+    options.kept = Object.entries(pins);
+    options.profs = Object.entries(profs);
+    optIndex = 0;
+    status.textContent = '';
+    btn.disabled = false;
+    drawOptions();
+    drawCalendar();
+    drawChips();
+    mk('[data-options]').scrollIntoView({ block: 'start' });
   });
   // Closing the maker without choosing goes back to your saved sections.
-  makerSheet.el.addEventListener('sheet:close', () => { if (options) { options = null; drawOptions(); drawCalendar(); } });
+  makerSheet.el.addEventListener('sheet:close', () => { if (options) { options = null; drawOptions(); drawCalendar(); drawChips(); } });
+  makerSheet.el.addEventListener('sheet:open', () => { const y = makerSheet.body.scrollTop; drawFilters(); makerSheet.body.scrollTop = y; });
 
   function why(r) {
     const p = plan();
@@ -529,52 +623,75 @@ export function renderSchedule(main) {
       const id = r.empty[0], c = data[id];
       if (!c.sections.length) return `${id} has no sections this semester.`;
       if (p.locks[id]) return `${id} ${p.picks[id]} doesn’t fit your filters.`;
+      const prof = profsOf()[id];
       const f = state.filters;
       const reasons = [];
-      if (f.openOnly && !c.sections.some(s => s.open > 0)) reasons.push('every section is full (turn off “Only sections with open seats” to include waitlists)');
+      if (prof) reasons.push(`you asked for ${prof}`);
+      if (f.openOnly && !c.sections.some(s => s.open > 0 && (!prof || s.instructors.includes(prof)))) reasons.push('every section is full (turn off “Only sections with open seats” to include waitlists)');
       if (f.daysOff.length) reasons.push(`it meets on your day off`);
       if (f.earliest != null || f.latest != null) reasons.push('its times are outside your hours');
       return `No section of ${id} works: ${reasons.length ? reasons.join(', or ') : 'every section is skipped'}.`;
     }
-    return 'Every combination has a time conflict. Try fewer classes, or let go of a section you chose.';
+    if (r.fill && !r.found) return 'No classes match what you asked for. Try more Gen Eds, other interests, more class levels, or let classes with prerequisites in.';
+    return r.fill ? 'Nothing fits around your classes. Try fewer days off or wider hours.' : 'Every combination has a time conflict. Try fewer classes, or let go of a section you chose.';
   }
 
   function drawOptions() {
     const box = mk('[data-options]');
-    if (!options) { box.innerHTML = courseList().length < 2 ? '<p class="muted sc-maker-hint">Add at least two classes, then we’ll try every combination of their sections.</p>' : ''; return; }
+    if (!options) { box.innerHTML = !state.fill.on && courseList().length < 2 ? '<p class="muted sc-maker-hint">Add at least two classes, then we’ll try every combination of their sections. Or switch to “Fill my semester” and we’ll pick classes too.</p>' : ''; return; }
     if (!options.schedules.length) { box.innerHTML = `<p class="sc-none">${esc(why(options))}</p>`; return; }
     const o = options.schedules[optIndex];
     const m = o.measures;
     const same = Object.entries(o.same || {});
+    const kept = [
+      ...(options.kept || []).map(([id, sec]) => `<span class="code">${esc(id)} ${esc(sec)}</span>`),
+      ...(options.profs || []).map(([id, name]) => `<span class="code">${esc(id)}</span> with ${esc(name)}`),
+    ];
+    const added = (o.added || []).map(id => extra[id]).filter(Boolean);
     box.innerHTML = `
-      ${options.kept?.length ? `<p class="sc-kept">Keeping the sections you chose: ${options.kept.map(([id, sec]) => `<span class="code">${esc(id)} ${esc(sec)}</span>`).join(', ')}, even where they don’t match your filters.</p>` : ''}
-      <p class="sc-found">${options.capped ? 'More than ' : ''}${options.total.toLocaleString()} schedule${options.total === 1 ? '' : 's'} with no conflicts${options.total > options.schedules.length ? `; here are the best ${options.schedules.length}` : ''}.</p>
+      ${kept.length ? `<p class="sc-kept">Keeping what you chose: ${kept.join(', ')}.</p>` : ''}
+      <p class="sc-found">${options.fill
+        ? `${options.schedules.length} way${options.schedules.length === 1 ? '' : 's'} to fill your semester, best first.`
+        : `${options.capped ? 'More than ' : ''}${options.total.toLocaleString()} schedule${options.total === 1 ? '' : 's'} with no conflicts${options.total > options.schedules.length ? `; here are the best ${options.schedules.length}` : ''}.`}</p>
       <div class="sc-opt">
         <button type="button" class="pill-btn" data-step="-1" ${optIndex === 0 ? 'disabled' : ''} aria-label="Previous schedule">←</button>
         <div class="sc-opt-body" aria-live="polite">
-          <b>Option ${optIndex + 1} of ${options.schedules.length}</b>
-          <span>${Object.entries(o.picks).map(([id, s]) => `<span class="code">${esc(id)} ${esc(s)}</span>`).join(' · ')}</span>
-          <small>${m.days} days on campus · ${m.earliest != null ? `${fromMinutes(m.earliest)} to ${fromMinutes(m.latest)}` : 'no set times'} · ${hours(m.gaps)} between classes a week${m.gpa ? ` · average GPA ${m.gpa.toFixed(2)}` : ''}${m.waitlisted ? ` · <b>${m.waitlisted} full, waitlist only</b>` : ''}</small>
+          <b>Option ${optIndex + 1} of ${options.schedules.length}${options.fill ? ` · ${o.credits} credits` : ''}</b>
+          ${added.length ? `<ul class="sc-added">${added.map(c => `<li><span class="code">${esc(c.id)} ${esc(o.picks[c.id])}</span> ${esc(c.title)}<small>${esc(String(c.credits))} cr${genEdCodes(c).length ? ` · ${esc(genEdCodes(c).map(g => GEN_ED_TITLES[g] || g).join(' or '))}` : ''}${c.interests?.length ? ` · matches “${esc(c.interests.join('”, “'))}”` : ''} · <a href="${esc(c.testudo)}" target="_blank" rel="noopener">Testudo ↗</a></small></li>`).join('')}</ul>` : ''}
+          <span>${Object.entries(o.picks).filter(([id]) => !o.added?.includes(id)).map(([id, s]) => `<span class="code">${esc(id)} ${esc(s)}</span>`).join(' · ')}</span>
+          <small>${m.days} days on campus · ${m.earliest != null ? `${fromMinutes(m.earliest)} to ${fromMinutes(m.latest)}` : 'no set times'} · ${hours(m.gaps)} between classes a week${m.rating ? ` · professors ★ ${m.rating.toFixed(1)}` : ''}${m.gpa ? ` · average GPA ${m.gpa.toFixed(2)}` : ''}${m.waitlisted ? ` · <b>${m.waitlisted} full, waitlist only</b>` : ''}</small>
+          ${options.fill && o.missing?.length ? `<small class="sc-miss">Couldn’t fit: ${esc(o.missing.map(g => GEN_ED_TITLES[g]).join(', '))}</small>` : ''}
+          ${options.fill && o.credits < state.fill.target ? `<small class="sc-miss">${o.credits} of ${state.fill.target} credits: nothing else fit around these.</small>` : ''}
           ${same.length ? `<small>Same times, also fine: ${same.map(([id, l]) => `${esc(id)} ${esc(l.slice(0, 6).join(', '))}${l.length > 6 ? '…' : ''}`).join('; ')}</small>` : ''}
         </div>
         <button type="button" class="pill-btn" data-step="1" ${optIndex >= options.schedules.length - 1 ? 'disabled' : ''} aria-label="Next schedule">→</button>
       </div>
-      <div class="row"><button type="button" class="btn small" data-use>Use this schedule</button><span class="muted">It’s on the calendar now. Your sections stay until you choose this.</span></div>`;
+      <div class="row"><button type="button" class="btn small" data-use>Use this schedule</button><span class="muted">${added.length ? 'It’s on the calendar now, suggestions dashed. Using it adds them to your classes.' : 'It’s on the calendar now. Your sections stay until you choose this.'}</span></div>
+      ${added.length ? '<p class="muted sc-src">Check prerequisites and seats on Testudo before you register. We only suggest classes; your advisor knows your requirements best.</p>' : ''}`;
   }
   mk('[data-options]').addEventListener('click', e => {
     if (e.target.closest('[data-step]')) {
       optIndex = Math.max(0, Math.min(options.schedules.length - 1, optIndex + +e.target.closest('[data-step]').dataset.step));
       drawOptions();
       drawCalendar();
+      drawChips();
     } else if (e.target.closest('[data-use]')) {
       const p = plan();
-      p.picks = { ...options.schedules[optIndex].picks };
+      const o = options.schedules[optIndex];
+      for (const id of o.added || []) {
+        if (p.courses.length >= MAX_COURSES) break;
+        data[id] = extra[id];
+        if (!p.courses.includes(id)) p.courses.push(id);
+      }
+      p.picks = Object.fromEntries(Object.entries(o.picks).filter(([id]) => p.courses.includes(id)));
       for (const id of Object.keys(p.locks)) if (!p.picks[id]) delete p.locks[id];
       save();
+      const n = o.added?.length || 0;
       options = null;
       makerSheet.close();
       drawAll();
-      toast(`Saved to Plan ${state.active}.`);
+      toast(n ? `Added ${n} class${n === 1 ? '' : 'es'} to Plan ${state.active}.` : `Saved to Plan ${state.active}.`);
+      if (n) liveCheck({ quiet: true });
     }
   });
 
@@ -664,6 +781,7 @@ export function renderSchedule(main) {
     drawRegister();
     drawDates();
     if (courseSheet.isOpen) drawCourseSheet();
+    if (makerSheet.isOpen && !makerSheet.el.contains(document.activeElement)) { const y = makerSheet.body.scrollTop; drawFilters(); makerSheet.body.scrollTop = y; }
   }
   drawFilters();
   drawOptions();
