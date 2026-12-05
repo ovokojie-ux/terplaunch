@@ -14,7 +14,7 @@ const sectionMenu = id => {
   const ready = all.filter(f => f.now && f.href);
   const soon = all.filter(f => !f.now);
   let i = 0;
-  const item = f => `<a class="mi" role="menuitem" href="${esc(f.href)}" ${f.href.startsWith('/classic') ? '' : 'data-link'} style="--i:${i++}"><b>${esc(f.title)}${f.href.startsWith('/classic') ? '<span class="old">old look</span>' : ''}</b><small>${esc(f.blurb)}</small></a>`;
+  const item = f => `<a class="mi" role="menuitem" href="${esc(f.href)}" data-link style="--i:${i++}"><b>${esc(f.title)}</b><small>${esc(f.blurb)}</small></a>`;
   return `<div class="mhead"><span class="label">${esc(s.name)} · ${WHO[id]}</span></div>
     <a class="mi" role="menuitem" href="/${id}" data-link style="--i:${i++}"><b>Start here</b><small>${esc(s.title)}</small></a>
     ${ready.map(item).join('')}

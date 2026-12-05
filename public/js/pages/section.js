@@ -40,9 +40,9 @@ function hero(key) {
     kicker: 'For seniors and new grads',
     head: 'Land the job',
     text: 'Entry-level jobs from many sites in one list, each checked to make sure it’s real and still open, and ranked for you.',
-    primary: { label: 'Open the jobs board', href: '/classic.html#/jobs', old: true },
-    secondary: { label: 'Application tracker', href: '/classic.html#/tracker', old: true },
-    note: 'these two use the old look for now',
+    primary: { label: 'Open the jobs board', href: '/launch/jobs' },
+    secondary: { label: 'Application tracker', href: '/launch/tracker' },
+    note: 'save jobs to track them',
   };
 }
 

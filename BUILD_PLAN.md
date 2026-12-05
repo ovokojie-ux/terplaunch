@@ -16,7 +16,7 @@ One route through UMD, in three modes:
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
 - [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data (waiting on your O*NET key) · [review] refresh schedule
-- [~] 0.7 Fields → subfields map ([review] part 1: the map; [review] part 2: where grads work; [review] part 3: major summaries) · [ ] 0.8 Move jobs, resume check, events, tracker into the new design
+- [~] 0.7 Fields → subfields map ([review] part 1: the map; [review] part 2: where grads work; [review] part 3: major summaries) · [review] 0.8 Jobs, tracker, resume check, campus calendar, clubs moved into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
 
@@ -139,7 +139,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
     - The sticky-note loader shows only when switching sections.
     - A first-visit "Where are you right now?" picker that sends people to the right section.
     - A "My Route" home page and section pages listing every planned feature with its round.
-    - The current jobs, resume, events, and tracker pages stay reachable (old design) until 0.8.
+    - The jobs, resume, events, and tracker pages stayed in the old design until 0.8 (Dec 5), which moved them in.
   - [x] **0.4b Shared profile.** One "My Route" profile used by all three sections (stage, school, majors, interests, cities, eligibility, saved routes), with export and import.
     - After picking where you are: one quick question for high schoolers (grade), two for UMD students and grads (major, graduation). Both skippable.
     - New **Me** page (header button): about you, school, goals, optional eligibility. Saves as you go. Download your profile, load it in another browser, or erase everything.
@@ -220,7 +220,14 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - [review] **Part 1: the map** (`shared/data/fields.js`). 16 fields and 45 subfields, each with a short "what you study" and "what people do" (general descriptions, marked as a draft). All 104 UMD majors placed, each exactly once; 4 to 6 typical careers per subfield, all real O*NET jobs with BLS pay. API: `/api/fields`, `/api/fields/:id`. **To review: [docs/FIELDS.md](docs/FIELDS.md)** (regenerate with `npm run docs:fields`). Tests check no major is missing or doubled and every career exists.
   - [review] **Part 2: where grads actually work.** Built: each of the 104 majors matched by hand to one of the Census's 175 college majors (`datasets/umd/major-fod.json`: 58 same subject, 29 in a broader Census group, 17 judgment calls to review), and `npm run data:grads`, which counts the jobs of working 25 to 64 year olds by college major from the American Community Survey (2020-2024), leaving out groups too small to trust. Imported Dec 5: 76 Census fields from 2020-2024 survey data; only Data Science (a new Census category, 102 people in the sample) was too small to show. Spot checks: Computer Science grads most often work as software developers (31%); English, History and Philosophy grads most often teach or practice law. In the API as `whereGradsWork` on `/api/majors/:id/careers`; shown on the site with the Find it pages (E2, E3).
   - [review] **Part 3:** a plain-English summary per major, next to UMD’s own description. Draft in `shared/data/major-summaries.js` (one or two sentences each, checked against UMD’s description, no UMD requirement or admission claims); in the API (`/api/fields`, `/api/majors/:id/careers`) and in `docs/FIELDS.md` for review.
-- [ ] **0.8 Move existing features into the new structure** (jobs, resume check, events, tracker) and restyle them.
+- [review] **0.8 Move existing features into the new structure** (Dec 5). Every page now uses the notebook look; the old design is gone, and old links (`classic.html#/jobs` and so on) open the new page.
+  - **Launch → Jobs** (`/launch/jobs`): search, sort, and the list, best fit first. Filters (places, kind of job, remote, how sure we are it's open, UMD ties, clearance, pay listed, posted within) open in a side panel. **More** has "Check a job I found", "Add a job by link", and pre-filled searches on Handshake, LinkedIn, Indeed and others. The match score is circled in red pen; skills you have are gold stars, missing ones dashed.
+  - **One job** (`/launch/jobs/:id`): the job, what it asks for, requirements, ways to close the gap at UMD, and the full posting, with a "Before you apply" sticky note. Apply, Save, Deadline reminder; "Is it real and still open?", "Look it up elsewhere" and "Similar jobs" open in side panels from More.
+  - **Launch → Application tracker** (`/launch/tracker`): Saved → Applied → Interviewing → Offer → Closed. Your text and email reminders open in a side panel.
+  - **Plan it → Resume check** (`/plan/resume`): still read and scored in your browser. The score is circled in red pen with "Fix these first" on a sticky note, then the part-by-part score, bullet rewrites, and skills. "Jobs that fit it", "Build skills at UMD" (clubs, offices, events) and the optional AI coach open in side panels.
+  - **Plan it → Campus calendar** (`/plan/calendar`, the old Events page) and **Clubs & offices** (`/plan/clubs`, the old Resources page). Submitting an event is in the calendar's More menu; campus offices and skill ideas are side panels on the clubs page.
+  - The profile questions the old pages asked in a pop-up now come from the Me page. Saved jobs, resume results, and verified reminder contacts carried over (same storage).
+  - First-visit tours added for the jobs board, tracker, resume check and calendar. Screenshots: `docs/design/launch/`.
 
 ## Round 1 — Find it core
 - [ ] **E1 About you:** this-or-that interest game, high school classes (AP/IB/dual enrollment), favorite subjects, values.

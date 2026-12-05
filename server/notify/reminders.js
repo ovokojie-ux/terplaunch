@@ -111,7 +111,7 @@ function itemInfo(kind, itemId) {
     const a = parseJson(j.analysis_json, {});
     if (!a.deadline) throw new UserError('This job has no published deadline. Save it to your tracker instead.');
     // Deadline reminders target 9:00 AM Eastern on the deadline day.
-    return { title: `${j.title} at ${j.company}`, url: `${config.publicUrl}/classic.html#/job/${j.id}`, time: easternIso(a.deadline, '09:00') };
+    return { title: `${j.title} at ${j.company}`, url: `${config.publicUrl}/launch/jobs/${encodeURIComponent(j.id)}`, time: easternIso(a.deadline, '09:00') };
   }
   throw new UserError('Unknown reminder type.');
 }

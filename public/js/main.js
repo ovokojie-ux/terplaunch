@@ -20,6 +20,11 @@ import { renderMe } from './pages/me.js';
 import { renderFourYear } from './pages/fouryear.js';
 import { renderSchedule } from './pages/schedule.js';
 import { renderAbout } from './pages/about.js';
+import { renderJobs, renderJob } from './pages/jobs.js';
+import { renderTracker } from './pages/tracker.js';
+import { renderResume } from './pages/resume.js';
+import { renderCalendar } from './pages/calendar.js';
+import { renderClubs } from './pages/clubs.js';
 import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
@@ -31,6 +36,12 @@ const ROUTES = [
   { re: /^\/about$/, title: 'About', render: m => renderAbout(m) },
   { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
   { re: /^\/plan\/schedule$/, title: 'Semester schedule', render: m => renderSchedule(m) },
+  { re: /^\/plan\/resume$/, title: 'Resume check', render: m => renderResume(m) },
+  { re: /^\/plan\/calendar$/, title: 'Campus calendar', render: m => renderCalendar(m) },
+  { re: /^\/plan\/clubs$/, title: 'Clubs & offices', render: m => renderClubs(m) },
+  { re: /^\/launch\/jobs$/, title: 'Jobs', render: m => renderJobs(m) },
+  { re: /^\/launch\/jobs\/([^/]+)$/, title: 'Job', render: (el, ctx, m) => renderJob(el, decodeURIComponent(m[1])) },
+  { re: /^\/launch\/tracker$/, title: 'Application tracker', render: m => renderTracker(m) },
   { re: /^\/(find|plan|launch)$/, title: m => SECTIONS[m[1]].name, render: (el, ctx, m) => renderSection(el, m[1]) },
 ];
 

@@ -8,18 +8,18 @@ import { ROLE_FAMILIES } from '/shared/roles.js';
 import { sheet } from '../ui/sheet.js';
 import { savedWork } from './section.js';
 
-// Each step: what to do, why, and where the button goes. `old` pages use the previous design (full page load).
+// Each step: what to do, why, and where the button goes.
 const STEP = {
   fourYear: w => ({ head: w.major ? `Keep going on your four-year plan (${w.major})` : 'Build your four-year plan', text: 'Your department’s own sample plan, filled in with classes that fit you, with every requirement checked.', go: w.major ? 'Open my plan' : 'Build my plan', href: '/plan/four-year' }),
   schedule: w => ({ head: w.classes ? 'Finish this semester’s schedule' : 'Make this semester’s schedule', text: 'Pick sections on a week calendar with live Testudo seats, or let it make every schedule with no conflicts.', go: w.classes ? 'Open my schedule' : 'Make my schedule', href: '/plan/schedule' }),
   preview: () => ({ head: 'Preview a UMD major’s four years', text: 'See what you’d take each semester, straight from the department’s own plan. Major matches arrive in Round 1.', go: 'Preview a major', href: '/plan/four-year' }),
-  jobs: () => ({ head: 'Browse verified entry-level jobs', text: 'Jobs from many sites in one list, each checked to make sure it’s real and still open.', go: 'Open the jobs board', href: '/classic.html#/jobs', old: true }),
+  jobs: () => ({ head: 'Browse verified entry-level jobs', text: 'Jobs from many sites in one list, each checked to make sure it’s real and still open.', go: 'Open the jobs board', href: '/launch/jobs' }),
   where: () => ({ head: 'Tell us where you are', text: 'High school, at UMD, or graduating: it takes ten seconds and gives you a route that fits.', go: 'Pick where I am', href: '/start' }),
 };
 const LATER = {
-  tracker: { t: 'Track your applications', href: '/classic.html#/tracker', old: true },
-  resume: { t: 'Check your resume', href: '/classic.html#/resume', old: true },
-  events: { t: 'Browse campus events', href: '/classic.html#/events', old: true },
+  tracker: { t: 'Track your applications', href: '/launch/tracker' },
+  resume: { t: 'Check your resume', href: '/plan/resume' },
+  events: { t: 'Browse campus events', href: '/plan/calendar' },
   game: { t: 'Play the “About you” game', soon: 'Round 1' },
   matches: { t: 'See which UMD majors fit you', soon: 'Round 1' },
   dream: { t: 'Pick a dream job', soon: 'Round 2' },

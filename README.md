@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 116 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
+npm test                # 119 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks, page routes
 ```
 
 ### Preview the interface with fictional data
@@ -215,7 +215,7 @@ server/
   events/             sources.js (TerpLink/calendar.umd.edu/WordPress/iCal), ingest.js, ics.js, time.js
   notify/             providers.js (SMTP/Twilio/log), reminders.js, seatAlerts.js
 shared/               runs in browser AND server: skills, roles, jobAnalysis, resume, match, recommend, umd, platforms, text
-public/               index.html, css/app.css, js/*.js (no build step), admin.html
+public/               index.html (the site), js/pages/*.js (one file per page), css/*.css, admin.html; no build step
 config/sources.json   which employers/feeds to pull
 scripts/              ingest, verify, check-sources, seed-demo
 test/                 node:test suites

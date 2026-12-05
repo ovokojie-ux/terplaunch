@@ -31,6 +31,21 @@ export const TOURS = {
     { target: '[data-register-open]', title: 'Ready to register', text: 'The section numbers to type into Testudo, and a calendar file that skips breaks and holidays.' },
     { target: '[data-pop="more"]', title: 'More', text: 'Check seats again, see key dates and your seat alerts, add to your calendar, or print.' },
   ],
+  jobs: [
+    { target: '.lj-q', title: 'Search', text: 'A job title, a skill, or a company. With your major on the Me page, the best fits come first.' },
+    { target: '[data-filters]', title: 'Filters', text: 'Places, kinds of jobs, remote or on-site, and how sure we are a job is real. They open in a side panel.' },
+    { target: '[data-pop="more"]', title: 'More', text: 'Check a job you found somewhere else, add one by link, or open a ready-made search on Handshake, LinkedIn and others.' },
+  ],
+  resume: [
+    { target: '.rs-drop', title: 'Your resume stays here', text: 'It’s read and scored in this browser. Only the skills we find are used, to rank jobs for you.' },
+  ],
+  calendar: [
+    { target: '.ev-tags', title: 'Filter the calendar', text: 'Career fairs, workshops, free food and more. “Picked for me” uses your major and interests.' },
+    { target: '[data-remind]', title: 'Never miss it', text: 'Get a text or email before an event, or add it to your own calendar.' },
+  ],
+  tracker: [
+    { target: '.lj-bar', title: 'Your applications', text: 'Every job you save lands here. Move it along as you apply, interview, and hear back.' },
+  ],
   section: [
     { target: '.hero-card', title: 'The main tool here', text: 'Each section page opens on the one tool to start with.' },
     { target: '.menus', title: 'Everything else', text: 'Every tool that works now is in the menus up here.' },
@@ -44,6 +59,10 @@ export function pageTour(path) {
   if (path === '/me') return { id: 'me', steps: TOURS.me };
   if (path === '/plan/four-year') return { id: 'fourYear', steps: TOURS.fourYear, waitFor: '.fy-term' };
   if (path === '/plan/schedule') return { id: 'schedule', steps: TOURS.schedule, waitFor: '.sc-dayname' };
+  if (path === '/launch/jobs') return { id: 'jobs', steps: TOURS.jobs, waitFor: '.lj-card, .lj-list .empty' };
+  if (path === '/plan/resume') return document.querySelector('.rs-drop') ? { id: 'resume', steps: TOURS.resume } : null;
+  if (path === '/plan/calendar') return { id: 'calendar', steps: TOURS.calendar, waitFor: '.ev-card, [data-list] .empty' };
+  if (path === '/launch/tracker') return { id: 'tracker', steps: TOURS.tracker };
   const m = path.match(/^\/(find|plan|launch)$/);
   return m ? { id: `section:${m[1]}`, steps: TOURS.section } : null;
 }

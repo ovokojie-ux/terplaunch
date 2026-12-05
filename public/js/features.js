@@ -1,5 +1,5 @@
 // Every planned feature, grouped by section, with the build round it arrives in.
-// "now" features link to pages that already work (current design until step 0.8 restyles them).
+// "now" features link to pages that already work.
 export const SECTIONS = {
   find: {
     name: 'Find it',
@@ -36,10 +36,10 @@ export const SECTIONS = {
         { id: 'P4', title: 'Course finder', blurb: 'UMD classes that teach your missing skills, with open seats and prerequisites.', round: 2 },
         { id: 'P10', title: 'This week', blurb: 'Your checklist and progress.', round: 2 },
       ]],
-      ['Available now (current design)', [
-        { id: 'resume', title: 'Resume check', blurb: 'A score out of 100, fixes, and missing keywords.', now: true, href: '/classic.html#/resume' },
-        { id: 'events', title: 'Campus calendar', blurb: 'Club, department, and career events with reminders.', now: true, href: '/classic.html#/events' },
-        { id: 'clubs', title: 'Clubs & offices', blurb: 'UMD clubs and offices matched to your goals.', now: true, href: '/classic.html#/resources' },
+      ['Also ready', [
+        { id: 'resume', title: 'Resume check', blurb: 'A score out of 100, fixes, and missing keywords.', now: true, href: '/plan/resume' },
+        { id: 'events', title: 'Campus calendar', blurb: 'Club, department, and career events with reminders.', now: true, href: '/plan/calendar' },
+        { id: 'clubs', title: 'Clubs & offices', blurb: 'UMD clubs and offices matched to your goals.', now: true, href: '/plan/clubs' },
       ]],
       ['Extras', [
         { id: 'P5', title: 'Recruiting calendar', blurb: 'When your target industries hire.', round: 5 },
@@ -56,9 +56,10 @@ export const SECTIONS = {
     lede: 'For seniors and new grads. Entry-level jobs from many sites, checked to make sure they’re real and still open, plus tools to apply and compare offers.',
     note: 'the jobs board already works',
     groups: [
-      ['Available now (current design)', [
-        { id: 'jobs', title: 'Jobs board', blurb: 'Entry-level jobs, de-duplicated and verified, ranked for you.', now: true, href: '/classic.html#/jobs' },
-        { id: 'tracker', title: 'Application tracker', blurb: 'Saved → Applied → Interviewing → Offer.', now: true, href: '/classic.html#/tracker' },
+      ['Core tools', [
+        { id: 'jobs', title: 'Jobs board', blurb: 'Entry-level jobs, de-duplicated and verified, ranked for you.', now: true, href: '/launch/jobs' },
+        { id: 'tracker', title: 'Application tracker', blurb: 'Saved → Applied → Interviewing → Offer.', now: true, href: '/launch/tracker' },
+        { id: 'resume-link', title: 'Resume check', blurb: 'A score out of 100, fixes, and missing keywords.', now: true, href: '/plan/resume' },
       ]],
       ['Coming next', [
         { id: 'L1', title: '90-day job search plan', blurb: 'Weekly targets tied to your tracker.', round: 6 },
