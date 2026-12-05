@@ -9,6 +9,7 @@ import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { sheet } from '../ui/sheet.js';
+import { openReviews } from '../ui/reviews.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 
 const KEY = 'tl.fourYear';
@@ -571,7 +572,7 @@ export function renderFourYear(main) {
           ${it.why.length ? `<p class="t-note fy-modal-why">${esc(it.why.join('; '))}</p>` : ''}
           ${it.prereqText ? `<p><b>Prerequisites:</b> ${esc(it.prereqText)}${it.prereq === 'check' ? ' (check with the department)' : ''}</p>` : ''}
           ${it.offered === false ? '<p><b>Heads up:</b> not offered in this season in the last two schedules.</p>' : ''}
-          ${isOpen || !it.codes.length ? '' : `<p><a href="https://app.testudo.umd.edu/soc/${encodeURIComponent(plan.catalog.terms?.at(-1)?.term || '')}/${encodeURIComponent(it.codes[0].slice(0, 4))}/${encodeURIComponent(it.codes[0])}" target="_blank" rel="noopener">See ${esc(it.codes[0])} on Testudo</a></p>`}
+          ${isOpen || !it.codes.length ? '' : `<p><a href="https://app.testudo.umd.edu/soc/${encodeURIComponent(plan.catalog.terms?.at(-1)?.term || '')}/${encodeURIComponent(it.codes[0].slice(0, 4))}/${encodeURIComponent(it.codes[0])}" target="_blank" rel="noopener">See ${esc(it.codes[0])} on Testudo</a> · <button type="button" class="linkish" data-reviews="${esc(it.codes[0])}">Student reviews</button></p>`}
         </div>
         ${fixed ? '<p class="sticky fy-fixed" style="--r:-.6deg">Required by the department, so it stays. Your advisor can approve a substitute.</p>' : `
         ${alts.length ? `<div><span class="label">${isOpen ? 'Some that fit' : 'Swap it for'}</span>
@@ -597,6 +598,8 @@ export function renderFourYear(main) {
           const a = e.target.closest('[data-use]');
           if (a) use(a.dataset.use);
           if (e.target.closest('[data-unswap]')) { delete state.swaps[key]; saveState(state); closeModal(); build(); }
+          const rv = e.target.closest('[data-reviews]');
+          if (rv) openReviews({ course: rv.dataset.reviews, title: it.title || '', planetTerp: `https://planetterp.com/course/${encodeURIComponent(rv.dataset.reviews)}` });
         });
         box.querySelector('.fy-own')?.addEventListener('submit', e => { e.preventDefault(); use(e.target.code.value); });
       },

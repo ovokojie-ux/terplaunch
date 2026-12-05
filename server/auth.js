@@ -212,7 +212,7 @@ const wrap = fn => (req, res) => Promise.resolve(fn(req, res)).catch(e => {
 });
 
 // Requests that change something must come from this site (blocks cross-site form posts).
-function sameOrigin(req, res, next) {
+export function sameOrigin(req, res, next) {
   const origin = req.get('origin');
   if (origin) {
     let host = null;

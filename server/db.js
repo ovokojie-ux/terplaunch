@@ -180,6 +180,36 @@ CREATE TABLE IF NOT EXISTS seat_alerts (
 );
 CREATE INDEX IF NOT EXISTS seat_alerts_watching ON seat_alerts(status, term);
 
+-- TerpLaunch's own reviews of a class, optionally with the professor who taught it. Shown without names.
+-- One per person per class + professor (they can edit it). status: visible, hidden (reported, waiting for
+-- a moderator), removed (a moderator took it down).
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id TEXT NOT NULL,
+  professor TEXT NOT NULL DEFAULT '',
+  term TEXT,
+  rating INTEGER NOT NULL,
+  difficulty INTEGER,
+  grade TEXT,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'visible',
+  reports INTEGER NOT NULL DEFAULT 0,
+  moderator_note TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE(user_id, course_id, professor)
+);
+CREATE INDEX IF NOT EXISTS reviews_course ON reviews(course_id, status);
+CREATE INDEX IF NOT EXISTS reviews_professor ON reviews(professor, status);
+CREATE TABLE IF NOT EXISTS review_reports (
+  review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+  reporter TEXT NOT NULL,          -- a user id, or a hash of the address for someone signed out
+  reason TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (review_id, reporter)
+);
+
 -- Optional accounts (sign in with Google or an emailed code). Only the profile and appearance settings sync.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,

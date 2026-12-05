@@ -5,6 +5,7 @@ import { config, ROOT } from './config.js';
 import { getDb } from './db.js';
 import { api } from './routes/api.js';
 import { authRouter, authOptions } from './auth.js';
+import { reviewsRouter } from './reviews.js';
 import { unsubscribe } from './notify/reminders.js';
 import { startScheduler } from './scheduler.js';
 import { escapeHtml } from '../shared/text.js';
@@ -26,6 +27,7 @@ export function createApp() {
   app.use(express.json({ limit: '300kb' }));
 
   app.use('/api', authRouter);
+  app.use('/api', reviewsRouter);
   app.use('/api', api);
 
   app.get('/u/:token', (req, res) => {

@@ -17,7 +17,13 @@ function login(msg = '') {
 
 async function load() {
   let d;
+  let rv = { reported: [], recent: [], counts: [] };
   try { d = await call('/overview'); } catch (e) { return login(e.message); }
+  try { rv = await call('/reviews'); } catch { /* older server */ }
+  const review = (r, queue) => `<div class="rewrite"><div class="spread small"><b>${esc(r.course)}${r.professor ? ` · ${esc(r.professor)}` : ''} · ${'★'.repeat(r.rating)}</b><span class="badge ${r.status === 'visible' ? 'platform' : 'flagged'}">${esc(r.status)}${r.reports ? ` · ${r.reports} report${r.reports === 1 ? '' : 's'}` : ''}</span></div>
+    <p class="small" style="white-space:pre-line">${esc(r.body)}</p>
+    <div class="tiny muted">By ${esc(r.author)} · ${esc(r.date)}${r.reasons?.length ? ` · ${esc(r.reasons.join('; '))}` : ''}${r.note ? ` · note: ${esc(r.note)}` : ''}</div>
+    ${r.status !== 'removed' ? `<div class="row" style="margin-top:8px">${queue || r.status !== 'visible' ? `<button class="btn sm primary" data-rev="${r.id}" data-a="keep">Keep</button>` : ''}<button class="btn sm" data-rev="${r.id}" data-a="remove">Remove</button></div>` : ''}</div>`;
   const latest = new Map();
   for (const r of d.runs) if (!latest.has(r.source)) latest.set(r.source, r);
   root.innerHTML = `
@@ -27,6 +33,8 @@ async function load() {
       <div class="card"><h3>Source health (latest run per source)</h3><div class="wrap"><table><tr><th>Source</th><th>Kind</th><th>Status</th><th>Fetched</th><th>New</th><th>Merged</th><th>Closed</th><th>When</th></tr>
         ${[...latest.values()].map(r => `<tr><td>${esc(r.source)}</td><td>${r.kind}</td><td>${r.ok ? '<span class="badge verified">OK</span>' : r.finished_at ? `<span class="badge flagged" title="${esc(r.error || '')}">FAIL</span><div class="tiny muted">${esc((r.error || '').slice(0, 120))}</div>` : '<span class="badge likely">running</span>'}</td><td>${r.fetched ?? ''}</td><td>${r.created ?? ''}</td><td>${r.merged ?? ''}</td><td>${r.closed ?? ''}</td><td>${timeAgo(r.finished_at || r.started_at)}</td></tr>`).join('') || '<tr><td colspan="8">No runs yet.</td></tr>'}</table></div></div>
       <div class="card"><h3>Pending event submissions (${d.submissions.length})</h3>${d.submissions.map(s => `<div class="rewrite"><b>${esc(s.payload.name)}</b> — ${esc(s.payload.organization)}<div class="small muted">${esc(new Date(s.payload.startsAt).toLocaleString())} · ${esc(s.payload.location || '')}</div><p class="small">${esc(s.payload.description || '')}</p>${s.payload.url ? `<a class="small" href="${esc(s.payload.url)}" target="_blank" rel="noopener">${esc(s.payload.url)}</a>` : ''}<div class="row" style="margin-top:8px"><button class="btn sm primary" data-sub="${s.id}" data-a="approve">Approve</button><button class="btn sm" data-sub="${s.id}" data-a="reject">Reject</button></div></div>`).join('') || '<p class="muted small">None.</p>'}</div>
+      <div class="card"><h3>Reported reviews (${rv.reported.length})</h3><p class="tiny muted">Hidden after 3 reports until you keep or remove it. ${rv.counts.map(c => `${esc(c.status)}: ${c.n}`).join(' · ')}</p>${rv.reported.map(r => review(r, true)).join('') || '<p class="muted small">None.</p>'}
+        <details><summary class="small">Newest reviews (${rv.recent.length})</summary>${rv.recent.map(r => review(r, false)).join('') || '<p class="muted small">None yet.</p>'}</details></div>
       <div class="card"><h3>Flagged jobs</h3>${d.flagged.map(j => `<div class="source-row"><div style="flex:1"><b>${esc(j.title)}</b> — ${esc(j.company)}<div class="tiny muted">${esc((j.trust?.reasons || []).filter(r => !r.ok).map(r => r.text).join(' · '))}</div></div><button class="btn sm" data-job="${esc(j.id)}" data-s="closed">Remove</button></div>`).join('') || '<p class="muted small">None.</p>'}</div>
     </div><aside class="stack">
       <div class="card"><h3>Jobs by status</h3>${d.status.map(s => `<div class="spread small"><span>${esc(s.status)}</span><b>${s.n}</b></div>`).join('')}<hr><h4>Trust</h4>${Object.entries(d.trust).map(([k, v]) => `<div class="spread small"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}<hr><h4>Reminders</h4>${d.reminders.map(s => `<div class="spread small"><span>${esc(s.status)}</span><b>${s.n}</b></div>`).join('') || '<p class="small muted">None</p>'}</div>
@@ -37,6 +45,12 @@ async function load() {
     try { const r = await call('/run', { what: b.dataset.run }); out.textContent = (r.logs || []).slice(-3).join(' | ') || 'Done'; setTimeout(load, 1500); } catch (e) { out.textContent = e.message; }
   }));
   root.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', async () => { await call('/submissions/' + b.dataset.sub, { action: b.dataset.a }); load(); }));
+  root.querySelectorAll('[data-rev]').forEach(b => b.addEventListener('click', async () => {
+    const note = b.dataset.a === 'remove' ? prompt('Why remove it? (kept for your records; the writer sees only that a moderator removed it)', 'Breaks the review guidelines') : '';
+    if (note === null) return;
+    await call('/reviews/' + b.dataset.rev, { action: b.dataset.a, note });
+    load();
+  }));
   root.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', async () => { await call('/jobs/' + encodeURIComponent(b.dataset.job), { status: b.dataset.s, note: 'Removed from flagged queue' }); load(); }));
 }
 token ? load() : login();

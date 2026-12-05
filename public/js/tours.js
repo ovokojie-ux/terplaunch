@@ -26,7 +26,7 @@ export const TOURS = {
   schedule: [
     { target: '.sc-plans-wrap', title: 'As many plans as you like', text: 'Try different schedules side by side. + makes a new plan; ⋯ copies, renames or deletes this one.' },
     { target: '#sc-search', title: 'Add your classes', text: 'Type a course code or a few words from the title. Sections, seats, and times come from Testudo’s Schedule of Classes.' },
-    { target: '.sc-week', title: 'Your week', text: 'Your classes land here. Click a class (above, or on the calendar) to read about it and see every section, with seats and PlanetTerp ratings. Full section? Tap Alert me for a text or email when a seat opens.' },
+    { target: '.sc-week', title: 'Your week', text: 'Your classes land here. Click a class (above, or on the calendar) to read about it, see student reviews, and see every section with seats and PlanetTerp ratings. Full section? Tap Alert me for a text or email when a seat opens.' },
     { target: '[data-make-open]', title: 'Or let us make them', text: 'Arrange your classes, or let it fill your semester with classes that fit your Gen Eds and interests. Pick professors, days off and hours; compare the results as little week previews.' },
     { target: '[data-register-open]', title: 'Ready to register', text: 'The section numbers to type into Testudo, and a calendar file that skips breaks and holidays.' },
     { target: '[data-pop="more"]', title: 'More', text: 'Check seats again, see key dates and your seat alerts, add to your calendar, or print.' },

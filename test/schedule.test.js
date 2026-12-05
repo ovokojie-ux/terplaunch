@@ -119,7 +119,7 @@ test("reads the registrar's dates page", () => {
   assert.equal(D.termCode('Fall 2026'), '202608');
 });
 
-test('schedule API: sections with PlanetTerp grades and RateMyProfessors links; seats checked live', async () => {
+test('schedule API: sections with PlanetTerp grades (no RateMyProfessors); seats checked live', async () => {
   const pages = { [`${T.SOC}/202701`]: fx('testudo-term.html'), [`${T.SOC}/202701/CMSC`]: fx('testudo-cmsc.html'), [`${T.SOC}/202701/AAST`]: fx('testudo-aast.html') };
   const fetchText = async url => {
     if (pages[url]) return pages[url];
@@ -149,7 +149,9 @@ test('schedule API: sections with PlanetTerp grades and RateMyProfessors links; 
     const p = r.courses[0].sections[0].people[0];
     assert.equal(p.name, prof);
     assert.equal(p.gpa, 3.12);
-    assert.match(p.rmp, /^https:\/\/www\.ratemyprofessors\.com\/search\/professors\?q=/);
+    assert.equal('rmp' in p, false, 'PlanetTerp only for outside ratings');
+    assert.equal(p.reviews, null, 'no TerpLaunch reviews yet');
+    assert.deepEqual(r.courses[0].reviews, { count: 0, rating: null, difficulty: null });
     assert.equal((await fetch(`${base}/schedule/courses?ids=hello`)).status, 400);
 
     const bad = await fetch(`${base}/schedule/live`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ term: '199901', ids: ['CMSC131'] }) });

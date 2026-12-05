@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 98 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, appearance and holiday looks
+npm test                # 102 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks
 ```
 
 ### Preview the interface with fictional data
@@ -126,6 +126,15 @@ Source health (last run, counts, errors) is visible in **`/admin.html`** (set `A
 
 ---
 
+## Student reviews
+
+Students review classes (and, if they like, the professor who taught them) on TerpLaunch: from a class's side panel on the schedule page ("Student reviews"), a professor's "Reviews" link, or a class on the four-year plan. Outside ratings come from **PlanetTerp only**; we don't link to or copy RateMyProfessors.
+
+- **Signed in to write** (Google or email code). Reviews show **without names**. One review per person per class + professor (posting again edits it), at most 8 new reviews a day and 80 in all, 40 to 2,000 characters, no links, email addresses or phone numbers. Professors must be ones Testudo or PlanetTerp lists for that class.
+- **Anyone can report** a review (one report per person; signed-out reports count once per address, stored only as a hash). After 3 reports it's hidden until a moderator looks.
+- **Moderators** use the admin page (`/admin.html`, `ADMIN_TOKEN`): "Reported reviews" shows hidden and reported ones with who wrote them and why they were reported; **Keep** shows it again and clears its reports, **Remove** takes it down for good. The newest reviews are listed there too.
+- API: `GET /api/reviews?course=&professor=`, `POST /api/reviews`, `DELETE /api/reviews/:id`, `POST /api/reviews/:id/report`; admin `GET /api/admin/reviews`, `POST /api/admin/reviews/:id` (`{ action: keep|remove, note }`). Code: `server/reviews.js`, `public/js/ui/reviews.js`.
+
 ## Sign-in (optional)
 
 Students can sign in with Google or with a 6-digit code sent to their email. Signing in syncs their profile and Appearance settings across devices; everything else works without an account. Setup (free) is in [docs/SIGN_IN_SETUP.md](docs/SIGN_IN_SETUP.md). Without email set up, the code is printed in the server window on a developer's computer.
@@ -144,7 +153,8 @@ The same verified email or phone is used for event and deadline reminders and fo
 
 - Profile, saved jobs, and resume results live in the student's browser (`localStorage`). There are no accounts.
 - **Resume text is parsed in the browser.** Only the list of detected skill names is sent to rank jobs. The text goes to the server (and to Anthropic's API) only if the student clicks **Get AI feedback**.
-- The server stores verified reminder contacts (email/phone) and their reminders. Unsubscribing disables the contact and cancels everything.
+- The server stores verified reminder contacts (email/phone), their reminders and seat alerts. Unsubscribing disables the contact and cancels everything.
+- Reviews are stored with the account that wrote them (so limits and editing work, and moderators can act), but they are shown without names or emails. Deleting the account deletes its reviews.
 
 ## Optional AI (Claude)
 
@@ -174,7 +184,7 @@ Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONT
 - **UMD courses** come from the public Schedule of Classes (app.testudo.umd.edu/soc). About 15 seconds after TerpLaunch starts, it imports the term Testudo shows by default (about 4,500 courses and 7,500 sections; roughly 5 minutes, 2 requests at a time). It then refreshes open seats every 3 hours and re-imports the term weekly, which also picks up a new term when registration opens. Run it by hand with `npm run data:courses` (`-- --term 202708` for a specific term, `-- --seats-only` for seats). Set `UMD_COURSES=0` to turn it off. The API is `/api/courses?q=&dept=&gened=&open=1`, `/api/courses/:id`, and `/api/courses/meta`.
 - **Grades and professor ratings** come from PlanetTerp (planetterp.com), a student-run site, and are always labeled unofficial with a link back. Average GPAs and professor ratings are imported monthly (about 400 requests, roughly 8 minutes); a course's grade breakdown is fetched only the first time someone opens that course and kept 30 days. Run it by hand with `npm run data:grades`. API: `/api/courses/:id` includes `planetTerp.avgGpa` and each section's instructor ratings; `/api/courses/:id/grades` gives the breakdown for the last 4 years, overall and per professor.
 - **Semester dates** (first and last day of classes, breaks, finals, drop and withdraw deadlines) come from the Registrar's "Standard Registration Dates & Deadlines" page, refreshed monthly; run by hand with `npm run data:dates` (also saves `datasets/umd/term-dates.json`, used when the database has none).
-- **Schedule builder** (`shared/schedule.js`, page `/plan/schedule`): `GET /api/schedule/meta`, `GET /api/schedule/courses?term=&ids=` (sections with each professor's PlanetTerp rating and GPA in that class, and a RateMyProfessors search link), and `POST /api/schedule/live` ("check seats now": asks Testudo for just those courses, at most once every 4 minutes per course, 30 requests per 10 minutes per visitor). `GET /api/schedule/candidates` (classes "Fill my semester" could add, ranked by the Gen Eds you need and your interests). `GET/POST/DELETE /api/seat-alerts` (needs the `X-Contact-Token` from verifying an email or phone). RateMyProfessors ratings are not copied; we link to their search.
+- **Schedule builder** (`shared/schedule.js`, page `/plan/schedule`): `GET /api/schedule/meta`, `GET /api/schedule/courses?term=&ids=` (sections with each professor's PlanetTerp rating and GPA in that class, and TerpLaunch review counts), and `POST /api/schedule/live` ("check seats now": asks Testudo for just those courses, at most once every 4 minutes per course, 30 requests per 10 minutes per visitor). `GET /api/schedule/candidates` (classes "Fill my semester" could add, ranked by the Gen Eds you need and your interests). `GET/POST/DELETE /api/seat-alerts` (needs the `X-Contact-Token` from verifying an email or phone). Outside ratings come from PlanetTerp only.
 - **Careers** come from O*NET 31.0 by the U.S. Department of Labor/Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 license; TerpLaunch shortens and arranges it, and the department has not approved, endorsed or tested these changes. Majors link to careers through each major's federal program code (`datasets/umd/major-cip.json`, picked by hand) and O*NET's CIP-to-occupation crosswalk. Graduate counts and median earnings are UMD's own figures from the U.S. Department of Education's College Scorecard, reported by field family. Rebuild with `npm run data:careers` (set `SCORECARD_API_KEY` to your free api.data.gov key, or the shared demo key is used). API: `/api/careers?q=`, `/api/careers/:code`, `/api/majors/:id/careers`.
 - **AP and IB credit** is copied by hand from the UMD registrar's official charts (PDFs) into `shared/data/exam-credit.js`, keeping their wording; a test checks the copy against the charts' text (`datasets/umd/exam-credit/`). `npm run data:credit` reports when the registrar posts a new or edited chart. Always labeled as an estimate: the registrar decides.
 - **4-year plans** are links only. `npm run data:plans` opens each college's official plan page (listed on www.4yearplans.umd.edu) in a headless browser and matches the plan links to majors (`shared/data/four-year-plans.js`, snapshot in `datasets/umd/four-year-plans.json`). Every major also links to its college's plan page.

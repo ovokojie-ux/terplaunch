@@ -76,7 +76,6 @@
 .sc-prof { white-space: nowrap; }
 .sc-rating { font-weight: 700; color: var(--warn); text-decoration: none; }
 .sc-gpa { font-family: var(--f-type); font-size: .78rem; }
-.sc-rmp { font-size: .78rem; color: var(--pencil); }
 .sc-hide { grid-column: 2; grid-row: 1 / span 2; align-self: center; border: 1px solid var(--card-border); background: var(--card); color: var(--pencil); border-radius: 5px; font: 700 .72rem var(--f-type); padding: .2rem .45rem; cursor: var(--cur-go, pointer); text-transform: uppercase; letter-spacing: .05em; }
 .sc-hide:hover { color: var(--pen-dark); border-color: var(--pen); }
 .sc-more { margin: .55rem 0 0; font-size: .86rem; }
@@ -227,3 +226,9 @@ button.sc-block:hover, button.sc-block:focus-visible { box-shadow: 1px 2px 0 var
 .sc-alert-list { list-style: none; padding: 0; margin: .6rem 0; }
 .sc-alert-list li { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; border-top: 1px solid var(--rule); }
 .sc-alert-list li .sc-hide { margin-left: auto; }
+
+/* Student reviews: the line under a class's facts, and per professor */
+.sc-revline { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; width: 100%; margin: 0 0 .9rem; padding: .5rem .7rem; text-align: left; font: inherit; font-size: .9rem; color: var(--ink); background: var(--star-bg); border: 1.5px solid var(--card-border); border-radius: 6px; cursor: var(--cur-go, pointer); }
+.sc-revline:hover { border-color: var(--pen); }
+.sc-revline > span:last-child { margin-left: auto; color: var(--pen-dark); font-weight: 700; }
+.sc-revs { font-size: .78rem; }

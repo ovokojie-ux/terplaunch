@@ -2,14 +2,15 @@
 // clicking one (or its block on the calendar) opens its sections in a side sheet, where hovering a
 // section previews it on the calendar. The schedule maker, the register list and the key dates each
 // open in their own sheet. Sections and seats come from Testudo's Schedule of Classes (checked again
-// for your classes when you open the page), professor ratings and GPAs from PlanetTerp, and a
-// RateMyProfessors search link for each professor (we don't copy their ratings).
+// for your classes when you open the page), professor ratings and GPAs from PlanetTerp (the only outside
+// ratings we use), and TerpLaunch's own student reviews (ui/reviews.js).
 import { generate, fill, genEdCodes, conflicts, sectionBlocks, untimed, scheduleIcs, SORTS, DAYS, DAY_NAMES, fromMinutes } from '/shared/schedule.js';
 import { GEN_ED_TITLES } from '/shared/requirements.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { sheet } from '../ui/sheet.js';
+import { openReviews, stars } from '../ui/reviews.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 
 const KEY = 'tl.schedule';
@@ -109,7 +110,7 @@ export function renderSchedule(main) {
       <div class="body sc-cal-wrap"><div class="sc-cal" data-cal></div><div data-untimed></div></div>
     </section>
     <section class="sc-print-reg" aria-hidden="true" data-print-reg></section>
-    <p class="muted sc-fine">Unofficial and not connected to the University of Maryland. Seat counts can change by the minute, so check Testudo before you register. Professor ratings and grade averages are from <a href="https://planetterp.com" target="_blank" rel="noopener">PlanetTerp</a>, a student-run site. RateMyProfessors links open their own search.</p>`;
+    <p class="muted sc-fine">Unofficial and not connected to the University of Maryland. Seat counts can change by the minute, so check Testudo before you register. Professor ratings and grade averages are from <a href="https://planetterp.com" target="_blank" rel="noopener">PlanetTerp</a>, a student-run site. Reviews are written by students here on TerpLaunch.</p>`;
 
   const $ = sel => main.querySelector(sel);
   const termSel = $('[data-term]');
@@ -420,7 +421,7 @@ export function renderSchedule(main) {
   }
   courseSheet.el.addEventListener('sheet:close', () => { preview = null; drawCalendar(); drawChips(); });
 
-  const people = s => s.people.length ? s.people.map(p => `<span class="sc-prof">${esc(p.name)}${p.rating != null ? ` <a href="${esc(p.planetTerp)}" target="_blank" rel="noopener" class="sc-rating" title="PlanetTerp rating">★ ${p.rating.toFixed(1)}</a>` : ''}${p.gpa != null ? ` <span class="sc-gpa" title="Average grade ${esc(p.name)} gave in this class, ${p.gpaStudents} students (PlanetTerp)">GPA ${p.gpa.toFixed(2)}</span>` : ''} <a href="${esc(p.rmp)}" target="_blank" rel="noopener" class="sc-rmp" title="Search RateMyProfessors">RMP ↗</a></span>`).join('') : '<span class="sc-prof muted">Instructor not announced yet</span>';
+  const people = s => s.people.length ? s.people.map(p => `<span class="sc-prof">${esc(p.name)}${p.rating != null ? ` <a href="${esc(p.planetTerp)}" target="_blank" rel="noopener" class="sc-rating" title="PlanetTerp rating">★ ${p.rating.toFixed(1)}</a>` : ''}${p.gpa != null ? ` <span class="sc-gpa" title="Average grade ${esc(p.name)} gave in this class, ${p.gpaStudents} students (PlanetTerp)">GPA ${p.gpa.toFixed(2)}</span>` : ''} <button type="button" class="linkish sc-revs" data-prof-reviews="${esc(p.name)}" data-pt="${esc(p.planetTerp || '')}" title="TerpLaunch reviews of ${esc(p.name)} in this class">${p.reviews?.count ? `${p.reviews.rating.toFixed(1)}★ · ${p.reviews.count} review${p.reviews.count === 1 ? '' : 's'}` : 'Reviews'}</button></span>`).join('') : '<span class="sc-prof muted">Instructor not announced yet</span>';
 
   // "About this class": what it covers, what you need first, which Gen Eds it counts for.
   const REQ_ORDER = ['Prerequisite', 'Corequisite', 'Recommended', 'Restriction', 'Credit only granted for', 'Formerly', 'Cross-listed with', 'Additional information'];
@@ -442,7 +443,8 @@ export function renderSchedule(main) {
     const p = plan();
     const openSeats = c.sections.reduce((n, s) => n + (s.open || 0), 0);
     const facts = `<p class="sc-course-facts">${esc(String(c.credits))} credits · ${c.sections.length} section${c.sections.length === 1 ? '' : 's'} · ${openSeats} open seats${c.avgGpa ? ` · average GPA ${c.avgGpa.toFixed(2)}` : ''}<br>
-        <a href="${esc(c.testudo)}" target="_blank" rel="noopener">Testudo ↗</a> · <a href="${esc(c.planetTerp)}" target="_blank" rel="noopener">PlanetTerp ↗</a></p>`;
+        <a href="${esc(c.testudo)}" target="_blank" rel="noopener">Testudo ↗</a> · <a href="${esc(c.planetTerp)}" target="_blank" rel="noopener">PlanetTerp ↗</a></p>
+      <button type="button" class="sc-revline" data-course-reviews>${c.reviews?.count ? `${stars(c.reviews.rating)} <b>${c.reviews.rating.toFixed(1)}</b> from ${c.reviews.count} student review${c.reviews.count === 1 ? '' : 's'}` : '<b>Student reviews</b> <span class="muted">none yet: took it? Write the first</span>'} <span aria-hidden="true">→</span></button>`;
     const ex = p.excludes[c.id] || [];
     const pick = p.picks[c.id];
     const all = showAll.has(c.id);
@@ -483,7 +485,12 @@ export function renderSchedule(main) {
     const p = plan();
     const id = shown;
     const t = e.target;
-    if (t.closest('[data-desc-more]')) {
+    if (t.closest('[data-course-reviews]') || t.closest('[data-prof-reviews]')) {
+      const b = t.closest('[data-prof-reviews]');
+      const c = data[id];
+      openReviews({ course: id, title: c.title, professor: b?.dataset.profReviews || '', planetTerp: b?.dataset.pt || c.planetTerp, onChange: () => refreshReviews(id) });
+      return;
+    } else if (t.closest('[data-desc-more]')) {
       const btn = t.closest('[data-desc-more]'), open = btn.getAttribute('aria-expanded') !== 'true';
       btn.parentElement.querySelector('[data-desc]').classList.toggle('clamp', !open);
       btn.setAttribute('aria-expanded', String(open));
@@ -519,6 +526,14 @@ export function renderSchedule(main) {
     drawAll();
   });
   // Hovering a section shows where it would land on the calendar.
+  // After you write or delete a review, fetch the class again so its counts are current.
+  async function refreshReviews(id) {
+    try {
+      const r = await getJson(`/api/schedule/courses?term=${state.term}&ids=${id}`);
+      if (r.courses[0]) { data[id].reviews = r.courses[0].reviews; data[id].sections = r.courses[0].sections; }
+    } catch { /* counts update next visit */ }
+    if (courseSheet.isOpen) drawCourseSheet();
+  }
   courseSheet.body.addEventListener('toggle', e => { if (e.target.matches('.sc-about-wrap')) aboutOpen = e.target.open; }, true);
   courseSheet.body.addEventListener('pointerover', e => {
     const li = e.target.closest('.sc-sec');

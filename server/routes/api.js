@@ -14,6 +14,7 @@ import { easternIso } from '../events/time.js';
 import { providerStatus } from '../notify/providers.js';
 import { startVerification, confirmVerification, createReminders, listReminders, cancelReminder, UserError } from '../notify/reminders.js';
 import { createSeatAlert, listSeatAlerts, cancelSeatAlert } from '../notify/seatAlerts.js';
+import { reviewStats, moderationQueue, moderate, ReviewError } from '../reviews.js';
 import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipeline/llm.js';
 import { analyzeJob } from '../../shared/jobAnalysis.js';
 import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES } from '../../shared/umd.js';
@@ -328,8 +329,6 @@ api.get('/courses/:id/grades', rateLimit('grades', 60, 600_000), wrap(async (req
 }));
 
 // ---- Semester schedule builder: Testudo sections + PlanetTerp + registrar dates ----
-// RateMyProfessors doesn't allow copying its ratings, so each professor gets a search link instead.
-const rmpUrl = name => `https://www.ratemyprofessors.com/search/professors?q=${encodeURIComponent(name)}`;
 const courseIds = v => [...new Set(String(v || '').toUpperCase().split(/[\s,]+/).filter(x => /^[A-Z]{4}\d{3}[A-Z]?$/.test(x)))];
 
 /** Per-professor GPA in each course (PlanetTerp), waiting at most a few seconds for ones not cached yet. */
@@ -339,12 +338,15 @@ async function gradesFor(ids, ms = 4000) {
   await Promise.race([work, new Promise(r => setTimeout(r, ms).unref())]);
   return out;
 }
-const withPeople = (id, sections, grades) => sections.map(s => ({
+// Outside ratings come from PlanetTerp only. TerpLaunch's own reviews (server/reviews.js) add a count and
+// average per professor in this class.
+const withPeople = (id, sections, grades, stats = null) => sections.map(s => ({
   ...s,
   people: s.instructors.filter(n => !/^instructor:?\s*tba$/i.test(n) && n !== 'TBA').map(n => {
     const pt = professor(n);
     const g = grades?.professors?.find(p => p.name === n);
-    return { name: n, rating: pt?.rating ?? null, planetTerp: pt?.url || null, gpa: g?.gpa ?? null, gpaStudents: g?.students ?? null, rmp: rmpUrl(n) };
+    const r = stats?.professors?.[n];
+    return { name: n, rating: pt?.rating ?? null, planetTerp: pt?.url || null, gpa: g?.gpa ?? null, gpaStudents: g?.students ?? null, reviews: r ? { count: r.count, rating: r.rating } : null };
   }),
 }));
 
@@ -354,7 +356,7 @@ api.get('/schedule/meta', wrap(async (req, res) => {
     return { ...t, dates: d && { firstDay: d.firstDay, lastDay: d.lastDay, finals: d.finals, noClasses: d.noClasses, label: d.label, fetchedAt: d.fetchedAt,
       deadlines: d.events.filter(e => /drop|withdraw|add|schedule adjustment|registration/i.test(e.name)).map(({ name, from, to }) => ({ name, from, to })) } };
   });
-  res.json({ terms, term: termParam(req.query.term), liveMinutes: LIVE_MINUTES, sources: { testudo: `${SOC}/`, planetTerp: 'https://planetterp.com', dates: DATES_PAGE, rmp: 'https://www.ratemyprofessors.com' } });
+  res.json({ terms, term: termParam(req.query.term), liveMinutes: LIVE_MINUTES, sources: { testudo: `${SOC}/`, planetTerp: 'https://planetterp.com', dates: DATES_PAGE } });
 }));
 
 api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (req, res) => {
@@ -362,6 +364,7 @@ api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (re
   const ids = courseIds(req.query.ids).slice(0, 12);
   if (!ids.length) return res.status(400).json({ error: 'Add a course code like CMSC131.' });
   const grades = await gradesFor(ids);
+  const stats = reviewStats(ids);
   const courses = [], missing = [];
   for (const id of ids) {
     const c = term && getCourse(id, term);
@@ -369,7 +372,8 @@ api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (re
     courses.push({
       id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo,
       description: c.description || '', grading: c.grading, avgGpa: courseGpa(id), planetTerp: courseUrl(id), gradesFrom: grades[id] ? { from: grades[id].from, to: grades[id].to } : null,
-      sections: withPeople(id, c.sections, grades[id]),
+      reviews: { count: stats[id].count, rating: stats[id].rating, difficulty: stats[id].difficulty },
+      sections: withPeople(id, c.sections, grades[id], stats[id]),
     });
   }
   const t = courseTerms().find(x => x.term === term);
@@ -405,7 +409,8 @@ api.post('/schedule/live', rateLimit('schedule-live', 30, 600_000), wrap(async (
   try { live = await liveSections(term, ids); }
   catch { return res.status(502).json({ error: 'Testudo didn’t answer. The seat counts shown are from our last check.' }); }
   const grades = await gradesFor(Object.keys(live), 1500);
-  res.json({ term, courses: Object.fromEntries(Object.entries(live).map(([id, x]) => [id, { at: x.at, sections: withPeople(id, x.sections, grades[id]) }])) });
+  const stats = reviewStats(Object.keys(live));
+  res.json({ term, courses: Object.fromEntries(Object.entries(live).map(([id, x]) => [id, { at: x.at, sections: withPeople(id, x.sections, grades[id], stats[id]) }])) });
 }));
 
 // ---- Careers (O*NET 31.0 + UMD graduate earnings; built by `npm run data:careers`) ----
@@ -610,6 +615,13 @@ api.get('/admin/overview', requireAdmin, wrap(async (req, res) => {
 }));
 
 let running = null;
+// Reviews: reported ones (hidden after a few reports) and the newest, with who wrote them.
+api.get('/admin/reviews', requireAdmin, wrap(async (req, res) => res.json(moderationQueue())));
+api.post('/admin/reviews/:id', requireAdmin, wrap(async (req, res) => {
+  try { res.json(moderate(parseInt(req.params.id, 10), String(req.body?.action || ''), clampStr(req.body?.note, 200))); }
+  catch (e) { if (e instanceof ReviewError) return res.status(e.status).json({ error: e.message }); throw e; }
+}));
+
 api.post('/admin/run', requireAdmin, wrap(async (req, res) => {
   if (running) return res.status(409).json({ error: `Already running: ${running}` });
   const what = req.body?.what;
