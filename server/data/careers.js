@@ -10,6 +10,8 @@ import { FIELDS, FIELDS_STATUS } from '../../shared/data/fields.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/careers.json');
 const PAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/bls/pay.json');
+const GRADS_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/census/grads-work.json');
+const FOD_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/umd/major-fod.json');
 const ONET_PAGE = code => `https://www.onetonline.org/link/summary/${code}`;
 const BLS_PAGE = soc => `https://www.bls.gov/oes/current/oes${soc}.htm`;
 
@@ -42,6 +44,28 @@ export function payFor(code) {
   };
 }
 export function payAbout() { return ensurePay()?.about || null; }
+
+// Where graduates of a field actually work (Census ACS; built by `npm run data:grads`). Optional.
+let grads, majorFod;
+/** Load (or swap in, for tests; null for none) the Census data. */
+export function loadGrads(d) {
+  if (d !== undefined) return (grads = d);
+  try { grads = JSON.parse(fs.readFileSync(GRADS_FILE, 'utf8')); } catch { grads = null; }
+  return grads;
+}
+/** A UMD major's Census field and the jobs its graduates hold, or null when there's no data. */
+export function whereGradsWork(majorId) {
+  if (grads === undefined) loadGrads();
+  majorFod ??= JSON.parse(fs.readFileSync(FOD_FILE, 'utf8'));
+  const [code, match] = majorFod.majors[majorId] || [];
+  const f = code && grads?.fields?.[code];
+  if (!f) return null;
+  return {
+    censusField: f.label, match, matchNote: majorFod.about.match[match] || null,
+    tooSmall: !!f.tooSmall, gradDegree: f.gradDegree ?? null, jobs: f.jobs || [],
+    source: grads.about?.source || null, who: grads.about?.who || null, note: grads.about?.note || null, url: grads.about?.url || null,
+  };
+}
 
 /** Load (or swap in, for tests) the built dataset. */
 export function loadCareers(d) {
@@ -121,6 +145,7 @@ export function careersForMajor(id) {
       sharedWith: field.majors.filter(x => x !== mid).map(x => ({ id: x, name: MAJOR_BY_ID[x]?.name || x })),
     } : null,
     careers: m.careers.map(code => summary(byCode.get(code))),
+    whereGradsWork: whereGradsWork(mid),
   };
 }
 

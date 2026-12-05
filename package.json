@@ -26,7 +26,8 @@
     "data:dates": "node --no-warnings scripts/data/dates.js",
     "data:pay": "node --no-warnings scripts/data/pay.js",
     "data:status": "node --no-warnings scripts/data/status.js",
-    "docs:fields": "node --no-warnings scripts/data/fields-doc.js"
+    "docs:fields": "node --no-warnings scripts/data/fields-doc.js",
+    "data:grads": "node --no-warnings scripts/data/grads.js"
   },
   "license": "MIT",
   "dependencies": {
