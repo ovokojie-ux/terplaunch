@@ -55,7 +55,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - What to take next in high school (E6)
   - Your first year at UMD (E7)
   - A week at UMD (E8)
-  - Transfer path (E9, proposed)
+  - Transfer path (E9)
 - **Plan it**
   - Dream job (P1)
   - Readiness (P2)
@@ -91,7 +91,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 - **The "UMD resources" tab is removed.** Clubs and offices now show up inside the step they help with, plus a "Clubs & offices" library under Plan it.
 - **Events move under Plan it** as "Campus calendar." Every event links to the roadmap step it helps.
 - **Resume check moves to Plan it.** Launch links to it.
-- **Added: transfer-student path (E9).** Many UMD students transfer in (pending your answer).
+- **Added: transfer-student path (E9).** Many UMD students transfer in. Built in Round 4 (see E9 below).
 - **Added: advisor-ready export (part of S3).** UMD requires each student to build an advisor-approved four-year plan, so the export is formatted to bring to that meeting.
 
 ---
@@ -442,7 +442,20 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - It says plainly what isn't shown: open "your choice" spots, classes not taught in that semester, sections with online parts ("Class time/details on ELMS"), and that your own first semester's times will be different (the newest posted schedule is Spring 2027). Majors without requirement data get the department's plan links and the schedule maker instead of a guess.
   - Left out on purpose: a "two hours of study per credit" rule. UMD's provost page and the federal definition are both blocked from this build environment, so we couldn't check the wording.
   - Tests: `test/weekatumd.test.js`. Screenshots: `docs/design/find/week-*.png` use the app's demo events (fictional, marked "(Demo)"), since this build environment has no live calendar.
-- [ ] **E9 Transfer path** (if you want it).
+- [review] **E9 Transfer path** (Dec 6). Page: **Find it → Transfer path** (`/find/transfer`), also in All tools (Classes and your degree), on About, and from What to take next. On Home, someone who picked "transferring" now gets it as their next step.
+  - **About you:** your college (the 13 MTAP partner community colleges, another Maryland community college, one outside Maryland, or a four-year college), the major you want, credits since high school, credits you're taking now, GPA (optional), English composition and college math done, and the semester you want to start (the next four; it starts on the first one you can still apply for on time). Saved in this browser only; the major starts from your four-year plan or Me page.
+  - **Your checklist**, from UMD Admissions' Transfer Applicants, Deadlines and MTAP pages (read Dec 6) and your answers. Each item is marked Done, To do, Heads up or Good to know, in words and not only color:
+    - At least 12 credits after high school, counting this term's classes ("You need 1 more credit"); AP/IB doesn't count.
+    - English composition and a college-level math class.
+    - Under 30 credits: send your final high school transcript too.
+    - The deadline for your semester, in days from today (College Park time): early action (priority for admission and merit scholarships) and when you'd hear back, then the regular deadline. Spring's deadlines are the year before (August 1 and November 15); fall's are March 1 and June 1. Past the regular deadline it says UMD considers applications "on a rolling, space-available basis".
+    - **MTAP** (guaranteed admission), only for the 13 partner colleges: the MTAP deadline for your semester (June 1 or November 15, before your last community college semester), and what you need before you transfer: 30 credits or an associate's degree (with yours), English and math, a 3.0 GPA (with yours; under 3.0 is flagged), and the UMD application by early action. If that MTAP deadline has passed, it names the soonest semester MTAP still works for. Four-year college students are told MTAP isn't for them. "What MTAP gives you, and its limits" opens UMD's own list (no special consideration for Limited Enrollment Programs, no Shady Grove guarantee).
+    - Your major: if it's a Limited Enrollment Program it says so and links UMD's page; it links the major's official 4-year plan so you can take the classes that come first before you transfer.
+  - **Side note, "Your dates":** the MTAP deadline (if it fits) and the early action and regular deadlines still ahead, each with a Google Calendar link, plus **Add all to my calendar** (a calendar file).
+  - **Before you apply:** the Transfer Course Database, ARTSYS, Pre-Transfer Advising, Transfer Credit Services, and the four-year plan (where you add your college classes); what you'll send ($80 fee, test-optional through the Spring and Fall 2027 cycles); transfer merit scholarships.
+  - The four-year plan's field is now "College classes you've taken (dual enrollment or transfer, optional)", so transfer students can use it too.
+  - Left out on purpose: per-major transfer requirements (gateway courses live on lep.umd.edu, which this build environment can't reach) and admit rates or "chances" (no official per-student data).
+  - About lists the new source. Tests: `test/transfer.test.js`. Screenshots: `docs/design/find/transfer-*.png`.
 
 ## Round 5 — Plan it extras
 - [ ] **P5 Recruiting calendar** by industry, career fairs, clearance lead times.
@@ -476,7 +489,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 - **Q9** Appearance settings: **decided** — the list as shown, default theme matches the device
 - **Q3** Saving: **decided** — optional sign-in (no account needed; email sign-in syncs)
 - **Q4** Pay and outlook data: **decided** — BLS directly (free key). CareerOneStop was the first choice but stopped taking sign-ups (Dec 5).
-- **Q5** Transfer path (E9): later, in Round 4
+- **Q5** Transfer path (E9): **built** in Round 4, Dec 6 (marked [review])
 - **Q6** Anthropic API key for the AI features: later, in Rounds 6–7
 - **Q7** How you get updates: **decided** — GitHub, https://github.com/ovokojie-ux/terplaunch (branch `build`)
 - **Q8** Sign-in: **decided** — both "Sign in with Google" and an emailed 6-digit code (each needs a one-time free setup; walkthrough when 0.4 is built)

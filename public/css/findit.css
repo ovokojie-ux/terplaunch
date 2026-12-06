@@ -401,3 +401,48 @@ a.wa-ev:hover, a.wa-ev:focus-visible { box-shadow: 0 0 0 2px var(--ink); z-index
 .wa-classes .row { gap: .6rem 1.2rem; align-items: center; }
 @media (max-width: 900px) { .wa-layout { grid-template-columns: minmax(0, 1fr); } .wa-side { position: static; } }
 @media (max-width: 700px) { .wa-evname { font-size: .62rem; -webkit-line-clamp: 3; } }
+
+/* Transfer path (E9) */
+.tr-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: 1.6rem 1.8rem; align-items: start; margin-top: 1.6rem; }
+.tr-form, .tr-check { grid-column: 1; }
+.tr-side { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 1rem; }
+.tr-form .body { display: grid; gap: .9rem; }
+.tr-form .field { margin: 0; }
+.tr-form .hint { margin: -.4rem 0 0; }
+.tr-wide select { width: 100%; }
+.tr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem 1.2rem; align-items: end; }
+.tr-nums { align-items: end; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .8rem 1.2rem; }
+.tr-nums input { width: 100%; }
+.tr-checks { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; }
+.tr-wide > .label { display: block; margin-bottom: .45rem; }
+.tr-list { list-style: none; padding: 0; margin: 0; }
+.tr-list > li { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: .3rem 1rem; padding: .75rem 0; align-items: start; }
+.tr-list > li + li { border-top: 1px dashed var(--rule); }
+.tr-list p { margin: .2rem 0 0; line-height: 1.45; }
+.tr-badge { font: 700 .66rem var(--f-type); letter-spacing: .05em; text-transform: uppercase; text-align: center; border: 1.5px solid var(--rule); border-radius: 999px; padding: .2rem .4rem; margin-top: .1rem; color: var(--ink-soft); }
+.tr-done .tr-badge { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.tr-warn .tr-badge { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+.tr-info .tr-badge { border-style: dashed; }
+.tr-mtap { margin-top: .6rem; border-top: 1px solid var(--rule); padding-top: .6rem; }
+.tr-mtap summary { cursor: pointer; font-weight: 600; }
+.tr-mtap ul { padding-left: 1.1rem; line-height: 1.45; }
+.tr-major { margin-top: .6rem; border-top: 1px solid var(--rule); padding-top: .4rem; }
+.tr-major p { line-height: 1.45; }
+.tr-dates .label { display: block; }
+.tr-datelist { list-style: none; padding: 0; margin: .5rem 0 .3rem; }
+.tr-datelist li { display: grid; gap: .05rem; padding: .45rem 0; }
+.tr-datelist li + li { border-top: 1px dashed color-mix(in srgb, var(--sticky-ink) 35%, transparent); }
+.tr-datelist a { color: var(--sticky-ink); }
+.tr-when { font-weight: 800; }
+.tr-dates .btn { margin-top: .6rem; }
+.tr-hear { margin: .6rem 0 0; }
+.tr-more { margin-top: 2.8rem; }
+.tr-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 2.4rem; }
+.tr-cols h3 { margin: .8rem 0 .4rem; font-size: 1rem; }
+.tr-links, .tr-send { padding-left: 1.1rem; line-height: 1.45; margin: 0; }
+.tr-links li + li, .tr-send li + li { margin-top: .35rem; }
+.tr-links a { font-weight: 600; margin-right: .25rem; }
+.tr-fee { margin: .8rem 0 .3rem; line-height: 1.45; }
+.tr-src { margin-top: 1.4rem; }
+@media (max-width: 860px) { .tr-layout { grid-template-columns: minmax(0, 1fr); } .tr-side { grid-column: 1; grid-row: auto; position: static; } }
+@media (max-width: 480px) { .tr-list > li { grid-template-columns: minmax(0, 1fr); } .tr-badge { justify-self: start; } }

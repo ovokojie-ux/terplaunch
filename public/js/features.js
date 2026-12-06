@@ -20,7 +20,7 @@ export const SECTIONS = {
         { id: 'E5', title: 'AP/IB credit', blurb: 'What each score earns at UMD: credits, the class it counts as, and the Gen Ed it covers. From the official charts.', now: true, fresh: true, href: '/find/ap-credit' },
         { id: 'E6', title: 'What to take next', blurb: 'High school classes: what UMD expects by graduation, and the AP and IB exams that count for the majors you like.', now: true, fresh: true, href: '/find/next-classes' },
         { id: 'E8', title: 'A week at UMD', blurb: 'Your first semester on a real week: class times from Testudo and campus events that fit around them.', now: true, fresh: true, href: '/find/week' },
-        { id: 'E9', title: 'Transfer path', blurb: 'For community college students heading to UMD.', round: 4 },
+        { id: 'E9', title: 'Transfer path', blurb: 'Coming from another college: what UMD needs from you, your deadlines, and whether MTAP’s guaranteed admission still fits.', now: true, fresh: true, href: '/find/transfer' },
       ]],
     ],
   },

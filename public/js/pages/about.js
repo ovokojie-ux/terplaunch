@@ -4,7 +4,7 @@ import { escapeHtml as esc } from '/shared/text.js';
 import { TOOL_BY_ID, toolGroups } from '../features.js';
 
 const WHO = [
-  { head: 'In high school, or transferring', text: 'Find out which fields and UMD majors fit you, compare them, and see your first year.', tools: ['E1', 'E3', 'E4', 'E7'] },
+  { head: 'In high school, or transferring', text: 'Find out which fields and UMD majors fit you, compare them, see your first year, or plan your transfer.', tools: ['E1', 'E3', 'E4', 'E7', 'E9'] },
   { head: 'At UMD now', text: 'Build this semester’s schedule with live seats, map out four years, and aim at a dream job.', tools: ['P11', 'P3', 'P1', 'events'] },
   { head: 'Graduating, or already graduated', text: 'Find real, still-open entry-level jobs, check your resume, and track applications.', tools: ['jobs', 'resume', 'tracker', 'clubs'] },
   { head: 'Parents, counselors and advisors', text: 'See what a major leads to, what graduates earn, and what each year looks like, with sources.', tools: ['E2', 'E4', 'P3', 'E7'] },
@@ -25,6 +25,7 @@ const SOURCES = [
   ['Degree requirements and sample plans', 'Each department’s own checklist and 4-year plan', 'https://www.4yearplans.umd.edu/', 'Read by hand; each major lists its sources.'],
   ['AP and IB credit', 'Registrar’s AP and IB charts', 'https://registrar.umd.edu/', 'Checked against the charts each year.'],
   ['High school classes UMD expects', 'UMD Admissions “Freshman Applicants”', 'https://admissions.umd.edu/apply/freshman-applicants', 'Read by hand; last checked December 6, 2026.'],
+  ['Transferring to UMD', 'UMD Admissions “Transfer Applicants” and MTAP pages', 'https://admissions.umd.edu/apply/transfer-applicants', 'Read by hand; last checked December 6, 2026.'],
   ['Careers, tasks and skills', 'O*NET 31.0, U.S. Department of Labor', 'https://www.onetonline.org/', 'Yearly. Used under CC BY 4.0.'],
   ['Pay and how many people do a job', 'U.S. Bureau of Labor Statistics (OEWS)', 'https://www.bls.gov/oes/', 'Yearly (May 2025 survey).'],
   ['Where graduates work', 'U.S. Census Bureau, American Community Survey', 'https://www.census.gov/programs-surveys/acs', 'Yearly.'],

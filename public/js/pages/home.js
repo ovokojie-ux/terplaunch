@@ -20,6 +20,7 @@ const STEP = {
     : { head: 'Find the fields that fit you', text: 'A quick this-or-that game, plus your favorite subjects and classes. See which fields fit you and why.', go: 'Play “About you”', href: '/find/about-you' }),
   preview: () => ({ head: 'Preview a UMD major’s four years', text: 'See what you’d take each semester, straight from the department’s own plan.', go: 'Preview a major', href: '/plan/four-year' }),
   jobs: () => ({ head: 'Browse verified entry-level jobs', text: 'Jobs from many sites in one list, each checked to make sure it’s real and still open.', go: 'Open the jobs board', href: '/launch/jobs' }),
+  transfer: () => ({ head: 'Plan your transfer to UMD', text: 'What UMD needs from you, the deadlines for the semester you want, and whether MTAP’s guaranteed admission still fits.', go: 'Open my transfer path', href: '/find/transfer' }),
   where: () => ({ head: 'Tell us where you are', text: 'High school, at UMD, or graduating: it takes ten seconds and gives you a route that fits.', go: 'Pick where I am', href: '/start' }),
 };
 const LATER = {
@@ -31,6 +32,8 @@ const LATER = {
   fields: { t: 'Explore fields and careers', href: '/find/fields' },
   firstYear: { t: 'Plan your first year at UMD', href: '/find/first-year' },
   nextClasses: { t: 'What to take next in high school', href: '/find/next-classes' },
+  game: { t: 'Find the fields that fit you', href: '/find/about-you' },
+  weekAtUmd: { t: 'See a week of UMD classes', href: '/find/week' },
   dream: w => (w.dream ? { t: `How ready am I for ${w.dream}?`, href: '/plan/readiness' } : { t: 'Pick a dream job', href: '/plan/dream-job' }),
   schedule: { t: 'Make this semester’s schedule', href: '/plan/schedule' },
   fourYear: { t: 'Build your four-year plan', href: '/plan/four-year' },
@@ -38,8 +41,9 @@ const LATER = {
 };
 
 function route(stage, w, grade = '') {
-  // Transfer students aren't choosing high school classes.
-  const next = grade === 'transfer' ? [] : [LATER.nextClasses];
+  // Transfer students start with their transfer path, not high school classes.
+  if (stage === 'hs' && grade === 'transfer') return [STEP.transfer(w), [w.aboutYou ? LATER.matches : LATER.game, LATER.preview, LATER.weekAtUmd]];
+  const next = [LATER.nextClasses];
   if (stage === 'hs') return [STEP.game(w), w.aboutYou ? [...next, LATER.firstYear, LATER.fields] : [LATER.matches, ...next, LATER.firstYear]];
   if (stage === 'umd') return w.major ? [STEP.schedule(w), [LATER.dream(w), LATER.resume, LATER.events]] : [STEP.fourYear(w), [LATER.dream(w), LATER.schedule, LATER.resume]];
   if (stage === 'grad') return [STEP.jobs(w), [LATER.tracker, LATER.resume]];

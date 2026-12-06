@@ -106,7 +106,7 @@ export function renderFourYear(main) {
             <p class="hint muted" data-exam-sum></p>
           </div>
           <div class="field">
-            <span class="label">College classes from high school (dual enrollment, optional)</span>
+            <span class="label">College classes you’ve taken (dual enrollment or transfer, optional)</span>
             <div data-college></div>
             <button type="button" class="linkish" data-add-college>+ Add a college class</button>
             <p class="hint muted">Look up what each class counts as at UMD in the <a href="${TRANSFER_DB}" target="_blank" rel="noopener">Transfer Course Database ↗</a> and type that code (like PSYC100). No code, or it says “elective”? Leave it blank: the credits still count toward your 120. UMD accepts classes from Maryland public colleges with a D- or better, and from other schools with a C- or better (<a href="${TRANSFER_RULES}" target="_blank" rel="noopener">UMD catalog ↗</a>). Credit that transfers doesn’t always meet a specific requirement, so check with your advisor.</p>
