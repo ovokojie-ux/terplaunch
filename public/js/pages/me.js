@@ -40,6 +40,7 @@ export function renderMe(main, { navigate }) {
           <label class="field"><span class="label">Second major (optional)</span>${majorSelect({ name: 'major2', selected: (s.majorIds || [])[1] || '', placeholder: 'None' })}</label>
           <label class="field"><span class="label">Minor or certificate (optional)</span>${minorSelect({ name: 'minor', selected: (s.minorIds || [])[0] || '' })}</label>
           <label class="field"><span class="label">Graduation</span>${plainSelect({ name: 'gradTerm', options: gradTerms(), selected: s.gradTerm || '', placeholder: 'Choose…' })}</label>
+          <label class="field"><span class="label">GPA (optional)</span><input class="blank" name="gpa" inputmode="decimal" maxlength="4" placeholder="3.4" value="${s.gpa ?? ''}" aria-describedby="me-gpa-help"><small class="muted" id="me-gpa-help">Some internships ask for a minimum GPA. Stays in this browser unless you sign in.</small></label>
         </div>
       </section>
 
@@ -133,7 +134,7 @@ export function renderMe(main, { navigate }) {
     updateProfile({
       name: f.name.value,
       stage: readChips(form, 'stage')[0] || '',
-      school: { hsGrade: readChips(form, 'hsGrade')[0] || '', majorIds: majors, minorIds: f.minor.value ? [f.minor.value] : [], gradTerm: f.gradTerm.value },
+      school: { hsGrade: readChips(form, 'hsGrade')[0] || '', majorIds: majors, minorIds: f.minor.value ? [f.minor.value] : [], gradTerm: f.gradTerm.value, gpa: f.gpa.value.trim() || null },
       goals: { families: readChips(form, 'families'), cities: readChips(form, 'cities'), remoteOk: f.remoteOk.checked, wantInternships: f.wantInternships.checked, minSalary: f.minSalary.value ? +f.minSalary.value : null },
       eligibility: { citizen: readChips(form, 'citizen')[0] || '', needsSponsorship: f.needsSponsorship.checked, clearance: f.clearance.value },
     });

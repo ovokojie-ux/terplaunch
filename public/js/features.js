@@ -54,11 +54,11 @@ export const SECTIONS = {
   launch: {
     name: 'Launch',
     title: 'Land the job',
-    lede: 'For seniors and new grads. Entry-level jobs from many sites, checked to make sure they’re real and still open, plus tools to apply and compare offers.',
+    lede: 'Internships and entry-level jobs from many sites, checked to make sure they’re real and still open, plus tools to apply and compare offers.',
     note: 'the jobs board already works',
     groups: [
       ['Core tools', [
-        { id: 'jobs', title: 'Jobs board', blurb: 'Entry-level jobs, de-duplicated and verified, ranked for you.', now: true, href: '/launch/jobs' },
+        { id: 'jobs', title: 'Jobs board', blurb: 'Internships and entry-level jobs, verified, ranked for you, with who can apply.', now: true, href: '/launch/jobs' },
         { id: 'tracker', title: 'Application tracker', blurb: 'Saved → Applied → Interviewing → Offer.', now: true, href: '/launch/tracker' },
       ]],
       ['Coming next', [

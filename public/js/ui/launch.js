@@ -48,6 +48,12 @@ export function clearanceTag(a) {
   const tip = a.clearance.obtainable ? 'The employer can sponsor this clearance after you’re hired.' : a.clearance.activeRequired ? 'You must already hold this clearance.' : '';
   return `<span class="lj-tag" title="${esc(tip)}">${esc(a.clearance.level)}${a.clearance.activeRequired ? ' (already held)' : ''}</span>`;
 }
+/** Who can apply, compared with you: "Open to freshmen", "Not yet for freshmen", "After you graduate". */
+export function whoTag(w) {
+  if (!w?.tag || ['unknown', 'nome'].includes(w.status)) return '';
+  const ok = w.status === 'open';
+  return `<span class="lj-tag ${ok ? 'who-ok' : 'who-no'}" title="${esc(w.text)}">${ok ? '✓ ' : ''}${esc(w.tag)}</span>`;
+}
 export const levelTag = a => (a?.level && a.level !== 'unspecified' ? `<span class="lj-tag plain">${esc(LEVEL_LABELS[a.level])}</span>` : '');
 
 /** Skills as stickers: a gold star when it's on your resume or profile, a dashed outline when it's missing. */
@@ -85,8 +91,8 @@ export function jobCard({ job, fit }) {
       </p>
       ${a.summary ? `<p class="lj-sum">${esc(a.summary)}</p>` : ''}
       ${skillStickers(skills)}
-      <div class="lj-tags">${trustTag(job.trust)}${umdTag(job.ties)}${clearanceTag(a)}${levelTag(a)}${plats.length ? `<span class="lj-from">Listed on ${esc(plats.join(' · '))}</span>` : ''}</div>
-      ${p && fit ? `<ul class="lj-why">${fit.reasons.slice(0, 3).map(r => `<li class="pos">${esc(r)}</li>`).join('')}${fit.flags.slice(0, 2).map(f => `<li class="neg">${esc(f.text)}</li>`).join('')}</ul>` : ''}
+      <div class="lj-tags">${whoTag(fit?.who)}${trustTag(job.trust)}${umdTag(job.ties)}${clearanceTag(a)}${levelTag(a)}${plats.length ? `<span class="lj-from">Listed on ${esc(plats.join(' · '))}</span>` : ''}</div>
+      ${p && fit ? `<ul class="lj-why">${fit.reasons.filter(r => r !== fit.who?.tag).slice(0, 3).map(r => `<li class="pos">${esc(r)}</li>`).join('')}${fit.flags.filter(f => !['year', 'gpa'].includes(f.type)).slice(0, 2).map(f => `<li class="neg">${esc(f.text)}</li>`).join('')}</ul>` : ''}
     </div>
     <div class="lj-side">
       ${p && fit ? matchCircle(fit.score) : ''}

@@ -31,6 +31,8 @@ export function gradTerms(now = new Date()) {
   return out;
 }
 
+/** A GPA from 0 to 4.0 with up to two decimals, or null. */
+export const gpaOf = v => { const n = typeof v === 'string' ? parseFloat(v) : v; return Number.isFinite(n) && n > 0 && n <= 4.0 ? Math.round(n * 100) / 100 : null; };
 const str = (v, max = 60) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const oneOf = (v, list, dflt) => (list.includes(v) ? v : dflt);
 const ids = (v, valid, max = 12) => [...new Set((Array.isArray(v) ? v : []).filter(x => typeof x === 'string' && valid.has(x)))].slice(0, max);
@@ -38,7 +40,7 @@ const ids = (v, valid, max = 12) => [...new Set((Array.isArray(v) ? v : []).filt
 export function emptyProfile() {
   return {
     v: PROFILE_VERSION, stage: '', name: '',
-    school: { hsGrade: '', majorIds: [], minorIds: [], gradTerm: '' },
+    school: { hsGrade: '', majorIds: [], minorIds: [], gradTerm: '', gpa: null },
     goals: { families: [], cities: [], remoteOk: true, minSalary: null, wantInternships: false, dream: null },
     eligibility: { citizen: '', needsSponsorship: false, clearance: 'none' },
     find: emptyFind(),
@@ -75,6 +77,7 @@ export function sanitizeProfile(input) {
       majorIds: ids(progIds(s.majorIds), MAJOR_IDS, 2),
       minorIds: ids(progIds(s.minorIds), MINOR_IDS, 2),
       gradTerm: str(s.gradTerm, 40),
+      gpa: gpaOf(s.gpa), // optional, for internships with a minimum GPA
     },
     goals: {
       families: ids(g.families, FAMILY_IDS),
@@ -98,8 +101,8 @@ export function sanitizeProfile(input) {
 /** Convert the older pages' profile ({ majorId, minorIds, grad, cities, ... }) into this shape. */
 export function fromClassic(c = {}) {
   return sanitizeProfile({
-    name: c.name,
-    school: { majorIds: c.majorId ? [c.majorId] : [], minorIds: c.minorIds, gradTerm: c.grad },
+    name: c.name, stage: c.stage,
+    school: { majorIds: c.majorId ? [c.majorId] : [], minorIds: c.minorIds, gradTerm: c.grad, gpa: c.gpa },
     goals: { families: c.families, cities: c.cities, remoteOk: c.remoteOk, minSalary: c.minSalary, wantInternships: c.wantInternships },
     eligibility: { citizen: c.citizen, needsSponsorship: c.needsSponsorship, clearance: c.clearance },
   });
@@ -109,7 +112,7 @@ export function fromClassic(c = {}) {
 export function toClassic(p) {
   const s = sanitizeProfile(p);
   return {
-    name: s.name, majorId: s.school.majorIds[0] || '', minorIds: s.school.minorIds, grad: s.school.gradTerm,
+    name: s.name, stage: s.stage, majorId: s.school.majorIds[0] || '', minorIds: s.school.minorIds, grad: s.school.gradTerm, gpa: s.school.gpa,
     cities: s.goals.cities, families: s.goals.families, remoteOk: s.goals.remoteOk, minSalary: s.goals.minSalary,
     wantInternships: s.goals.wantInternships, citizen: s.eligibility.citizen, needsSponsorship: s.eligibility.needsSponsorship,
     clearance: s.eligibility.clearance,

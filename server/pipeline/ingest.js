@@ -4,6 +4,7 @@ import { getDb, nowIso, parseJson, tx } from '../db.js';
 import { config, loadSourcesConfig } from '../config.js';
 import { buildTasks } from '../sources/registry.js';
 import { analyzeJob } from '../../shared/jobAnalysis.js';
+import { whoCanApply } from '../../shared/classYear.js';
 import { detectUmdTies } from '../../shared/umd.js';
 import { hashString } from '../../shared/text.js';
 import {
@@ -217,6 +218,7 @@ export function jobFromDb(row, { full = false } = {}) {
   const sources = db.prepare('SELECT platform, source, url, apply_url, is_direct, status, last_seen_at, last_checked_at, check_detail, raw_json FROM job_sources WHERE job_id = ? ORDER BY priority DESC').all(row.id)
     .map(s => ({ platform: s.platform, publisher: parseJson(s.raw_json, {})?.publisher || null, repost: parseJson(s.raw_json, {})?.repost || null, url: s.url, applyUrl: s.apply_url, direct: !!s.is_direct, status: s.status, lastSeenAt: s.last_seen_at, lastCheckedAt: s.last_checked_at, detail: s.check_detail }));
   const analysis = parseJson(row.analysis_json, {});
+  if (analysis.who === undefined) analysis.who = whoCanApply(`${row.title}\n${row.description || ''}`);
   const job = {
     id: row.id, title: row.title, company: row.company, companyDomain: row.company_domain, location: row.location, lat: row.lat, lng: row.lng,
     applyUrl: row.apply_url, employmentType: row.employment_type, postedAt: row.posted_at, firstSeenAt: row.first_seen_at, lastSeenAt: row.last_seen_at,

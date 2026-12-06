@@ -1,6 +1,15 @@
 // Profile/resume → job fit scoring with human-readable reasons.
 
 import { findMajor, matchCities, CITY_BY_ID, locationMatchesCities } from './umd.js';
+import { myYear, yearFit, parseTerm } from './classYear.js';
+
+/** Your class year and GPA from the profile (classic shape: stage, grad, gpa). */
+export function meOf(profile = {}, now = new Date()) {
+  const y = profile.classYear !== undefined ? { year: profile.classYear, grad: parseTerm(profile.grad) } : myYear({ stage: profile.stage, gradTerm: profile.grad, now });
+  return { ...y, gpa: profile.gpa ?? null };
+}
+/** Students before senior year get internships in their list and ranking without having to ask. */
+export const wantsInternships = (profile = {}) => !!profile.wantInternships || [0, 1, 2, 3].includes(meOf(profile).year);
 
 /**
  * profile: { majorId, minorIds[], cities[], remoteOk, families[], citizen: 'yes'|'no'|'unknown',
@@ -43,7 +52,7 @@ export function scoreJob(job, profile = {}, resumeSkills = []) {
   } else score += 8;
 
   // Level (15)
-  const levelPts = { entry: 15, unspecified: 10, early: 9, mid: 2, senior: 0, intern: profile.wantInternships ? 12 : 0 }[a.level] ?? 8;
+  const levelPts = { entry: 15, unspecified: 10, early: 9, mid: 2, senior: 0, intern: wantsInternships(profile) ? 12 : 0 }[a.level] ?? 8;
   score += levelPts;
   if (a.level === 'entry') reasons.push('Entry-level / new-grad role');
   if (a.level === 'mid' || a.level === 'senior') flags.push({ type: 'level', text: `Asks for ${a.yearsRequired ?? 'several'}+ years of experience` });
@@ -71,10 +80,16 @@ export function scoreJob(job, profile = {}, resumeSkills = []) {
   else if (a.clearance) flags.push({ type: 'clearance', text: `${a.clearance.level}${a.clearance.obtainable ? ' (can be obtained)' : ''}` });
   const sal = a.salary || job.salary;
   if (profile.minSalary && sal?.annualMax && sal.annualMax < profile.minSalary) { score -= 6; flags.push({ type: 'salary', text: 'Below your salary target' }); }
+  // Who can apply: class year, graduation date, minimum GPA (from the posting's words)
+  const who = yearFit(a.who, meOf(profile), { level: a.level });
+  if (who.status === 'notyet' || who.status === 'past' || who.status === 'gradonly') { multiplier = Math.min(multiplier, 0.35); flags.push({ type: 'year', text: who.tag }); }
+  else if (who.status === 'gpa') { multiplier = Math.min(multiplier, 0.5); flags.push({ type: 'gpa', text: `Asks for a GPA of ${a.who.gpa.toFixed(1)}+` }); }
+  else if (who.status === 'later') { multiplier = Math.min(multiplier, 0.6); flags.push({ type: 'year', text: 'Full-time: for after you graduate' }); }
+  else if (who.status === 'open') { if (who.firstYear && meOf(profile).year <= 2) score += 8; reasons.unshift(who.tag); }
   if (job.trust?.level === 'flagged') { multiplier = Math.min(multiplier, 0.2); flags.push({ type: 'trust', text: 'Flagged as suspicious' }); }
 
   const final = Math.max(0, Math.min(100, Math.round(score * multiplier)));
-  return { score: final, reasons, flags, missing: missingReq, have: [...reqHave, ...prefHave] };
+  return { score: final, reasons, flags, missing: missingReq, have: [...reqHave, ...prefHave], who };
 }
 
 export function rankJobs(jobs, profile, resumeSkills) {

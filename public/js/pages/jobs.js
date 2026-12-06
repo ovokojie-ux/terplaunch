@@ -4,7 +4,8 @@
 import { ROLE_FAMILIES } from '/shared/roles.js';
 import { CITIES, CITY_BY_ID, findMajor, alumniSearchUrl } from '/shared/umd.js';
 import { platformLinks, crossPlatformLinks } from '/shared/platforms.js';
-import { scoreJob } from '/shared/match.js';
+import { scoreJob, meOf } from '/shared/match.js';
+import { yearFit, YEAR_NAMES } from '/shared/classYear.js';
 import { recommend } from '/shared/recommend.js';
 import { store, api, jobProfile, profileParams, resumeSkills, track, untrack, getMeta } from '../state/launch.js';
 import {
@@ -17,15 +18,15 @@ import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 
 // Kept while you move between the list and a job, so Back returns to the same search.
-const filters = { q: '', city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', sort: '', page: 1, init: false };
+const filters = { q: '', city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', who: '', gpaOk: false, kind: '', sort: '', page: 1, init: false };
 const FILTER_KEYS = ['city', 'family', 'workMode', 'platform'];
-const activeFilters = () => FILTER_KEYS.reduce((n, k) => n + filters[k].length, 0) + ['umd', 'noClearance', 'salaryListed'].filter(k => filters[k]).length + (filters.trust !== 'any') + !!filters.postedWithin;
+const activeFilters = () => FILTER_KEYS.reduce((n, k) => n + filters[k].length, 0) + ['umd', 'noClearance', 'salaryListed', 'gpaOk'].filter(k => filters[k]).length + (filters.trust !== 'any') + !!filters.postedWithin + !!filters.who + !!filters.kind;
 
 function countsLine(m) {
   if (!m) return '';
   const c = m.counts;
   const upd = c.jobsUpdatedAt || c.verifiedAt;
-  return `<b>${c.activeJobs.toLocaleString()}</b> open entry-level jobs · <b>${c.verifiedJobs.toLocaleString()}</b> confirmed on employer sites · <b>${c.umdTiedJobs.toLocaleString()}</b> with UMD ties · ${upd ? `updated ${timeAgo(upd)}` : 'waiting for the first update'}`;
+  return `<b>${c.activeJobs.toLocaleString()}</b> open jobs and internships · <b>${c.verifiedJobs.toLocaleString()}</b> confirmed on employer sites · <b>${c.umdTiedJobs.toLocaleString()}</b> with UMD ties · ${upd ? `updated ${timeAgo(upd)}` : 'waiting for the first update'}`;
 }
 
 const noProfileNote = () => `<p class="lj-note">Add your major and the kinds of jobs you want on the <a href="/me" data-link>Me page</a>, and this list ranks jobs by how well they fit you.</p>`;
@@ -45,7 +46,7 @@ export async function renderJobs(main) {
   if (asked != null) { filters.q = asked.slice(0, 100); filters.page = 1; }
   const major = findMajor(p?.majorId);
   main.innerHTML = `<div class="lj-page">
-    <div class="page-head"><h1 class="t-head" tabindex="-1">Entry-level jobs</h1><span class="label">From many sites, checked so they’re real</span></div>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">Jobs and internships</h1><span class="label">From many sites, checked so they’re real</span></div>
     <p class="lj-counts muted" data-counts></p>
     <form class="lj-bar" role="search" data-search>
       <label class="field lj-q"><span class="label">Search</span><input class="blank" type="search" name="q" value="${esc(filters.q)}" placeholder="${esc(major ? `Try “${major.keywords[0]}”` : 'Job title, skill, or company')}" autocomplete="off"></label>
@@ -79,7 +80,18 @@ export async function renderJobs(main) {
     const cities = CITIES.filter(c => f.city[c.id] || filters.city.includes(c.id) || (p?.cities || []).includes(c.id)).map(c => [c.id, c.name.replace(/, [A-Z]{2}$/, ''), f.city[c.id] || 0]);
     const fams = Object.entries(ROLE_FAMILIES).filter(([k]) => f.family[k] || filters.family.includes(k)).map(([k, v]) => [k, v.label, f.family[k] || 0]).sort((a, b) => b[2] - a[2]);
     const plats = Object.entries(f.platform).map(([k, n]) => [k, PLATFORM_NAMES[k] || k, n]);
+    const me = meOf(p || {});
+    const gpa = p?.gpa;
     filterSheet.body.innerHTML = `<div class="lj-filters">
+      <section><h3 class="label">Who can apply</h3>
+        <p class="small lj-me">${me.year != null ? `We have you as a <b>${esc(YEAR_NAMES[me.year])}</b>${p?.grad ? ` (graduating ${esc(p.grad)})` : ''}. <a href="/me" data-link>Change</a>` : 'Add your graduation date on the <a href="/me" data-link>Me page</a> (or check your resume) so we can tell which internships you can apply to now.'}</p>
+        <div class="choice-row">${[['', 'Everyone', null], ['now', 'I can apply now', f.who.now], ['first', 'Open to freshmen', f.who.first]].map(([v, l, n]) => `<button type="button" class="choice-chip" data-who="${v}" aria-pressed="${filters.who === v}" ${v === 'now' && me.year == null ? 'disabled' : ''}>${l}${n != null ? ` <span class="muted">${n}</span>` : ''}</button>`).join('')}</div>
+        ${checkbox(`data-b="gpaOk" ${filters.gpaOk ? 'checked' : ''} ${gpa == null ? 'disabled' : ''}`, gpa != null ? `Hide ones that ask for a higher GPA than mine (${gpa}) <span class="muted">(${f.who.gpaUnder})</span>` : 'Hide ones that ask for a higher GPA than mine <span class="muted">(add your GPA on the Me page)</span>')}
+        <p class="small muted">Read from each posting’s own words. When a posting doesn’t say, it stays in the list.</p>
+      </section>
+      <section><h3 class="label">Internship or full-time</h3>
+        <div class="choice-row">${[['', 'Both'], ['intern', 'Internships'], ['full', 'Full-time jobs']].map(([v, l]) => `<button type="button" class="choice-chip" data-kind="${v}" aria-pressed="${filters.kind === v}">${l}</button>`).join('')}</div>
+      </section>
       <section><h3 class="label">Places</h3>${group('city', cities)}</section>
       <section><h3 class="label">Kind of job</h3>${group('family', fams)}</section>
       <section><h3 class="label">Where you work</h3>${group('workMode', [['onsite', 'On-site', f.workMode.onsite || 0], ['hybrid', 'Hybrid', f.workMode.hybrid || 0], ['remote', 'Remote', f.workMode.remote || 0]])}</section>
@@ -106,6 +118,9 @@ export async function renderJobs(main) {
     if (filters.noClearance) params.set('noClearance', '1');
     if (filters.salaryListed) params.set('salaryListed', '1');
     if (filters.postedWithin) params.set('postedWithin', filters.postedWithin);
+    if (filters.who) params.set('who', filters.who);
+    if (filters.kind) params.set('level', filters.kind === 'intern' ? 'intern' : 'entry,early,unspecified');
+    if (filters.gpaOk) params.set('gpaOk', '1');
     if (filters.sort) params.set('sort', filters.sort);
     params.set('page', filters.page);
     const n = activeFilters();
@@ -146,9 +161,13 @@ export async function renderJobs(main) {
   filterSheet.body.addEventListener('click', e => {
     const chip = e.target.closest('[data-f]');
     if (chip) { const { f: k, v } = chip.dataset; filters[k] = filters[k].includes(v) ? filters[k].filter(x => x !== v) : [...filters[k], v]; chip.setAttribute('aria-pressed', String(filters[k].includes(v))); reload(); return; }
+    const kd = e.target.closest('[data-kind]');
+    if (kd) { filters.kind = kd.dataset.kind; filterSheet.body.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b === kd))); reload(); return; }
+    const w = e.target.closest('[data-who]');
+    if (w && !w.disabled) { filters.who = w.dataset.who; filterSheet.body.querySelectorAll('[data-who]').forEach(b => b.setAttribute('aria-pressed', String(b === w))); reload(); return; }
     const t = e.target.closest('[data-trust]');
     if (t) { filters.trust = t.dataset.trust; filterSheet.body.querySelectorAll('[data-trust]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); reload(); return; }
-    if (e.target.closest('[data-clear]')) { Object.assign(filters, { city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '' }); drawFilters(); reload(); }
+    if (e.target.closest('[data-clear]')) { Object.assign(filters, { city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', who: '', gpaOk: false, kind: '' }); drawFilters(); reload(); }
   });
   filterSheet.body.addEventListener('change', e => {
     if (e.target.dataset.b) { filters[e.target.dataset.b] = e.target.checked; reload(); }
@@ -233,6 +252,17 @@ function openImport() {
 }
 
 // ------------------------------------------------------------------ what a posting asks for (job page and "check a job")
+function whoBlock(job) {
+  const a = job.analysis || {};
+  const w = yearFit(a.who, meOf(jobProfile() || {}), { level: a.level });
+  const ok = w.status === 'open';
+  return `<section class="lj-block lj-who"><h2 class="label">Who can apply</h2>
+    <p>${w.tag && !['unknown', 'nome'].includes(w.status) ? `<span class="lj-tag ${ok ? 'who-ok' : 'who-no'}">${ok ? '✓ ' : ''}${esc(w.tag)}</span> ` : ''}${esc(w.text)}</p>
+    ${a.who?.quote?.length ? `<p class="small muted">From the posting: ${a.who.quote.map(q => `<q>${esc(q)}</q>`).join(' ')}</p>` : ''}
+    ${w.status === 'nome' || (w.status === 'unknown' && !jobProfile()?.grad) ? '<p class="small">Add your graduation date on the <a href="/me" data-link>Me page</a> to compare it with you.</p>' : ''}
+  </section>`;
+}
+
 function analysisBlocks(job) {
   const a = job.analysis || {};
   const llm = job.llm;
@@ -241,7 +271,7 @@ function analysisBlocks(job) {
   const reqs = [];
   if (a.education?.levels?.length) reqs.push(['Education', `${a.education.levels.join(' or ')}${a.education.fields?.length ? ' in ' + a.education.fields.slice(0, 5).join(', ') : ''}`]);
   reqs.push(['Experience', a.yearsRequired != null ? (a.yearsRequired === 0 ? 'No full-time experience needed' : `${a.yearsRequired}+ year${a.yearsRequired > 1 ? 's' : ''}`) : (LEVEL_LABELS[a.level] || 'Not stated')]);
-  if (a.education?.gpa) reqs.push(['Minimum GPA', String(a.education.gpa)]);
+  if (a.education?.gpa) reqs.push(['Minimum GPA', a.education.gpa.toFixed(1)]);
   reqs.push(['Clearance', a.clearance ? `${a.clearance.level}${a.clearance.poly ? ' + ' + a.clearance.poly : ''}: ${a.clearance.activeRequired ? 'you must already hold it' : a.clearance.obtainable ? 'the employer sponsors it after you’re hired' : 'see the posting'}` : 'None mentioned']);
   reqs.push(['Citizenship', a.citizenshipRequired ? 'U.S. citizenship required' : 'Not stated']);
   reqs.push(['Visa sponsorship', { yes: 'Mentioned as available', no: 'Not available', unknown: 'Not stated; ask the recruiter' }[a.sponsorship] || 'Not stated']);
@@ -259,6 +289,7 @@ function analysisBlocks(job) {
     <section class="lj-block"><h2 class="label">What makes you competitive</h2>
       <ul class="lj-list-plain">${exps.map(x => `<li>${esc(x.text)} ${src(x)}</li>`).join('') || '<li>The posting doesn’t say enough to tell.</li>'}</ul></section>
     ${(llm?.dayToDay?.length || a.responsibilities?.length) ? `<section class="lj-block"><h2 class="label">What you’d do</h2><ul class="lj-list-plain">${(llm?.dayToDay?.length ? llm.dayToDay : a.responsibilities).map(r => `<li>${esc(r)}</li>`).join('')}</ul></section>` : ''}
+    ${whoBlock(job)}
     <section class="lj-block"><h2 class="label">Requirements at a glance</h2><dl class="lj-kv">${reqs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${llm?.watchOuts?.length ? `<p class="lj-warn"><b>Watch out:</b> ${esc(llm.watchOuts.join(' · '))}</p>` : ''}
       ${a.requirements?.length ? `<details class="lj-details"><summary>Every listed qualification</summary><ul class="lj-list-plain">${a.requirements.map(r => `<li>${esc(r)}</li>`).join('')}${(a.preferredQualifications || []).map(r => `<li>${esc(r)} <span class="lj-src">preferred</span></li>`).join('')}</ul></details>` : ''}

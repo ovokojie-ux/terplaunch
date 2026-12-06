@@ -1,6 +1,7 @@
 // Turns a raw posting (title, company, description text, location...) into structured,
 // student-friendly analysis. Pure functions; isomorphic.
 
+import { whoCanApply, parseGpa } from './classYear.js';
 import { extractSkills } from './skills.js';
 import { ROLE_FAMILIES, classifyRole } from './roles.js';
 import { MAJORS, majorsForFamily } from './umd.js';
@@ -183,8 +184,7 @@ export function parseEducation(text = '') {
   if (fieldsMatch) {
     fields = fieldsMatch[1].split(/,|\bor\b|\band\b|\//).map(s => s.replace(/\b(a |an |the |related (?:field|discipline)s?|similar|equivalent|technical field|quantitative field|etc\.?)\b/gi, '').trim()).filter(s => s.length > 2 && s.length < 50);
   }
-  const gpa = (t.match(/(?:minimum|min\.?|cumulative|overall)?\s*gpa\s*(?:of|:)?\s*(\d\.\d{1,2})|(\d\.\d{1,2})\s*(?:\/\s*4\.0\s*)?(?:cumulative\s*|minimum\s*|or (?:higher|above|better)\s*)?gpa/i) || []).slice(1).find(Boolean);
-  return { levels: [...new Set(levels)], fields: [...new Set(fields)].slice(0, 8), gpa: gpa ? parseFloat(gpa) : null };
+  return { levels: [...new Set(levels)], fields: [...new Set(fields)].slice(0, 8), gpa: parseGpa(t) };
 }
 
 /** Map degree fields mentioned in a posting ("Computer Science, Engineering") onto UMD majors. */
@@ -307,6 +307,7 @@ export function analyzeJob(job) {
     workMode,
     deadline,
     startDate,
+    who: whoCanApply(`${job.title || ''}\n${text}`), // class years, graduation dates, minimum GPA
     summary,
     responsibilities,
     requirements,

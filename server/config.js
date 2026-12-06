@@ -48,7 +48,7 @@ export const config = {
     courses: bool(env.UMD_COURSES, true), // import UMD's Schedule of Classes from Testudo
   },
   ingest: {
-    includeInternships: bool(env.INCLUDE_INTERNSHIPS, false),
+    includeInternships: bool(env.INCLUDE_INTERNSHIPS, true), // students before senior year need internships (class-year check)
     usOnly: bool(env.US_ONLY, true),
     maxAgeDays: int(env.MAX_POSTING_AGE_DAYS, 60),
   },

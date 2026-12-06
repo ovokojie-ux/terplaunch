@@ -251,6 +251,30 @@ Salary range: $62,000–$70,000 annually. Hybrid schedule. We are unable to spon
   // Scam pattern → flagged and hidden by default.
   J({ title: 'Remote Data Entry Assistant - Start Today', company: 'Demo Quick Hire', location: 'Remote', platform: 'web', isDirect: false, source: 'demo-web', age: 2, url: 'https://example.invalid/jobs/1', applyUrl: 'https://example.invalid/jobs/1',
     descriptionText: 'No experience needed, start today and earn $45/hr. Interview will be conducted on Telegram. You will receive a check to deposit and purchase equipment from our vendor. Send your resume to quickhire.demo@gmail.com.' }),
+  // Fictional internships, so the "who can apply" check (class year, graduation date, GPA) can be previewed.
+  J({ title: 'Software Engineering Intern (Summer 2027)', company: 'Example Orbital Systems (Demo)', companyDomain: 'example.com', location: 'Greenbelt, MD', age: 2, url: 'https://example.com/careers/swe-intern', applyUrl: 'https://example.com/careers/swe-intern',
+    descriptionText: `Summer internship on our ground-software team. You'll build Python tools that check satellite telemetry and present your project at the end of the summer.
+
+Requirements:
+• Open to rising juniors and seniors pursuing a degree in Computer Science or a related field
+• Minimum GPA of 3.0
+• Python or Java from coursework or projects
+• Git` }),
+  J({ title: 'Explore Internship for First- and Second-Year Students', company: 'Example Learning Apps (Demo)', companyDomain: 'example.com', location: 'Remote (US)', platform: 'ashby', age: 3, url: 'https://example.com/learning/explore', applyUrl: 'https://example.com/learning/explore',
+    descriptionText: `A 10-week paid summer internship for first- and second-year students who are curious about building software and designing apps. You'll rotate between engineering and design and pair with a mentor.
+
+What we look for:
+• Currently enrolled freshmen or sophomores at a U.S. college
+• Some experience with HTML/CSS, JavaScript or Python (classes count)
+• No prior internship needed` }),
+  J({ title: 'Audit Intern, Summer 2027', company: 'Demo & Associates CPAs', companyDomain: 'example.com', location: 'Bethesda, MD', age: 6, url: 'https://example.com/cpa/audit-intern', applyUrl: 'https://example.com/cpa/audit-intern',
+    descriptionText: `Join our audit team for the summer and work on real client engagements.
+
+Qualifications:
+• Pursuing a bachelor's degree in Accounting
+• Graduating between December 2027 and June 2028
+• Cumulative GPA of 3.2 or higher
+• Excel` }),
   J({ title: 'Senior Software Engineer', company: 'Example Orbital Systems (Demo)', location: 'Greenbelt, MD', platform: 'greenhouse', descriptionText: 'Senior role requiring 7+ years of experience with distributed systems.', url: 'https://example.com/careers/senior' }),
 ];
 

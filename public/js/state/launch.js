@@ -35,7 +35,10 @@ export function jobProfile() {
   const p = currentProfile();
   if (!p) return null;
   const c = toClassic(p);
-  const has = c.name || c.majorId || c.families.length || c.cities.length || c.citizen || c.needsSponsorship || c.clearance !== 'none' || c.minSalary || c.wantInternships;
+  // The resume check fills in graduation and GPA when the Me page doesn't have them.
+  if (!c.grad && store.resume?.education?.graduation) c.grad = store.resume.education.graduation;
+  if (c.gpa == null && store.resume?.education?.gpa != null) c.gpa = store.resume.education.gpa;
+  const has = c.name || c.grad || c.stage || c.majorId || c.families.length || c.cities.length || c.citizen || c.needsSponsorship || c.clearance !== 'none' || c.minSalary || c.wantInternships;
   return has ? c : null;
 }
 
@@ -56,7 +59,8 @@ export function profileParams(extra = {}) {
   const o = {
     major: p.majorId || '', minors: (p.minorIds || []).join(','), families: (p.families || []).join(','), cities: (p.cities || []).join(','),
     remote: p.remoteOk ? '1' : '', skills: resumeSkills().join(','), citizen: p.citizen || '', sponsorship: p.needsSponsorship ? '1' : '',
-    clearance: p.clearance && p.clearance !== 'none' ? p.clearance : '', minSalary: p.minSalary || '', internships: p.wantInternships ? '1' : '', ...extra,
+    clearance: p.clearance && p.clearance !== 'none' ? p.clearance : '', minSalary: p.minSalary || '', internships: p.wantInternships ? '1' : '',
+    stage: p.stage || '', grad: p.grad || '', gpa: p.gpa ?? '', ...extra,
   };
   return new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v != null)).toString();
 }

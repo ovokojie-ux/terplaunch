@@ -39,6 +39,12 @@
 .lj-tag.trust-unverified { border-style: dashed; border-color: var(--pencil); color: var(--pencil); }
 .lj-tag.trust-flagged { border-color: var(--pen); color: var(--pen-dark); background: color-mix(in srgb, var(--pen) 10%, transparent); }
 .lj-tag.umd { border-color: var(--pen); color: var(--pen-dark); }
+/* who can apply: the words say it; the colors only repeat it */
+.lj-tag.who-ok { border-color: var(--ok); color: var(--ok); }
+.lj-tag.who-no { border-style: dashed; border-color: var(--warn); color: var(--ink); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.lj-who { display: grid; gap: .3rem; }
+.lj-who q { font-style: italic; color: var(--ink-soft); }
+.lj-me { margin: 0 0 .5rem; }
 .lj-job .lj-tags .lj-tag:first-child { cursor: var(--cur-go, pointer); }
 .lj-from { font-size: .82rem; color: var(--pencil); }
 .lj-why { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .88rem; }

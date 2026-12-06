@@ -22,6 +22,9 @@ import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
 import { extractSkills, categoryOf } from '../../shared/skills.js';
+import { whoCanApply, yearFit } from '../../shared/classYear.js';
+import { meOf } from '../../shared/match.js';
+import { gpaOf } from '../../shared/profile.js';
 import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
@@ -83,7 +86,7 @@ function loadJobs() {
       return {
         id: r.id, title: r.title, company: r.company, location: r.location, lat: r.lat, lng: r.lng, applyUrl: r.apply_url,
         postedAt: r.posted_at, firstSeenAt: r.first_seen_at, lastSeenAt: r.last_seen_at, lastVerifiedAt: r.last_verified_at, demo: !!r.demo,
-        analysis: { family: analysis.family, familyLabel: analysis.familyLabel, level: analysis.level, levelLabel: analysis.levelLabel, yearsRequired: analysis.yearsRequired, skills: analysis.skills, clearance: analysis.clearance, citizenshipRequired: analysis.citizenshipRequired, sponsorship: analysis.sponsorship, majors: analysis.majors, salary: analysis.salary, workMode: analysis.workMode, deadline: analysis.deadline, startDate: analysis.startDate, summary: analysis.summary, grade: analysis.grade, snippetOnly: analysis.snippetOnly },
+        analysis: { family: analysis.family, familyLabel: analysis.familyLabel, level: analysis.level, levelLabel: analysis.levelLabel, yearsRequired: analysis.yearsRequired, skills: analysis.skills, clearance: analysis.clearance, citizenshipRequired: analysis.citizenshipRequired, sponsorship: analysis.sponsorship, who: analysis.who !== undefined ? analysis.who : whoCanApply(`${r.title}\n${r.description || ''}`), majors: analysis.majors, salary: analysis.salary, workMode: analysis.workMode, deadline: analysis.deadline, startDate: analysis.startDate, summary: analysis.summary, grade: analysis.grade, snippetOnly: analysis.snippetOnly },
         ties: parseJson(r.ties_json, []), trust: parseJson(r.trust_json, null), sources: byJob.get(r.id) || [],
         _search: `${r.title} ${r.company} ${r.location} ${(analysis.skills?.required || []).join(' ')} ${(analysis.skills?.preferred || []).join(' ')} ${(r.description || '').slice(0, 2500)}`.toLowerCase(),
       };
@@ -106,6 +109,7 @@ function profileFromQuery(q) {
     clearance: q.clearance || 'none',
     minSalary: q.minSalary ? parseInt(q.minSalary, 10) : null,
     wantInternships: q.internships === '1',
+    stage: String(q.stage || '').slice(0, 10), grad: String(q.grad || '').slice(0, 40), gpa: gpaOf(q.gpa),
   };
 }
 
@@ -114,7 +118,9 @@ function filterJobs(items, q, profile) {
   const matches = keywordMatcher(String(q.q || '').slice(0, 100));
   const cities = list(q.city);
   const fams = list(q.family);
-  const levels = list(q.level).length ? list(q.level) : ['entry', 'early', 'unspecified', ...(profile.wantInternships ? ['intern'] : [])];
+  const levels = list(q.level).length ? list(q.level) : ['entry', 'early', 'unspecified', 'intern']; // internships rank low unless you're a student or want them
+  const me = meOf(profile);
+  const whoFilter = ['now', 'first'].includes(q.who) ? q.who : '';
   const modes = list(q.workMode);
   const platforms = list(q.platform);
   const trustMin = q.trust || 'any';
@@ -144,12 +150,19 @@ function filterJobs(items, q, profile) {
     if (posted && new Date(j.postedAt || j.firstSeenAt).getTime() < Date.now() - posted * 86400000) return false;
     if (platforms.length && !j.sources.some(s => platforms.includes(s.platform) && s.status === 'active')) return false;
     if (q.deadline === '1' && !a.deadline) return false;
+    if (whoFilter === 'first' && !(a.who?.all || a.who?.years?.includes(1))) return false;
+    if (whoFilter === 'now' || q.gpaOk === '1') {
+      const st = yearFit(a.who, me, { level: a.level }).status;
+      if (whoFilter === 'now' && !['open', 'unknown', 'nome'].includes(st)) return false;
+      if (q.gpaOk === '1' && st === 'gpa') return false;
+    }
     return true;
   });
 }
 
-function facets(items) {
-  const f = { family: {}, city: {}, platform: {}, workMode: {}, umd: 0, verified: 0 };
+function facets(items, profile = {}) {
+  const f = { family: {}, city: {}, platform: {}, workMode: {}, umd: 0, verified: 0, who: { now: 0, first: 0, gpaUnder: 0 } };
+  const me = meOf(profile);
   for (const j of items) {
     if (j.analysis.family) f.family[j.analysis.family] = (f.family[j.analysis.family] || 0) + 1;
     const remote = j.analysis.workMode === 'remote' || matchCities(j.location || '').includes('remote');
@@ -159,6 +172,10 @@ function facets(items) {
     f.workMode[j.analysis.workMode] = (f.workMode[j.analysis.workMode] || 0) + 1;
     if (j.ties?.length) f.umd++;
     if (j.trust?.level === 'verified') f.verified++;
+    const st = yearFit(j.analysis.who, me, { level: j.analysis.level }).status;
+    if (['open', 'unknown', 'nome'].includes(st)) f.who.now++;
+    if (st === 'gpa') f.who.gpaUnder++;
+    if (j.analysis.who?.all || j.analysis.who?.years?.includes(1)) f.who.first++;
   }
   return f;
 }
@@ -195,7 +212,7 @@ api.get('/jobs', wrap(async (req, res) => {
   const profile = profileFromQuery(q);
   const all = loadJobs();
   const filtered = filterJobs(all, q, profile);
-  const hasProfile = profile.majorId || profile.skills.length || profile.families.length || profile.cities.length;
+  const hasProfile = profile.majorId || profile.skills.length || profile.families.length || profile.cities.length || profile.grad || profile.stage;
   let ranked = filtered.map(j => ({ job: j, fit: scoreJob(j, profile, profile.skills) }));
   const sort = q.sort || (hasProfile ? 'match' : 'newest');
   const t = j => new Date(j.postedAt || j.firstSeenAt).getTime();
@@ -209,7 +226,7 @@ api.get('/jobs', wrap(async (req, res) => {
     total: ranked.length,
     page, pageSize, sort,
     items: ranked.slice((page - 1) * pageSize, page * pageSize).map(({ job, fit }) => ({ job: strip(job), fit })),
-    facets: facets(filtered),
+    facets: facets(filtered, profile),
     totalActive: all.length,
   });
 }));
