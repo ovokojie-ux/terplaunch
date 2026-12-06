@@ -2,6 +2,8 @@
 import { updateProfile, currentProfile } from '../state/profile.js';
 import { HS_GRADES, gradTerms } from '/shared/profile.js';
 import { majorSelect, plainSelect, chips, readChips, bindChips } from '../ui/fields.js';
+import { hsRouteMajor } from '../state/routes.js';
+import { majorName } from '/shared/profile.js';
 
 const CARDS = [
   { stage: 'hs', section: 'find', tab: 'find', tag: 'High school', who: 'I’m in high school', also: 'or transferring to UMD', what: 'Find fields and UMD majors that fit what you like, and see which classes to take.', go: 'Find my fit →', r: '-1deg' },
@@ -14,8 +16,11 @@ function questions(stage, p) {
     return `<p class="t-head3" style="margin-bottom:.6rem">What grade are you in?</p>
       ${chips({ name: 'hsGrade', label: 'Grade', options: HS_GRADES, selected: p?.school?.hsGrade || '', multi: false })}`;
   }
-  return `<label class="field"><span class="label">Your major</span>${majorSelect({ name: 'major', selected: p?.school?.majorIds?.[0] || '' })}
-      <span class="hint">Not listed or undecided? Leave it blank. You can change it anytime.</span></label>
+  // A high schooler's route carries over: the major they were heading toward is filled in.
+  const mine = p?.school?.majorIds?.[0] || '';
+  const carried = mine ? '' : hsRouteMajor();
+  return `<label class="field"><span class="label">Your major</span>${majorSelect({ name: 'major', selected: mine || carried })}
+      <span class="hint">${carried ? `Filled in from what you explored before: ${majorName(carried)}. Change it if that’s not your major.` : 'Not listed or undecided? Leave it blank. You can change it anytime.'}</span></label>
     <label class="field"><span class="label">${stage === 'grad' ? 'When do you (or did you) graduate?' : 'When do you expect to graduate?'}</span>${plainSelect({ name: 'gradTerm', options: gradTerms(), selected: p?.school?.gradTerm || '', placeholder: 'Choose…' })}</label>`;
 }
 

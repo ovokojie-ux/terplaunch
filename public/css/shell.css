@@ -199,3 +199,22 @@ label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .about-all { margin-top: 1.2rem; }
 .about-promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.2rem; }
 .about-promises p { margin-top: .35rem; }
+
+/* Me → My routes (S6) */
+.rt-now { max-width: 38rem; margin-top: 1.6rem; }
+.rt-now h2 { margin: .3rem 0 .5rem; }
+.rt-now-go { margin-top: .9rem; gap: .7rem; align-items: center; }
+.rt-note { margin-top: .7rem; }
+.rt-note a { color: var(--sticky-ink); }
+.rt-facts { list-style: none; margin: 0; padding: 0; font-size: .93rem; }
+.rt-facts li { display: grid; grid-template-columns: 9.2rem minmax(0, 1fr); gap: .5rem; padding: .18rem 0; }
+.rt-facts .label { padding-top: .18rem; }
+.rt-saved { margin-top: 2.6rem; }
+.rt-saved h2 .label { margin-left: .5rem; vertical-align: middle; }
+.rt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.3rem; margin-top: 1rem; }
+.rt-card > .body { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+.rt-card > .body .rt-facts { align-self: stretch; }
+.rt-card.on { border-color: var(--pen); box-shadow: 0 0 0 2px var(--pen), 2px 4px 0 var(--shadow); }
+.rt-on { margin: 0; font-size: .92rem; }
+.rt-more { min-width: 2rem; }
+@media (max-width: 480px) { .rt-facts li { grid-template-columns: 6.2rem minmax(0, 1fr); } }

@@ -36,6 +36,7 @@ export const SECTIONS = {
         { id: 'P3', title: 'Four-year plan', blurb: 'Your department’s plan, filled in with classes that fit you. Every requirement checked, ready for your advisor.', now: true, fresh: true, href: '/plan/four-year' },
         { id: 'P11', title: 'Semester schedule', blurb: 'Every section on a week calendar, with live Testudo seats and PlanetTerp ratings. Or let it make schedules with no conflicts.', now: true, fresh: true, href: '/plan/schedule' },
         { id: 'P4', title: 'Course finder', blurb: 'UMD classes that teach the skills you’re missing, with open seats, prerequisites and major limits.', now: true, fresh: true, href: '/plan/courses' },
+        { id: 'S6', title: 'My routes', blurb: 'Save more than one major + dream job, each with its four-year plan, and switch between them.', now: true, fresh: true, href: '/me/routes' },
         { id: 'P10', title: 'This week', blurb: 'One checklist for the next 7 days: UMD deadlines, jobs you saved, campus events and next steps, plus your progress.', now: true, fresh: true, href: '/plan/week' },
       ]],
       ['Also ready', [
@@ -79,7 +80,7 @@ export const TOOL_GROUPS = [
   { id: 'jobs', name: 'Jobs and internships', ids: ['jobs', 'tracker', 'resume', 'L1', 'L2', 'L3', 'L4'] },
   { id: 'classes', name: 'Classes and your degree', ids: ['P11', 'P3', 'E7', 'P4', 'E5', 'E9'] },
   { id: 'majors', name: 'Choosing a major', ids: ['E1', 'E3', 'E4', 'E2', 'S1', 'E6', 'E8'] },
-  { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'P5', 'P6', 'P7', 'P8', 'P9'] },
+  { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'S6', 'P5', 'P6', 'P7', 'P8', 'P9'] },
   { id: 'campus', name: 'Campus life and experience', ids: ['events', 'clubs'] },
 ];
 // The most-used tools: their own tabs in the header (in this order) and the big cards on the home page.

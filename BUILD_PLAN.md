@@ -411,7 +411,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - **Google Calendar:** Schedule → Key dates now has a Google Calendar link for each registrar date and "Add all to my calendar" (one file for Apple, Outlook or Google). This week → More → **Add dates to my calendar** does the same for everything dated on your list (deadlines and to-dos as all-day reminders, events with their times).
   - Fixed on the way: the four-year plan only says a class "isn't offered in fall" when a fall schedule is actually loaded.
   - Tests: `test/share.test.js`. Screenshots: `docs/design/plan/share-*.png`.
-- [ ] **S6 Save and switch:** multiple routes; a high schooler's route carries over into Plan it.
+- [review] **S6 Save and switch routes** (Dec 6). Page: **My routes** (`/me/routes`), linked from Home ("My routes (2 saved)"), the four-year plan's "Share or save" menu, and All tools.
+  - A route is a major, a dream job, and the four-year plan's answers (interests, AP/IB, college classes, swaps). The plan is rebuilt from them, so a saved route always uses the newest requirements.
+  - Top of the page: the route you're on, with **Save this route**. Below: saved routes as cards with **Switch to this route**; ⋯ has Rename, Share a link (the S3 link), Delete. Up to 12, kept in this browser like the plan itself.
+  - Switching sets the four-year plan and dream job, so How ready am I?, This week and the course finder follow. The route you leave is saved first, so nothing is lost; with 12 saved it asks before switching. If your Me page major differs from the route's, the page says so and links there (jobs and events use the Me page major).
+  - Saving a plan someone shared with you also keeps your old plan in My routes.
+  - **A high schooler's route carries over:** when you switch from "In high school" to "At UMD" (Start page or Me page) and no major is set, the major you were heading toward is filled in (the four-year plan you opened, else the first major you compared, else your top match) and the page says where it came from. AP/IB scores and college classes from About you were already carried into the plan.
+  - Tests: `test/routes.test.js`. Screenshots: `docs/design/plan/routes-*.png`.
 
 ## Round 4 — Find it extras
 - [ ] **E5 AP/IB credit translator** (from the registrar's official charts, by exam year).

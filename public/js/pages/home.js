@@ -9,6 +9,7 @@ import { ROLE_FAMILIES } from '/shared/roles.js';
 import { sheet } from '../ui/sheet.js';
 import { savedWork, popularCards } from './tools.js';
 import { toolGroups } from '../features.js';
+import { savedRoutes, currentRoute } from '../state/routes.js';
 
 // Each step: what to do, why, and where the button goes.
 const STEP = {
@@ -70,6 +71,7 @@ export function renderHome(main) {
     </section>
     <div class="hero-more">
       <button type="button" class="linkish" data-about-you>What you told us</button>
+      ${(n => (n || currentRoute() ? `<a href="/me/routes" data-link>My routes${n ? ` (${n} saved)` : ''}</a>` : ''))(savedRoutes().length)}
       <a href="/start" data-link>Change where I am</a>
     </div>`;
   } else {

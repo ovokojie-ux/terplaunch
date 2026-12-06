@@ -13,6 +13,7 @@ import { sheet } from '../ui/sheet.js';
 import { openReviews } from '../ui/reviews.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 import { openShare } from '../ui/share.js';
+import { saveCurrentRoute, savedAs, currentRoute, routesFull } from '../state/routes.js';
 import { encodeFourYear, fourYearFromHash } from '/shared/share.js';
 
 const KEY = 'tl.fourYear';
@@ -154,7 +155,10 @@ export function renderFourYear(main) {
     const myDream = dreamJob();
     const theirs = state.career;
     const dreamChange = theirs && myDream?.code !== theirs.code;
+    const cur = currentRoute();
+    const keep = cur && !savedAs(cur) && !routesFull();
     const save = () => {
+      if (keep) saveCurrentRoute();
       storeState({ ...state, majorName: plan?.major?.name || state.majorName });
       // The plan was built around its dream job; keep yours if it didn't have one.
       if (theirs && dreamChange) setDreamJob({ ...theirs });
@@ -166,7 +170,7 @@ export function renderFourYear(main) {
     };
     if (!mine.major && !dreamChange) { save(); return; }
     const lines = [
-      mine.major ? `It replaces your plan for ${mine.majorName || 'your major'}.` : '',
+      mine.major ? `It replaces your plan for ${mine.majorName || 'your major'}.${keep || (cur && savedAs(cur)) ? ' That one stays in My routes, so you can switch back.' : ''}` : '',
       dreamChange ? (myDream ? `Your dream job changes from ${myDream.title} to ${theirs.title}.` : `Your dream job becomes ${theirs.title}.`) : '',
     ].filter(Boolean);
     openModal(`<div class="modal-body"><h2 class="t-head3">Save this as your plan?</h2>${lines.map(l => `<p>${esc(l)}</p>`).join('')}
@@ -712,7 +716,17 @@ export function renderFourYear(main) {
     { sep: true },
     { label: 'Download a spreadsheet', sub: 'A .csv file for Excel or Google Sheets', act: downloadCsv },
     { label: 'Copy as text', sub: 'Paste it into an email to your advisor', act: copyText },
+    ...(viewOnly ? [] : [
+      { sep: true },
+      (saved => ({ label: saved ? `Saved as a route` : 'Save as a route', sub: saved ? `“${saved.name}”` : 'Keep this major and dream job, then try another', act: saveRoute, disabled: !!saved }))(savedAs()),
+      { label: 'My routes', sub: 'Switch between the routes you saved', href: '/me/routes' },
+    ]),
   ]);
+  function saveRoute() {
+    const r = saveCurrentRoute();
+    if (r?.full) toast('You have 12 saved routes, the most. Delete one on My routes first.', { ms: 3200 });
+    else if (r) toast(`Saved as “${r.route.name}”. Switch back anytime from My routes.`, { ms: 3200 });
+  }
   function sharePlan() {
     const code = encodeFourYear(state);
     if (!code) { toast('Build a plan first.'); return; }

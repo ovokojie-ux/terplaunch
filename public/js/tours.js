@@ -51,6 +51,10 @@ export const TOURS = {
     { target: '.rm-controls', title: 'Your lines', text: 'Add or remove majors, up to three.' },
     { target: '.rm-next, .rm-list', title: 'Where to go next', text: 'Majors that share the most jobs with your first line, and every station in a list.' },
   ],
+  routes: [
+    { target: '.rt-now', title: 'The route you’re on', text: 'Your four-year plan’s major and your dream job. Save it to keep it.' },
+    { target: '.rt-saved', title: 'Saved routes', text: 'Switch to any of them: your four-year plan and dream job follow. The one you leave is saved first, so nothing is lost.' },
+  ],
   week: [
     { target: '.wk-list, .wk-card', title: 'Your week', text: 'UMD deadlines, jobs you saved, campus events and next steps, each with where it came from. Tick them off as you go.' },
     { target: '.wk-add', title: 'Add your own', text: 'Anything else you need to do, with a date if it has one.' },
@@ -109,6 +113,7 @@ export function pageTour(path) {
   if (path === '/me') return { id: 'me', steps: TOURS.me };
   if (path === '/plan/courses') return { id: 'courses', steps: TOURS.courses, waitFor: '.cf-group, .cf-none, .cf-results .empty' };
   if (path === '/find/route-map') return { id: 'routemap', steps: TOURS.routemap, waitFor: '.rm-svg, .form-error' };
+  if (path === '/me/routes') return { id: 'routes', steps: TOURS.routes };
   if (path === '/plan/week') return { id: 'week', steps: TOURS.week, waitFor: '.wk-layout' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };
   if (path === '/plan/dream-job') return { id: 'dreamJob', steps: TOURS.dreamJob, waitFor: '.dj-modes' };

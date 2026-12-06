@@ -31,6 +31,7 @@ import { renderReadiness } from './pages/readiness.js';
 import { renderCourses } from './pages/courses.js';
 import { renderWeek } from './pages/week.js';
 import { renderRouteMap } from './pages/routemap.js';
+import { renderRoutes } from './pages/routes.js';
 import { renderResume } from './pages/resume.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderClubs } from './pages/clubs.js';
@@ -42,6 +43,7 @@ const ROUTES = [
   { re: /^\/$/, title: 'My route', render: (m, ctx) => renderHome(m, ctx) },
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
+  { re: /^\/me\/routes$/, title: 'My routes', render: m => renderRoutes(m) },
   { re: /^\/about$/, title: 'About', render: m => renderAbout(m) },
   { re: /^\/find\/about-you$/, title: 'About you', render: m => renderAboutYou(m) },
   { re: /^\/find\/first-year$/, title: 'Your first year at UMD', render: m => renderFirstYear(m) },

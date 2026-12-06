@@ -9,6 +9,8 @@ import { toast } from '../ui/toast.js';
 import { signedInUser, signOut, deleteAccount } from '../state/account.js';
 import { openSignIn, openSignOut } from '../ui/signin.js';
 import { escapeHtml as esc } from '/shared/text.js';
+import { hsRouteMajor } from '../state/routes.js';
+import { majorName } from '/shared/profile.js';
 
 const SALARIES = [['', 'No minimum'], [45000, '$45k+'], [55000, '$55k+'], [65000, '$65k+'], [75000, '$75k+'], [90000, '$90k+'], [110000, '$110k+']];
 
@@ -140,7 +142,23 @@ export function renderMe(main, { navigate }) {
     });
     toast('Saved');
   };
-  bindChips(form, name => { if (name === 'stage') syncStageBlocks(); save(); });
+  // Moving on from high school: the major you were heading toward carries over, if none is set.
+  const carryMajor = () => {
+    const stage = readChips(form, 'stage')[0] || '';
+    const sel = form.elements.major;
+    if (!['umd', 'grad'].includes(stage) || sel.value) return '';
+    const id = hsRouteMajor();
+    if (!id || ![...sel.options].some(o => o.value === id)) return '';
+    sel.value = id;
+    sel._ddSync?.();
+    return id;
+  };
+  bindChips(form, name => {
+    const carried = name === 'stage' ? carryMajor() : '';
+    if (name === 'stage') syncStageBlocks();
+    save();
+    if (carried) toast(`Saved. Your major is set to ${majorName(carried)}, from what you explored before. Change it below if that’s not right.`, { ms: 4200 });
+  });
   form.addEventListener('change', e => { if (!e.target.closest('[data-chips]')) save(); });
   let typing;
   form.elements.name.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(save, 600); });
