@@ -17,7 +17,7 @@ export const SECTIONS = {
         { id: 'E7', title: 'Your first year at UMD', blurb: 'Your first two semesters and programs worth applying to.', now: true, fresh: true, href: '/find/first-year' },
       ]],
       ['Extras', [
-        { id: 'E5', title: 'AP/IB credit', blurb: 'See what your scores could count for, from UMD’s official charts.', round: 4 },
+        { id: 'E5', title: 'AP/IB credit', blurb: 'What each score earns at UMD: credits, the class it counts as, and the Gen Ed it covers. From the official charts.', now: true, fresh: true, href: '/find/ap-credit' },
         { id: 'E6', title: 'What to take next in high school', blurb: 'Senior-year classes that set you up for the majors you like.', round: 4 },
         { id: 'E8', title: 'A week at UMD', blurb: 'A sample class schedule plus clubs, so you can picture it.', round: 4 },
         { id: 'E9', title: 'Transfer path', blurb: 'For community college students heading to UMD.', round: 4 },

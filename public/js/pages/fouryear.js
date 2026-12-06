@@ -102,7 +102,7 @@ export function renderFourYear(main) {
           <div class="field">
             <span class="label">AP and IB scores (optional)</span>
             <div data-exams></div>
-            <button type="button" class="linkish" data-add-exam>+ Add an exam</button>
+            <button type="button" class="linkish" data-add-exam>+ Add an exam</button> <a class="small fy-ac" href="/find/ap-credit" data-link>What does each score earn?</a>
             <p class="hint muted" data-exam-sum></p>
           </div>
           <div class="field">
@@ -358,7 +358,8 @@ export function renderFourYear(main) {
     const est = examCredit();
     const box = form.querySelector('[data-exam-sum]');
     if (!est.items.length) { box.textContent = state.exams.length ? '' : 'From UMD’s official AP and IB credit charts.'; drawIncoming(); return; }
-    const placed = est.courses.length ? `Counts as ${est.courses.join(', ')}.` : 'No specific UMD courses.';
+    const orElse = Object.fromEntries((est.choices || []).map(([a, b]) => [a, b]));
+    const placed = est.courses.length ? `Counts as ${est.courses.map(c => (orElse[c] ? `${c} (or ${orElse[c]}, your choice; the plan uses ${c})` : c)).join(', ')}.` : 'No specific UMD courses.';
     const other = est.total - est.items.filter(i => i.courses.length).reduce((n, i) => n + i.credits, 0);
     drawIncoming();
     box.textContent = `${placed} ${est.total} credits in all.${other > 0 ? ` ${other} of them are elective or Gen Ed credit; they count toward your 120, and your advisor will place them.` : ''}${est.overlaps.length ? ` Two exams both give ${est.overlaps.join(', ')}; you only get it once.` : ''}`;

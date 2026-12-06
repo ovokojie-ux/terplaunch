@@ -11,11 +11,21 @@ export const GEN_ED = {
   DSSP: 'Scholarship in Practice', DVUP: 'Understanding Plural Societies', DVCC: 'Cultural Competency',
 };
 
-/** Pull UMD course codes and General Education codes out of an award's wording. */
+/**
+ * Pull UMD course codes and General Education codes out of an award's wording.
+ * "HIST 200 or HIST 201" is one course the student chooses, not both: `courses` keeps the first one
+ * (so a plan has a course to count), and `choices` lists each either-or pair.
+ */
 export function parseAward(text) {
-  const courses = [...new Set([...String(text).matchAll(/\b([A-Z]{4}) ?(\d{3}[A-Z]?)\b/g)].map(m => m[1] + m[2]))];
-  const genEd = [...new Set([...String(text).matchAll(/\b(FSAW|FSPW|FSMA|FSAR|DSHU|DSHS|DSNS|DSNL|DSSP|DVUP|DVCC)\b/g)].map(m => m[1]))];
-  return { courses, genEd, elective: /Lower Level Elective/.test(text) };
+  const t = String(text);
+  const all = [...new Set([...t.matchAll(/\b([A-Z]{4}) ?(\d{3}[A-Z]?)\b/g)].map(m => m[1] + m[2]))];
+  // "or" inside parentheses is about Gen Ed ("DSHS or DSHU"); between course codes it's a choice.
+  const bare = t.replace(/\([^)]*\)/g, ' ');
+  const choices = [...bare.matchAll(/\b([A-Z]{4}) ?(\d{3}[A-Z]?)\s+or\s+([A-Z]{4}) ?(\d{3}[A-Z]?)\b/g)].map(m => [m[1] + m[2], m[3] + m[4]]);
+  const notTaken = new Set(choices.map(c => c[1]));
+  const courses = all.filter(c => !notTaken.has(c));
+  const genEd = [...new Set([...t.matchAll(/\b(FSAW|FSPW|FSMA|FSAR|DSHU|DSHS|DSNS|DSNL|DSSP|DVUP|DVCC)\b/g)].map(m => m[1]))];
+  return { courses, choices, genEd, elective: /Lower Level Elective/.test(t) };
 }
 
 const chart = kind => (kind === 'ib' ? IB_CHART : kind === 'ap' ? AP_CHART : null);
@@ -50,7 +60,7 @@ export function lookup({ kind, exam, score, level }) {
   const row = kind === 'ib'
     ? e.rows.find(r => r[0] === level && r[1].includes(s))
     : e.rows.find(r => r[0].includes(s));
-  if (!row) return { exam: e, credits: 0, award: noCredit(kind, e, level), courses: [], genEd: [], elective: false };
+  if (!row) return { exam: e, credits: 0, award: noCredit(kind, e, level), courses: [], choices: [], genEd: [], elective: false };
   const [, credits, award] = kind === 'ib' ? row.slice(1) : [null, row[1], row[2]];
   return { exam: e, credits, award, ...parseAward(credits ? award : '') };
 }
@@ -83,8 +93,40 @@ export function estimate(list) {
   const raw = items.reduce((n, it) => n + (it.skipped ? 0 : it.result?.credits || 0), 0);
   const genEd = [...new Set(items.filter(it => !it.skipped).flatMap(it => it.result?.genEd || []))];
   return {
-    items: items.map(it => ({ kind: it.kind, exam: it.exam, score: it.score, level: it.level, known: !!it.result, credits: it.skipped ? 0 : it.result?.credits || 0, award: it.result?.award || null, courses: it.result?.courses || [], genEd: it.result?.genEd || [], skipped: it.skipped || null })),
+    items: items.map(it => ({ kind: it.kind, exam: it.exam, score: it.score, level: it.level, known: !!it.result, credits: it.skipped ? 0 : it.result?.credits || 0, award: it.result?.award || null, courses: it.result?.courses || [], choices: it.result?.choices || [], genEd: it.result?.genEd || [], skipped: it.skipped || null })),
     total: Math.min(raw, PLC_MAX_CREDITS), uncapped: raw, capped: raw > PLC_MAX_CREDITS,
     courses: [...seen.keys()], genEd, overlaps: [...new Set(overlaps)],
+    choices: items.filter(it => !it.skipped).flatMap(it => it.result?.choices || []),
+  };
+}
+
+/**
+ * One score's award in plain words, from lookup(): { what, genEd, choiceGenEd, notes }.
+ *   what    "Counts as MATH140 and MATH141", "HIST200 or HIST201 (you choose one)", "Elective credit", ...
+ *   genEd   [{ code, name }] the General Education categories it covers
+ */
+export function plainAward(r) {
+  if (!r || !r.credits) return { what: r?.award || '', genEd: [], choiceGenEd: false, notes: [] };
+  const alt = Object.fromEntries((r.choices || []).map(([a, b]) => [a, b]));
+  const courses = r.courses.map(c => (alt[c] ? `${c} or ${alt[c]} (you choose one)` : c));
+  const list = courses.length > 1 ? `${courses.slice(0, -1).join(', ')} and ${courses.at(-1)}` : courses[0];
+  const award = String(r.award);
+  let what;
+  if (courses.length) what = `Counts as ${list}${r.elective ? ', plus elective credit' : ''}`;
+  else if (r.genEd.length) what = 'No matching UMD class, but it covers Gen Ed';
+  else if (r.elective) what = 'Elective credit';
+  else what = award;
+  const notes = [];
+  if (r.elective && !courses.length) notes.push('Elective credit counts toward the 120 credits you need, not toward a specific major or Gen Ed requirement.');
+  const bracket = award.match(/\[([^\]]+)\]/);
+  if (bracket) notes.push(bracket[1].replace(/^\s*|\s*$/g, '').replace(/^./, ch => ch.toUpperCase()) + '.');
+  if (r.exam?.language) notes.push('Before a language class at UMD, take the World Language Placement assessment.');
+  if (r.exam?.note) notes.push(r.exam.note);
+  return {
+    what,
+    genEd: r.genEd.map(code => ({ code, name: GEN_ED[code] || code })),
+    // "PSYC 100 (DSHS or DSNS)": the course counts for one of these, not both.
+    choiceGenEd: /\([^)]*\bor\b[^)]*\)/.test(award),
+    notes,
   };
 }

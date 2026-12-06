@@ -51,6 +51,11 @@ export const TOURS = {
     { target: '.rm-controls', title: 'Your lines', text: 'Add or remove majors, up to three.' },
     { target: '.rm-next, .rm-list', title: 'Where to go next', text: 'Majors that share the most jobs with your first line, and every station in a list.' },
   ],
+  apCredit: [
+    { target: '.ac-year', title: 'When you took it', text: 'UMD’s chart depends on the exam year. For exams after May 2026 we use the newest chart and say so.' },
+    { target: '.ac-mine', title: 'Your exams', text: 'Pick each exam and score to see what UMD gives for it. Your scores are saved with your four-year plan.' },
+    { target: '.ac-all', title: 'Every exam', text: 'The whole chart, searchable. Add any exam to your list from here.' },
+  ],
   routes: [
     { target: '.rt-now', title: 'The route you’re on', text: 'Your four-year plan’s major and your dream job. Save it to keep it.' },
     { target: '.rt-saved', title: 'Saved routes', text: 'Switch to any of them: your four-year plan and dream job follow. The one you leave is saved first, so nothing is lost.' },
@@ -113,6 +118,7 @@ export function pageTour(path) {
   if (path === '/me') return { id: 'me', steps: TOURS.me };
   if (path === '/plan/courses') return { id: 'courses', steps: TOURS.courses, waitFor: '.cf-group, .cf-none, .cf-results .empty' };
   if (path === '/find/route-map') return { id: 'routemap', steps: TOURS.routemap, waitFor: '.rm-svg, .form-error' };
+  if (path === '/find/ap-credit') return { id: 'apCredit', steps: TOURS.apCredit };
   if (path === '/me/routes') return { id: 'routes', steps: TOURS.routes };
   if (path === '/plan/week') return { id: 'week', steps: TOURS.week, waitFor: '.wk-layout' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };

@@ -420,7 +420,14 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Tests: `test/routes.test.js`. Screenshots: `docs/design/plan/routes-*.png`.
 
 ## Round 4 — Find it extras
-- [ ] **E5 AP/IB credit translator** (from the registrar's official charts, by exam year).
+- [review] **E5 AP/IB credit translator** (Dec 6). Page: **Find it → AP and IB credit** (`/find/ap-credit`), also linked from the four-year plan ("What does each score earn?") and All tools.
+  - Add each exam and score (IB: Higher or Standard level). Each one says, in plain words, the credits, the UMD class it counts as, the Gen Ed it covers, any note from the chart, and the chart's own wording underneath. If the class is on your major's required list, it says so (and to confirm with your advisor).
+  - A sticky note adds them up the way UMD does: Calculus AB and BC count once, a class two exams both give counts once, and at most 60 exam credits. It lists your UMD classes and Gen Ed, says how many credits are elective only, and gives the score-sending codes (College Board 5814, IB 001417).
+  - **By exam year:** UMD's current charts cover AP May 2023 to May 2026 and IB November 2023 to May 2026. "After May 2026" (the default for high schoolers) uses those with a clear note that UMD hasn't posted the next chart yet and it can change. "Before that" doesn't guess: older charts differ a lot (on the 2021–22 AP chart most 3s earned nothing), so it links the registrar's official PDFs and says your credit is already on your unofficial transcript.
+  - Your exams are the same list as the four-year plan's "credits coming in", so both pages always agree.
+  - **Every exam on the chart:** search as you type, AP / IB / Both, a table per exam (score, credits, what UMD gives), and "Add to my exams".
+  - **Fixed on the way:** awards like "HIST 200 or HIST 201" were counted as both classes (and the four-year plan placed both). Now it's one class you choose; the plan uses the first and says so. When the chart gives a Gen Ed choice ("DSNS or DSHS"), the total lists it under "Gen Ed you pick from" instead of promising both.
+  - Tests: `test/exam-credit.test.js`. Screenshots: `docs/design/find/ap-credit-*.png`.
 - [ ] **E6 What to take next in high school.**
 - [ ] **E8 A week at UMD** (sample schedule plus clubs).
 - [ ] **E9 Transfer path** (if you want it).

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { AP_CHART, IB_CHART, parseAward, lookup, estimate, examList, examId } from '../shared/examCredit.js';
+import { AP_CHART, IB_CHART, parseAward, lookup, estimate, examList, examId, plainAward } from '../shared/examCredit.js';
 import { chartLinks, checkExamCharts } from '../scripts/data/credit.js';
 
 const text = f => fs.readFileSync(new URL(`../datasets/umd/exam-credit/${f}`, import.meta.url), 'utf8');
@@ -34,11 +34,11 @@ test('every IB exam, course and credit total is on the registrar\'s chart', () =
     for (const [level, scores, credits, award] of e.rows) {
       assert.ok(['SL', 'HL'].includes(level));
       assert.equal(scores.length === 0, credits === 0, `${e.exam}: no scores means no credit`);
-      for (const c of parseAward(award).courses) assert.ok(flat.includes(c), `${e.exam}: ${c}`);
+      for (const c of [...parseAward(award).courses, ...parseAward(award).choices.flat()]) assert.ok(flat.includes(c), `${e.exam}: ${c}`);
     }
   }
   // Courses printed on the chart all appear in our copy.
-  const ours = new Set(IB_CHART.exams.flatMap(e => e.rows.flatMap(r => parseAward(r[3]).courses)));
+  const ours = new Set(IB_CHART.exams.flatMap(e => e.rows.flatMap(r => { const a = parseAward(r[3]); return [...a.courses, ...a.choices.flat()]; })));
   const printed = new Set([...IB_TXT.matchAll(/\b([A-Z]{4}\d{3})\b/g)].map(m => m[1]));
   assert.deepEqual([...printed].filter(c => !ours.has(c)), []);
   assert.equal(new Set(examList('ib').map(x => x.id)).size, IB_CHART.exams.length, 'ids are unique');
@@ -46,8 +46,12 @@ test('every IB exam, course and credit total is on the registrar\'s chart', () =
 });
 
 test('reads courses and General Education codes out of an award', () => {
-  assert.deepEqual(parseAward('BSCI 160, BSCI 161 (DSNL), and BSCI 170, BSCI 171 (DSNL)'), { courses: ['BSCI160', 'BSCI161', 'BSCI170', 'BSCI171'], genEd: ['DSNL'], elective: false });
-  assert.deepEqual(parseAward('ENGL 278 and Lower Level Elective'), { courses: ['ENGL278'], genEd: [], elective: true });
+  assert.deepEqual(parseAward('BSCI 160, BSCI 161 (DSNL), and BSCI 170, BSCI 171 (DSNL)'), { courses: ['BSCI160', 'BSCI161', 'BSCI170', 'BSCI171'], choices: [], genEd: ['DSNL'], elective: false });
+  assert.deepEqual(parseAward('ENGL 278 and Lower Level Elective'), { courses: ['ENGL278'], choices: [], genEd: [], elective: true });
+  // "or" between courses is a choice (one course), "or" inside parentheses is about Gen Ed.
+  const hist = parseAward('HIST 200 (DSHS or DSHU) or HIST 201 (DSHS or DSHU and DVUP)');
+  assert.deepEqual([hist.courses, hist.choices], [['HIST200'], [['HIST200', 'HIST201']]]);
+  assert.deepEqual(parseAward('HIST 200 (DSHS or DSHU) and HIST 201 (DSHS or DSHU and DVUP)').courses, ['HIST200', 'HIST201']);
   assert.deepEqual(parseAward('MATH 140 (FSMA & FSAR) and STAT 100 (FSMA & FSAR)').genEd, ['FSMA', 'FSAR']);
 });
 
@@ -87,4 +91,30 @@ test('notices when the registrar posts a new chart', async () => {
   assert.equal(same.changed, false);
   const diff = await checkExamCharts({ saved, getText: async () => html, getBytes: async () => Buffer.from('changed') });
   assert.deepEqual(diff, { changed: true, added: ['/sites/default/files/2027-03/ap-2027.pdf'], removed: [], edited: ['https://registrar.umd.edu/sites/default/files/2023-03/ap-gen-ed.pdf'] });
+});
+
+test('plainAward: says what a score earns in plain words, without promising a Gen Ed the student must choose', () => {
+  const calc = plainAward(lookup({ kind: 'ap', exam: 'ap:math-calculus-bc', score: 5 }));
+  assert.equal(calc.what, 'Counts as MATH140 and MATH141');
+  assert.deepEqual(calc.genEd.map(g => g.code), ['FSMA', 'FSAR']);
+  assert.equal(calc.choiceGenEd, false);
+  const hist = plainAward(lookup({ kind: 'ap', exam: 'ap:history-united-states', score: 4 }));
+  assert.equal(hist.what, 'Counts as HIST200 or HIST201 (you choose one)');
+  assert.equal(hist.choiceGenEd, true);
+  const psyc = plainAward(lookup({ kind: 'ap', exam: 'ap:psychology', score: 5 }));
+  assert.equal(psyc.what, 'Counts as PSYC100');
+  assert.equal(psyc.choiceGenEd, true, '"DSHS or DSNS" is one or the other');
+  const art = plainAward(lookup({ kind: 'ap', exam: 'ap:art-history', score: 3 }));
+  assert.equal(art.what, 'Elective credit');
+  assert.match(art.notes[0], /120 credits/);
+  assert.ok(plainAward(lookup({ kind: 'ap', exam: 'ap:spanish-language-and-culture', score: 5 })).notes.some(n => /Placement/.test(n)));
+  assert.deepEqual(plainAward(lookup({ kind: 'ap', exam: 'ap:psychology', score: 2 })).genEd, []);
+  // every award on both charts reads as one of the plain sentences
+  for (const kind of ['ap', 'ib']) for (const e of examList(kind)) for (const score of e.scores || []) for (const level of kind === 'ib' ? ['HL', 'SL'] : [undefined]) {
+    const r = lookup({ kind, exam: e.id, score, level });
+    if (!r?.credits) continue;
+    const a = plainAward(r);
+    assert.match(a.what, /^(Counts as [A-Z]{4}\d{3}|No matching UMD class|Elective credit)/, `${e.id} ${score}`);
+    for (const n of a.notes) assert.ok(!/\.\.$/.test(n), n);
+  }
 });

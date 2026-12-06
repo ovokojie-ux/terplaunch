@@ -41,6 +41,7 @@
 .fy-setup-sheet .fy-exam, .fy-setup-sheet .fy-exam:has([data-k="level"]) { grid-template-columns: 3.8rem minmax(0, 1fr) 4rem 2rem; }
 .fy-setup-sheet .fy-exam [data-k="level"] { grid-column: 3; }
 .fy-see { margin-top: .8rem; }
+.fy-ac { margin-left: .8rem; }
 .fy-sheet-notes { margin-bottom: 1.3rem; }
 .fy-sheet-notes .fy-notes { margin-top: .3rem; color: inherit; }
 .fy-check-body h3 { margin: 1.1rem 0 .3rem; }
