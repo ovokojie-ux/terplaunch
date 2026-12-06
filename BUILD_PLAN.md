@@ -369,6 +369,7 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Filters: "Who can apply" (Everyone / I can apply now / Open to freshmen, with counts), "Hide ones that ask for a higher GPA than mine", and "Internship or full-time".
   - Internships are now on the jobs board by default (they were skipped when collected; `INCLUDE_INTERNSHIPS=0` turns that back off). The page is now "Jobs and internships". Fixed: a profile with only a graduation date was sorted by newest instead of best fit.
   - Tests: `test/classyear.test.js`. Screenshots: `docs/design/launch/who-*.png`. Three fictional demo internships were added to the demo data to preview it.
+- [review] **D8 Each holiday its own decorations.** Asked: "lights are only a Christmas thing." Same color palettes; what hangs from the header line is now different for each: Christmas lights and snow; New Year's hanging stars that twinkle and confetti; Valentine's paper hearts on twine and a few drifting hearts; St. Patrick's shamrocks; July 4th red, white and blue bunting with stars; Halloween pumpkins, bats and a dangling spider; Thanksgiving a leaf garland and falling leaves. Hanging things sway gently; everything stops when motion is off. Drawn as small inline shapes in `public/js/ui/seasonal.js`. Test: `test/holidays.test.js`. Screenshots: `docs/design/shell/holidays-*.png`.
 
 ## Round 3 — Shared core
 - [ ] **S1 Route map:** a subway-style map of majors (lines) and careers (stations).

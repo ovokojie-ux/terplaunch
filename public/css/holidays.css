@@ -1,5 +1,5 @@
 /* Holiday looks (Appearance → Holiday looks). appearance-boot.js sets data-holiday on <html> around
-   each holiday, or always for one the student picks. Lights and snow come from ui/seasonal.js. */
+   each holiday, or always for one the student picks. Decorations and falling snow, confetti, hearts or leaves come from ui/seasonal.js. */
 
 :root[data-holiday="christmas"] { --tab1: #F6B7B3; --tab2: #C3E6B9; --tab3: #FBE3A1; --sticky: #FBE3A1; --sticky-alt: #F6B7B3; --hl: rgba(170, 222, 160, .8);
   --b1: #E23B3B; --b2: #2E9E5B; --b3: #F2C230; --b4: #2F7FD8; }
@@ -22,28 +22,54 @@
 @media (max-width: 900px) { .holiday-note { left: calc(100% + .2rem); top: .2rem; font-size: .9rem; } }
 @media (max-width: 420px) { .holiday-note { left: 3.1rem; top: -.45rem; } }
 
-/* a string of lights hanging from the header line */
-.garland { position: absolute; left: 0; right: 0; top: calc(100% + 5px); height: 22px; pointer-events: none; overflow: hidden; display: none; }
-:root[data-holiday] .garland { display: block; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='14'%3E%3Cpath d='M0 1.5Q27 15 54 1.5' fill='none' stroke='%2333423a' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0 / 54px 14px; }
-:root[data-holiday][data-theme="chalk"] .garland { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='14'%3E%3Cpath d='M0 1.5Q27 15 54 1.5' fill='none' stroke='%23c9d0c8' stroke-width='1.6'/%3E%3C/svg%3E"); }
-.garland i { position: absolute; top: 7px; width: 10px; height: 13px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--b1); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b1) 70%, transparent); animation: tl-twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
-.garland i::before { content: ""; position: absolute; left: 2.5px; top: -3px; width: 5px; height: 4px; background: #5b6470; border-radius: 1px; }
-.garland i:nth-child(4n+2) { background: var(--b2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b2) 70%, transparent); }
-.garland i:nth-child(4n+3) { background: var(--b3); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b3) 70%, transparent); }
-.garland i:nth-child(4n+4) { background: var(--b4); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b4) 70%, transparent); }
-:root[data-holiday="july4"] .garland i:nth-child(4n+2), :root[data-holiday="july4"] .garland i:nth-child(4n+4) { border: 1px solid #9aa3b5; }
-:root[data-holiday="valentines"] .garland i { border-radius: 0; clip-path: path("M5 12.5C2.2 9.8 0 7.8 0 5.1 0 2.9 1.7 1.2 3.7 1.2c1.1 0 1 .5 1.3 1.1.3-.6.2-1.1 1.3-1.1C8.3 1.2 10 2.9 10 5.1c0 2.7-2.2 4.7-5 7.4z"); box-shadow: none; }
-:root[data-holiday="valentines"] .garland i::before, :root[data-holiday="halloween"] .garland i::before { display: none; }
-:root[data-holiday="halloween"] .garland i { border-radius: 45%; width: 12px; height: 10px; }
+/* decorations hanging from the header line: each holiday its own (ui/seasonal.js) */
+.garland { position: absolute; left: 0; right: 0; top: calc(100% + 5px); height: 36px; pointer-events: none; overflow: hidden; display: none; }
+:root[data-holiday] .garland { display: block; }
+/* the line they hang from */
+.garland[data-string="wire"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='14'%3E%3Cpath d='M0 1.5Q27 15 54 1.5' fill='none' stroke='%2333423a' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0 / 54px 14px; }
+:root[data-theme="chalk"] .garland[data-string="wire"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='14'%3E%3Cpath d='M0 1.5Q27 15 54 1.5' fill='none' stroke='%23c9d0c8' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.garland[data-string="twine"]::before, .garland[data-string="bunting"]::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; border-top: 1.5px dashed color-mix(in srgb, var(--b1) 55%, var(--ink-soft)); }
+.garland[data-string="bunting"]::before { border-top-style: solid; border-color: var(--ink-soft); }
+
+/* Christmas: lights */
+.garland .bulb { position: absolute; top: 7px; width: 10px; height: 13px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--b1); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b1) 70%, transparent); animation: tl-twinkle 2.4s ease-in-out infinite; animation-delay: var(--d); }
+.garland .bulb::before { content: ""; position: absolute; left: 2.5px; top: -3px; width: 5px; height: 4px; background: #5b6470; border-radius: 1px; }
+.garland .bulb:nth-child(4n+2) { background: var(--b2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b2) 70%, transparent); }
+.garland .bulb:nth-child(4n+3) { background: var(--b3); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b3) 70%, transparent); }
+.garland .bulb:nth-child(4n+4) { background: var(--b4); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--b4) 70%, transparent); }
 @keyframes tl-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 
-/* snow and confetti */
+/* everything else hangs on its own thread (stars, bats, pumpkins, a spider) or sits on the line (hearts, shamrocks, leaves, flags) */
+.garland .hang { position: absolute; top: 0; transform: translateX(-50%) rotate(var(--tilt)); transform-origin: 50% 0; display: flex; flex-direction: column; align-items: center; animation: tl-sway 4.5s ease-in-out infinite; animation-delay: var(--d); }
+.garland .hang::before { content: ""; width: 1px; height: calc(var(--drop) + 2px); background: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+.garland .hang svg { display: block; overflow: visible; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .12)); }
+.garland .hang.still { animation: none; }
+.garland .hang.h-pennant::before { display: none; }
+/* a little bigger so they read at a glance */
+.garland .hang.h-pumpkin svg { width: 27px; height: auto; }
+.garland .hang.h-bat svg { width: 34px; height: auto; }
+.garland .hang.h-spider svg { width: 19px; height: auto; }
+.garland .hang.h-leaf svg { width: 21px; height: auto; }
+.garland .hang.h-star svg { width: 18px; height: auto; }
+.garland .hang.h-pennant { top: 2px; }
+.garland .hang.h-star svg { animation: tl-twinkle 3s ease-in-out infinite; animation-delay: var(--d); }
+.garland .hang.h-spider::before { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+:root[data-holiday="july4"] .garland .hang:nth-child(3n+2) { color: #fff !important; }
+:root[data-theme="chalk"][data-holiday="halloween"] .garland .hang.h-spider { color: #e6e1d6 !important; }
+:root[data-holiday="halloween"] .garland .hang.h-bat { color: color-mix(in srgb, var(--b2) 55%, #1d1426) !important; }
+:root[data-theme="chalk"][data-holiday="halloween"] .garland .hang.h-bat { color: var(--b2) !important; }
+@keyframes tl-sway { 0%, 100% { transform: translateX(-50%) rotate(calc(var(--tilt) - 3deg)); } 50% { transform: translateX(-50%) rotate(calc(var(--tilt) + 3deg)); } }
+
+/* things that fall: snow (Christmas), confetti (New Year), hearts (Valentine's), leaves (Thanksgiving) */
 .snow { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
 .snow:empty { display: none; }
-.snow i { position: absolute; top: -12px; width: var(--size); height: var(--size); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(120, 150, 195, .55), 0 1px 3px rgba(60, 90, 140, .35); opacity: .95; animation: tl-fall var(--dur) linear infinite; animation-delay: var(--delay); }
-.snow[data-kind="confetti"] i { border-radius: 1px; height: calc(var(--size) * 1.6); box-shadow: none; background: var(--b1); }
+.snow i { position: absolute; top: -20px; width: var(--size); height: var(--size); animation: tl-fall var(--dur) linear infinite; animation-delay: var(--delay); }
+.snow[data-kind="snow"] i { border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(120, 150, 195, .55), 0 1px 3px rgba(60, 90, 140, .35); opacity: .95; }
+.snow[data-kind="confetti"] i { border-radius: 1px; height: calc(var(--size) * 1.6); background: var(--b1); }
 .snow[data-kind="confetti"] i:nth-child(3n+2) { background: var(--b3); }
 .snow[data-kind="confetti"] i:nth-child(3n) { background: var(--b2); }
+.snow[data-kind="hearts"] i, .snow[data-kind="leaves"] i { opacity: .8; }
+.snow i svg { width: 100%; height: 100%; display: block; }
 @keyframes tl-fall { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--drift), 52vh) rotate(180deg); } 100% { transform: translate(0, 105vh) rotate(360deg); } }
 @media print { .snow, .garland, .holiday-note { display: none !important; } }
 
