@@ -33,6 +33,7 @@ import { renderWeek } from './pages/week.js';
 import { renderRouteMap } from './pages/routemap.js';
 import { renderRoutes } from './pages/routes.js';
 import { renderApCredit } from './pages/apcredit.js';
+import { renderNextClasses } from './pages/nextclasses.js';
 import { renderResume } from './pages/resume.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderClubs } from './pages/clubs.js';
@@ -50,6 +51,7 @@ const ROUTES = [
   { re: /^\/find\/first-year$/, title: 'Your first year at UMD', render: m => renderFirstYear(m) },
   { re: /^\/find\/compare$/, title: 'Compare majors', render: m => renderCompare(m) },
   { re: /^\/find\/ap-credit$/, title: 'AP and IB credit', render: m => renderApCredit(m) },
+  { re: /^\/find\/next-classes$/, title: 'What to take next', render: m => renderNextClasses(m) },
   { re: /^\/find\/route-map$/, title: 'Route map', render: m => renderRouteMap(m) },
   { re: /^\/find\/majors$/, title: 'Majors that fit you', render: m => renderMajors(m) },
   { re: /^\/find\/fields$/, title: 'Fields and careers', render: m => renderFields(m) },

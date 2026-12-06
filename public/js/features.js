@@ -18,7 +18,7 @@ export const SECTIONS = {
       ]],
       ['Extras', [
         { id: 'E5', title: 'AP/IB credit', blurb: 'What each score earns at UMD: credits, the class it counts as, and the Gen Ed it covers. From the official charts.', now: true, fresh: true, href: '/find/ap-credit' },
-        { id: 'E6', title: 'What to take next in high school', blurb: 'Senior-year classes that set you up for the majors you like.', round: 4 },
+        { id: 'E6', title: 'What to take next', blurb: 'High school classes: what UMD expects by graduation, and the AP and IB exams that count for the majors you like.', now: true, fresh: true, href: '/find/next-classes' },
         { id: 'E8', title: 'A week at UMD', blurb: 'A sample class schedule plus clubs, so you can picture it.', round: 4 },
         { id: 'E9', title: 'Transfer path', blurb: 'For community college students heading to UMD.', round: 4 },
       ]],

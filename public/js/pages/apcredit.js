@@ -4,7 +4,7 @@
 // Charts depend on when you took the exam; we have the current ones as data and link the older ones.
 // Your scores are the same list as the four-year plan's "credits coming in".
 import { examList, lookup, estimate, plainAward, GEN_ED, AP_CHART, IB_CHART, EXAM_CREDIT_SOURCE, PLC_MAX_CREDITS } from '/shared/examCredit.js';
-import { REQUIREMENTS } from '/shared/data/requirements/index.js';
+import { requiredFor } from '/shared/hsPrep.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { majorName } from '/shared/profile.js';
 import { currentProfile } from '../state/profile.js';
@@ -21,15 +21,6 @@ const YEARS = [
   ['old', 'Before that'],
 ];
 const checked = new Date(`${EXAM_CREDIT_SOURCE.checked}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-
-/** The major's "everyone takes these" classes (from requirements we have as data): code → group title. */
-function requiredFor(majorId) {
-  const m = REQUIREMENTS[majorId];
-  if (!m) return null;
-  const out = {};
-  for (const g of m.groups) if (g.kind === 'all') for (const it of g.items || []) for (const c of String(it).split('|')) if (/^[A-Z]{4}\d{3}[A-Z]?$/.test(c)) out[c] ??= g.title;
-  return { name: m.name, codes: out };
-}
 
 export function renderApCredit(main) {
   const p = currentProfile();
@@ -120,7 +111,7 @@ export function renderApCredit(main) {
     const genEd = a.genEd.map(g => `${esc(g.name)} <span class="code">${g.code}</span>`).join(a.choiceGenEd ? ' or ' : ', ') + (a.choiceGenEd ? ' (see the chart’s wording)' : '');
     const line = a.what.endsWith('Gen Ed') ? `${esc(a.what)}: ${genEd}.` : `${esc(a.what)}.${a.genEd.length ? ` <span class="ac-gened">Gen Ed: ${genEd}.</span>` : ''}`;
     return `<p class="ac-what"><b class="ac-cr">${r.credits} credit${r.credits === 1 ? '' : 's'}</b> ${line}</p>
-      ${mine.length ? `<p class="ac-major">✓ ${esc(mine.join(', '))} ${mine.length === 1 ? 'is' : 'are'} on ${esc(req.name)}’s required list (${esc([...new Set(mine.map(c => req.codes[c]))].join('; '))}). Ask your advisor to confirm exam credit counts for it.</p>` : ''}
+      ${mine.length ? `<p class="ac-major">✓ Counts toward ${esc(req.name)}’s requirements: ${esc(mine.map(c => `${c} (${req.codes[c].group}${req.codes[c].item ? `; needed: ${req.codes[c].item}` : ''})`).join('; '))}. Ask your advisor to confirm exam credit counts for it.</p>` : ''}
       ${a.notes.filter(n => !n.startsWith('Credit granted')).map(n => `<p class="muted small">${esc(n)}</p>`).join('')}
       <p class="muted small ac-chart">Chart: “${esc(r.award)}”</p>`;
   }

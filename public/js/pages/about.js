@@ -24,6 +24,7 @@ const SOURCES = [
   ['Majors, minors and certificates', 'UMD Admissions “All programs”', 'https://admissions.umd.edu/explore/majors', 'When programs change.'],
   ['Degree requirements and sample plans', 'Each department’s own checklist and 4-year plan', 'https://www.4yearplans.umd.edu/', 'Read by hand; each major lists its sources.'],
   ['AP and IB credit', 'Registrar’s AP and IB charts', 'https://registrar.umd.edu/', 'Checked against the charts each year.'],
+  ['High school classes UMD expects', 'UMD Admissions “Freshman Applicants”', 'https://admissions.umd.edu/apply/freshman-applicants', 'Read by hand; last checked December 6, 2026.'],
   ['Careers, tasks and skills', 'O*NET 31.0, U.S. Department of Labor', 'https://www.onetonline.org/', 'Yearly. Used under CC BY 4.0.'],
   ['Pay and how many people do a job', 'U.S. Bureau of Labor Statistics (OEWS)', 'https://www.bls.gov/oes/', 'Yearly (May 2025 survey).'],
   ['Where graduates work', 'U.S. Census Bureau, American Community Survey', 'https://www.census.gov/programs-surveys/acs', 'Yearly.'],

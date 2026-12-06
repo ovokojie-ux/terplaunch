@@ -30,14 +30,17 @@ const LATER = {
   matches: { t: 'See which UMD majors fit you', href: '/find/majors' },
   fields: { t: 'Explore fields and careers', href: '/find/fields' },
   firstYear: { t: 'Plan your first year at UMD', href: '/find/first-year' },
+  nextClasses: { t: 'What to take next in high school', href: '/find/next-classes' },
   dream: w => (w.dream ? { t: `How ready am I for ${w.dream}?`, href: '/plan/readiness' } : { t: 'Pick a dream job', href: '/plan/dream-job' }),
   schedule: { t: 'Make this semester’s schedule', href: '/plan/schedule' },
   fourYear: { t: 'Build your four-year plan', href: '/plan/four-year' },
   look: { t: 'Make it yours: Settings → Appearance', appearance: true },
 };
 
-function route(stage, w) {
-  if (stage === 'hs') return [STEP.game(w), w.aboutYou ? [LATER.firstYear, LATER.fields] : [LATER.matches, LATER.firstYear]];
+function route(stage, w, grade = '') {
+  // Transfer students aren't choosing high school classes.
+  const next = grade === 'transfer' ? [] : [LATER.nextClasses];
+  if (stage === 'hs') return [STEP.game(w), w.aboutYou ? [...next, LATER.firstYear, LATER.fields] : [LATER.matches, ...next, LATER.firstYear]];
   if (stage === 'umd') return w.major ? [STEP.schedule(w), [LATER.dream(w), LATER.resume, LATER.events]] : [STEP.fourYear(w), [LATER.dream(w), LATER.schedule, LATER.resume]];
   if (stage === 'grad') return [STEP.jobs(w), [LATER.tracker, LATER.resume]];
   return [STEP.where(w), [LATER.fourYear, LATER.look]];
@@ -52,7 +55,7 @@ export function renderHome(main) {
     : `<span>${esc(l.t)}</span> <span class="when-tag">${esc(l.soon)}</span>`;
   let top;
   if (known) {
-    const [step, later] = route(p.stage, savedWork());
+    const [step, later] = route(p.stage, savedWork(), p.school?.hsGrade);
     top = `<section class="hero" aria-labelledby="hero-h">
       <div class="card hero-card" style="--r:-.4deg">
         <span class="tape"></span>

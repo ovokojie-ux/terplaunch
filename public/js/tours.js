@@ -56,6 +56,11 @@ export const TOURS = {
     { target: '.ac-mine', title: 'Your exams', text: 'Pick each exam and score to see what UMD gives for it. Your scores are saved with your four-year plan.' },
     { target: '.ac-all', title: 'Every exam', text: 'The whole chart, searchable. Add any exam to your list from here.' },
   ],
+  nextClasses: [
+    { target: '.nx-min', title: 'UMD’s minimum', text: 'Count the years you’ve done of each subject, this year included. It shows what’s left before you graduate.' },
+    { target: '.nx-exams', title: 'For the majors you like', text: 'AP and IB exams whose scores cover classes those majors require. The same majors as Compare majors.' },
+    { target: '.nx-side', title: 'Your next year', text: 'A short list you can copy for your school counselor.' },
+  ],
   routes: [
     { target: '.rt-now', title: 'The route you’re on', text: 'Your four-year plan’s major and your dream job. Save it to keep it.' },
     { target: '.rt-saved', title: 'Saved routes', text: 'Switch to any of them: your four-year plan and dream job follow. The one you leave is saved first, so nothing is lost.' },
@@ -119,6 +124,7 @@ export function pageTour(path) {
   if (path === '/plan/courses') return { id: 'courses', steps: TOURS.courses, waitFor: '.cf-group, .cf-none, .cf-results .empty' };
   if (path === '/find/route-map') return { id: 'routemap', steps: TOURS.routemap, waitFor: '.rm-svg, .form-error' };
   if (path === '/find/ap-credit') return { id: 'apCredit', steps: TOURS.apCredit };
+  if (path === '/find/next-classes') return { id: 'nextClasses', steps: TOURS.nextClasses };
   if (path === '/me/routes') return { id: 'routes', steps: TOURS.routes };
   if (path === '/plan/week') return { id: 'week', steps: TOURS.week, waitFor: '.wk-layout' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };
