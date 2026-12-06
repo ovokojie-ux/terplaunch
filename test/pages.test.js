@@ -52,3 +52,21 @@ test('pages: the newest pages load, and scripts, styles and API answers are sent
     for (const p of ['/js/main.js', '/css/launch.css', '/shared/offers.js', '/launch/plan']) assert.equal(await enc(p), 'gzip', p);
   } finally { server.close(); }
 });
+
+test('pages: after an update, browsers never mix new pages with old shared files', async () => {
+  // Shared code was cached for an hour, so an updated page could import an old /shared file that lacked a
+  // new export, and the whole site stopped starting (blank home, dead buttons, stuck loading screen).
+  const server = createApp().listen(0);
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    for (const p of ['/shared/transfer.js', '/js/main.js', '/js/boot-guard.js']) {
+      const res = await fetch(base + p);
+      assert.equal(res.status, 200, p);
+      assert.match(res.headers.get('cache-control'), /max-age=0\b/, `${p} is checked on every load`);
+    }
+  } finally { server.close(); }
+  // The safety net loads before the site's code, and main.js tells it the site started.
+  const html = read('public/index.html');
+  assert.ok(html.indexOf('/js/boot-guard.js') > 0 && html.indexOf('/js/boot-guard.js') < html.indexOf('/js/main.js'));
+  assert.match(read('public/js/main.js'), /window\.tlBooted\?\.\(\)/);
+});

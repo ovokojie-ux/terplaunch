@@ -40,9 +40,12 @@ export function createApp() {
       <p>${ok ? 'You’re unsubscribed. We cancelled all of your scheduled reminders and won’t message you again.' : escapeHtml('That unsubscribe link is invalid or already used.')}</p><p><a href="/">Back to TerpLaunch</a></p></body>`);
   });
 
-  const staticOpts = { maxAge: '1h', setHeaders: (res, p) => { if (p.endsWith('.mjs') || p.endsWith('.js')) res.type('text/javascript'); } };
-  app.use('/shared', express.static(path.join(ROOT, 'shared'), staticOpts));
-  app.use('/vendor/pdfjs', express.static(path.join(ROOT, 'node_modules/pdfjs-dist/build'), staticOpts));
+  const jsType = (res, p) => { if (p.endsWith('.mjs') || p.endsWith('.js')) res.type('text/javascript'); };
+  // /shared changes with the site's own code, so browsers check it on every load like the pages that import
+  // it (an unchanged file is a quick "not modified"). Caching it for an hour mixed new pages with old shared
+  // files after an update, and the site couldn't start.
+  app.use('/shared', express.static(path.join(ROOT, 'shared'), { maxAge: 0, setHeaders: jsType }));
+  app.use('/vendor/pdfjs', express.static(path.join(ROOT, 'node_modules/pdfjs-dist/build'), { maxAge: '1h', setHeaders: jsType }));
   app.use('/fonts', express.static(path.join(ROOT, 'node_modules/@fontsource'), { maxAge: '30d', immutable: true }));
   app.get('/vendor/mammoth.browser.min.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules/mammoth/mammoth.browser.min.js')));
   // Page addresses handled by the front-end router

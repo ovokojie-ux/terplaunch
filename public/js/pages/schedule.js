@@ -157,7 +157,7 @@ export function renderSchedule(main) {
   // ---------------------------------------------------------------- loading
   getJson('/api/schedule/meta').then(async m => {
     meta = m;
-    if (!m.terms.length) { $('[data-chips]').innerHTML = '<p class="muted">No semester is loaded yet. Try again later.</p>'; return; }
+    if (!m.terms.length) return noSemester('No semester’s classes are here yet. A new copy of TerpLaunch copies them from Testudo in its first few minutes (about 5). Reload this page in a few minutes.');
     if (!m.terms.some(t => t.term === state.term)) state.term = m.term || m.terms[0].term;
     openShared(m);
     termSel.innerHTML = m.terms.map(t => `<option value="${esc(t.term)}" ${t.term === state.term ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
@@ -178,7 +178,14 @@ export function renderSchedule(main) {
     await loadCourses();
     liveCheck({ quiet: true });
     loadAlerts();
-  }).catch(e => { $('[data-chips]').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
+  }).catch(e => noSemester(`Couldn’t load the semesters just now (${e.message}). Reload the page to try again.`));
+  // Without a semester, the semester box says so instead of "Loading…".
+  function noSemester(msg) {
+    termSel.innerHTML = '<option value="">None yet</option>';
+    termSel.disabled = true;
+    termSel._ddSync?.();
+    $('[data-chips]').innerHTML = `<p class="muted">${esc(msg)}</p>`;
+  }
 
   // ?shared=202701:CMSC131.0101,MATH140 (from "Share this plan") becomes a new plan tab. The viewer's
   // own plans never change; if they already have the same schedule, it just opens that one.

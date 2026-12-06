@@ -106,7 +106,11 @@ function render() {
   for (const r of ROUTES) {
     const m = path.match(r.re);
     if (!m) continue;
-    r.render(main, { navigate }, m);
+    try { r.render(main, { navigate }, m); } catch (err) {
+      // One page's mistake shouldn't stop the whole site: say so on the page, keep the menus working.
+      console.error(err);
+      main.innerHTML = `<div class="empty"><h1 class="t-head2" tabindex="-1">This page hit a problem</h1><p style="margin-top:.6rem">Something on this page didn’t work. Try reloading it, or <a href="/" data-link>go home</a>.</p></div>`;
+    }
     if ((location.pathname.replace(/\/+$/, '') || '/') !== path) return; // the page redirected
     const t = typeof r.title === 'function' ? r.title(m) : r.title;
     document.title = `${t} · TerpLaunch`;
@@ -203,6 +207,7 @@ initMenus();
 initSeasonal();
 render();
 launchOnce();
+window.tlBooted?.(); // tells boot-guard.js the site started
 
 {
   const q = new URLSearchParams(location.search);

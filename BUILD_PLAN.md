@@ -533,10 +533,12 @@ All five need a dream job (from **Pick a dream job**); without one, each page sa
 
 ## Round 8 — Polish and ship
 - [ ] Accessibility (keyboard, screen reader, contrast) and phones: skipped for now, as you asked.
-- [review] **Tests for every feature** (Dec 6): new tests for the text helpers, club and event recommendations, job-board links and the course catalog, which had none. 247 tests, all passing.
+- [review] **Tests for every feature** (Dec 6): new tests for the text helpers, club and event recommendations, job-board links and the course catalog, which had none. 248 tests, all passing.
 - [review] **Fresh install** (Dec 6): a clean copy, `npm ci`, `npm test` and `npm start` all work with no database and no keys. Every `npm` script works the same in Windows PowerShell (none use Mac/Linux-only `NAME=value` syntax).
 - [review] **Speed** (Dec 6): the server now compresses pages, scripts, styles and data (about 75% less to download once hosted). Every page finishes loading in well under a second locally.
 - [review] **UMD facts and links** (Dec 6): the career fair page and AP/IB charts match our copies. Every link the site gives was tried: 326 work; 163 couldn't be reached from this build workspace (its network only allows some sites), so they weren't checked. Three UMD links were broken on UMD Admissions' own program list (Psychology, History & Theory of Architecture minor, Disability Studies minor); the site now uses each department's current page (`PROGRAM_LINK_FIXES` in `shared/umd.js`). One four-year plan (Environmental Economics, AGNR) is a Google Sheet that asks you to sign in; it may open with a UMD Google account.
+- [review] **Fixed Dec 6: the site wouldn't start after updating** (blank home, dead buttons, stuck loading screen). Browsers kept the shared code files for an hour, so the updated pages asked an old file for something it didn't have, and nothing started. Now those files are checked on every load like the pages. A small safety net (`public/js/boot-guard.js`) also repairs a browser that still has old copies: it fetches fresh ones and reloads once, and if the site still can't start it shows a message with a Reload button instead of a stuck screen. A mistake on one page now shows "This page hit a problem" on that page instead of stopping the whole site.
+  - Then every page was opened on a brand-new empty install and on the demo data, with and without saved data, and 466 buttons were clicked: no script errors, no blank pages; header tabs, All tools, Settings and tours work. One more fix: on a new install, the Schedule page said "Loading…" forever until Testudo's classes arrived (the first ~5 minutes); it now says that and to reload in a few minutes.
 - [ ] Hosting so others can use it (backburner).
 
 ---
