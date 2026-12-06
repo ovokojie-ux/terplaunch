@@ -222,3 +222,43 @@ export function careersForTitle(title, limit = 5) {
   found.sort((a, b) => catchAll(a[1]) - catchAll(b[1]) || b[0] - a[0] || emp(b[1]) - emp(a[1]));
   return { how: found.length ? 'words' : 'none', careers: found.slice(0, limit).map(([, c]) => summary(c)) };
 }
+
+// ---------------------------------------------------------------- route map (S1)
+/**
+ * Majors as subway lines and the careers they lead to as stations (O*NET's program-to-job crosswalk).
+ * Careers two or more of the chosen majors lead to are transfer stations; they always show. Each line also
+ * shows its `per` most common other careers (BLS employment). `neighbors`: other majors that share the most
+ * careers with the first line, to add next.
+ */
+export function routeMapData(ids = [], { per = 6, shared: maxShared = 8 } = {}) {
+  ensure();
+  const lines = [];
+  for (const raw of ids.slice(0, 3)) {
+    const id = programId(raw);
+    const m = data.majors[id];
+    if (!m || lines.some(l => l.id === id)) continue;
+    lines.push({ id, name: MAJOR_BY_ID[id]?.name || id, all: m.careers.filter(c => byCode.has(c)) });
+  }
+  const count = new Map();
+  for (const l of lines) for (const c of l.all) count.set(c, (count.get(c) || 0) + 1);
+  const rank = code => commonRank(byCode.get(code));
+  // Common jobs (with BLS employment) before narrow O*NET detail jobs and "All Other" catch-alls; then by how many lines share it.
+  const tier = c => (rank(c) > 0 ? 1 : 0);
+  const shared = [...count.keys()].filter(c => count.get(c) > 1 && rank(c) >= 0).sort((a, b) => tier(b) - tier(a) || count.get(b) - count.get(a) || rank(b) - rank(a) || a.localeCompare(b));
+  const sharedShown = new Set(shared.slice(0, maxShared));
+  const stations = {};
+  const station = code => (stations[code] ||= { ...summary(byCode.get(code)), lines: lines.filter(l => l.all.includes(code)).map(l => l.id) });
+  const out = lines.map(l => {
+    const own = l.all.filter(c => count.get(c) === 1 && rank(c) >= 0).sort((a, b) => rank(b) - rank(a) || a.localeCompare(b));
+    const stops = [...l.all.filter(c => sharedShown.has(c)), ...own.slice(0, per)];
+    stops.forEach(station);
+    return { id: l.id, name: l.name, total: l.all.length, stops, more: l.all.filter(c => !stops.includes(c)).sort((a, b) => rank(b) - rank(a)).map(c => station(c)).map(({ code, title }) => ({ code, title })) };
+  });
+  let neighbors = [];
+  if (lines[0]) {
+    const n = new Map();
+    for (const c of lines[0].all) for (const other of majorsFor.get(c) || []) if (!lines.some(l => l.id === other)) n.set(other, (n.get(other) || 0) + 1);
+    neighbors = [...n.entries()].filter(([id]) => MAJOR_BY_ID[id]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([id, k]) => ({ id, name: MAJOR_BY_ID[id].name, shared: k }));
+  }
+  return { lines: out, stations, sharedTotal: shared.length, neighbors, about: { crosswalk: data.about?.crosswalk || null, onet: data.about?.onet || null } };
+}

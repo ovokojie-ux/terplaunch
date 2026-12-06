@@ -395,7 +395,14 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Tests: `test/resume.test.js`. Screenshots: `docs/design/plan/resume-advice*.png` (a made-up test resume).
 
 ## Round 3 — Shared core
-- [ ] **S1 Route map:** a subway-style map of majors (lines) and careers (stations).
+- [review] **S1 Route map** (Dec 6). Page: **Find it → Route map** (`/find/route-map`).
+  - Each UMD major is a subway line; its stations are the jobs it leads to, from O*NET's crosswalk from fields of study to jobs (the same list as each major's careers). A job two or three of the majors lead to is a **transfer station**: the lines meet and run side by side through it.
+  - Which stations show: every shared job (up to 8; common jobs before narrow O*NET detail jobs; "All Other" catch-alls left out), then each line's six most common other jobs by U.S. employment (BLS). Everything else is listed under the map ("Every station, line by line").
+  - Starts with your major and the two majors that lead to the most of the same jobs; with no major, a labeled example (Computer Science, Information Science, Mathematics). Add or remove lines (up to three); "Majors that share jobs with…" suggests the next ones. The map's link keeps its lines (`?m=`).
+  - Tap a station: other job titles, U.S. median pay (BLS), usual education, which of your majors lead there, "Make it my dream job", and "Jobs like this". Your dream job gets a ★. Hover or focus shows a short note.
+  - Layout (`shared/routeLayout.js`): each line on its own row; shared stations in the middle in their own columns; a line only bends next to a station and rides its own row in between, so it never runs through a stop it doesn't make. The line sharing the most sits in the middle row. Tilted labels.
+  - Colors: three lines max because only three colors of the validated chart palette stay easy to tell apart in every pair, also for color-blind readers (checked in light and dark). Each line also has a letter (A, B, C). Phones: the map scrolls sideways and starts where the lines meet.
+  - New API `GET /api/route-map?majors=a,b,c`. Tour added. Tests: `test/routemap.test.js`. Screenshots: `docs/design/find/routemap-*.png`.
 - [ ] **S3 Share and export:** link, PDF, advisor-ready format, add to Google Calendar.
 - [ ] **S6 Save and switch:** multiple routes; a high schooler's route carries over into Plan it.
 

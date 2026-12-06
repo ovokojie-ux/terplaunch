@@ -33,7 +33,7 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE, datesBetween } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
-import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField, majorFacts, careersForTitle } from '../data/careers.js';
+import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, fieldsMap, getField, majorFacts, careersForTitle } from '../data/careers.js';
 import { freshness } from '../data/freshness.js';
 import { compareMajors } from '../data/compare.js';
 import { planCatalog } from '../data/catalog.js';
@@ -542,6 +542,14 @@ api.get('/majors/compare', wrap(async (req, res) => {
   const c = compareMajors(ids);
   if (!c) return res.status(400).json({ error: 'Pick two or three UMD majors to compare.' });
   res.json(c);
+}));
+// Route map (S1): majors as lines, careers as stations. /api/route-map?majors=computer-science,mathematics
+api.get('/route-map', wrap(async (req, res) => {
+  const ids = String(req.query.majors || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3);
+  if (!ids.length) return res.status(400).json({ error: 'Pick at least one UMD major.' });
+  const r = routeMapData(ids);
+  if (!r.lines.length) return res.status(404).json({ error: 'We don’t have careers for those majors.' });
+  res.json(r);
 }));
 api.get('/majors/:id/careers', wrap(async (req, res) => {
   const m = careersForMajor(String(req.params.id).slice(0, 120));

@@ -229,3 +229,50 @@
   .fy1-terms, .fy1-prog-layout { grid-template-columns: 1fr; }
   .fy1-side { position: static; }
 }
+
+/* ---- Route map (S1): line colors are the first three slots of a validated categorical palette (all pairs
+   pass, light and dark); each line also has a letter, so color is never the only key. */
+.rm-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; --rl-0: #257de0; --rl-1: #f47230; --rl-2: #00b894; }
+:root[data-theme="chalk"] .rm-page { --rl-0: #338ced; --rl-1: #e76624; --rl-2: #00a888; }
+.rm-page .page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.rm-head-more { margin-left: auto; }
+.rm-page .page-lede { margin: -.5rem 0 0; max-width: 46rem; }
+.rm-controls { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; align-items: end; }
+.rm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; }
+.rm-chip { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.rm-key { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 3.5px solid; background: var(--card); color: var(--ink); font-size: .75rem; font-weight: 800; flex: none; }
+.rm-key.l0 { border-color: var(--rl-0); } .rm-key.l1 { border-color: var(--rl-1); } .rm-key.l2 { border-color: var(--rl-2); }
+.rm-add { width: 17rem; }
+.rm-full, .rm-why { margin: 0; }
+.rm-card { padding: .6rem 0 .4rem; min-width: 0; }
+.rm-scroll { position: relative; overflow-x: auto; overflow-y: hidden; padding: 0 .4rem; }
+.rm-svg { display: block; }
+.rm-line { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.rm-line.l0 { stroke: var(--rl-0); } .rm-line.l1 { stroke: var(--rl-1); } .rm-line.l2 { stroke: var(--rl-2); }
+.rm-badge { fill: var(--card); stroke-width: 3.5; } .rm-badge.l0 { stroke: var(--rl-0); } .rm-badge.l1 { stroke: var(--rl-1); } .rm-badge.l2 { stroke: var(--rl-2); }
+.rm-letter { fill: var(--ink); font: 800 12px var(--f-body, sans-serif); text-anchor: middle; }
+.rm-lname { fill: var(--ink); font: 700 14px var(--f-body, sans-serif); text-anchor: end; }
+.rm-stop { fill: var(--card); stroke-width: 3.5; } .rm-stop.l0 { stroke: var(--rl-0); } .rm-stop.l1 { stroke: var(--rl-1); } .rm-stop.l2 { stroke: var(--rl-2); }
+.rm-transfer { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.rm-hit { fill: transparent; }
+.rm-label { fill: var(--ink); font: 500 12.5px var(--f-body, sans-serif); }
+.rm-station { cursor: pointer; outline: none; }
+.rm-station.shared .rm-label, .rm-station.dream .rm-label { font-weight: 700; }
+.rm-station.dream .rm-label { fill: var(--pen); }
+.rm-station:hover .rm-label, .rm-station:focus-visible .rm-label { text-decoration: underline; }
+.rm-station:focus-visible .rm-hit { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 3; }
+.rm-tip { position: absolute; z-index: 2; display: grid; gap: .1rem; max-width: 16rem; padding: .45rem .6rem; background: var(--card); color: var(--ink); border: 1px solid var(--card-border); border-radius: 8px; box-shadow: 0 4px 14px var(--shadow); font-size: .88rem; pointer-events: none; }
+.rm-key-note { margin: .2rem 1rem 0; }
+.rm-key-t { display: inline-block; vertical-align: -6px; margin-right: .35rem; width: 12px; height: 22px; border: 3px solid var(--ink); border-radius: 8px; background: var(--card); }
+.rm-below { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.rm-next { display: grid; gap: .4rem; }
+.rm-nb { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.rm-nb .linkish { text-align: left; font-weight: 600; color: var(--sticky-ink); }
+.rm-list summary { cursor: pointer; font-weight: 700; }
+.rm-list h3 { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 .3rem; }
+.rm-list ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .2rem; }
+.rm-list .linkish { text-align: left; }
+.rm-st-title { margin: 0 0 .4rem; }
+.rm-st-lines { list-style: none; padding: 0; display: grid; gap: .4rem; }
+.rm-st-lines li { display: flex; align-items: center; gap: .5rem; }
+@media (max-width: 760px) { .rm-below { grid-template-columns: 1fr; } .rm-add { width: 100%; } }

@@ -46,6 +46,11 @@ export const TOURS = {
     { target: '.cf-q', title: 'Or type anything', text: 'A skill or a topic. Results update as you type.' },
     { target: '.cf-results', title: 'The classes', text: 'Each one quotes where its description names the skill, with open seats, prerequisites and any major limits.' },
   ],
+  routemap: [
+    { target: '.rm-svg', title: 'Lines and stations', text: 'Each major is a line; its stations are the jobs it leads to. Where lines meet, the majors share that job.' },
+    { target: '.rm-controls', title: 'Your lines', text: 'Add or remove majors, up to three.' },
+    { target: '.rm-next, .rm-list', title: 'Where to go next', text: 'Majors that share the most jobs with your first line, and every station in a list.' },
+  ],
   week: [
     { target: '.wk-list, .wk-card', title: 'Your week', text: 'UMD deadlines, jobs you saved, campus events and next steps, each with where it came from. Tick them off as you go.' },
     { target: '.wk-add', title: 'Add your own', text: 'Anything else you need to do, with a date if it has one.' },
@@ -103,6 +108,7 @@ export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
   if (path === '/plan/courses') return { id: 'courses', steps: TOURS.courses, waitFor: '.cf-group, .cf-none, .cf-results .empty' };
+  if (path === '/find/route-map') return { id: 'routemap', steps: TOURS.routemap, waitFor: '.rm-svg, .form-error' };
   if (path === '/plan/week') return { id: 'week', steps: TOURS.week, waitFor: '.wk-layout' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };
   if (path === '/plan/dream-job') return { id: 'dreamJob', steps: TOURS.dreamJob, waitFor: '.dj-modes' };

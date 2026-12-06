@@ -13,6 +13,7 @@ export const SECTIONS = {
         { id: 'E2', title: 'Fields → subfields → careers', blurb: 'Click through every field, see what people actually do, and where it leads.', now: true, fresh: true, href: '/find/fields' },
         { id: 'E3', title: 'Majors that fit you', blurb: 'UMD majors ranked for you, with the reasons why.', now: true, fresh: true, href: '/find/majors' },
         { id: 'E4', title: 'Compare majors', blurb: 'Side by side: math load, sample classes, earnings, careers, and what they share.', now: true, fresh: true, href: '/find/compare' },
+        { id: 'S1', title: 'Route map', blurb: 'Majors as subway lines, the jobs they lead to as stations. See where majors meet.', now: true, fresh: true, href: '/find/route-map' },
         { id: 'E7', title: 'Your first year at UMD', blurb: 'Your first two semesters and programs worth applying to.', now: true, fresh: true, href: '/find/first-year' },
       ]],
       ['Extras', [
@@ -77,7 +78,7 @@ export const SECTIONS = {
 export const TOOL_GROUPS = [
   { id: 'jobs', name: 'Jobs and internships', ids: ['jobs', 'tracker', 'resume', 'L1', 'L2', 'L3', 'L4'] },
   { id: 'classes', name: 'Classes and your degree', ids: ['P11', 'P3', 'E7', 'P4', 'E5', 'E9'] },
-  { id: 'majors', name: 'Choosing a major', ids: ['E1', 'E3', 'E4', 'E2', 'E6', 'E8'] },
+  { id: 'majors', name: 'Choosing a major', ids: ['E1', 'E3', 'E4', 'E2', 'S1', 'E6', 'E8'] },
   { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'P5', 'P6', 'P7', 'P8', 'P9'] },
   { id: 'campus', name: 'Campus life and experience', ids: ['events', 'clubs'] },
 ];
