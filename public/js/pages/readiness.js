@@ -97,7 +97,7 @@ export async function renderReadiness(main) {
           ${r.missing.length ? `<p>Start with <b>${r.missing.slice(0, 3).map(x => esc(x.name)).join(', ')}</b>.</p>
             ${recs.orgs.length ? `<ul class="rd-recs">${recs.orgs.slice(0, 3).map(o => `<li><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.name)} ↗</a><span class="small">${esc(o.why[0] || o.blurb)}</span></li>`).join('')}</ul>` : ''}
             ${recs.builders.slice(0, 2).map(b => `<p class="small"><b>${esc(b.skills.join(', '))}:</b> ${esc(b.ideas.slice(0, 2).join(' · '))}</p>`).join('')}
-            <p class="small">UMD classes that teach these: the course finder is next on our list.</p>`
+            <p class="small"><a href="/plan/courses" data-link>UMD classes that teach these →</a></p>`
             : '<p>You have every skill on this list. Next: real experience. Look at internships on the <a href="/launch/jobs" data-link>jobs board</a>.</p>'}
         </div>
         <div class="sticky alt" style="--r:-.8deg"><span class="label">Plan it in</span>

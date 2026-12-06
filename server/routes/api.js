@@ -23,6 +23,7 @@ import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
 import { extractSkills, categoryOf } from '../../shared/skills.js';
 import { whoCanApply, yearFit } from '../../shared/classYear.js';
+import { findCourses } from '../data/courseFinder.js';
 import { meOf } from '../../shared/match.js';
 import { gpaOf } from '../../shared/profile.js';
 import { parseResume, scoreResume } from '../../shared/resume.js';
@@ -323,6 +324,14 @@ api.get('/courses', rateLimit('courses', 240, 600_000), wrap(async (req, res) =>
   const { q = '', dept = '', gened = '', level = 0, open = '', grad = '', limit = 30, offset = 0 } = req.query;
   const yes = v => v === '1' || v === 'true';
   res.json(searchCourses({ q: String(q), term: termParam(req.query.term), dept: String(dept), genEd: String(gened), level: +level || 0, open: yes(open), grad: yes(grad), limit: +limit, offset: +offset }));
+}));
+
+// Course finder (P4): classes that teach a skill or topic. Every match is in the course's own words.
+api.get('/courses/finder', rateLimit('finder', 240, 600_000), wrap(async (req, res) => {
+  const q = req.query;
+  const skills = String(q.skills || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 12);
+  const year = q.year === '' || q.year == null ? null : parseInt(q.year, 10);
+  res.json(findCourses({ term: termParam(q.term), skills, q: String(q.q || ''), open: q.open === '1', anyone: q.anyone === '1', maxLevel: [199, 299, 399, 499].includes(+q.max) ? +q.max : 499, per: q.per === '0' ? 0 : 6, more: String(q.more || '').slice(0, 80), year: Number.isInteger(year) ? year : null }));
 }));
 
 api.get('/courses/:id', wrap(async (req, res) => {

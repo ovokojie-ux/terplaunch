@@ -313,7 +313,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - "Make schedules for me": days off, start no earlier than / done by, in person / blended / online, open seats only, and "best first" (a good mix, fewest early mornings, least time between classes, fewest days, highest average GPA, most open seats). It tries every combination with no time conflicts (sections at identical times count once, and the others are listed as "also fine") and stops at a safe limit on huge searches. Sections you chose stay put.
   - Export: section numbers to type into Testudo (copy), a calendar file (.ics) that repeats each class weekly and skips breaks, and a print layout of the week.
   - Our own notebook design: graph-paper week, highlighter blocks, sticky note for registration.
-- [ ] **P4 Course finder:** courses that teach missing skills, prerequisite chains, open seats, average GPA.
+- [review] **P4 Course finder** (Dec 6). Page: **Plan it → Course finder** (`/plan/courses`).
+  - Starts from the skills you're missing for your dream job (from How ready am I?), or your resume check's gaps, or popular skills. Each skill button shows how many UMD classes teach it this term; ones with classes come first and the top three start picked. Type any skill or topic too (results update as you type; same topic search as the calendar).
+  - A class is listed for a skill only when its own title or description names it, using the jobs board's skill reader (`server/data/courseFinder.js`, API `GET /api/courses/finder`), and we quote the sentence. Two job-posting words were too loose for course descriptions, so courses need a stricter phrase for them: Agile ("sprint triathlon") and Financial Modeling ("tree valuation"). Skills no class names (AWS, Docker, C# this term) are said plainly, with clubs and projects as the way to learn them.
+  - Each class: credits, level, Gen Ed, open seats, prerequisites in UMD's words plus the longest chain before it ("at least 3 semesters of them first: BMGT220 → BMGT340 → BMGT343"), any major restriction, and PlanetTerp's average GPA when loaded. Versions with the same title (BMGT220 and BMGT220L) are one row. "Add to my schedule" puts it in the open plan of the schedule builder.
+  - Ranking: the skill in the title, open seats, fewer prerequisites, a level that fits your year, not major-only, not a one-off special topic. Filters: open seats only, open to any major, level.
+  - How ready am I? now links here. Tour added. Tests: `test/coursefinder.test.js`. Screenshots: `docs/design/plan/courses-*.png` (Spring 2027 schedule).
+  - Known limit: only the latest term in the database is searched (Spring 2027 here), and average GPA needs `npm run data:grades`.
 - [ ] **P10 Checklist, progress tracking, and "this week" list.**
 
 ## Redesign (asked Dec 4)

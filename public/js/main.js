@@ -28,6 +28,7 @@ import { renderCompare } from './pages/compare.js';
 import { renderFirstYear } from './pages/firstyear.js';
 import { renderDreamJob } from './pages/dreamjob.js';
 import { renderReadiness } from './pages/readiness.js';
+import { renderCourses } from './pages/courses.js';
 import { renderResume } from './pages/resume.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderClubs } from './pages/clubs.js';
@@ -47,6 +48,7 @@ const ROUTES = [
   { re: /^\/find\/fields$/, title: 'Fields and careers', render: m => renderFields(m) },
   { re: /^\/find\/fields\/([a-z-]+)$/, title: 'Field', render: (el, ctx, m) => renderField(el, m[1]) },
   { re: /^\/plan\/readiness$/, title: 'How ready am I?', render: m => renderReadiness(m) },
+  { re: /^\/plan\/courses$/, title: 'Course finder', render: m => renderCourses(m) },
   { re: /^\/plan\/dream-job$/, title: 'Pick a dream job', render: m => renderDreamJob(m) },
   { re: /^\/plan\/four-year$/, title: 'Four-year plan', render: m => renderFourYear(m) },
   { re: /^\/plan\/schedule$/, title: 'Semester schedule', render: m => renderSchedule(m) },

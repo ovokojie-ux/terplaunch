@@ -41,6 +41,11 @@ export const TOURS = {
     { target: '.ay-steps', title: 'Four short steps', text: 'Then your favorite subjects, your classes, and what matters to you. Answers save as you go, so you can stop and come back.' },
     { target: '[data-pop="ay-more"]', title: 'More', text: 'How we rank fields, or start over.' },
   ],
+  courses: [
+    { target: '.cf-skills', title: 'Your missing skills', text: 'From your dream job or resume check. Tap one to add or remove its classes.' },
+    { target: '.cf-q', title: 'Or type anything', text: 'A skill or a topic. Results update as you type.' },
+    { target: '.cf-results', title: 'The classes', text: 'Each one quotes where its description names the skill, with open seats, prerequisites and any major limits.' },
+  ],
   readiness: [
     { target: '.rd-score', title: 'Your score', text: 'The share of your dream job’s skills you have, counted by how often real listings ask for each. Skills only.' },
     { target: '.rd-bars', title: 'The skill gap', text: 'Longest bars matter most. Skills from your resume check are ticked for you; tick any others you have.' },
@@ -92,6 +97,7 @@ export const TOURS = {
 export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
+  if (path === '/plan/courses') return { id: 'courses', steps: TOURS.courses, waitFor: '.cf-group, .cf-none, .cf-results .empty' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };
   if (path === '/plan/dream-job') return { id: 'dreamJob', steps: TOURS.dreamJob, waitFor: '.dj-modes' };
   if (path === '/find/first-year') return { id: 'firstYear', steps: TOURS.firstYear, waitFor: '.fy1-prog' };

@@ -163,7 +163,7 @@ export function renderSchedule(main) {
     const add = new URLSearchParams(location.search).get('add');
     if (add) {
       // Use an empty plan tab if the open one already has classes, so nothing gets mixed in.
-      if (plan().courses.length) {
+      if (plan().courses.length && !new URLSearchParams(location.search).get('keep')) {
         const empty = Object.keys(termPlans()).find(k => !termPlans()[k].courses.length);
         if (empty) state.active = empty; else newPlan();
       }
