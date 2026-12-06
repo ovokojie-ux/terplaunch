@@ -37,7 +37,8 @@ One route through UMD, in three modes:
 **Round 8, Polish (Dec 6):** [review] tests for every feature, fresh install, speed, UMD facts and links · skipped as you asked: phones and accessibility · hosting on the backburner
 
 **Your to-dos (only you can do these)**
-- [ ] Sign-in setup on your computer (`docs/SIGN_IN_SETUP.md`): Google keys and a Gmail app password. The Gmail app password is also what makes reminder emails actually send; until then they're written to the server's log (the outbox) instead.
+- [x] Gmail app password (Dec 6): a TerpLaunch Gmail just for the site sends every email (sign-in codes, reminders, seat alerts). It's in `.env` on your computer only.
+- [ ] Optional: "Sign in with Google" keys (`docs/SIGN_IN_SETUP.md` part A), made in the same TerpLaunch Gmail account
 - [x] BLS free API key (for 0.6g pay): saved on the cloud environment as `BLS_API_KEY` (Dec 5). CareerOneStop stopped taking new sign-ups, so pay comes straight from BLS.
 - [ ] Later (backburner): an Anthropic API key for the AI features (Rounds 6–7)
 
