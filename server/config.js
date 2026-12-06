@@ -5,17 +5,29 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/**
+ * Read a .env file's text into { KEY: value }. A note after a value ("KEY=value   # note") or in place of
+ * one ("KEY=   # note", as in .env.example) is not part of the value. A key listed twice keeps its last
+ * filled-in value, so a line added at the bottom wins over the blank copy from .env.example.
+ */
+export function parseDotEnv(text) {
+  const out = {};
+  for (const line of String(text).split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (!m) continue;
+    let v = m[2];
+    if (v.length > 1 && ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")))) v = v.slice(1, -1);
+    else v = v.replace(/(^|\s+)#.*$/, '').trim();
+    if (v !== '' || !(m[1] in out)) out[m[1]] = v;
+  }
+  return out;
+}
+
 function loadDotEnv() {
   const file = path.join(ROOT, '.env');
   if (!fs.existsSync(file)) return;
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (!m || line.trim().startsWith('#')) continue;
-    let v = m[2];
-    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
-    else v = v.replace(/\s+#.*$/, ''); // allow "KEY=value   # comment" like .env.example uses
-    if (process.env[m[1]] === undefined) process.env[m[1]] = v;
-  }
+  // Settings already in the environment win over the file.
+  for (const [k, v] of Object.entries(parseDotEnv(fs.readFileSync(file, 'utf8')))) if (process.env[k] === undefined) process.env[k] = v;
 }
 loadDotEnv();
 

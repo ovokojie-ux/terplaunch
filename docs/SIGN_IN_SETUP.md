@@ -6,7 +6,7 @@ Each part is independent: you can do just one.
 | Part | What it turns on | Cost |
 |---|---|---|
 | A. Google | The "Continue with Google" button | Free |
-| B. Gmail app password | Emailing the 6-digit sign-in codes (and reminders) | Free |
+| B. Gmail app password | Emailing the 6-digit sign-in codes, reminders and seat alerts | Free |
 | C. The `.env` file | Tells TerpLaunch your keys | — |
 
 Until you finish part B, email sign-in still works on your own computer: the code is printed in the
@@ -63,7 +63,9 @@ The codes will come from this Gmail address. Gmail allows about 500 emails a day
    notepad .env
    ```
 
-3. Paste these lines, replacing each `paste-...` with your value. Leave out a pair you didn't set up.
+3. Paste these lines at the bottom, replacing each `paste-...` with your value. Leave out a pair you didn't set up.
+   (If the file already has these names with nothing after the `=`, because you copied `.env.example`, you can
+   type your values there instead. Either way works.)
 
    ```text
    GOOGLE_CLIENT_ID=paste-client-id-here
@@ -83,13 +85,23 @@ Sign-in: Google on · email codes sent by email
 
 Open **http://localhost:3000** (use `localhost`, not `127.0.0.1`, or Google sign-in won't match) and click **Sign in**.
 
+### Check that email works
+
+1. Open **http://localhost:3000/me/reminders**. The note saying this copy "isn't connected to an email account
+   yet" should be gone.
+2. Click **Email me** on any date, type your email address and continue. A 6-digit code should arrive within a
+   minute. The first time, look in **Spam** too and mark it "Not spam", so later reminders land in your inbox.
+3. Type the code. Your reminder now shows under **Emails scheduled**, and it will arrive at 8 a.m. College Park
+   time on the day you picked.
+
 ## If something goes wrong
 
 | What you see | What to do |
 |---|---|
 | Google says **redirect_uri_mismatch** | In part A step 5, the redirect URI must be exactly `http://localhost:3000/api/auth/google/callback`. |
 | Google says **access blocked** or the app isn't verified | Add your email as a test user (part A step 4), or publish the app. |
-| "We couldn't send the email" | Check `SMTP_USER` and `SMTP_PASS` in `.env`, and that 2-Step Verification is on. The PowerShell window shows the exact error. |
+| "We couldn't send the email" | Check `SMTP_USER` and `SMTP_PASS` in `.env`, and that 2-Step Verification is on. The PowerShell window shows the exact error. "Username and Password not accepted" means the app password is wrong or was deleted: make a new one (part B). |
+| The code never arrives | Look in Spam. Check `SMTP_USER` is the same Gmail account you made the app password in. |
 | The startup line still says **off** | The `.env` file must be in the `terplaunch` folder and named exactly `.env` (not `.env.txt`). |
 
 ## Later: putting TerpLaunch online
