@@ -31,7 +31,7 @@ import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
 import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
-import { termDates, DATES_PAGE } from '../data/termDates.js';
+import { termDates, DATES_PAGE, datesBetween } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, careersAbout, fieldsMap, getField, majorFacts, careersForTitle } from '../data/careers.js';
 import { freshness } from '../data/freshness.js';
@@ -311,6 +311,15 @@ api.get('/jobs/:id/ics', wrap(async (req, res) => {
 // Demand for skills among jobs matching a profile (used for resume keyword gaps, computed client-side).
 // ---- UMD courses (Schedule of Classes; imported by `npm run data:courses`) ----
 const termParam = t => (/^\d{6}$/.test(String(t || '')) ? String(t) : latestTerm());
+
+// UMD's official dates (registrar) between two days, for This week (P10).
+api.get('/dates', wrap(async (req, res) => {
+  const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+  const from = day(req.query.from) || new Date().toISOString().slice(0, 10);
+  const to = day(req.query.to) || new Date(Date.parse(from) + 21 * 86400000).toISOString().slice(0, 10);
+  if (to < from || Date.parse(to) - Date.parse(from) > 200 * 86400000) return res.status(400).json({ error: 'Pick a range of up to 200 days.' });
+  res.json(datesBetween(from, to));
+}));
 
 api.get('/courses/meta', wrap(async (req, res) => {
   const db = getDb();

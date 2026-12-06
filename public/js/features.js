@@ -35,7 +35,7 @@ export const SECTIONS = {
         { id: 'P3', title: 'Four-year plan', blurb: 'Your department’s plan, filled in with classes that fit you. Every requirement checked, ready for your advisor.', now: true, fresh: true, href: '/plan/four-year' },
         { id: 'P11', title: 'Semester schedule', blurb: 'Every section on a week calendar, with live Testudo seats and PlanetTerp ratings. Or let it make schedules with no conflicts.', now: true, fresh: true, href: '/plan/schedule' },
         { id: 'P4', title: 'Course finder', blurb: 'UMD classes that teach the skills you’re missing, with open seats, prerequisites and major limits.', now: true, fresh: true, href: '/plan/courses' },
-        { id: 'P10', title: 'This week', blurb: 'Your checklist and progress.', round: 2 },
+        { id: 'P10', title: 'This week', blurb: 'One checklist for the next 7 days: UMD deadlines, jobs you saved, campus events and next steps, plus your progress.', now: true, fresh: true, href: '/plan/week' },
       ]],
       ['Also ready', [
         { id: 'resume', title: 'Resume check', blurb: 'A score out of 100, fixes, and missing keywords.', now: true, href: '/plan/resume' },

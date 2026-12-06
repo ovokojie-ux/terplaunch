@@ -95,3 +95,29 @@ export function termDates(term) {
   const d = snapshot.terms?.[term];
   return d ? { ...d, fetchedAt: snapshot.fetchedAt, source: DATES_PAGE } : null;
 }
+
+/** Every term we have dates for (the database first, the saved snapshot otherwise). */
+export function allTermDates() {
+  try { snapshot ??= JSON.parse(fs.readFileSync(DATES_SNAPSHOT, 'utf8')); } catch { snapshot = { terms: {} }; }
+  const out = new Map(Object.entries(snapshot.terms || {}).map(([k, v]) => [k, { ...v, term: v.term || k, fetchedAt: snapshot.fetchedAt }]));
+  for (const r of getDb().prepare('SELECT term, data_json, fetched_at FROM term_dates').all()) out.set(r.term, { ...parseJson(r.data_json, {}), term: r.term, fetchedAt: r.fetched_at });
+  return [...out.values()];
+}
+
+/** UMD's official dates that touch [from, to] (YYYY-MM-DD), for "This week". Repeats across terms (Commencement) count once. */
+export function datesBetween(from, to) {
+  const seen = new Set(), items = [];
+  let fetchedAt = null;
+  for (const t of allTermDates()) {
+    const list = [...(t.events || []), ...(t.noClasses || []).map(n => ({ ...n, note: '' })), ...(t.finals ? [{ name: 'Final exams', from: t.finals.from, to: t.finals.to, note: '' }] : [])];
+    for (const e of list) {
+      if (!e.from || (e.to || e.from) < from || e.from > to) continue;
+      const k = `${e.name}|${e.from}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      items.push({ term: t.term, label: t.label, name: e.name, note: e.note || '', from: e.from, to: e.to || e.from, source: DATES_PAGE });
+    }
+    if (t.fetchedAt && (!fetchedAt || t.fetchedAt > fetchedAt)) fetchedAt = t.fetchedAt;
+  }
+  return { items: items.sort((a, b) => a.from.localeCompare(b.from) || a.name.localeCompare(b.name)), source: DATES_PAGE, fetchedAt };
+}

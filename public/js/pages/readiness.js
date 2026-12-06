@@ -9,6 +9,7 @@ import { dreamJob } from '../state/dreamJob.js';
 import { store, jobProfile } from '../state/launch.js';
 import { sheet } from '../ui/sheet.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
+import { logReadiness } from '../state/progress.js';
 
 const MINE_KEY = 'tl.mySkills'; // skills you ticked yourself, for every job
 const readMine = () => { try { const v = JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, 200) : []; } catch { return []; } };
@@ -62,6 +63,7 @@ export async function renderReadiness(main) {
 
   function draw() {
     const r = readiness(targets, { resume: store.resume?.skills || [], mine: readMine() });
+    logReadiness(d.code, { score: r.score, have: r.have.length, total: r.rows.length }); // for This week's progress
     const max = Math.max(...r.rows.map(x => x.weight));
     const p = jobProfile() || {};
     const recs = recommend({ profile: p, missingSkills: r.missing.map(x => x.name) });

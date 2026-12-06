@@ -320,7 +320,17 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Ranking: the skill in the title, open seats, fewer prerequisites, a level that fits your year, not major-only, not a one-off special topic. Filters: open seats only, open to any major, level.
   - How ready am I? now links here. Tour added. Tests: `test/coursefinder.test.js`. Screenshots: `docs/design/plan/courses-*.png` (Spring 2027 schedule).
   - Known limit: only the latest term in the database is searched (Spring 2027 here), and average GPA needs `npm run data:grades`.
-- [ ] **P10 Checklist, progress tracking, and "this week" list.**
+- [review] **P10 This week: checklist and progress** (Dec 6). Page: **Plan it → This week** (`/plan/week`).
+  - One checklist for the next 7 days, built only from things we already have, and each item says where it came from (`shared/week.js`):
+    - **UMD dates** from the registrar's calendar (new API `GET /api/dates?from=&to=`): registration (early and general merged into one "Register for Spring 2027 classes" to-do), drop and refund deadlines, last day of classes, reading day, finals, breaks. Only if you told us you're at UMD; "apply for graduation" only for seniors.
+    - **Jobs you saved**: deadlines in the next three weeks, one grouped "Apply to the jobs you saved" for the rest, a follow-up nudge 14 days after you apply, and interview prep.
+    - **Campus events** in the next 7 days tagged career, networking, workshop or hackathon (top three; ones that match your dream job or major win).
+    - **Next steps that fit you** (up to four): add your graduation date, pick a dream job, make your schedule while registration is open, check or fix your resume, start on your top missing skill (with how many UMD classes teach it), the internships open to freshmen and sophomores, your four-year plan.
+    - **Your own to-dos**, with an optional date.
+  - Tick things off; they move to "Done". Items 8 to 21 days out show under "Coming up".
+  - Side panel "Your progress": how much of this week is done, your readiness score and how it changed (How ready am I? now saves your score once a day), applications by stage, resume score.
+  - Ticks, to-dos and the score history stay in this browser (`tl.week`, `tl.readinessLog`). The jobs board now understands `?who=first` / `?who=now` links.
+  - Tour added. Tests: `test/week.test.js`. Screenshots: `docs/design/plan/week-*.png` (demo data).
 
 ## Redesign (asked Dec 4)
 - [review] **D1 Header and look.**

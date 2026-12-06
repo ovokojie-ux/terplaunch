@@ -44,6 +44,8 @@ export async function renderJobs(main) {
   // A link like /launch/jobs?q=civil%20engineer (from the field explorer) starts with that search.
   const asked = new URLSearchParams(location.search).get('q');
   if (asked != null) { filters.q = asked.slice(0, 100); filters.page = 1; }
+  const whoAsked = new URLSearchParams(location.search).get('who');
+  if (['now', 'first'].includes(whoAsked)) { filters.who = whoAsked; filters.page = 1; }
   const major = findMajor(p?.majorId);
   main.innerHTML = `<div class="lj-page">
     <div class="page-head"><h1 class="t-head" tabindex="-1">Jobs and internships</h1><span class="label">From many sites, checked so they’re real</span></div>
