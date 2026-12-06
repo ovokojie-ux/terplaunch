@@ -9,6 +9,8 @@ import { MAJOR_BY_ID, programId } from '../../shared/umd.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { FIELDS, FIELDS_STATUS } from '../../shared/data/fields.js';
 import { MAJOR_SUMMARIES, SUMMARIES_STATUS } from '../../shared/data/major-summaries.js';
+import { planB } from '../../shared/careerPaths.js';
+import { extractSkills } from '../../shared/skills.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/careers.json');
 const PAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/bls/pay.json');
@@ -88,7 +90,7 @@ export function careersAbout() { return { ...ensure().about, pay: payAbout() }; 
 
 const summary = c => {
   const p = payFor(c.code);
-  return { code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, titles: c.titles.slice(0, 3), medianPay: p ? { annual: p.us.median, hourly: p.us.hourlyMedian } : null };
+  return { code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, educationPercent: c.education?.percent ?? null, titles: c.titles.slice(0, 3), medianPay: p ? { annual: p.us.median, hourly: p.us.hourlyMedian } : null };
 };
 
 /** Search jobs by name, other job titles, and description. Name matches first. */
@@ -261,4 +263,25 @@ export function routeMapData(ids = [], { per = 6, shared: maxShared = 8 } = {}) 
     neighbors = [...n.entries()].filter(([id]) => MAJOR_BY_ID[id]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6).map(([id, k]) => ({ id, name: MAJOR_BY_ID[id].name, shared: k }));
   }
   return { lines: out, stations, sharedTotal: shared.length, neighbors, about: { crosswalk: data.about?.crosswalk || null, onet: data.about?.onet || null } };
+}
+
+// ---------------------------------------------------------------- Plan B paths (P8)
+// An O*NET tool in our skill names ("Microsoft Excel" → "Excel"), so it can be checked against your skills.
+const toolSkill = t => extractSkills(t, { includeSoft: false })[0]?.name || null;
+const skillNames = list => [...new Set(list.map(toolSkill).filter(Boolean))];
+
+/** O*NET's related jobs and the jobs that use the most of the same tools, skills and knowledge. */
+export function planBFor(code) {
+  ensure();
+  const c = byCode.get(code);
+  if (!c) return null;
+  const r = planB(c, data.careers);
+  const mine = skillNames(c.hotTechnology || []);
+  // Several O*NET tools can be one skill of ours ("AWS"): new ones are only those the dream job doesn't use.
+  const out = x => ({
+    ...summary(byCode.get(x.code)), share: x.share, tools: x.tools, skills: x.skills, knowledge: x.knowledge,
+    toolSkills: { both: skillNames(x.tools.both), add: skillNames(x.tools.add).filter(n => !mine.includes(n)) },
+    majors: (majorsFor.get(x.code) || []).map(id => ({ id, name: MAJOR_BY_ID[id]?.name || id })),
+  });
+  return { ...summary(c), toolSkills: mine, related: r.related.map(out), similar: r.similar.map(out), onetUrl: ONET_PAGE(code) };
 }

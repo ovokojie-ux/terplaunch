@@ -89,6 +89,28 @@ export const TOURS = {
     { target: '.dj-modes', title: 'Two ways to pick', text: 'Search 1,016 career titles, or find a real listing on our jobs board. A listing is matched to the career it is, and its skills are kept.' },
     { target: '[data-results]', title: 'Ideas for you', text: 'Common jobs for your major and your top field from About you. “Details” shows a typical day and pay.' },
   ],
+  compareJobs: [
+    { target: '.cj-picks', title: 'Two jobs', text: 'Your dream job is the first. Search for a second as you type, or try one O*NET calls related.' },
+    { target: '.cj-main', title: 'Side by side', text: 'Pay, preparation and listings near campus, then the skills, tools and majors they share.' },
+    { target: '.cj-side', title: 'Steps they share', text: 'The short version. Torn between two jobs? Start with these.' },
+  ],
+  planB: [
+    { target: '.pb-main', title: 'Plan B paths', text: 'O*NET’s related jobs first, then jobs that use the most of the same tools and skills. Rare ones count more.' },
+    { target: '.pb-side', title: 'How they were picked', text: '✓ marks tools you already have, from your resume check or How ready am I?' },
+  ],
+  ladder: [
+    { target: '.il-ladder', title: 'Year by year', text: 'Internships on our board open to each class year, then entry-level jobs. The skills under each are what those listings ask for.' },
+    { target: '.il-side', title: 'Your year', text: 'What’s open to you now, and what next year looks like.' },
+  ],
+  recruiting: [
+    { target: '.rc-for', title: 'What it’s for', text: 'Your dream job and the kinds of jobs you want. Add or remove kinds here.' },
+    { target: '.rc-main', title: 'Month by month', text: 'Deadlines from real listings, and career events and fairs from the campus calendar. Add them to your calendar.' },
+    { target: '.rc-side', title: 'From the listings', text: 'When those jobs start, and how many need a security clearance.' },
+  ],
+  projects: [
+    { target: '.pj-main', title: 'Project ideas', text: 'Each one does a real task of the job (O*NET) with skills real listings ask for. Ones you don’t have yet come first.' },
+    { target: '.pj-side', title: 'Who’s hiring', text: 'Employers near campus with listings for this job, and what they ask for.' },
+  ],
   firstYear: [
     { target: '.fy1-pick', title: 'Pick a major', text: 'Your profile’s major or your top match is filled in. Change it anytime.' },
     { target: '[data-terms]', title: 'Your first two semesters', text: 'From the department’s own sample plan, with your AP, IB and college credit. “See all four years” opens the full plan.' },
@@ -140,6 +162,11 @@ export function pageTour(path) {
   if (path === '/me/routes') return { id: 'routes', steps: TOURS.routes };
   if (path === '/plan/week') return { id: 'week', steps: TOURS.week, waitFor: '.wk-layout' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };
+  if (path === '/plan/compare-jobs') return { id: 'compareJobs', steps: TOURS.compareJobs, waitFor: '.cj-main' };
+  if (path === '/plan/plan-b') return { id: 'planB', steps: TOURS.planB, waitFor: '.pb-main, .empty, .form-error' };
+  if (path === '/plan/ladder') return { id: 'ladder', steps: TOURS.ladder, waitFor: '.il-ladder, .empty, .form-error' };
+  if (path === '/plan/recruiting') return { id: 'recruiting', steps: TOURS.recruiting, waitFor: '.rc-side .sticky' };
+  if (path === '/plan/projects') return { id: 'projects', steps: TOURS.projects, waitFor: '.pj-main, .empty, .form-error' };
   if (path === '/plan/dream-job') return { id: 'dreamJob', steps: TOURS.dreamJob, waitFor: '.dj-modes' };
   if (path === '/find/first-year') return { id: 'firstYear', steps: TOURS.firstYear, waitFor: '.fy1-prog' };
   if (path === '/find/compare') return { id: 'compare', steps: TOURS.compare, waitFor: '.cmp-grid, .cmp-empty' };

@@ -458,11 +458,30 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - About lists the new source. Tests: `test/transfer.test.js`. Screenshots: `docs/design/find/transfer-*.png`.
 
 ## Round 5 — Plan it extras
-- [ ] **P5 Recruiting calendar** by industry, career fairs, clearance lead times.
-- [ ] **P6 Internship ladder** by year.
-- [ ] **P7 Compare two dream jobs.**
-- [ ] **P8 Plan B paths.**
-- [ ] **P9 Portfolio project ideas** tied to target employers.
+All five need a dream job (from **Pick a dream job**); without one, each page says so and links there. Each is in All tools (Careers and jobs), with a short tour. Every number comes from O*NET, BLS or listings on our jobs board; nothing is estimated. Screenshots in `docs/design/plan/` use the app's demo jobs and events (fictional, marked "(Demo)"), since this build environment has no live listings. Tests: `test/careerpaths.test.js`.
+
+- [review] **P5 Recruiting calendar** (Dec 6). Page: **Plan it → Recruiting calendar** (`/plan/recruiting`).
+  - **For:** your dream job plus the kinds of jobs you want (up to 4, e.g. Software Engineering, Cybersecurity). Adding or removing one saves it to your profile, so the jobs board uses it too.
+  - **The next four months, month by month:** application deadlines from listings that give one, and career events from the campus calendar (TerpLink and clubs). Chips: Everything, Deadlines, Career fairs, Career events. "Career fair" only when the event's name says career, job or internship fair (or expo). Each item has a Google Calendar link; **Add all to my calendar** downloads a calendar file. Long months show 8, then a "Show N more" button.
+  - **Side note, "From N listings on our board":** when they start (as the listings say it, e.g. "Summer 2027"), how many give a deadline and how many don't, and security clearance: how many mention one, which levels, how many say you can get it after you're hired, need one already, or require U.S. citizenship. A plain link to the DCSA for how long investigations take.
+  - Left out on purpose: official career fair dates (careers.umd.edu), clearance processing times (dcsa.mil, performance.gov) and industry recruiting seasons. Those sites are blocked from this build environment, and we won't state times or seasons we can't source. If you allow those hosts, they can be added.
+- [review] **P6 Internship ladder** (Dec 6). Page: **Plan it → Internship ladder** (`/plan/ladder`).
+  - Five rungs: freshman, sophomore, junior and senior year, then ★ after you graduate. Each rung: how many internships on our board say that year can apply (from the posting's own words: class years, graduation dates, "graduate students only"), the 3 newest, and the skills they ask for (✓ for ones you have). After graduation: entry-level jobs (new grad or up to 2 years).
+  - "You are here" from your graduation date. Internships that don't say who can apply are counted apart, never guessed into a year.
+  - When fewer than 3 internships match your dream job's title, a second chip shows the whole field (e.g. Software Engineering), and the page opens on it, saying why.
+  - **Side note:** what's open to you now, next year's count and top skills, what entry-level jobs ask for (and how many you have), and O*NET's typical education with its survey share.
+- [review] **P7 Compare two dream jobs** (Dec 6). Page: **Plan it → Compare two dream jobs** (`/plan/compare-jobs`), also from the dream job's More menu and from Plan B.
+  - Two search-as-you-type pickers (all 1,016 O*NET jobs); your dream job fills the first. Ideas for the second come from O*NET's related jobs.
+  - Side by side: what you'd do, typical pay (U.S. and Maryland, BLS), preparation (O*NET's job zone and the usual education with its survey share), and listings near campus.
+  - **What they share** and **Only one of them:** top skills, in-demand tools, knowledge and the UMD majors that lead to each.
+  - **Side note, "Steps they share":** the overlap in one list, the pay gap, **Swap sides**, **Make [job 2] my dream job** and a link to Plan B.
+- [review] **P8 Plan B paths** (Dec 6). Page: **Plan it → Plan B paths** (`/plan/plan-b`), also from the dream job's More menu.
+  - Two groups: the jobs O*NET lists as related, then other jobs that share the most of your dream job's in-demand tools, top skills and knowledge. Rare ones count more (sharing Python says more than sharing Excel), and only jobs needing about the same preparation (within one O*NET job zone) are included, with at least 30% in common.
+  - Each card: pay next to your dream job's, a bar for how much it shares, tools you'd keep using, new tools to learn ("you have 1 of 6"), usual education with its survey share, listings on our board, **Compare side by side**, **Details** and **Make it my dream job**.
+- [review] **P9 Project ideas** (Dec 6). Page: **Plan it → Project ideas** (`/plan/projects`).
+  - Up to 3 ideas. Each is one of the dream job's own O*NET tasks that you could do on your own (hands-on verbs like analyze, design, build, test; not ones about staff, patients or clients), done with skills listings ask for (ones you don't have first, each idea its own), and the employers whose listings ask for those skills.
+  - With no listings for the job, the skills are O*NET's in-demand tools. With no hands-on tasks, it says so instead of inventing ideas.
+  - **Side note:** employers hiring for the job near campus (or on the board), how many listings, UMD ties and what they ask for.
 
 ## Round 6 — Launch
 - [ ] **L1 90-day job search plan** tied to the tracker.

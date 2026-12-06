@@ -52,6 +52,8 @@ export function renderDreamJob(main) {
     const d = dreamJob();
     return [
       ...(d ? [{ label: 'Search the jobs board for it', href: `/launch/jobs?q=${encodeURIComponent(d.title.replace(/,.*$/, '').replace(/s$/, ''))}` },
+        { label: 'Compare it with another job', href: '/plan/compare-jobs' },
+        { label: 'Plan B paths', sub: 'Jobs that use the same skills.', href: '/plan/plan-b' },
         { label: 'O*NET’s page for it', href: `https://www.onetonline.org/link/summary/${d.code}`, external: true },
         { label: 'Clear my dream job', act: () => { setDreamJob(null); drawCurrent(); toast('Dream job cleared.'); } }] : []),
       { label: 'Where this comes from', act: () => sourcesSheet.open() },

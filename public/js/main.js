@@ -39,6 +39,11 @@ import { renderTransfer } from './pages/transfer.js';
 import { renderResume } from './pages/resume.js';
 import { renderCalendar } from './pages/calendar.js';
 import { renderClubs } from './pages/clubs.js';
+import { renderCompareJobs } from './pages/comparejobs.js';
+import { renderPlanB } from './pages/planb.js';
+import { renderLadder } from './pages/ladder.js';
+import { renderRecruiting } from './pages/recruiting.js';
+import { renderProjects } from './pages/projects.js';
 import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
@@ -69,6 +74,11 @@ const ROUTES = [
   { re: /^\/plan\/resume$/, title: 'Resume check', render: m => renderResume(m) },
   { re: /^\/plan\/calendar$/, title: 'Campus calendar', render: m => renderCalendar(m) },
   { re: /^\/plan\/clubs$/, title: 'Clubs & offices', render: m => renderClubs(m) },
+  { re: /^\/plan\/recruiting$/, title: 'Recruiting calendar', render: m => renderRecruiting(m) },
+  { re: /^\/plan\/ladder$/, title: 'Internship ladder', render: m => renderLadder(m) },
+  { re: /^\/plan\/compare-jobs$/, title: 'Compare two dream jobs', render: m => renderCompareJobs(m) },
+  { re: /^\/plan\/plan-b$/, title: 'Plan B paths', render: m => renderPlanB(m) },
+  { re: /^\/plan\/projects$/, title: 'Project ideas', render: m => renderProjects(m) },
   { re: /^\/launch\/jobs$/, title: 'Jobs', render: m => renderJobs(m) },
   { re: /^\/launch\/jobs\/([^/]+)$/, title: 'Job', render: (el, ctx, m) => renderJob(el, decodeURIComponent(m[1])) },
   { re: /^\/launch\/tracker$/, title: 'Application tracker', render: m => renderTracker(m) },

@@ -33,7 +33,9 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE, datesBetween } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
-import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, fieldsMap, getField, majorFacts, careersForTitle } from '../data/careers.js';
+import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, fieldsMap, getField, majorFacts, careersForTitle, planBFor } from '../data/careers.js';
+import { ladder, recruitingFacts, topSkills } from '../../shared/careerPaths.js';
+import { ROLE_FAMILIES } from '../../shared/roles.js';
 import { freshness } from '../data/freshness.js';
 import { compareMajors } from '../data/compare.js';
 import { planCatalog } from '../data/catalog.js';
@@ -525,6 +527,80 @@ api.get('/careers/:code/skills', wrap(async (req, res) => {
     skills: [...by.values()].filter(x => x.category !== 'soft' || x.listings),
     onet: { skills: c.skills || [], knowledge: c.knowledge || [], url: c.onetUrl },
   });
+}));
+
+// ---- Round 5 (Plan it extras): all from O*NET and real listings on our board ----
+const CODE_RE = /^\d{2}-\d{4}\.\d{2}$/;
+function careerOr404(req, res) {
+  const code = String(req.params.code);
+  if (!CODE_RE.test(code)) { res.status(400).json({ error: 'That isn’t a job code (like 15-1252.00).' }); return null; }
+  const c = getCareer(code);
+  if (!c) { res.status(404).json({ error: 'No job with that code.' }); return null; }
+  return c;
+}
+/** Listings on our board (any place, any level) whose titles are this career. */
+const jobsForCareer = c => { const phrases = careerPhrases(c); return loadJobs().filter(j => titleMatches(j.title, phrases)); };
+/** The role family most of a career's listings are in, or the one asked for. */
+function familyFor(jobs, asked) {
+  if (asked && ROLE_FAMILIES[asked]) return asked;
+  const n = new Map();
+  for (const j of jobs) if (j.analysis.family) n.set(j.analysis.family, (n.get(j.analysis.family) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+const campusDay = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
+
+// P8: O*NET's related jobs, and jobs that use the same tools and skills, with how many listings we have for each.
+api.get('/careers/:code/plan-b', wrap(async (req, res) => {
+  const c = careerOr404(req, res);
+  if (!c) return;
+  const r = planBFor(c.code);
+  const count = x => ({ ...x, listings: jobsForCareer(getCareer(x.code)).length });
+  res.json({ ...r, related: r.related.map(count), similar: r.similar.map(count), listings: jobsForCareer(c).length });
+}));
+
+// P6: internships open to each class year, then entry-level jobs, from listings whose titles are this career.
+// When fewer than 3 internships match, the same rungs for its whole field (role family), labeled as such.
+api.get('/careers/:code/ladder', wrap(async (req, res) => {
+  const c = careerOr404(req, res);
+  if (!c) return;
+  const jobs = jobsForCareer(c);
+  const own = ladder(jobs);
+  const fam = familyFor(jobs, String(req.query.family || ''));
+  let field = null;
+  if (own.internships < 3 && fam) {
+    const ids = new Set(jobs.map(j => j.id));
+    const famJobs = loadJobs().filter(j => j.analysis.family === fam && !ids.has(j.id));
+    field = { id: fam, label: ROLE_FAMILIES[fam].label, listings: famJobs.length, ...ladder(famJobs) };
+  }
+  res.json({ code: c.code, title: c.title, listings: jobs.length, ...own, field, education: c.education || null, jobZone: c.jobZone });
+}));
+
+// P9: the job's tasks (O*NET), the skills its listings ask for, and the employers near campus asking for them.
+api.get('/careers/:code/projects', wrap(async (req, res) => {
+  const c = careerOr404(req, res);
+  if (!c) return;
+  const jobs = jobsForCareer(c);
+  const near = jobs.filter(j => { const mi = milesFromCampus(j); return mi != null && mi <= NEAR_MILES; });
+  const pool = near.length >= 3 ? near : jobs;
+  const by = new Map();
+  for (const j of pool) { if (!by.has(j.company)) by.set(j.company, []); by.get(j.company).push(j); }
+  const employers = [...by].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, 8)
+    .map(([name, list]) => ({ name, count: list.length, skills: topSkills(list, 6).map(s => s.name), tie: findUmdEmployer(name)?.basis || null }));
+  res.json({ code: c.code, title: c.title, tasks: c.tasks || [], tools: c.hotTechnology || [], listings: pool.length, near: pool === near, miles: NEAR_MILES, skills: topSkills(pool, 10), employers, onetUrl: c.onetUrl });
+}));
+
+// P5: deadlines still ahead, when jobs start, and clearance needs, for a career and/or role families.
+api.get('/recruiting', wrap(async (req, res) => {
+  const code = String(req.query.code || '');
+  const fams = list(req.query.families).filter(f => ROLE_FAMILIES[f]).slice(0, 6);
+  const c = CODE_RE.test(code) ? getCareer(code) : null;
+  if (!c && !fams.length) return res.status(400).json({ error: 'Pick a dream job or a kind of job first.' });
+  const ids = new Set();
+  const pool = [];
+  const add = j => { if (!ids.has(j.id)) { ids.add(j.id); pool.push(j); } };
+  if (c) jobsForCareer(c).forEach(add);
+  if (fams.length) loadJobs().filter(j => fams.includes(j.analysis.family)).forEach(add);
+  res.json({ code: c?.code || null, title: c?.title || null, families: fams.map(f => ({ id: f, label: ROLE_FAMILIES[f].label })), today: campusDay(), ...recruitingFacts(pool, campusDay()) });
 }));
 
 api.get('/careers/:code', wrap(async (req, res) => {
