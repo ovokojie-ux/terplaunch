@@ -22,6 +22,8 @@ One route through UMD, in three modes:
 
 **Redesign (you asked Dec 4):** [review] D1 new header: section drop-downs, settings menu, About page, rocket logo, rocket loading screen, cursors, holiday looks · [review] D2 one main feature per page, extras in side panels and menus (plus: custom cursor kept over links and buttons) · [review] D3 schedule generator from your constraints (plus: pick professors, credits coming in, schedule previews, unlimited plans, class info, seat alerts) · [review] D4 PlanetTerp only, plus TerpLaunch's own reviews (anonymous, even to moderators)
 
+**Asked Dec 6:** [review] D5 search as you type everywhere, and topic search for events ("accounting or sales") · [review] "N more" text made into real buttons · [ ] D6 show the popular tools, About redo
+
 **Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [review] E4 compare majors · [review] E7 first-year plan (Round 1 built Dec 5)
 
 **On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
@@ -339,6 +341,13 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Limits: signed in to write; one per class + professor per person (posting again edits it); 8 a day, 80 in all; 40–2,000 characters; no links, emails or phone numbers. Shown without names.
   - Report button on every review (reasons: personal attack, private info, false, spam, other). Hidden after 3 reports until a moderator decides. The writer sees "hidden for now".
   - Admin page: "Reported reviews" with Keep / Remove, and the newest reviews.
+
+## Asked Dec 6
+- [review] **D5 Search as you type, and topic search.** No Search buttons: the jobs board, campus calendar and clubs update while you type (the class search already did).
+  - One shared matcher (`shared/search.js`) for all three: each word matches by its root ("accounting" finds accountants), a short list of everyday topic names ("accounting" also finds CPA, audit, tax; "sales" finds selling), "or" or a comma for alternatives ("accounting or sales"), and little words are ignored ("events about sales").
+  - Campus calendar: search by topic, club or place, with a count of matching events. Clubs: a search box, and a TerpLink search link when our list has nothing.
+- [review] **"N more" text that looked like buttons.** Compare majors' "and 5 more" careers is now "See all N careers" (opens the major's panel). The dream job card's "and 3 more" majors is now "Show 3 more". Home's profile summary shows whole lists. The menus' "4 more" goes away with D6.
+- [ ] **D6 Don't hide the popular tools.** The Find it / Plan it / Launch menus hid useful tools from people who didn't pick that stage. Resume check was listed twice. About page redo.
 
 ## Round 3 — Shared core
 - [ ] **S1 Route map:** a subway-style map of majors (lines) and careers (stations).

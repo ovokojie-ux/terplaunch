@@ -104,7 +104,7 @@ export function renderDreamJob(main) {
           ${c.hotTechnology?.length ? `<p class="label">Tools in demand</p><div class="fx-chips">${c.hotTechnology.slice(0, 6).map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
         </div>
         <div>
-          ${c.majors?.length ? `<p class="label">UMD majors that lead here</p><ul class="fx-links">${c.majors.slice(0, 6).map(m => `<li><button type="button" class="linkish" data-major="${esc(m.id)}">${esc(m.name)}</button></li>`).join('')}</ul>${c.majors.length > 6 ? `<p class="small muted">and ${c.majors.length - 6} more</p>` : ''}`
+          ${c.majors?.length ? `<p class="label">UMD majors that lead here</p><ul class="fx-links">${c.majors.map((m, i) => `<li${i >= 6 ? ' hidden data-extra' : ''}><button type="button" class="linkish" data-major="${esc(m.id)}">${esc(m.name)}</button></li>`).join('')}</ul>${c.majors.length > 6 ? `<button type="button" class="linkish small" data-show-majors>Show ${c.majors.length - 6} more</button>` : ''}`
             : '<p class="label">UMD majors that lead here</p><p class="small muted">O*NET doesn’t link this job to a particular UMD major. Many majors can lead to it.</p>'}
         </div>
       </div>
@@ -208,7 +208,8 @@ export function renderDreamJob(main) {
   root.addEventListener('click', e => {
     const t = e.target.closest('button');
     if (!t) return;
-    if (t.dataset.mode) { mode = t.dataset.mode; input.value = ''; drawResults(); input.focus(); }
+    if ('showMajors' in t.dataset) { t.closest('div').querySelectorAll('[data-extra]').forEach(li => { li.hidden = false; }); t.remove(); }
+    else if (t.dataset.mode) { mode = t.dataset.mode; input.value = ''; drawResults(); input.focus(); }
     else if (t.dataset.choose) choose({ code: t.dataset.choose, title: t.dataset.title });
     else if (t.dataset.chooseListing && pendingListing) choose({ code: t.dataset.chooseListing, title: t.dataset.title, listing: pendingListing });
     else if (t.dataset.listing) { const j = results._jobs?.[t.dataset.listing]; if (j) { results.querySelector('[data-match]')?.remove(); matchListing(j, t); } }

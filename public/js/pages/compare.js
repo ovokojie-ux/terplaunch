@@ -121,7 +121,7 @@ export function renderCompare(main) {
         { note: 'Middle earnings, College Scorecard' }),
       row('Where graduates work', ms.map(m => m.gradsWork ? `<ol class="cmp-list cmp-grads">${m.gradsWork.jobs.map(j => `<li>${esc(j.title)} <b>${j.share}%</b></li>`).join('')}</ol>${m.gradsWork.gradDegree != null ? `<span class="small muted">${m.gradsWork.gradDegree}% also have a graduate degree</span>` : ''}` : none),
         { note: 'Census, ages 25 to 64, all schools' }),
-      row('Careers it leads to', ms.map(m => m.careers.length ? `<ul class="cmp-list">${m.careers.map(c => `<li><button type="button" class="linkish" data-career="${esc(c.code)}">${esc(c.title)}</button>${c.medianPay?.annual ? `<span class="small muted cmp-sub">Typical pay ${money(c.medianPay.annual)}</span>` : ''}</li>`).join('')}</ul>${m.careerCount > m.careers.length ? `<span class="small muted">and ${m.careerCount - m.careers.length} more</span>` : ''}` : none),
+      row('Careers it leads to', ms.map(m => m.careers.length ? `<ul class="cmp-list">${m.careers.map(c => `<li><button type="button" class="linkish" data-career="${esc(c.code)}">${esc(c.title)}</button>${c.medianPay?.annual ? `<span class="small muted cmp-sub">Typical pay ${money(c.medianPay.annual)}</span>` : ''}</li>`).join('')}</ul>${m.careerCount > m.careers.length ? `<button type="button" class="linkish small" data-major="${esc(m.id)}">See all ${m.careerCount} careers</button>` : ''}` : none),
         { note: 'Most common first (BLS)' }),
     ];
     const name = id => esc(ms.find(m => m.id === id).name);

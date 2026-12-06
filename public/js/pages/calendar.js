@@ -2,6 +2,7 @@
 // day, with filters as chips. Submitting an event sits in the More menu.
 import { findMajor } from '/shared/umd.js';
 import { eventRelevance } from '/shared/recommend.js';
+import { keywordMatcher } from '/shared/search.js';
 import { store, api, jobProfile, loadEvents, getMeta } from '../state/launch.js';
 import { esc, timeAgo, fmtDate, TAG_LABELS, eventCard, eventReminder, openReminder } from '../ui/launch.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
@@ -19,9 +20,10 @@ export async function renderCalendar(main) {
     <div class="page-head"><h1 class="t-head" tabindex="-1">Campus calendar</h1><span class="label">Clubs, departments, and career events</span></div>
     <p class="lj-counts muted" data-fresh></p>
     <form class="lj-bar" role="search" data-search>
-      <label class="field lj-q"><span class="label">Search</span><input class="blank" name="q" placeholder="Events, clubs, or places" autocomplete="off"></label>
-      <div class="row lj-actions"><button class="btn">Search</button>${popButton('more', 'More', { cls: 'btn line', align: 'right' })}</div>
+      <label class="field lj-q"><span class="label">Search by topic, club or place</span><input class="blank" type="search" name="q" placeholder="Try accounting, sales, research, free food…" autocomplete="off"></label>
+      <div class="row lj-actions">${popButton('more', 'More', { cls: 'btn line', align: 'right' })}</div>
     </form>
+    <p class="small muted ev-hint" data-hint aria-live="polite"></p>
     <div class="choice-row ev-tags" data-tags></div>
     <div data-list><p class="muted">Loading events…</p></div>
   </div>`;
@@ -45,10 +47,15 @@ export async function renderCalendar(main) {
       + Object.entries(data.tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<button type="button" class="choice-chip" data-tag="${esc(t)}" aria-pressed="${active.has(t)}">${esc(TAG_LABELS[t] || t)} <span class="muted">${n}</span></button>`).join('');
     let items = data.items.map(e => ({ e, rel: eventRelevance(e, { families: fams, missingSkills: store.resume?.missing || [], majorName: major?.name }) }));
     if (active.size) items = items.filter(x => [...active].every(t => x.e.tags.includes(t)));
-    if (q) items = items.filter(x => `${x.e.name} ${x.e.organization} ${x.e.description} ${x.e.location}`.toLowerCase().includes(q));
+    if (q) {
+      // Loose topic search: "accounting" also finds accountants and CPA nights; "accounting or sales" finds either.
+      const ok = keywordMatcher(q);
+      items = items.filter(x => ok(`${x.e.name} ${x.e.organization} ${x.e.description} ${x.e.location} ${(x.e.categories || []).join(' ')} ${x.e.tags.map(t => TAG_LABELS[t] || t).join(' ')}`));
+    }
+    root.querySelector('[data-hint]').textContent = q ? `${items.length} event${items.length === 1 ? ' matches' : 's match'} “${q}”.` : 'Results update as you type. Use “or” for more than one topic: accounting or sales.';
     if (forMe) items = items.filter(x => x.rel.score > 0);
     const list = root.querySelector('[data-list]');
-    if (!items.length) { list.innerHTML = `<div class="card empty"><p>${data.total ? 'No events match. Try turning off a filter.' : 'No upcoming events have been loaded yet.'}</p></div>`; return; }
+    if (!items.length) { list.innerHTML = `<div class="card empty"><p>${!data.total ? 'No upcoming events have been loaded yet.' : q ? `No upcoming events match “${esc(q)}”. Try a broader word, or “or” for more than one topic.` : 'No events match. Try turning off a filter.'}</p></div>`; return; }
     const byDay = new Map();
     for (const x of items) { const k = new Date(x.e.startsAt).toDateString(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x); }
     const today = new Date().toDateString(), tomorrow = new Date(Date.now() + 86400000).toDateString();
@@ -63,7 +70,10 @@ export async function renderCalendar(main) {
     const r = e.target.closest('[data-remind]');
     if (r) openReminder(eventReminder(data.items.find(x => x.id === r.dataset.remind)));
   });
-  root.querySelector('[data-search]').addEventListener('submit', e => { e.preventDefault(); q = e.target.elements.q.value.trim().toLowerCase(); draw(); });
+  const form = root.querySelector('[data-search]');
+  let typing;
+  form.addEventListener('submit', e => e.preventDefault());
+  form.elements.q.addEventListener('input', e => { clearTimeout(typing); typing = setTimeout(() => { q = e.target.value.trim(); draw(); }, 120); });
 }
 
 function openSubmitEvent() {

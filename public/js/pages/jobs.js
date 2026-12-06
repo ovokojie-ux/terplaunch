@@ -48,10 +48,9 @@ export async function renderJobs(main) {
     <div class="page-head"><h1 class="t-head" tabindex="-1">Entry-level jobs</h1><span class="label">From many sites, checked so they’re real</span></div>
     <p class="lj-counts muted" data-counts></p>
     <form class="lj-bar" role="search" data-search>
-      <label class="field lj-q"><span class="label">Search</span><input class="blank" name="q" value="${esc(filters.q)}" placeholder="${esc(major ? `Try “${major.keywords[0]}”` : 'Job title, skill, or company')}" autocomplete="off"></label>
+      <label class="field lj-q"><span class="label">Search</span><input class="blank" type="search" name="q" value="${esc(filters.q)}" placeholder="${esc(major ? `Try “${major.keywords[0]}”` : 'Job title, skill, or company')}" autocomplete="off"></label>
       <label class="field lj-sort"><span class="label">Sort</span><select class="blank" name="sort">${[['', p ? 'Best fit for you' : 'Newest'], ...(p ? [['newest', 'Newest']] : []), ['salary', 'Highest pay'], ['deadline', 'Deadline soonest']].map(([v, l]) => `<option value="${v}" ${filters.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="row lj-actions">
-        <button class="btn">Search</button>
         <button type="button" class="btn line" data-filters>Filters<span data-nfilters></span></button>
         ${popButton('more', 'More', { cls: 'btn line', align: 'right' })}
       </div>
@@ -97,6 +96,7 @@ export async function renderJobs(main) {
     </div>`;
   };
 
+  let loadAsk = 0;
   const load = async () => {
     const params = new URLSearchParams(profileParams());
     if (filters.q) params.set('q', filters.q);
@@ -111,10 +111,11 @@ export async function renderJobs(main) {
     const n = activeFilters();
     root.querySelector('[data-nfilters]').textContent = n ? ` (${n})` : '';
     const res = root.querySelector('[data-results]');
+    const n2 = ++loadAsk;
     let data;
     try { data = await api(`/jobs?${params}`); }
-    catch (e) { res.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
-    if (!root.isConnected) return;
+    catch (e) { if (n2 === loadAsk) res.innerHTML = `<div class="card empty"><p>${esc(e.message)}</p></div>`; return; }
+    if (!root.isConnected || n2 !== loadAsk) return; // a newer search (still typing) wins
     root.querySelector('[data-count]').innerHTML = `<b>${data.total.toLocaleString()}</b> job${data.total === 1 ? '' : 's'}${data.sort === 'match' ? ', best fit first' : ''}${data.total !== data.totalActive ? ` (of ${data.totalActive.toLocaleString()} open)` : ''}`;
     res.innerHTML = data.items.length ? data.items.map(jobCard).join('') : emptyJobs(await meta);
     jobsOnScreen = new Map(data.items.map(i => [i.job.id, i.job]));
@@ -129,7 +130,13 @@ export async function renderJobs(main) {
   const reload = () => { filters.page = 1; load(); };
 
   bindSave(root, { get: id => jobsOnScreen.get(id) });
-  root.querySelector('[data-search]').addEventListener('submit', e => { e.preventDefault(); filters.q = e.target.elements.q.value.trim(); reload(); });
+  // Results update as you type (no Search button).
+  let typing;
+  root.querySelector('[data-search]').addEventListener('submit', e => { e.preventDefault(); clearTimeout(typing); filters.q = e.target.elements.q.value.trim(); reload(); });
+  root.querySelector('[name=q]').addEventListener('input', e => {
+    clearTimeout(typing);
+    typing = setTimeout(() => { const v = e.target.value.trim(); if (v !== filters.q) { filters.q = v; reload(); } }, 250);
+  });
   root.querySelector('[name=sort]').addEventListener('change', e => { filters.sort = e.target.value; reload(); });
   root.querySelector('[data-filters]').addEventListener('click', e => { drawFilters(); filterSheet.toggle(e.currentTarget); });
   root.querySelector('[data-pager]').addEventListener('click', e => {

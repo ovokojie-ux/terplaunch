@@ -78,7 +78,7 @@ export function renderHome(main, { navigate }) {
 
 function summary(p) {
   const s = p.school, g = p.goals;
-  const list = (arr, max = 3) => arr.length > max ? `${arr.slice(0, max).join(', ')} +${arr.length - max} more` : arr.join(', ');
+  const list = arr => arr.join(', ');
   const line = (label, value) => `<li><span class="label">${label}</span><span>${value ? esc(value) : '<span class="blank-line">not filled in</span>'}</span></li>`;
   const rows = [];
   if (p.name) rows.push(line('Name', p.name));

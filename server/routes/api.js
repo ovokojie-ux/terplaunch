@@ -19,6 +19,7 @@ import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipel
 import { analyzeJob } from '../../shared/jobAnalysis.js';
 import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer } from '../../shared/umd.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
+import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
 import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
@@ -108,7 +109,8 @@ function profileFromQuery(q) {
 }
 
 function filterJobs(items, q, profile) {
-  const terms = String(q.q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  // Same loose search as the campus calendar: word roots, a few topic names, "or" for alternatives.
+  const matches = keywordMatcher(String(q.q || '').slice(0, 100));
   const cities = list(q.city);
   const fams = list(q.family);
   const levels = list(q.level).length ? list(q.level) : ['entry', 'early', 'unspecified', ...(profile.wantInternships ? ['intern'] : [])];
@@ -119,7 +121,7 @@ function filterJobs(items, q, profile) {
   const salMin = q.salaryMin ? parseInt(q.salaryMin, 10) : null;
   return items.filter(j => {
     const a = j.analysis;
-    if (terms.length && !terms.every(t => j._search.includes(t))) return false;
+    if (!matches(j._search)) return false;
     if (cities.length) {
       const jc = matchCities(j.location || '');
       const remote = a.workMode === 'remote' || jc.includes('remote');
