@@ -185,3 +185,13 @@
   .tr-board { grid-template-columns: repeat(5, 13rem); }
 }
 @media print { .lj-bar, .lj-pager, [data-pop] { display: none !important; } }
+/* Resume check: what we read, the fixes that matter, questions per bullet */
+.rs-first ul.rs-roles { list-style: none; margin: .4rem 0 .6rem; padding: 0; }
+.rs-first .rs-roles li { margin: .3rem 0; line-height: 1.3; }
+.rs-actions h2 { margin: 0 0 .4rem; }
+.rs-act-list { margin: 0; padding-left: 1.4rem; display: grid; gap: .8rem; }
+.rs-act-list li::marker { font-weight: 700; }
+.rs-act-list p { margin: .2rem 0 0; }
+.rs-role { margin: 0; }
+.rs-ask { margin: .1rem 0 0; padding-left: 1.2rem; font-size: .92rem; }
+.rs-ask li { margin: .1rem 0; }

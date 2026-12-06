@@ -4,6 +4,8 @@
 import { parseResume, scoreResume } from '/shared/resume.js';
 import { recommend } from '/shared/recommend.js';
 import { findMajor } from '/shared/umd.js';
+import { targetSkills } from '/shared/readiness.js';
+import { dreamJob } from '../state/dreamJob.js';
 import { ROLE_FAMILIES } from '/shared/roles.js';
 import { store, saveStore, api, jobProfile, profileParams, loadEvents, getMeta } from '../state/launch.js';
 import { esc, fmtDate, fmtTime, jobCard, bindSave, skillStickers, openReminder, eventReminder, STAR } from '../ui/launch.js';
@@ -61,15 +63,25 @@ async function fileToText(file) {
 
 async function analyze(text, fileName) {
   if (!text || text.trim().length < 200) throw new Error('We couldn’t read much text from that file. If it’s a scanned picture, export a text PDF or paste the text instead.');
-  const demand = await api(`/skills/demand?${profileParams()}`);
+  const d = dreamJob();
+  // Compare with your dream job's skills when you've picked one (How ready am I?), else with jobs that fit your profile.
+  const [demand, career] = await Promise.all([
+    api(`/skills/demand?${profileParams()}`),
+    d ? api(`/careers/${encodeURIComponent(d.code)}/skills`).catch(() => null) : null,
+  ]);
+  const dreamTargets = career ? targetSkills({ demand: career, listing: d.listing }).map(t => ({ name: t.name, count: Math.round(t.weight * 10), category: t.category })) : [];
   const parsed = parseResume(text);
   const p = jobProfile() || {};
   const fams = p.families?.length ? p.families : findMajor(p.majorId)?.roleFamilies || [];
-  const report = scoreResume(parsed, { targetSkills: demand.skills, profile: { ...p, families: fams } });
+  const report = scoreResume(parsed, {
+    targetSkills: dreamTargets.length ? dreamTargets : demand.skills,
+    targetLabel: dreamTargets.length ? `${d.title} jobs` : '',
+    profile: { ...p, families: fams },
+  });
   lastText = text;
   store.resume = {
     fileName, at: new Date().toISOString(), score: report.overall, grade: report.grade,
-    skills: parsed.skills.map(s => s.name), missing: report.keywords.missing.map(m => m.name), basedOn: demand.basedOn,
+    skills: parsed.skills.map(s => s.name), missing: report.keywords.missing.map(m => m.name), basedOn: demand.basedOn, target: dreamTargets.length ? d.title : null,
     report, contact: { name: parsed.name }, education: { graduation: parsed.education.graduation, gpa: parsed.education.gpa, umd: parsed.education.umd },
   };
   saveStore();
@@ -112,6 +124,7 @@ function drawUpload(root, error) {
   root.querySelector('[data-go-paste]').addEventListener('click', () => go(async () => root.querySelector('[data-paste]').value, 'Pasted text'));
 }
 
+const YEAR_WORD = { 0: 'high school student', 1: 'freshman', 2: 'sophomore', 3: 'junior', 4: 'senior', 5: 'graduate' };
 const GRADE_PATH = 'M66 6 C 112 4, 130 30, 124 52 C 118 80, 70 90, 36 82 C 6 74, 2 44, 18 24 C 30 10, 60 4, 92 10';
 const verdict = n => n >= 85 ? 'Strong resume' : n >= 70 ? 'Solid. A few fixes will help.' : 'Needs work before you apply';
 const tagFor = s => s === 'good' ? '<span class="rs-tag good">Good</span>' : s === 'fix' ? '<span class="rs-tag fix">Fix</span>' : '<span class="rs-tag">Improve</span>';
@@ -139,18 +152,22 @@ async function drawReport(root) {
         </div>
       </div></div>
       <div class="sticky rs-first" style="--r:1.2deg">
-        <span class="label">Fix these first</span>
-        ${rep.priorities.length ? `<ol class="t-sticky">${rep.priorities.slice(0, 5).map(x => `<li>${esc(x.text)}</li>`).join('')}</ol>` : '<p class="t-sticky">Nothing urgent. Polish with the notes below.</p>'}
+        <span class="label">What we read</span>
+        ${rep.roles ? `<ul class="t-sticky rs-roles">${rep.roles.slice(0, 6).map(x => `<li><b>${esc(x.title)}</b>${x.dates ? ` <span class="small">${esc(x.dates)}${x.current ? ' · still going' : ''}</span>` : ''}</li>`).join('') || '<li>No roles or projects found under clear headings.</li>'}</ul>
+          <p class="small">${r.target ? `Compared with ${esc(r.target)} jobs (your dream job).` : 'Compared with jobs that fit your profile.'}${rep.year != null ? ` Read as a ${esc(YEAR_WORD[rep.year] || 'student')}.` : ''}</p>` : '<p class="t-sticky">This check is from an older version. Check it again (Check a new version) for advice tied to each role.</p>'}
       </div>
     </section>
-    <section class="lj-block"><h2 class="label">Score, part by part</h2>
+    <section class="lj-block rs-actions"><h2 class="t-head2">What will get you more interviews</h2>
+      ${(rep.actions || rep.priorities.map(x => ({ title: x.text }))).length ? `<ol class="rs-act-list">${(rep.actions || rep.priorities.map(x => ({ title: x.text }))).map(a => `<li><b>${esc(a.title)}</b>${a.why ? `<p>${esc(a.why)}</p>` : ''}${a.quotes?.length ? `<p class="small muted">From your resume: ${a.quotes.map(q => `“${esc(q)}”`).join(' · ')}</p>` : ''}</li>`).join('')}</ol>` : '<p>Nothing big. The bullet notes below are polish.</p>'}
+    </section>
+    <section class="lj-block"><h2 class="label">Score, part by part</h2><p class="muted small">Smaller things live here.</p>
       ${rep.categories.map(c => `<details class="rs-cat"><summary><span>${esc(c.label)}</span><span class="rs-bar"><i style="width:${Math.round(100 * c.score / c.max)}%"></i></span><b>${c.score}/${c.max}</b></summary>
         <ul class="rs-findings">${c.findings.map(f => `<li>${tagFor(f.severity)}<span>${esc(f.text)}</span></li>`).join('') || '<li class="muted">Looks good.</li>'}</ul></details>`).join('')}
     </section>
-    ${rep.rewrites.length ? `<section class="lj-block"><h2 class="label">Bullet rewrites</h2><p class="muted">Swap the [brackets] for your real numbers. Never make up results.</p>
-      ${rep.rewrites.map(w => `<div class="rs-rewrite"><p class="rs-before">${esc(w.original)}</p><p class="rs-after">${esc(w.suggestion)}</p><p class="muted lj-fine">${esc(w.issues.join(' '))}</p></div>`).join('')}</section>` : ''}
+    ${rep.rewrites.length ? `<section class="lj-block"><h2 class="label">Bullet by bullet</h2><p class="muted">Answer the questions, then put your real answers where the [brackets] are. Never make up a number.</p>
+      ${rep.rewrites.map(w => `<div class="rs-rewrite">${w.role ? `<p class="label rs-role">${esc(w.role)}${w.dates ? ` · ${esc(w.dates)}` : ''}</p>` : ''}<p class="rs-before">${esc(w.original)}</p><p class="rs-after">${esc(w.suggestion)}</p><p class="muted lj-fine">${esc(w.issues.join(' '))}</p>${w.questions?.length ? `<ul class="rs-ask">${w.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</section>` : ''}
     <section class="lj-block"><h2 class="label">Skills employers want</h2>
-      <p class="muted">Compared with ${r.basedOn ? `the ${esc(String(r.basedOn))}` : 'the'} entry-level jobs that fit ${p.majorId ? esc(findMajor(p.majorId)?.name || 'your profile') : 'your profile'}${p.cities?.length ? ' in your places' : ''}.</p>
+      <p class="muted">${r.target ? `Compared with what ${esc(r.target)} jobs ask for (your dream job, from real listings and O*NET).` : `Compared with ${r.basedOn ? `the ${esc(String(r.basedOn))}` : 'the'} entry-level jobs that fit ${p.majorId ? esc(findMajor(p.majorId)?.name || 'your profile') : 'your profile'}${p.cities?.length ? ' in your places' : ''}.`}</p>
       <h3 class="lj-sub">On your resume</h3>${rep.keywords.present.length ? `<div class="chips">${rep.keywords.present.map(s => `<span class="star">${STAR}${esc(s)}</span>`).join('')}</div>` : '<p class="muted">None of the top skills yet.</p>'}
       <h3 class="lj-sub">Missing: add them if you have them, or build them</h3>${rep.keywords.missing.length ? `<div class="chips">${rep.keywords.missing.map(s => `<span class="todo">${esc(s.name)}</span>`).join('')}</div>` : '<p class="muted">You cover the most-asked-for skills.</p>'}
       <h3 class="lj-sub">Every skill we found (${r.skills.length})</h3><p>${esc(r.skills.join(' · ') || 'None found')}</p>

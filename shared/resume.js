@@ -2,6 +2,7 @@
 
 import { extractSkills, categoryOf } from './skills.js';
 import { lines as toLines, isBullet, stripBullet, normalizeWhitespace } from './text.js';
+import { myYear } from './classYear.js';
 
 const SECTION_PATTERNS = [
   ['summary', /^(professional )?(summary|profile|objective|career objective|about me)$/i],
@@ -32,9 +33,9 @@ const PRESENT_TO_PAST = { lead: 'led', leading: 'led', run: 'ran', running: 'ran
 const WEAK = [
   [/^(was |am |is )?responsible for\s+/i, 'Owned', '“Responsible for” describes a duty, not an accomplishment.'],
   [/^(duties|responsibilities) (included|include)\s*:?\s*/i, 'Handled', 'Lead with what you did, not what the job description said.'],
-  [/^helped (to |with |in )?/i, 'Supported', '“Helped” undersells your role — say exactly what you did.'],
-  [/^assisted (with |in )?/i, 'Supported', '“Assisted” is vague — name your specific contribution.'],
-  [/^worked (on|with) /i, 'Built', '“Worked on” is vague — use a verb that shows what you produced.'],
+  [/^help(ed|s)? (to |with |in )?/i, 'Supported', '“Helped” undersells your part. Say exactly what you did.'],
+  [/^assist(ed|s)? (with |in )?/i, 'Supported', '“Assisted” is vague. Name your own part.'],
+  [/^work(ed|s)? (on|with) /i, 'Built', '“Worked on” is vague. Use a verb that shows what you made.'],
   [/^(was )?involved in /i, 'Contributed to', '“Involved in” hides your role.'],
   [/^participated in /i, 'Contributed to', '“Participated in” is passive — what did you contribute?'],
   [/^tasked with /i, 'Delivered', 'Say what you delivered, not what you were assigned.'],
@@ -42,14 +43,132 @@ const WEAK = [
   [/^(i |we )/i, '', 'Drop first-person pronouns on resumes.'],
 ];
 
+const PRESENT_OF = { Owned: 'Own', Handled: 'Handle', Supported: 'Support', Built: 'Build', 'Contributed to': 'Contribute to', Delivered: 'Deliver', Led: 'Lead' };
+
 const BUZZWORDS = /\b(hard[- ]working|hard worker|team player|go[- ]getter|self[- ]motivated|detail[- ]oriented|results[- ]driven|passionate|synergy|think outside the box|dynamic|motivated individual|people person|fast learner|quick learner|proactive|go-getter)\b/gi;
 
-const QUANT = /(\d|%|\$|\bone\b|\btwo\b|\bthree\b|\bfour\b|\bfive\b|\bten\b|\bdozens?\b|\bhundreds?\b|\bthousands?\b|\bdoubl|\btripl|\bhalf\b)/i;
+const QUANT_RAW = /(\d|%|\$|\b(?:daily|weekly|biweekly|monthly|every (?:day|week|month|semester))\b|\bper (?:day|week|shift|month|semester)\b|\bone\b|\btwo\b|\bthree\b|\bfour\b|\bfive\b|\bten\b|\bdozens?\b|\bhundreds?\b|\bthousands?\b|\bdoubl|\btripl|\bhalf\b)/i;
+const QUANT = { test: t => QUANT_RAW.test(String(t).replace(/\b[A-Z]{2,5}\s?\d{3}[A-Z]?\b|\b(?:19|20)\d{2}\b|[A-Za-z]+\d+\b/g, ' ')) };
 
 const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const DATE_RE = new RegExp(`\\b(${MONTH}\\.?\\s+\\d{4}|\\d{1,2}/\\d{4}|(?:spring|summer|fall|winter)\\s+\\d{4}|\\d{4}\\s*[-–—]\\s*(?:\\d{4}|present|current)|present)\\b`, 'gi');
 
-export function parseResume(rawText = '') {
+
+// ---- dates on a role line: "June 2026 – Aug 2026", "Sept 2025 – Present", "Fall 2026", "2024 – 2025"
+const MNUM = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const SEASON_END = { spring: 5, summer: 8, fall: 12, winter: 2 };
+const POINT = `(?:${MONTH}\\.?,?\\s+(?:19|20)\\d{2}|\\d{1,2}/(?:19|20)\\d{2}|(?:spring|summer|fall|winter)\\s+(?:19|20)\\d{2}|(?:19|20)\\d{2})`;
+const ONGOING = '(?:present|current|now|ongoing|today)';
+const RANGE_RE = new RegExp(`(${POINT})\\s*(?:[-–—]+|\\bto\\b|\\buntil\\b)\\s*(${POINT}|${ONGOING})?`, 'i');
+const POINT_RE = new RegExp(`\\b${POINT}\\b`, 'i');
+const ONGOING_RE = new RegExp(`\\b${ONGOING}\\b`, 'i');
+function monthOf(p) {
+  const t = p.toLowerCase();
+  const y = +(t.match(/(?:19|20)\d{2}/) || [])[0];
+  if (!y) return null;
+  const m = t.match(/^([a-z]{3})/), slash = t.match(/^(\d{1,2})\//), season = t.match(/^(spring|summer|fall|winter)/);
+  const month = slash ? +slash[1] : season ? SEASON_END[season[1]] : m && MNUM[m[1]] ? MNUM[m[1]] : 12;
+  return y * 12 + month;
+}
+/** A role's dates and whether it is still going: ends "Present", has no end yet, or ends after this month. */
+export function describeEntry(head = [], now = new Date()) {
+  const text = head.join('  ');
+  const thisMonth = now.getFullYear() * 12 + now.getMonth() + 1;
+  let dates = null, current = false, ended = false, endText = null;
+  const r = text.match(RANGE_RE);
+  if (r) {
+    dates = r[0].replace(/\s+/g, ' ').trim();
+    if (!r[2] || ONGOING_RE.test(r[2])) current = true;
+    else { const end = monthOf(r[2]); current = end != null && end >= thisMonth; ended = !current; endText = r[2]; }
+  } else if (ONGOING_RE.test(text) && /[-–—]\s*(present|current|now|ongoing)|^\s*(present|current)\s*$/im.test(text.replace(/\s{2,}/g, '\n'))) {
+    current = true; dates = 'Present';
+  } else {
+    const one = text.match(POINT_RE);
+    if (one) { dates = one[0]; const end = monthOf(one[0]); current = end != null && end >= thisMonth; ended = !current; endText = one[0]; }
+  }
+  const title = (head[0] || '').replace(RANGE_RE, '').replace(/\s*(\||·|•|[-–—])\s*$/, '').replace(/\s{2,}\|?\s*$/, '').trim().slice(0, 90) || null;
+  return { title, dates, current, ended, endText };
+}
+
+// ---- telling a bullet from a role title ("Research Assistant", "Lead Developer") or a date line ("Present")
+const SMALL = new Set(['and', 'of', 'the', 'for', 'in', 'at', 'to', 'on', 'with', 'a', 'an', '&']);
+export function titleCase(l) {
+  const w = l.replace(/[^A-Za-z&' ]/g, ' ').split(/\s+/).filter(x => x && !SMALL.has(x.toLowerCase()));
+  if (w.length < 2) return w.length === 1 && /^[A-Z]/.test(w[0]);
+  return w.filter(x => /^[A-Z]/.test(x)).length / w.length >= 0.6;
+}
+const firstWord = l => l.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
+function lineKind(l) {
+  if (isBullet(l)) return 'bullet';
+  const f = firstWord(l);
+  if (ACTION_VERBS.has(f) && l.length > 25) return 'bullet';
+  if ((POINT_RE.test(l) || ONGOING_RE.test(l)) && l.length < 130) return 'head';
+  if (/\s[|·•]\s|\s[—–]\s/.test(l) && l.length < 110) return 'head';
+  if (titleCase(l) && l.length < 90 && !/\.$/.test(l)) return 'head';
+  if ((presentToPast(f) || isGerund(f) || /^(responsible|helped|assisted|worked|participated|involved|tasked|duties)$/.test(f)) && l.length > 25) return 'bullet';
+  if (/^[a-z(&]/.test(l)) return 'more';
+  return 'maybe';
+}
+
+// ---- tense
+const BASE_TO_PAST = (() => {
+  const m = {};
+  for (const [k, v] of Object.entries(PRESENT_TO_PAST)) if (!k.endsWith('ing')) m[k] = v;
+  for (const past of ACTION_VERBS) {
+    if (!past.endsWith('ed')) continue;
+    const cands = [past.slice(0, -1), past.slice(0, -2)];
+    if (past.endsWith('ied')) cands.push(past.slice(0, -3) + 'y');
+    if (/([bdgmnprt])\1ed$/.test(past)) cands.push(past.slice(0, -3));
+    for (const c of cands) if (c.length > 2 && !(c in m)) m[c] = past;
+  }
+  return m;
+})();
+/** "lead"/"leads" → "led", "manage"/"manages" → "managed"; null when it isn't a present-tense verb we know. */
+export function presentToPast(w = '') {
+  const x = w.toLowerCase();
+  return BASE_TO_PAST[x] || (x.endsWith('es') && BASE_TO_PAST[x.slice(0, -2)]) || (x.endsWith('s') && BASE_TO_PAST[x.slice(0, -1)]) || null;
+}
+const ING_NOUNS = new Set(['engineering', 'marketing', 'accounting', 'nursing', 'banking', 'consulting', 'advertising', 'housing', 'funding', 'clothing', 'spring', 'string', 'king', 'thing', 'something', 'anything', 'everything', 'during', 'morning', 'evening', 'bring']);
+const isGerund = w => /^[a-z]{4,}ing$/.test(w) && !ING_NOUNS.has(w);
+function gerundBase(w) {
+  const lw = w.toLowerCase();
+  if (PRESENT_TO_PAST[lw]) return Object.keys(PRESENT_TO_PAST).find(k => PRESENT_TO_PAST[k] === PRESENT_TO_PAST[lw] && !k.endsWith('ing')) || lw.replace(/ing$/, '');
+  let stem = lw.replace(/ing$/, '');
+  if (/([bdgmnprt])\1$/.test(stem) && ACTION_VERBS.has(stem + stem.at(-1) + 'ed')) return stem.slice(0, -1); // planning → plan
+  if (ACTION_VERBS.has(stem + 'ed')) return stem;            // developing → develop
+  if (ACTION_VERBS.has(stem + 'd') || E_WORDS.has(stem + 'e')) return stem + 'e'; // creating → create, grading → grade
+  if (/[^aeiou](?:at|iz|ur|ag|ul|lv|rv|rc|dg|rg|bl|dl|tl|pl)$/.test(stem)) return stem + 'e';
+  return stem;
+}
+const E_WORDS = new Set('grade write serve prepare use guide make take raise solve score share store drive hire save give move improve achieve receive arrange change exchange challenge manage engage merge judge charge balance trace source produce introduce reduce place price code decode compete compose describe drive file welcome close shape scope type tune volunteer'.split(' '));
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+
+// ---- what to ask, so a bullet says what came of the work, not just the duty. Chosen by what the bullet is about.
+export const RESULT_KINDS = [
+  { key: 'teach', re: /\b(tutor\w*|taught|teach\w*|mentor\w*|coach\w*|instruct\w*|lessons?|office hours|teaching assistant|grad(?:e|ed|er|ing)\b|workshops?)\b/i,
+    ask: ['How many people did you teach or mentor, and how often?', 'What got better because of you: grades, pass rates, test scores, feedback?'],
+    scale: '[how many students, how often]', result: '[what improved, e.g. “quiz averages rose from 70% to 85%”]' },
+  { key: 'software', re: /\b(apps?|website|web ?apps?|apis?|software|code|coded|program(s|med)?|scripts?|database|pipelines?|bots?|features?|dashboards?|games?|back-?end|front-?end|full[- ]stack|react|python|java|javascript|sql|machine learning|algorithms?|github)\b/i,
+    ask: ['Who used it, and how many people?', 'What did it make faster, cheaper or easier, and by how much?', 'Which languages and tools did you use? Name them in the bullet, not only under Skills.'],
+    tools: '[built with which tools]', result: '[used by how many people, or what it sped up and by how much]' },
+  { key: 'analysis', re: /\b(analy\w+|data|research\w*|surveys?|stud(y|ies|ied)|experiments?|statistic\w*|excel|regression|findings|literature|lab)\b/i,
+    ask: ['How much data or how many sources (rows, responses, samples)?', 'What did you find, and who used it to decide something?', 'Which tools did you use (Excel, R, Python, SPSS…)?'],
+    scale: '[how much data]', tools: '[with which tools]', result: '[what you found or what it changed]' },
+  { key: 'service', re: /\b(customers?|clients?|guests?|patients?|cashier|registers?|orders?|store|restaurant|shifts?|front desk|retail|sales|served|serve|host\w*|barista|camp(ers)?|lifeguard\w*)\b/i,
+    ask: ['About how many people did you help per shift or per week?', 'Were you trusted with anything extra: cash, opening or closing, training new staff?', 'Any sales numbers, ratings or praise you can point to?'],
+    scale: '[how many people per shift]', result: '[anything extra you were trusted with]' },
+  { key: 'media', re: /\b(articles?|posts?|social media|newsletters?|content|blogs?|videos?|instagram|tiktok|youtube|graphics|flyers|podcasts?|marketing|campaigns?)\b/i,
+    ask: ['How many pieces did you make, and how often?', 'How many people saw them: views, followers, sign-ups, open rate?'],
+    scale: '[how many, how often]', result: '[reach: views, followers or sign-ups gained]' },
+  { key: 'lead', re: /\b(events?|club|organiz\w+|led|lead\w*|president|chair\w*|captain|team|members?|meetings?|fundrais\w*|volunteer\w*|recruit\w*|committee|budget)\b/i,
+    ask: ['How many people were on the team or came to the event?', 'Any money raised, budget you managed, or growth in members?'],
+    scale: '[team or event size]', result: '[money raised, budget or growth]' },
+];
+const GENERIC_KIND = { key: 'general', ask: ['How many, how much, or how often?', 'What changed because of your work?'], scale: '[how many or how often]', result: '[what changed because of you]' };
+/** The kind of work a bullet is about: its own words first, then its role's title. */
+export const resultKind = (text, title = '') => RESULT_KINDS.find(k => k.re.test(text)) || RESULT_KINDS.find(k => k.re.test(title)) || GENERIC_KIND;
+
+export function parseResume(rawText = '', { now = new Date() } = {}) {
   const text = String(rawText).replace(/\r/g, '').replace(/[•●▪◦]/g, '•').replace(/\t/g, ' ');
   const lines = toLines(text);
   const contact = {
@@ -83,23 +202,23 @@ export function parseResume(rawText = '') {
     sections[cur].push(l);
   }
 
+  // Bullets, grouped under the role or project they belong to ("entries"), so advice can say which role a
+  // bullet is from and whether that role is still going ("May 2026 – Present").
   const bulletSections = ['experience', 'projects', 'leadership', 'publications'];
-  const bullets = [];
+  const bullets = [], entries = [];
   for (const sec of bulletSections) {
+    let entry = null, lastWasBullet = false;
+    const newEntry = () => { entry = { section: sec, head: [], bullets: [] }; entries.push(entry); return entry; };
+    const addBullet = t => { if (!entry) newEntry(); bullets.push({ section: sec, text: t, entry: entries.indexOf(entry) }); entry.bullets.push(bullets.length - 1); lastWasBullet = true; };
     for (const l of sections[sec] || []) {
-      if (isBullet(l)) bullets.push({ section: sec, text: stripBullet(l) });
-      else {
-        // PDFs often lose bullet glyphs: treat verb-led sentence lines as bullets.
-        const first = l.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
-        const looksLikeHeaderLine = DATE_RE.test(l) && l.length < 110; DATE_RE.lastIndex = 0;
-        if (!looksLikeHeaderLine && l.length > 12 && !/[|,]\s*$/.test(l) && (ACTION_VERBS.has(first) || PRESENT_TO_PAST[first] || /^(responsible|helped|assisted|worked|participated|involved|tasked)/i.test(first))) {
-          bullets.push({ section: sec, text: l });
-        } else if (bullets.length && bullets.at(-1).section === sec && /^[a-z(]/.test(l) && bullets.at(-1).text.length < 260) {
-          bullets.at(-1).text += ' ' + l; // wrapped continuation line
-        }
-      }
+      const kind = lineKind(l);
+      if (kind === 'bullet') addBullet(isBullet(l) ? stripBullet(l) : l);
+      else if ((kind === 'more' || (kind === 'maybe' && !titleCase(l))) && lastWasBullet && bullets.at(-1).text.length < 260) bullets.at(-1).text += ' ' + l; // wrapped line
+      else { if (!entry || entry.bullets.length) newEntry(); entry.head.push(l); lastWasBullet = false; }
     }
   }
+  for (const e of entries) Object.assign(e, describeEntry(e.head, now));
+  for (const b of bullets) { const e = entries[b.entry]; b.current = !!e?.current; b.ended = !!e?.ended; }
 
   const eduText = (sections.education || []).join('\n');
   const gpaM = text.match(/gpa\s*[:\-]?\s*(\d\.\d{1,2})(?:\s*\/\s*4(?:\.0+)?)?|(\d\.\d{1,2})\s*\/\s*4\.0+\s*(?:gpa)?/i);
@@ -113,6 +232,7 @@ export function parseResume(rawText = '') {
     sections,
     sectionOrder: order,
     bullets,
+    entries: entries.map(({ section, title, dates, current, ended, endText, bullets: bl }) => ({ section, title, dates, current, ended, endText, bullets: bl })),
     education: {
       text: eduText,
       umd: /university of maryland|\bumd\b|college park/i.test(eduText || text),
@@ -141,7 +261,12 @@ function gerundToPast(w) {
   return past.replace(/^./, c => c.toUpperCase());
 }
 
-function suggestRewrite(b) {
+/**
+ * Advice for one bullet, in the context of its role: weak openings, tense that doesn't fit the role's dates
+ * (present tense is right for a role that says "Present"), and, when there's no result, questions picked for
+ * what the bullet is about, so the student can add a real one.
+ */
+function bulletAdvice(b, entry) {
   const issues = [];
   let s = b.text.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
   for (const [re, verb, why] of WEAK) {
@@ -149,32 +274,45 @@ function suggestRewrite(b) {
       issues.push(why);
       const rest = s.replace(re, '');
       const g = /responsible|tasked|in charge|duties/i.test(re.source) ? rest.match(/^([a-z]+ing)\b/i) : null;
-      // "Responsible for maintaining X" -> "Maintained X"
-      if (g) s = gerundToPast(g[1]) + rest.slice(g[1].length);
-      else s = (verb ? verb + ' ' : '') + rest;
+      if (g) s = (entry?.current ? cap(gerundBase(g[1])) : gerundToPast(g[1])) + rest.slice(g[1].length);
+      else s = (verb ? (entry?.current ? PRESENT_OF[verb] || verb : verb) + ' ' : '') + rest;
       break;
     }
   }
-  const firstWord = s.split(' ')[0];
-  const lw = firstWord.toLowerCase();
-  if (PRESENT_TO_PAST[lw] && b.section !== 'current') {
-    issues.push('Use past tense for completed work (present tense only for a current role).');
-    s = PRESENT_TO_PAST[lw].replace(/^./, c => c.toUpperCase()) + s.slice(firstWord.length);
+  const w = s.split(' ')[0], lw = w.toLowerCase().replace(/[^a-z]/g, '');
+  const past = presentToPast(lw);
+  if (past && entry?.ended) {
+    issues.push(`This role ended (${entry.endText}), so use past tense: “${cap(past)}”, not “${w}”.`);
+    s = cap(past) + s.slice(w.length);
+  } else if (past && entry?.current && /s$/.test(lw) && BASE_TO_PAST[lw.replace(/e?s$/, '')] !== undefined && !BASE_TO_PAST[lw]) {
+    const base = BASE_TO_PAST[lw.slice(0, -1)] ? lw.slice(0, -1) : lw.slice(0, -2);
+    issues.push(`Resumes drop the “s”: “${cap(base)}”, not “${w}”.`);
+    s = cap(base) + s.slice(w.length);
+  } else if (isGerund(lw)) {
+    const base = gerundBase(lw);
+    if (entry?.current) { issues.push(`For a role you still have, start with “${cap(base)}”, not “${w}”.`); s = cap(base) + s.slice(w.length); }
+    else { const p = presentToPast(base) || gerundToPast(lw); issues.push(`Start with “${cap(p)}”, not “${w}”.`); s = cap(p) + s.slice(w.length); }
   }
+  let questions = [];
   if (!QUANT.test(s)) {
-    issues.push('No numbers — add scale or results (how many, how much, how often, % change).');
-    s += ', [result: e.g., “reducing processing time 30%” or “for 200+ users”]';
+    const kind = resultKind(s, entry?.title || '');
+    const namesTools = extractSkills(s, { includeSoft: false }).length > 0;
+    issues.push('It says what you did, but not how much or what came of it.');
+    questions = namesTools ? kind.ask.filter(q => !/tools/.test(q)) : kind.ask;
+    s += `, ${[kind.scale, !namesTools && kind.tools, kind.result].filter(Boolean).join(', ')}`;
   }
-  if (b.text.length > 230) issues.push('Too long — aim for one to two lines per bullet.');
-  s = s.charAt(0).toUpperCase() + s.slice(1);
-  return issues.length ? { original: b.text, issues, suggestion: s } : null;
+  if (b.text.length > 230) issues.push('Too long: aim for one or two lines.');
+  s = cap(s);
+  return issues.length ? { original: b.text, role: entry?.title || null, dates: entry?.dates || null, current: !!entry?.current, issues, questions, suggestion: s } : null;
 }
 
 /**
  * Score a parsed resume. opts.targetSkills: [{name, count}] (most-demanded skills among jobs
  * that match the student's profile) — used for keyword-gap analysis.
  */
-export function scoreResume(parsed, { targetSkills = [], profile = {} } = {}) {
+export function scoreResume(parsed, { targetSkills = [], profile = {}, targetLabel = '', now = new Date() } = {}) {
+  const entries = parsed.entries || [];
+  const year = profile.classYear ?? myYear({ stage: profile.stage || (parsed.education.umd ? 'umd' : ''), gradTerm: profile.grad || parsed.education.graduation || '', now }).year;
   const cats = [];
   const add = (key, label, max, items) => {
     const score = Math.max(0, Math.min(max, items.reduce((a, i) => a + (i.points || 0), 0)));
@@ -206,7 +344,8 @@ export function scoreResume(parsed, { targetSkills = [], profile = {} } = {}) {
 
   // 3. Experience & impact (28)
   const B = parsed.bullets;
-  const actionStart = B.filter(b => ACTION_VERBS.has(b.text.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, ''))).length;
+  // Present tense counts too for roles that are still going ("Lead weekly meetings").
+  const actionStart = B.filter(b => { const f = firstWord(b.text); return ACTION_VERBS.has(f) || (b.current && presentToPast(f) && !/^(help|assist|work)/.test(f)); }).length;
   const quantified = B.filter(b => QUANT.test(b.text)).length;
   const longOnes = B.filter(b => b.text.length > 230).length;
   add('experience', 'Experience & impact', 28, [
@@ -254,19 +393,20 @@ export function scoreResume(parsed, { targetSkills = [], profile = {} } = {}) {
   // 7. Language (10)
   const weak = B.filter(b => WEAK.some(([re]) => re.test(b.text)));
   const buzz = [...new Set((parsed.text.match(BUZZWORDS) || []).map(s => s.toLowerCase()))];
-  const ingStarts = B.filter(b => /^[A-Z][a-z]+ing\b/.test(b.text)).length;
+  const tenseOff = B.filter(b => { const f = firstWord(b.text); return isGerund(f) || (b.ended && presentToPast(f)); }).length;
   add('language', 'Language & clarity', 10, [
     weak.length ? { points: Math.max(0, 5 - weak.length), severity: 'fix', text: `${weak.length} bullet${weak.length > 1 ? 's use' : ' uses'} weak phrasing (“responsible for”, “helped”, “worked on”…). See rewrites below.` } : { points: 5, severity: 'good', text: 'No weak “responsible for / helped with” phrasing.' },
     buzz.length ? { points: Math.max(0, 3 - buzz.length), severity: 'improve', text: `Buzzwords without evidence: ${buzz.join(', ')}. Show these traits through results instead.` } : { points: 3 },
-    ingStarts > 1 ? { points: 0, severity: 'improve', text: `${ingStarts} bullets start with an -ing verb (“Managing…”). Use past tense for past roles, present tense for current ones.` } : { points: 2 },
+    tenseOff ? { points: tenseOff > 1 ? 0 : 1, severity: 'improve', text: `${tenseOff} bullet${tenseOff > 1 ? 's don’t' : ' doesn’t'} match the role’s dates: past tense for roles that ended, present tense for ones that say “Present”. See the bullets below.` } : { points: 2 },
   ]);
 
   const overall = cats.reduce((a, c) => a + c.score, 0);
   const grade = overall >= 90 ? 'A' : overall >= 80 ? 'B' : overall >= 70 ? 'C' : overall >= 60 ? 'D' : 'Needs work';
-  const rewrites = B.map(suggestRewrite).filter(Boolean)
-    .sort((a, b) => b.issues.length - a.issues.length).slice(0, 8);
+  const rewrites = B.map(b => bulletAdvice(b, entries[b.entry])).filter(Boolean)
+    .sort((a, b) => b.issues.length - a.issues.length).slice(0, 10);
 
-  const priorities = cats.flatMap(c => c.findings.filter(f => f.severity === 'fix').map(f => ({ category: c.label, text: f.text })));
+  const actions = topActions(parsed, { B, entries, top, present, missing, quantified, weak, tenseOff, year, profile, targetLabel });
+  const priorities = actions.map(a => ({ category: a.key, text: a.title }));
 
   return {
     overall,
@@ -274,7 +414,76 @@ export function scoreResume(parsed, { targetSkills = [], profile = {} } = {}) {
     categories: cats,
     priorities,
     rewrites,
+    actions,
+    year,
+    roles: entries.filter(e => e.title).map(e => ({ title: e.title, dates: e.dates, current: e.current, section: e.section, bullets: e.bullets.length })),
     keywords: { present: present.map(s => s.name), missing: missing.map(s => ({ name: s.name, count: s.count, category: s.category })) },
     stats: { bullets: B.length, quantifiedPct: Math.round(100 * pct(quantified, B.length)), actionVerbPct: Math.round(100 * pct(actionStart, B.length)), words: parsed.words, pages: parsed.estPages },
   };
 }
+
+/**
+ * The few changes most likely to get you more interviews, biggest first, each tied to what's on your resume.
+ * Small style points (buzzwords, pronouns) stay in the part-by-part details instead.
+ */
+function topActions(parsed, { B, entries, top, present, missing, quantified, weak, tenseOff, year, profile, targetLabel }) {
+  const out = [];
+  const add = (impact, key, title, why, quotes = []) => out.push({ impact, key, title, why, quotes: quotes.filter(Boolean).slice(0, 3) });
+  const has = k => (parsed.sections[k] || []).length > 0;
+  const forWhat = targetLabel || 'the jobs that fit your profile';
+  const c = parsed.contact, ed = parsed.education;
+
+  if (!c.email || !c.phone) add(100, 'contact', `Add your ${!c.email && !c.phone ? 'email and phone number' : !c.email ? 'email' : 'phone number'}`, 'Without it a recruiter who likes your resume can’t reach you.');
+  if (!has('experience') && !has('projects') && B.length < 3) add(95, 'experience', year != null && year <= 2 ? 'Add a Projects or Experience section (class projects count)' : 'Add an Experience or Projects section',
+    year != null && year <= 2 ? 'Early on, most students have little work experience. A class project, a campus job, a club role or a high school job, with two or three bullets each, gives a recruiter something to judge.' : 'This is the part recruiters read most. Internships, research, campus jobs, TA roles and big class projects all count.');
+  if (!ed.graduation) add(90, 'education', 'Add your expected graduation month and year', 'Internships are often for one class year (“rising juniors”, “first-years”). Without a date, a recruiter can’t tell whether you qualify and may skip you.');
+
+  // Relevance: do the bullets show the skills the target jobs ask for?
+  const bulletText = B.map(b => b.text).join('\n') + '\n' + entries.map(e => e.title || '').join('\n');
+  const shown = new Set(extractSkills(bulletText).map(s => s.name));
+  const topNames = top.map(s => s.name);
+  if (B.length >= 2 && topNames.length && !topNames.slice(0, 10).some(n => shown.has(n))) {
+    add(85, 'relevance', `Show the skills ${forWhat} ask for in your bullets`,
+      `None of your bullets mention ${listOf(topNames.slice(0, 3))}, the skills asked for most. If you used any of them, even in a class or a club, say so in that bullet. If not, a small project is the fastest way to get one onto your resume.`);
+  }
+  const listed = extractSkills((parsed.sections.skills || []).join('\n')).filter(s => s.category !== 'soft').map(s => s.name);
+  const unused = [...listed.filter(n => topNames.includes(n)), ...listed.filter(n => !topNames.includes(n))].filter(n => !shown.has(n));
+  if (B.length >= 2 && unused.length) {
+    add(listed.length && unused.length / listed.length > 0.5 ? 70 : 55, 'proof', `Show where you used ${listOf(unused.slice(0, 3))}`,
+      `They’re in your Skills list, but no bullet says what you did with them. Recruiters believe a skill when a bullet shows it, like “…using ${unused[0]}”.`);
+  }
+
+  // Results
+  const noResult = B.filter(b => !QUANT.test(b.text));
+  if (B.length && noResult.length / B.length > 0.5) {
+    add(80, 'results', `Add results to ${noResult.length} of your ${B.length} bullets`,
+      'Recruiters skim for what came of your work: how many people, how much time or money, what got better. Each bullet below has questions to help you find a real number. Never make one up; “weekly”, “for 30 members” or “first in the club to…” all count.',
+      noResult.slice(0, 2).map(b => b.text));
+  }
+
+  // Order: the most relevant section near the top
+  const secs = (parsed.sectionOrder || []).filter(k => ['experience', 'projects', 'leadership', 'publications'].includes(k) && B.some(b => b.section === k));
+  if (secs.length > 1 && topNames.length) {
+    const hits = k => extractSkills(B.filter(b => b.section === k).map(b => b.text).join('\n')).filter(s => topNames.includes(s.name)).length;
+    const best = secs.reduce((a, k) => (hits(k) > hits(a) ? k : a), secs[0]);
+    if (best !== secs[0] && hits(best) >= 2 && hits(secs[0]) === 0) {
+      const name = k => ({ experience: 'Experience', projects: 'Projects', leadership: 'Leadership', publications: 'Research' })[k];
+      add(60, 'order', `Move ${name(best)} above ${name(secs[0])}`, `${name(best)} is where your ${listOf(extractSkills(B.filter(b => b.section === best).map(b => b.text).join('\n')).filter(s => topNames.includes(s.name)).map(s => s.name).slice(0, 3))} work is. Recruiters spend seconds on a resume, mostly on the top half.`);
+    }
+  }
+
+  // Missing keywords worth adding, if true
+  if (missing.length && B.length) add(missing.length >= top.length / 2 ? 65 : 45, 'keywords', `If you’ve used ${listOf(missing.slice(0, 3).map(s => s.name), 'or')}, put it on your resume`,
+    `${forWhat === 'the jobs that fit your profile' ? 'Jobs that fit your profile' : cap(forWhat)} ask for ${missing.length === 1 ? 'it' : 'these'} often, and many employers screen resumes for the exact words. Only add what you can talk about in an interview.`);
+
+  if (parsed.estPages > 1.15) add(75, 'length', 'Cut it to one page', `It looks like about ${parsed.estPages} pages. For students one page is the norm; keep your most relevant roles and trim older or unrelated ones.`);
+  if (ed.gpa == null && profile.gpa != null && profile.gpa >= 3.0) add(50, 'gpa', `Add your GPA (${Number(profile.gpa).toFixed(2).replace(/0$/, '')})`, 'Many internships screen on GPA, often at 3.0. Yours clears that, so show it.');
+  else if (ed.gpa != null && ed.gpa < 3.0) add(35, 'gpa', 'Think about leaving your GPA off', `Many employers screen at 3.0. Unless an application asks for it, ${ed.gpa} can stay off.`);
+  if (year != null && year >= 3 && /high school/i.test(parsed.text)) add(40, 'hs', 'Drop the high school items', 'By junior year, college roles, projects and classes should take that space.');
+  if (weak.length >= 2) add(45, 'verbs', `Start ${weak.length} bullets with what you did`, '“Responsible for” and “helped with” hide your part. The bullets below show a stronger start.', weak.slice(0, 2).map(b => b.text));
+  const thin = entries.filter(e => e.title && e.bullets.length <= 1 && e.section !== 'publications');
+  if (thin.length && B.length) add(40, 'thin', `Add a bullet or two to ${thin.length === 1 ? `“${thin[0].title}”` : `${thin.length} roles`}`, 'One line doesn’t show what you did there. Two or three bullets, each with a result, is the usual.', []);
+  if (tenseOff) add(30, 'tense', 'Match each bullet’s tense to its dates', 'Present tense (“Lead”, “Tutor”) for roles that say “Present”; past tense for roles that ended.');
+  return out.sort((a, b) => b.impact - a.impact).slice(0, 6);
+}
+const listOf = (a, joiner = 'and') => a.length <= 1 ? (a[0] || '') : `${a.slice(0, -1).join(', ')} ${joiner} ${a.at(-1)}`;
