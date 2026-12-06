@@ -403,7 +403,14 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
   - Layout (`shared/routeLayout.js`): each line on its own row; shared stations in the middle in their own columns; a line only bends next to a station and rides its own row in between, so it never runs through a stop it doesn't make. The line sharing the most sits in the middle row. Tilted labels.
   - Colors: three lines max because only three colors of the validated chart palette stay easy to tell apart in every pair, also for color-blind readers (checked in light and dark). Each line also has a letter (A, B, C). Phones: the map scrolls sideways and starts where the lines meet.
   - New API `GET /api/route-map?majors=a,b,c`. Tour added. Tests: `test/routemap.test.js`. Screenshots: `docs/design/find/routemap-*.png`.
-- [ ] **S3 Share and export:** link, PDF, advisor-ready format, add to Google Calendar.
+- [review] **S3 Share and export** (Dec 6). No new page: sharing lives in each page's menu, where you already are.
+  - **Four-year plan → Share or save → Share a link.** The link holds the plan's answers (major, interests, dream job, AP/IB scores, college classes, swaps) after the `#`, which browsers never send to a server, so TerpLaunch never stores it. The dialog says exactly what's in the link and that anyone with it can see it. Copy, Email, or the phone's own Share sheet.
+  - **Opening a shared plan** shows "A four-year plan shared with you" with a note that it changes nothing of yours. Classes can be opened but not swapped. **Save as my plan** asks first and says what it replaces (your plan for Psychology; your dream job changes from X to Y). Links that are broken or tampered with are cleaned or ignored.
+  - **Schedule → More → Share Plan A.** The link holds only the semester, classes and sections (`?shared=202701:CMSC131.0101,MATH140.0111`). Opening it adds a new plan tab named "Shared" and never touches the other plans; opening it again just switches to it.
+  - **PDF and advisor copy:** "Save as a PDF" (print window → Save as PDF). The advisor printout now ends with **Questions for my advisor**, written from this plan's own open issues: requirements short or needing a fix, prerequisites to check, classes not offered that season, open picks, elective credit coming in, and college classes to confirm. Also in "Copy as text".
+  - **Google Calendar:** Schedule → Key dates now has a Google Calendar link for each registrar date and "Add all to my calendar" (one file for Apple, Outlook or Google). This week → More → **Add dates to my calendar** does the same for everything dated on your list (deadlines and to-dos as all-day reminders, events with their times).
+  - Fixed on the way: the four-year plan only says a class "isn't offered in fall" when a fall schedule is actually loaded.
+  - Tests: `test/share.test.js`. Screenshots: `docs/design/plan/share-*.png`.
 - [ ] **S6 Save and switch:** multiple routes; a high schooler's route carries over into Plan it.
 
 ## Round 4 — Find it extras

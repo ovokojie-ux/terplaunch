@@ -13,6 +13,8 @@ import { weekState, saveWeek, readinessLog, logReadiness, localToday } from '../
 import { sheet } from '../ui/sheet.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 import { toast } from '../ui/toast.js';
+import { downloadText } from '../ui/share.js';
+import { googleDayUrl, datesIcs } from '/shared/share.js';
 
 const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const json = async url => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
@@ -112,7 +114,34 @@ export async function renderWeek(main) {
       <li><b>Your own to-dos.</b></li>
     </ul>
     <p>Ticks and your to-dos stay in this browser. Your readiness score is saved once a day when you open How ready am I?, so you can see it change.</p>`;
+  // Dated items as calendar entries: a Google Calendar link each, or all of them in one file.
+  const calSheet = sheet({ title: 'Add to my calendar', kicker: 'This week and the next two', className: 'fx-sheet' });
+  const calItems = () => {
+    const list = buildWeek({ ...f, mine: st.mine });
+    return [...list.week, ...list.soon].filter(i => i.when && !st.done[i.id]).map(i => {
+      const ev = i.kind === 'event' ? f.events.find(e => `event:${e.id}` === i.id) : null;
+      const details = [i.why, i.href?.startsWith('http') ? i.href : '', `From TerpLaunch (unofficial): ${i.source || KIND_LABEL[i.kind]}.`].filter(Boolean).join('\n');
+      return ev
+        ? { id: i.id, title: ev.name, startsAt: ev.startsAt, endsAt: ev.endsAt, details, when: i.when, google: ev.googleCalendarUrl }
+        : { id: i.id, title: i.title, from: i.when, to: i.kind === 'calendar' && i.until > i.when ? i.until : i.when, details, when: i.when };
+    });
+  };
+  function openCal() {
+    const items = calItems();
+    calSheet.body.innerHTML = items.length
+      ? `<ul class="wk-cal">${items.map(it => `<li><span class="wk-cal-when">${esc(whenText(it.when, today))}</span><span>${esc(it.title)}</span><a class="small" href="${esc(it.google || googleDayUrl(it))}" target="_blank" rel="noopener" aria-label="Add ${esc(it.title)} to Google Calendar">Google Calendar ↗</a></li>`).join('')}</ul>
+        <div class="row wk-cal-all"><button type="button" class="btn small line" data-cal-ics>Add all ${items.length} to my calendar</button><span class="muted small">A file for Apple, Outlook or Google</span></div>
+        <p class="muted small">Deadlines and to-dos go in as all-day reminders; events keep their times.</p>`
+      : '<p class="muted">Nothing on your list has a date yet. Give a to-do a due date to add it here.</p>';
+    calSheet.open();
+  }
+  calSheet.body.addEventListener('click', e => {
+    if (!e.target.closest('[data-cal-ics]')) return;
+    downloadText(datesIcs(calItems(), { name: 'TerpLaunch: this week' }), `terplaunch-week-${today}.ics`, 'text/calendar');
+    toast('Downloading. Open it to add everything to your calendar.', { ms: 3200 });
+  });
   bindPop(root, 'wk-more', () => [
+    { label: 'Add dates to my calendar', sub: 'Google Calendar, or a file for Apple and Outlook', act: openCal },
     { label: 'How this list is made', act: () => howSheet.open() },
     { label: 'Untick everything', act: () => { st.done = {}; saveWeek(st); draw(); } },
     { label: 'Campus calendar', href: '/plan/calendar' },

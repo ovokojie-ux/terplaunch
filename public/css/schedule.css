@@ -138,6 +138,8 @@ button.sc-block:hover, button.sc-block:focus-visible { box-shadow: 1px 2px 0 var
 .sc-datelist li { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: .5rem; padding: .25rem 0; }
 .sc-datelist li + li { border-top: 1px solid var(--rule); }
 .sc-datelist .code { font-size: .8rem; }
+.sc-datelist .sc-gcal { grid-column: 2; font-size: .78rem; justify-self: start; margin-top: -.15rem; }
+.sc-dates-all { margin-top: .8rem; gap: .6rem; align-items: center; }
 .sc-src { font-size: .8rem; margin-top: .6rem; }
 .sc-ics-help p { margin: .6rem 0; line-height: 1.5; }
 .sc-fine { margin-top: 2rem; font-size: .85rem; max-width: 52rem; }

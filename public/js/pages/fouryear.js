@@ -12,6 +12,8 @@ import { toast } from '../ui/toast.js';
 import { sheet } from '../ui/sheet.js';
 import { openReviews } from '../ui/reviews.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
+import { openShare } from '../ui/share.js';
+import { encodeFourYear, fourYearFromHash } from '/shared/share.js';
 
 const KEY = 'tl.fourYear';
 const SUGGESTED_INTERESTS = ['machine learning', 'music', 'health', 'sustainability', 'business', 'sports', 'writing', 'design', 'law', 'video games', 'space', 'public policy', 'teaching', 'art', 'genetics', 'robotics'];
@@ -27,7 +29,7 @@ const TRANSFER_RULES = 'https://academiccatalog.umd.edu/undergraduate/registrati
 function loadState() {
   try { const s = { ...blankState(), ...JSON.parse(localStorage.getItem(KEY) || 'null') }; if (!Array.isArray(s.college)) s.college = []; return s; } catch { return blankState(); }
 }
-function saveState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: lasts for this visit */ } }
+function storeState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: lasts for this visit */ } }
 
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const typical = x => (x?.median != null ? `${money(x.median)} a year` : x?.hourlyMedian != null ? `$${x.hourlyMedian.toFixed(2)} an hour` : null);
@@ -46,20 +48,31 @@ async function getJson(url, body) {
 }
 
 export function renderFourYear(main) {
-  const state = loadState();
+  // A plan someone shared (#plan=… in the link) is shown as it was sent, and nothing about it is saved
+  // unless the viewer chooses "Save as my plan". Their own plan and dream job stay as they were.
+  const shared = fourYearFromHash(location.hash);
+  const viewOnly = !!shared;
+  const state = viewOnly ? { ...blankState(), ...shared } : loadState();
+  const saveState = s => { if (!viewOnly) storeState(s); };
   // The dream job is shared with Plan it → Pick a dream job.
-  { const d = dreamJob(); state.career = d ? { code: d.code, title: d.title } : null; }
+  if (!viewOnly) { const d = dreamJob(); state.career = d ? { code: d.code, title: d.title } : null; }
   let majors = [];
   let readOn = '';      // when we last read the departments' requirement sheets
   let plan = null;       // the last plan from the server
   let building = 0;      // request counter, so an old answer never replaces a newer one
 
+  const mineBefore = viewOnly ? loadState() : null;
   main.innerHTML = `
-    <div class="page-head"><h1 class="t-head" tabindex="-1">Your four-year plan</h1><span class="label">Unofficial · bring it to your advisor</span></div>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">${viewOnly ? 'A four-year plan shared with you' : 'Your four-year plan'}</h1><span class="label">Unofficial · bring it to your advisor</span></div>
     <p class="page-lede" data-intro>We start from your department’s own sample plan, then fill the open spots with classes that fit your interests and dream job. Every requirement is checked as you go.</p>
+    ${viewOnly ? `<div class="sticky fy-shared" style="--r:-.3deg" role="note">
+      <span class="label">Shared with you</span>
+      <p>Someone sent you this plan. Looking at it doesn’t change ${mineBefore.major ? 'your own plan' : 'anything of yours'}. To swap classes in it, save it as your plan first.</p>
+      <div class="row"><button type="button" class="btn small" data-save-shared>Save as my plan</button><a class="btn small line" href="/plan/four-year" data-link>${mineBefore.major ? 'Go to my own plan' : 'Make my own plan'}</a></div>
+    </div>` : ''}
     <div class="fy-summary" hidden>
       <p><span class="label">Built for</span> <b data-sum-major></b><span class="fy-sum-rest" data-sum-rest></span></p>
-      <button type="button" class="btn small line" data-edit-setup>Change my answers</button>
+      ${viewOnly ? '' : '<button type="button" class="btn small line" data-edit-setup>Change my answers</button>'}
     </div>
     <form class="card fy-setup" style="--r:-.25deg" novalidate>
       <div class="head"><span class="label">Tell us about you</span><span class="muted fy-saved" aria-live="polite"></span></div>
@@ -132,8 +145,36 @@ export function renderFourYear(main) {
       inc.total ? `coming in with ${inc.total} credit${inc.total === 1 ? '' : 's'}` : '',
     ].filter(Boolean).map(t => ` · ${t}`).join('');
   }
-  main.querySelector('[data-edit-setup]').addEventListener('click', e => setupSheet.toggle(e.currentTarget));
+  main.querySelector('[data-edit-setup]')?.addEventListener('click', e => setupSheet.toggle(e.currentTarget));
   if (state.major) tuck();
+
+  // ---------------------------------------------------------------- a shared plan: save it as mine
+  main.querySelector('[data-save-shared]')?.addEventListener('click', () => {
+    const mine = loadState();
+    const myDream = dreamJob();
+    const theirs = state.career;
+    const dreamChange = theirs && myDream?.code !== theirs.code;
+    const save = () => {
+      storeState({ ...state, majorName: plan?.major?.name || state.majorName });
+      // The plan was built around its dream job; keep yours if it didn't have one.
+      if (theirs && dreamChange) setDreamJob({ ...theirs });
+      closeModal();
+      toast('Saved. It’s your plan now.');
+      const a = Object.assign(document.createElement('a'), { href: '/plan/four-year' });
+      a.dataset.link = '';
+      main.append(a); a.click(); a.remove();
+    };
+    if (!mine.major && !dreamChange) { save(); return; }
+    const lines = [
+      mine.major ? `It replaces your plan for ${mine.majorName || 'your major'}.` : '',
+      dreamChange ? (myDream ? `Your dream job changes from ${myDream.title} to ${theirs.title}.` : `Your dream job becomes ${theirs.title}.`) : '',
+    ].filter(Boolean);
+    openModal(`<div class="modal-body"><h2 class="t-head3">Save this as your plan?</h2>${lines.map(l => `<p>${esc(l)}</p>`).join('')}
+      <div class="row"><button type="button" class="btn" data-yes>Save it</button><button type="button" class="btn line" data-close>Cancel</button></div></div>`, {
+      label: 'Save shared plan',
+      onMount: box => box.querySelector('[data-yes]').addEventListener('click', save),
+    });
+  });
 
   // ---------------------------------------------------------------- setup: major and degree option
   getJson('/api/requirements').then(r => {
@@ -447,6 +488,8 @@ export function renderFourYear(main) {
       if (scroll || first) main.querySelector('.page-head').scrollIntoView({ block: 'start' });
     } catch (err) {
       if (ask === building) status.textContent = err.message;
+      // A shared plan has no form to show the message in.
+      if (ask === building && viewOnly) result.innerHTML = `<p class="sticky" style="--r:-.4deg">This shared plan couldn’t be rebuilt: ${esc(err.message)}</p>`;
     } finally {
       if (ask === building) { btn.disabled = false; result.removeAttribute('aria-busy'); btn.textContent = 'Rebuild my plan'; }
     }
@@ -462,7 +505,8 @@ export function renderFourYear(main) {
     const years = [];
     p.terms.forEach((t, ti) => { (years[Math.floor(ti / 2)] ??= []).push([t, ti]); });
     const optName = (majors.find(m => m.id === state.major)?.options || []).find(o => o.id === p.option)?.name;
-    const profileName = currentProfile()?.name;
+    const profileName = viewOnly ? '' : currentProfile()?.name;
+    const asks = advisorQuestions();
 
     result.innerHTML = `
       <div class="fy-print-head">
@@ -481,10 +525,10 @@ export function renderFourYear(main) {
         <div class="fy-actions">
           <div class="row">
             <button type="button" class="btn small" data-print>Print for my advisor</button>
-            ${popButton('export', 'More ways to save')}
-            ${Object.keys(state.swaps).length ? '<button type="button" class="linkish" data-reset>Undo all my swaps</button>' : ''}
+            ${popButton('export', 'Share or save')}
+            ${Object.keys(state.swaps).length && !viewOnly ? '<button type="button" class="linkish" data-reset>Undo all my swaps</button>' : ''}
           </div>
-          <p class="muted fy-how">Click any class to see why it’s there and swap it. Required classes stay put.</p>
+          <p class="muted fy-how">${viewOnly ? 'Click any class to see why it’s there.' : 'Click any class to see why it’s there and swap it. Required classes stay put.'}</p>
         </div>
       </div>
       <div class="fy-main">
@@ -500,11 +544,38 @@ export function renderFourYear(main) {
           <div class="body">${checklist(c)}</div>
         </aside>
       </div>
+      ${asks.length ? `<section class="fy-ask fy-print-only" aria-hidden="true"><h3>Questions for my advisor</h3><ol>${asks.map(q => `<li>${esc(q)}</li>`).join('')}</ol><p class="fy-ask-notes">Notes: ______________________________________________________________________________</p></section>` : ''}
       <div class="fy-sign"><p>Advisor ______________________________ Date __________</p><p>Student ______________________________ Date __________</p></div>
       <p class="fy-fine muted">TerpLaunch is a student project, not UMD. This plan follows the department’s published sample plan and requirements as of ${esc(readOn ? new Date(readOn + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'when we last read them')}, and Testudo’s Fall 2026 and Spring 2027 schedules. Courses and requirements change; your advisor and the UMD catalog have the final word.</p>`;
     checkSheet.setTitle(toFix ? `Requirement checklist: ${toFix} to fix` : 'Requirement checklist');
     checkSheet.body.innerHTML = `${p.notes.length ? `<div class="sticky fy-sheet-notes" style="--r:-.5deg"><span class="label">Notes</span><ul class="fy-notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
       <div class="fy-check-body">${checklist(c)}</div>`;
+  }
+
+  // For the advisor printout: questions that come straight from this plan's open issues, so the meeting
+  // starts with what actually needs a decision.
+  function advisorQuestions() {
+    const p = plan, c = p.check, out = [];
+    const bad = s => !['met', 'planned', 'info'].includes(s);
+    for (const g of c.groups.filter(g => g.status === 'missing')) out.push(`The plan is short on “${g.title}” (needs ${g.need}; it has ${g.have?.courses ?? 0}). What should I take for it?`);
+    for (const r of c.rules.filter(r => r.type !== 'note' && bad(r.status))) out.push(`“${r.title}”: the checklist says this needs a fix. How should I handle it?`);
+    for (const b of c.benchmarks.filter(b => bad(b.status))) out.push(`I need ${b.items.map(i => i.item.replace(/\|/g, ' or ')).join(', ')} by ${b.by} credits. Am I on pace?`);
+    for (const t of p.terms) {
+      for (const it of t.items) {
+        const code = it.codes.join(' + ');
+        if (!code || it.status === 'open') continue;
+        if (it.prereq === 'no') out.push(`${code} (${t.label}): its prerequisites aren’t in this plan. What gets me ready for it?`);
+        else if (it.prereq === 'check') out.push(`${code} (${t.label}): the prerequisite needs a check with the department. Can I take it then?`);
+        if (it.offered === false) out.push(`${code} hasn’t been offered in ${t.label.match(/(Fall|Spring|Summer|Winter)$/)?.[1] || 'that season'} lately. Should it move to another semester?`);
+      }
+    }
+    const open = p.terms.flatMap(t => t.items).filter(i => i.status === 'open').length;
+    if (open) out.push(`I have ${open} open pick${open === 1 ? '' : 's'}. Which classes would you suggest?`);
+    const inc = incoming();
+    if (inc.elective) out.push(`I’m coming in with ${inc.elective} elective credit${inc.elective === 1 ? '' : 's'} from AP/IB or college classes. Can any of it count toward a requirement?`);
+    const codes = state.college.filter(x => CODE.test(x.code || '')).map(x => x.code);
+    if (codes.length) out.push(`Do my college classes count the way I listed them (${codes.join(', ')})?`);
+    return out.slice(0, 10);
   }
 
   function termCard(t, ti, groupTitle, genEdTitle) {
@@ -602,7 +673,7 @@ export function renderFourYear(main) {
           ${it.offered === false ? '<p><b>Heads up:</b> not offered in this season in the last two schedules.</p>' : ''}
           ${isOpen || !it.codes.length ? '' : `<p><a href="https://app.testudo.umd.edu/soc/${encodeURIComponent(plan.catalog.terms?.at(-1)?.term || '')}/${encodeURIComponent(it.codes[0].slice(0, 4))}/${encodeURIComponent(it.codes[0])}" target="_blank" rel="noopener">See ${esc(it.codes[0])} on Testudo</a> · <button type="button" class="linkish" data-reviews="${esc(it.codes[0])}">Student reviews</button></p>`}
         </div>
-        ${fixed ? '<p class="sticky fy-fixed" style="--r:-.6deg">Required by the department, so it stays. Your advisor can approve a substitute.</p>' : `
+        ${viewOnly ? '<p class="sticky fy-fixed" style="--r:-.6deg">This plan was shared with you. Save it as your plan to swap classes.</p>' : fixed ? '<p class="sticky fy-fixed" style="--r:-.6deg">Required by the department, so it stays. Your advisor can approve a substitute.</p>' : `
         ${alts.length ? `<div><span class="label">${isOpen ? 'Some that fit' : 'Swap it for'}</span>
           <ul class="fy-alts">${alts.map(a => `<li><button type="button" class="fy-alt" data-use="${esc(a.code)}"><span class="code">${esc(a.code)}</span> ${esc(a.title || '')}${a.credits && a.credits !== it.credits ? ` <span class="muted">(${a.credits} cr)</span>` : ''}${a.why?.length ? `<small>${esc(a.why[0])}</small>` : ''}</button></li>`).join('')}</ul></div>` : ''}
         <form class="row fy-own" novalidate>
@@ -636,10 +707,24 @@ export function renderFourYear(main) {
 
   // ---------------------------------------------------------------- export
   bindPop(result, 'export', () => [
+    { label: 'Share a link', sub: 'Anyone with it sees this same plan', act: sharePlan },
+    { label: 'Save as a PDF', sub: 'The advisor copy. In the print window, choose “Save as PDF”', act: () => window.print() },
+    { sep: true },
     { label: 'Download a spreadsheet', sub: 'A .csv file for Excel or Google Sheets', act: downloadCsv },
     { label: 'Copy as text', sub: 'Paste it into an email to your advisor', act: copyText },
-    { label: 'Print for my advisor', sub: 'With a line for signatures', act: () => window.print() },
   ]);
+  function sharePlan() {
+    const code = encodeFourYear(state);
+    if (!code) { toast('Build a plan first.'); return; }
+    const what = ['major', state.interests.length && 'interests', state.career && 'dream job', state.exams.length && 'AP/IB scores', state.college.length && 'college classes', Object.keys(state.swaps).length && 'swaps'].filter(Boolean);
+    const list = what.length > 1 ? `${what.slice(0, -1).join(', ')} and ${what.at(-1)}` : what[0];
+    openShare({
+      title: `Four-year plan: ${plan.major.name}`,
+      url: `${location.origin}/plan/four-year#plan=${code}`,
+      subject: `My four-year plan: ${plan.major.name}`,
+      note: `The link holds your ${list}, so it opens the same plan. Anyone with the link can see them, so send it only to people you trust. TerpLaunch doesn’t save it. Opening it never changes their own plan.`,
+    });
+  }
   const rows = () => plan.terms.flatMap(t => t.items.map(it => ({
     term: t.label,
     course: it.status === 'open' ? '' : it.codes.join(' + '),
@@ -666,6 +751,8 @@ export function renderFourYear(main) {
       out.push('');
     }
     out.push(`${plan.check.credits} credits. ${plan.check.problems ? `${plan.check.problems} requirement(s) to fix.` : 'Every requirement covered.'}`);
+    const asks = advisorQuestions();
+    if (asks.length) out.push('', 'Questions for my advisor:', ...asks.map((q, i) => `  ${i + 1}. ${q}`));
     try { await navigator.clipboard.writeText(out.join('\n')); toast('Copied'); } catch { toast('Your browser blocked copying. Use Download instead.', { ms: 3000 }); }
   }
 }

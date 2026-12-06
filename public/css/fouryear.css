@@ -46,6 +46,10 @@
 .fy-check-body h3 { margin: 1.1rem 0 .3rem; }
 .fy-check-body h3:first-child { margin-top: 0; }
 
+/* a plan someone shared */
+.fy-shared { max-width: 40rem; margin: 1.2rem 0 0; }
+.fy-shared p { margin: .3rem 0 .7rem; }
+
 /* result: verdict + actions */
 .fy-result { margin-top: 2.6rem; scroll-margin-top: 1rem; }
 .fy-result[aria-busy="true"] { opacity: .55; }
@@ -124,7 +128,7 @@
   :root { --tilt: 0; }
   html { font-size: 12px; }
   body { background: #fff !important; color: #000; font-size: 9.5pt; line-height: 1.3; }
-  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-summary, .fy-see, .fy-actions, .fy-sched, .tour-note, .tour-mark, .toast { display: none !important; }
+  .site-head, .site-foot, .margin-doodle, .skip, .page-head, .page-lede, .fy-setup, .fy-summary, .fy-shared, .fy-see, .fy-actions, .fy-sched, .tour-note, .tour-mark, .toast { display: none !important; }
   .wrap { padding: 0 !important; max-width: none; }
   main { padding: 0; }
   .fy-result { margin: 0; opacity: 1 !important; }
@@ -158,6 +162,11 @@
   .fy-check h3 { break-after: avoid; }
   .fy-line { break-inside: avoid; }
   .fy-line { padding: .12rem 0; font-size: 9pt; }
+  .fy-ask { margin-top: 1.2rem; break-inside: avoid; }
+  .fy-ask h3 { font: 700 11pt var(--f-body); margin-bottom: .3rem; }
+  .fy-ask ol { margin: 0; padding-left: 1.3rem; }
+  .fy-ask li { padding: .1rem 0; font-size: 9.5pt; }
+  .fy-ask-notes { margin-top: .6rem; line-height: 2.2; }
   .fy-sign { display: block; margin-top: 1.6rem; line-height: 2.6; }
   .fy-fine { color: #333; font-size: 8pt; }
   a { color: #000; text-decoration: none; }

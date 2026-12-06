@@ -169,9 +169,15 @@ function build({ program, option, catalog, interests = [], career = null, prior 
   const credit = code => catalog.get(code)?.credits ?? 3;
 
   // 1. The department's sample plan, slot by slot.
+  // "Offered in fall" can only be judged when a fall schedule is loaded (same for spring).
+  const loadedSeasons = new Set((catalog.terms || []).map(t => (/08$/.test(t.term) ? 'fall' : /01$/.test(t.term) ? 'spring' : null)).filter(Boolean));
+  const seasonOf = label => {
+    const s = /spring/i.test(label) ? 'spring' : /fall/i.test(label) ? 'fall' : null;
+    return s && (!loadedSeasons.size || loadedSeasons.has(s)) ? s : null;
+  };
   const terms = program.sample.map(t => ({
     label: t.label,
-    season: /spring/i.test(t.label) ? 'spring' : /fall/i.test(t.label) ? 'fall' : null,
+    season: seasonOf(t.label),
     slots: t.items.map(raw => ({ raw, slot: parseSlot(raw), value: raw })),
   }));
   const toElective = (s, credits, why) => {

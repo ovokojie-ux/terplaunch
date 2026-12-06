@@ -20,7 +20,7 @@ export const TOURS = {
   fourYear: [
     { target: '.fy-term', title: 'Your plan', text: 'Your department’s own sample plan, filled in for you. Click any class to see why it’s there and swap it. Highlighted codes are our suggestions; required classes stay put.' },
     { target: '[data-checklist]', title: 'The checklist', text: 'Every requirement, re-checked after each change. It opens in a side panel next to your plan.' },
-    { target: '[data-print]', title: 'For your advisor', text: 'UMD asks for an advisor-approved plan. Print it, or use “More ways to save” for a spreadsheet or text.' },
+    { target: '[data-print]', title: 'For your advisor', text: 'UMD asks for an advisor-approved plan. Print it (or save it as a PDF), or use “Share or save” to send a link, a spreadsheet or text.' },
     { target: '[data-edit-setup]', title: 'Change your answers', text: 'Your major, interests, dream job, and the AP/IB scores and college classes you’re coming in with. Change them and the plan rebuilds.' },
   ],
   schedule: [

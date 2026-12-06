@@ -63,7 +63,7 @@
 .menu-pop .mfoot { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .45rem 0 0; padding-top: .4rem; border-top: 1.5px dashed var(--rule); }
 .menu-pop.opening { animation: tl-unfold .34s cubic-bezier(.2, .9, .25, 1.12) both; }
 .menu-pop.opening .mi { animation: tl-mi .32s ease both; animation-delay: calc(var(--i, 0) * 38ms + 90ms); }
-.menu-pop.closing { animation: tl-fold .16s ease-in both; }
+.menu-pop.closing { animation: tl-fold .16s ease-in both; z-index: 59; pointer-events: none; }
 @keyframes tl-unfold { 0% { opacity: 0; transform: perspective(900px) rotateX(-78deg) translateY(-8px); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 @keyframes tl-fold { to { opacity: 0; transform: perspective(900px) rotateX(-55deg) translateY(-6px); } }
 @keyframes tl-mi { from { opacity: 0; transform: translateX(-10px); } }

@@ -12,6 +12,8 @@ import { toast } from '../ui/toast.js';
 import { sheet } from '../ui/sheet.js';
 import { openReviews, stars } from '../ui/reviews.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
+import { openShare, downloadText } from '../ui/share.js';
+import { encodeSchedule, decodeSchedule, googleDayUrl, datesIcs } from '/shared/share.js';
 
 const KEY = 'tl.schedule';
 const MAX_COURSES = 12;
@@ -157,6 +159,7 @@ export function renderSchedule(main) {
     meta = m;
     if (!m.terms.length) { $('[data-chips]').innerHTML = '<p class="muted">No semester is loaded yet. Try again later.</p>'; return; }
     if (!m.terms.some(t => t.term === state.term)) state.term = m.term || m.terms[0].term;
+    openShared(m);
     termSel.innerHTML = m.terms.map(t => `<option value="${esc(t.term)}" ${t.term === state.term ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
     termSel._ddSync?.();
     // ?add=CMSC131,MATH140 (from the four-year plan) adds those classes to the open plan.
@@ -176,6 +179,30 @@ export function renderSchedule(main) {
     liveCheck({ quiet: true });
     loadAlerts();
   }).catch(e => { $('[data-chips]').innerHTML = `<p class="muted">${esc(e.message)}</p>`; });
+
+  // ?shared=202701:CMSC131.0101,MATH140 (from "Share this plan") becomes a new plan tab. The viewer's
+  // own plans never change; if they already have the same schedule, it just opens that one.
+  function openShared(m) {
+    const raw = new URLSearchParams(location.search).get('shared');
+    if (!raw) return;
+    history.replaceState(null, '', location.pathname);
+    const sh = decodeSchedule(raw);
+    if (!sh) { toast('That share link is incomplete. Ask for it again.', { ms: 3200 }); return; }
+    const t = m.terms.find(x => x.term === sh.term);
+    if (!t) { toast('That schedule is for a semester that isn’t listed anymore.', { ms: 3200 }); return; }
+    state.term = sh.term;
+    const plans = termPlans();
+    const same = Object.keys(plans).find(k => plans[k].courses.length === sh.courses.length && sh.courses.every(c => plans[k].courses.includes(c) && (plans[k].picks[c] || '') === (sh.picks[c] || '')));
+    if (same) { state.active = same; save(); toast(`You already have this schedule: ${planLabel()}.`, { ms: 3200 }); return; }
+    const k = Object.keys(plans).find(x => !plans[x].courses.length && !plans[x].name) || newPlan();
+    const names = new Set(Object.values(plans).map(p => p.name));
+    let name = 'Shared';
+    for (let i = 2; names.has(name); i++) name = `Shared ${i}`;
+    plans[k] = { ...blankPlan(), courses: sh.courses, picks: sh.picks, name };
+    state.active = k;
+    save();
+    toast(`Added the shared schedule as a new plan, “${name}”. Your other plans didn’t change.`, { ms: 4200 });
+  }
 
   termSel.addEventListener('change', async () => {
     state.term = termSel.value;
@@ -305,8 +332,9 @@ export function renderSchedule(main) {
     { label: 'Key dates', sub: 'First day, breaks, finals and deadlines', act: () => datesSheet.open($('[data-pop="more"]')) },
     { label: 'Seat alerts', sub: alerts.some(x => x.status === 'watching') ? `Watching ${alerts.filter(x => x.status === 'watching').length} section${alerts.filter(x => x.status === 'watching').length === 1 ? '' : 's'}` : 'A text or email when a full section opens', act: showAlerts },
     { sep: true },
+    { label: `Share ${planLabel()}`, sub: 'A link with its classes and sections', act: sharePlan, disabled: !plan().courses.length },
     { label: 'Add to my calendar', sub: 'A file for Google, Apple or Outlook', act: downloadIcs, disabled: !Object.keys(plan().picks).length },
-    { label: 'Print the week', act: () => window.print() },
+    { label: 'Print or save as PDF', sub: 'The week, plus the section numbers for Testudo', act: () => window.print() },
     { label: 'Open Testudo', sub: 'To register', href: 'https://app.testudo.umd.edu/', external: true },
   ]);
 
@@ -1057,20 +1085,48 @@ export function renderSchedule(main) {
       <div class="row"><button type="button" class="btn" data-close>Done</button></div></div>`, { label: 'Calendar file', onMount: box => box.querySelector('[data-close]').addEventListener('click', closeModal) });
   }
 
-  function drawDates() {
+  function sharePlan() {
+    const p = plan();
+    const code = encodeSchedule({ term: state.term, courses: p.courses, picks: p.picks });
+    if (!code) return;
+    const picked = p.courses.filter(c => p.picks[c]).length;
+    openShare({
+      title: `${termLabel()}: ${planLabel()}`,
+      url: `${location.origin}/plan/schedule?shared=${code}`,
+      subject: `My ${termLabel()} schedule`,
+      note: `The link holds the semester, your ${p.courses.length} class${p.courses.length === 1 ? '' : 'es'}${picked ? ` and ${picked === p.courses.length ? 'the sections you picked' : `${picked} section pick${picked === 1 ? '' : 's'}`}` : ''}. Nothing else. Opening it adds it as a new plan for them; their own plans don’t change.`,
+    });
+  }
+
+  // Key dates as calendar entries: one Google Calendar link each, or all of them in one file.
+  const dateRows = () => {
     const d = meta?.terms.find(t => t.term === state.term)?.dates;
-    const box = datesSheet.body;
-    datesSheet.setTitle(`Key dates · ${termLabel()}`);
-    if (!d) { box.innerHTML = '<p class="muted">The registrar hasn’t posted dates for this semester yet.</p>'; return; }
+    if (!d) return null;
     const today = new Date().toISOString().slice(0, 10);
-    const rows = [
+    return [
       ...d.deadlines.filter(x => x.to >= today).map(x => ({ ...x })),
       { name: 'First day of classes', from: d.firstDay, to: d.firstDay },
       ...d.noClasses.map(x => ({ ...x, name: `${x.name} (no classes)` })),
       { name: 'Last day of classes', from: d.lastDay, to: d.lastDay },
       ...(d.finals ? [{ name: 'Final exams', ...d.finals }] : []),
     ].filter(x => x.from).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 12);
-    box.innerHTML = `<ul class="sc-datelist">${rows.map(x => `<li><span class="code">${esc(niceDate(x.from))}${x.to && x.to !== x.from ? `–${esc(niceDate(x.to))}` : ''}</span> ${esc(x.name)}</li>`).join('')}</ul>
+  };
+  const dateEntry = x => ({ id: `umd-${state.term}-${x.name}-${x.from}`, title: `UMD: ${x.name}`, from: x.from, to: x.to || x.from, details: `${termLabel()}. From the UMD Registrar’s calendar: ${meta.sources.dates} (added with TerpLaunch, unofficial; check the registrar for changes).` });
+  datesSheet.body.addEventListener('click', e => {
+    if (!e.target.closest('[data-dates-ics]')) return;
+    const rows = dateRows() || [];
+    downloadText(datesIcs(rows.map(dateEntry), { name: `UMD ${termLabel()} dates` }), `${termLabel().replace(/\s+/g, '-')}-UMD-dates.ics`, 'text/calendar');
+    toast('Downloading. Open it to add the dates to your calendar.', { ms: 3200 });
+  });
+
+  function drawDates() {
+    const d = meta?.terms.find(t => t.term === state.term)?.dates;
+    const box = datesSheet.body;
+    datesSheet.setTitle(`Key dates · ${termLabel()}`);
+    if (!d) { box.innerHTML = '<p class="muted">The registrar hasn’t posted dates for this semester yet.</p>'; return; }
+    const rows = dateRows();
+    box.innerHTML = `<ul class="sc-datelist">${rows.map(x => `<li><span class="code">${esc(niceDate(x.from))}${x.to && x.to !== x.from ? `–${esc(niceDate(x.to))}` : ''}</span> <span class="sc-date-name">${esc(x.name)}</span> <a class="sc-gcal" href="${esc(googleDayUrl(dateEntry(x)))}" target="_blank" rel="noopener" aria-label="Add ${esc(x.name)} to Google Calendar">Google Calendar ↗</a></li>`).join('')}</ul>
+      <div class="row sc-dates-all"><button type="button" class="btn small line" data-dates-ics>Add all to my calendar</button><span class="muted small">A file for Apple, Outlook or Google</span></div>
       <p class="muted sc-src">From the <a href="${esc(meta.sources.dates)}" target="_blank" rel="noopener">Registrar’s calendar ↗</a></p>`;
   }
 
