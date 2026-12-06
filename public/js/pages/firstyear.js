@@ -20,7 +20,7 @@ const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); 
 let chosen = null; // the major on this page, kept while you move around the site
 
 // Credit you're coming in with, the way the four-year plan counts it.
-function incoming(find) {
+export function incoming(find) {
   const est = estimate((find?.exams || []).filter(x => x.score != null).map(x => ({ ...x, score: String(x.score) })));
   const apCourses = est.items.filter(i => i.courses.length).reduce((n, i) => n + i.credits, 0);
   const college = (find?.college || []).filter(x => +x.credits > 0);
@@ -114,6 +114,7 @@ export function renderFirstYear(main) {
       <div class="fy1-terms">${plan.terms.slice(0, 2).map(term).join('')}</div>
       <div class="row fy1-go">
         ${!saved?.major || saved.major === m.id ? `<a class="btn" href="/plan/four-year" data-link data-four>See all four years</a>` : `<a class="btn line" href="/plan/four-year" data-link data-four>Switch my four-year plan to ${esc(m.name)}</a><span class="small muted">Your four-year plan is set to ${esc(MAJOR_BY_ID[saved.major]?.name || 'another major')}.</span>`}
+        <a class="linkish" href="/find/week?m=${esc(m.id)}" data-link>See a week of the first semester</a>
         ${plan.major.sources?.[0] ? `<a class="linkish" href="${esc(plan.major.sources[0].url)}" target="_blank" rel="noopener">The department’s plan ↗</a>` : ''}
       </div>`;
   }

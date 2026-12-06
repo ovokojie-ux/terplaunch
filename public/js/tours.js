@@ -61,6 +61,11 @@ export const TOURS = {
     { target: '.nx-exams', title: 'For the majors you like', text: 'AP and IB exams whose scores cover classes those majors require. The same majors as Compare majors.' },
     { target: '.nx-side', title: 'Your next year', text: 'A short list you can copy for your school counselor.' },
   ],
+  weekAtUmd: [
+    { target: '.wa-pick', title: 'Pick a major', text: 'Its first-semester classes come from the department’s own plan.' },
+    { target: '.wa-main', title: 'Your week', text: 'Real sections from the newest Testudo schedule, with no overlaps. Dashed boxes are real campus events that week.' },
+    { target: '.wa-side', title: 'In numbers', text: 'Hours in class, days on campus, and a button to try it in the schedule maker.' },
+  ],
   routes: [
     { target: '.rt-now', title: 'The route you’re on', text: 'Your four-year plan’s major and your dream job. Save it to keep it.' },
     { target: '.rt-saved', title: 'Saved routes', text: 'Switch to any of them: your four-year plan and dream job follow. The one you leave is saved first, so nothing is lost.' },
@@ -125,6 +130,7 @@ export function pageTour(path) {
   if (path === '/find/route-map') return { id: 'routemap', steps: TOURS.routemap, waitFor: '.rm-svg, .form-error' };
   if (path === '/find/ap-credit') return { id: 'apCredit', steps: TOURS.apCredit };
   if (path === '/find/next-classes') return { id: 'nextClasses', steps: TOURS.nextClasses };
+  if (path === '/find/week') return { id: 'weekAtUmd', steps: TOURS.weekAtUmd, waitFor: '.wa-main, .wa-none, .empty' };
   if (path === '/me/routes') return { id: 'routes', steps: TOURS.routes };
   if (path === '/plan/week') return { id: 'week', steps: TOURS.week, waitFor: '.wk-layout' };
   if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };

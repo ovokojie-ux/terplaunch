@@ -183,8 +183,10 @@ export function renderSchedule(main) {
   // ?shared=202701:CMSC131.0101,MATH140 (from "Share this plan") becomes a new plan tab. The viewer's
   // own plans never change; if they already have the same schedule, it just opens that one.
   function openShared(m) {
-    const raw = new URLSearchParams(location.search).get('shared');
+    const q = new URLSearchParams(location.search);
+    const raw = q.get('shared');
     if (!raw) return;
+    const fromWeek = q.get('from') === 'week'; // "Try it in the schedule maker" on A week at UMD
     history.replaceState(null, '', location.pathname);
     const sh = decodeSchedule(raw);
     if (!sh) { toast('That share link is incomplete. Ask for it again.', { ms: 3200 }); return; }
@@ -196,12 +198,13 @@ export function renderSchedule(main) {
     if (same) { state.active = same; save(); toast(`You already have this schedule: ${planLabel()}.`, { ms: 3200 }); return; }
     const k = Object.keys(plans).find(x => !plans[x].courses.length && !plans[x].name) || newPlan();
     const names = new Set(Object.values(plans).map(p => p.name));
-    let name = 'Shared';
-    for (let i = 2; names.has(name); i++) name = `Shared ${i}`;
+    const base = fromWeek ? 'Week at UMD' : 'Shared';
+    let name = base;
+    for (let i = 2; names.has(name); i++) name = `${base} ${i}`;
     plans[k] = { ...blankPlan(), courses: sh.courses, picks: sh.picks, name };
     state.active = k;
     save();
-    toast(`Added the shared schedule as a new plan, “${name}”. Your other plans didn’t change.`, { ms: 4200 });
+    toast(fromWeek ? `Added the week as a new plan, “${name}”. Your other plans didn’t change.` : `Added the shared schedule as a new plan, “${name}”. Your other plans didn’t change.`, { ms: 4200 });
   }
 
   termSel.addEventListener('change', async () => {
