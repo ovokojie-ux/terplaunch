@@ -10,6 +10,7 @@ import { careerPanels, SOURCES_HTML } from '../ui/careerPanels.js';
 import { sheet } from '../ui/sheet.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 import { toast } from '../ui/toast.js';
+import { growthLabel, versusAll } from '/shared/outlook.js';
 
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const people = n => Math.round(n).toLocaleString('en-US');
@@ -88,8 +89,9 @@ export function renderDreamJob(main) {
         : pay?.us?.hourlyMedian != null ? ['Typical pay', `$${pay.us.hourlyMedian.toFixed(2)}/hr`, 'in the U.S.'] : null,
       c.education ? ['Usually needs', esc(c.education.level.replace(/ or other 2-year degree/, '')), c.education.percent ? `${c.education.percent}% of people in the job` : ''] : null,
       pay?.dc?.employment ? ['Around DC', people(pay.dc.employment), 'people do this job'] : null,
+      c.outlook?.us ? [`Jobs by ${c.outlook.to}`, growthLabel(c.outlook.us.percent), `in the U.S., ${versusAll(c.outlook.us.percent, c.outlook.allJobs.us)}`] : null,
       ['Near campus', '<span data-near>…</span>', 'listings on our board'],
-    ].filter(Boolean).map(([label, value, note], i) => `<div class="sticky${i % 2 ? ' alt' : ''} dj-fact" style="--r:${['-1deg', '.8deg', '-.5deg', '1.1deg'][i]}"><span class="label">${label}</span><b>${value}</b>${note ? `<span class="small">${note}</span>` : ''}</div>`).join('');
+    ].filter(Boolean).map(([label, value, note], i) => `<div class="sticky${i % 2 ? ' alt' : ''} dj-fact" style="--r:${['-1deg', '.8deg', '-.5deg', '1.1deg', '-.7deg'][i % 5]}"><span class="label">${label}</span><b>${value}</b>${note ? `<span class="small">${note}</span>` : ''}</div>`).join('');
     const listingSkills = l?.skills?.length ? `<p class="label">This listing asks for</p><div class="fx-chips">${l.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : '';
     current.innerHTML = `<article class="card dj-card" style="--r:-.2deg"><span class="tape"></span><div class="body">
       <span class="label">Your dream job</span>

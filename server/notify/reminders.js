@@ -8,6 +8,8 @@ import { config } from '../config.js';
 import { sendEmail, sendSms } from './providers.js';
 import { escapeHtml } from '../../shared/text.js';
 import { easternIso } from '../events/time.js';
+import { CAREER_FAIRS, FAIRS_SOURCE } from '../../shared/data/careerFairs.js';
+import { datesBetween } from '../data/termDates.js';
 
 const TZ = 'America/New_York';
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
@@ -98,7 +100,7 @@ export function contactFromToken(token) {
 }
 
 // ------------------------------------------------------------------ reminders CRUD
-function itemInfo(kind, itemId) {
+function itemInfo(kind, itemId, extra) {
   const db = getDb();
   if (kind === 'event') {
     const e = db.prepare('SELECT * FROM events WHERE id = ?').get(itemId);
@@ -113,15 +115,57 @@ function itemInfo(kind, itemId) {
     // Deadline reminders target 9:00 AM Eastern on the deadline day.
     return { title: `${j.title} at ${j.company}`, url: `${config.publicUrl}/launch/jobs/${encodeURIComponent(j.id)}`, time: easternIso(a.deadline, '09:00') };
   }
+  // Milestones (S4): a UMD career fair, a registrar date, or a date of your own. These remind you at 8 a.m.
+  // College Park time, on the day or a set number of days before.
+  if (kind === 'fair') {
+    const f = CAREER_FAIRS.find(x => x.id === itemId);
+    if (!f?.start) throw new UserError('That fair isn’t dated yet.', 404);
+    return { title: f.name, url: FAIRS_SOURCE.url, time: easternIso(f.start, '08:00'), location: f.place };
+  }
+  if (kind === 'term') {
+    const [from, ...rest] = String(itemId).split('|');
+    const name = rest.join('|');
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(from) ? datesBetween(from, from).items.find(x => x.from === from && x.name === name) : null;
+    if (!d) throw new UserError('That UMD date isn’t on the registrar’s calendar.', 404);
+    return { title: `${d.name} (${d.label})`, url: d.source, time: easternIso(d.from, '08:00') };
+  }
+  if (kind === 'milestone') {
+    const m = cleanMilestone(extra);
+    return { title: m.title, url: `${config.publicUrl}${m.path}`, time: easternIso(m.date, '08:00') };
+  }
   throw new UserError('Unknown reminder type.');
 }
 
-export function createReminders({ token, kind, itemId, offsets }) {
+/** Your own milestone: a short title, a day within the next year, and a page on this site to open. */
+export function cleanMilestone({ title, date, path } = {}) {
+  const t = String(title || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!t) throw new UserError('Give the date a name.');
+  const day = String(date || '');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+  const max = new Date(Date.parse(`${today}T12:00:00Z`) + 366 * 86400000).toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)) || day < today || day > max) throw new UserError('Pick a day between today and a year from now.');
+  const pth = /^\/[A-Za-z0-9/_\-?=&.%]{0,200}$/.test(String(path || '')) && !String(path).startsWith('//') ? String(path) : '/me/reminders';
+  return { title: t, date: day, path: pth };
+}
+
+// When each kind can remind you, in minutes before its time.
+export const OFFSETS = {
+  event: [10080, 1440, 180, 60, 30],
+  job: [10080, 4320, 1440],
+  // fairs, UMD dates and your own: 2 weeks, 1 week, 3 days and 1 day before, and that morning
+  fair: [20160, 10080, 4320, 1440, 0], term: [20160, 10080, 4320, 1440, 0], milestone: [20160, 10080, 4320, 1440, 0],
+};
+const DEFAULT_OFFSET = { event: 1440, job: 4320, fair: 1440, term: 1440, milestone: 1440 };
+
+export function createReminders({ token, kind, itemId, offsets, extra }) {
   const c = contactFromToken(token);
   if (!c) throw new UserError('Verify your email or phone first.', 401);
-  const info = itemInfo(kind, itemId);
-  const allowed = kind === 'event' ? [10080, 1440, 180, 60, 30] : [10080, 4320, 1440];
-  const list = [...new Set((offsets || [kind === 'event' ? 1440 : 4320]).map(Number))].filter(o => allowed.includes(o));
+  if (!OFFSETS[kind]) throw new UserError('Unknown reminder type.');
+  if (typeof itemId !== 'string' || !itemId || itemId.length > 200) throw new UserError('Unknown item.');
+  if (kind === 'milestone' && !/^[a-z0-9-]{1,40}$/.test(itemId)) throw new UserError('Unknown item.');
+  const info = itemInfo(kind, itemId, extra);
+  const allowed = OFFSETS[kind];
+  const list = [...new Set((offsets || [DEFAULT_OFFSET[kind]]).map(Number))].filter(o => allowed.includes(o));
   if (!list.length) throw new UserError('Pick when to be reminded.');
   const db = getDb();
   const created = [];
@@ -130,7 +174,7 @@ export function createReminders({ token, kind, itemId, offsets }) {
     if (sendAt.getTime() < Date.now() - 60_000) continue;
     db.prepare(`INSERT INTO reminders (contact_id, kind, item_id, item_title, item_url, item_time, offset_minutes, send_at, status, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'scheduled', ?)
-      ON CONFLICT(contact_id, kind, item_id, offset_minutes) DO UPDATE SET status = 'scheduled', send_at = excluded.send_at, item_time = excluded.item_time, attempts = 0, error = NULL`)
+      ON CONFLICT(contact_id, kind, item_id, offset_minutes) DO UPDATE SET status = 'scheduled', send_at = excluded.send_at, item_time = excluded.item_time, item_title = excluded.item_title, item_url = excluded.item_url, attempts = 0, error = NULL`)
       .run(c.id, kind, itemId, info.title, info.url, info.time, off, sendAt.toISOString(), nowIso());
     created.push({ offsetMinutes: off, sendAt: sendAt.toISOString() });
   }
@@ -171,6 +215,14 @@ function messageFor(r, extra = {}) {
       sms: `TerpLaunch: “${r.item_title.slice(0, 80)}” starts ${when}${extra.location ? ' @ ' + extra.location.slice(0, 50) : ''}. ${r.item_url || ''}`,
     };
   }
+  if (r.kind === 'fair' || r.kind === 'term' || r.kind === 'milestone') {
+    const day = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(r.item_time));
+    const soon = r.offset_minutes === 0 ? 'today' : `on ${day}`;
+    const head = r.kind === 'fair' ? `“${r.item_title}” is ${soon}${extra.hours ? `, ${extra.hours}` : ''}${extra.location ? `, at ${extra.location}` : ''}.`
+      : r.kind === 'term' ? `UMD date: ${r.item_title} is ${soon}.` : `${r.item_title}: ${soon}.`;
+    const link = r.kind === 'fair' ? `Details from the University Career Center: ${r.item_url}` : r.kind === 'term' ? `From the registrar’s calendar: ${r.item_url}` : `Open TerpLaunch: ${r.item_url}`;
+    return { subject: `${r.kind === 'term' ? 'UMD date' : 'Reminder'}: ${r.item_title} — ${r.offset_minutes === 0 ? 'today' : day}`, text: `${head}\n${link}`, sms: `TerpLaunch: ${head.slice(0, 120)} ${r.item_url}` };
+  }
   return {
     subject: `Deadline reminder: ${r.item_title}`,
     text: `The application for ${r.item_title} closes ${new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(r.item_time))}.\nReview and apply: ${r.item_url}`,
@@ -190,6 +242,14 @@ export async function dispatchDue({ limit = 100 } = {}) {
       const e = db.prepare('SELECT * FROM events WHERE id = ?').get(r.item_id);
       if (!e || e.status !== 'active') { db.prepare(`UPDATE reminders SET status = 'cancelled', error = 'event no longer listed' WHERE id = ?`).run(r.id); continue; }
       extra = { location: e.location, org: e.organization };
+    } else if (r.kind === 'fair') {
+      // The Career Center can move or drop a fair; we only remind for the date we still have.
+      const f = CAREER_FAIRS.find(x => x.id === r.item_id);
+      if (!f?.start || easternIso(f.start, '08:00') !== r.item_time) { db.prepare(`UPDATE reminders SET status = 'cancelled', error = 'fair moved or removed' WHERE id = ?`).run(r.id); continue; }
+      const clock = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
+      extra = { location: f.place, hours: f.from && f.to ? `${clock(f.from)} to ${clock(f.to)}` : '' };
+    } else if (r.kind === 'term' || r.kind === 'milestone') {
+      // Registrar dates and your own dates have nothing to re-check.
     } else {
       const j = db.prepare('SELECT status FROM jobs WHERE id = ?').get(r.item_id);
       if (!j || j.status !== 'active') { db.prepare(`UPDATE reminders SET status = 'cancelled', error = 'job closed' WHERE id = ?`).run(r.id); continue; }

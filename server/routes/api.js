@@ -37,6 +37,7 @@ import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, 
 import { ladder, recruitingFacts, topSkills } from '../../shared/careerPaths.js';
 import { ROLE_FAMILIES } from '../../shared/roles.js';
 import { freshness } from '../data/freshness.js';
+import { searchRent, rentPlace, rentAbout } from '../data/rent.js';
 import { compareMajors } from '../data/compare.js';
 import { planCatalog } from '../data/catalog.js';
 import { REQUIREMENTS, REQUIREMENTS_READ } from '../../shared/data/requirements/index.js';
@@ -321,6 +322,12 @@ api.get('/dates', wrap(async (req, res) => {
   const to = day(req.query.to) || new Date(Date.parse(from) + 21 * 86400000).toISOString().slice(0, 10);
   if (to < from || Date.parse(to) - Date.parse(from) > 200 * 86400000) return res.status(400).json({ error: 'Pick a range of up to 200 days.' });
   res.json(datesBetween(from, to));
+}));
+
+// L3 offer comparison: typical rent (Census) by county or metro area, searched as you type.
+api.get('/rent', rateLimit('rent', 600, 600_000), wrap(async (req, res) => {
+  if (req.query.id) { const p = rentPlace(String(req.query.id)); return p ? res.json({ place: p, about: rentAbout() }) : res.status(404).json({ error: 'That place isn’t in the Census rent table.' }); }
+  res.json({ ...searchRent(String(req.query.q || '').slice(0, 80), parseInt(req.query.limit, 10) || 8), about: rentAbout() });
 }));
 
 api.get('/courses/meta', wrap(async (req, res) => {
@@ -776,8 +783,8 @@ api.post('/notify/confirm', rateLimit('confirm', 20, 3600_000), wrap(async (req,
 }));
 api.get('/reminders', wrap(async (req, res) => res.json({ items: listReminders(req.get('x-contact-token')) })));
 api.post('/reminders', rateLimit('rem', 60, 3600_000), wrap(async (req, res) => {
-  const { kind, itemId, offsets } = req.body || {};
-  res.json(createReminders({ token: req.get('x-contact-token'), kind, itemId, offsets }));
+  const { kind, itemId, offsets, extra } = req.body || {};
+  res.json(createReminders({ token: req.get('x-contact-token'), kind, itemId, offsets, extra }));
 }));
 api.delete('/reminders/:id', wrap(async (req, res) => res.json(cancelReminder(req.get('x-contact-token'), parseInt(req.params.id, 10)))));
 

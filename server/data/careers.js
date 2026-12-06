@@ -2,6 +2,7 @@
 // O*NET's program-code crosswalk, with UMD's own graduate earnings from College Scorecard.
 // Built by `npm run data:careers` into datasets/onet/careers.json; read-only here, loaded once.
 // Pay comes from BLS (OEWS), built by `npm run data:pay` into datasets/bls/pay.json; optional.
+// Outlook (projected jobs over ten years) comes from Projections Central, built by `npm run data:outlook`; optional.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,7 @@ import { extractSkills } from '../../shared/skills.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/careers.json');
 const PAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/bls/pay.json');
+const OUTLOOK_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/projections/outlook.json');
 const GRADS_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/census/grads-work.json');
 const FOD_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/umd/major-fod.json');
 const ONET_PAGE = code => `https://www.onetonline.org/link/summary/${code}`;
@@ -48,6 +50,30 @@ export function payFor(code) {
   };
 }
 export function payAbout() { return ensurePay()?.about || null; }
+
+let outlook;
+/** Load (or swap in, for tests; null for none) the job outlook. Missing file: no outlook shown. */
+export function loadOutlook(d) {
+  if (d !== undefined) return (outlook = d);
+  try { outlook = JSON.parse(fs.readFileSync(OUTLOOK_FILE, 'utf8')); } catch { outlook = null; }
+  return outlook;
+}
+/** Projected change in jobs for an O*NET job, U.S. and Maryland, next to all jobs; or null. */
+export function outlookFor(code) {
+  if (outlook === undefined) loadOutlook();
+  const j = outlook?.outlook?.[code.slice(0, 7).replace('-', '')];
+  if (!j?.us && !j?.md) return null;
+  const a = outlook.about.areas;
+  const place = k => (j[k]?.percent != null ? { ...j[k], label: a[k].label, by: a[k].by, url: a[k].url } : null);
+  return {
+    us: place('us'), md: place('md'),
+    allJobs: { us: outlook.allJobs?.us?.percent ?? null, md: outlook.allJobs?.md?.percent ?? null },
+    from: a.us?.base ?? a.md?.base ?? null, to: a.us?.projected ?? a.md?.projected ?? null,
+    shared: code.slice(8) !== '00',
+    source: outlook.about.source, url: outlook.about.url,
+  };
+}
+export function outlookAbout() { if (outlook === undefined) loadOutlook(); return outlook?.about || null; }
 
 // Where graduates of a field actually work (Census ACS; built by `npm run data:grads`). Optional.
 let grads, majorFod;
@@ -86,11 +112,11 @@ export function loadCareers(d) {
 const ensure = () => data || loadCareers();
 const commonRank = c => (/, All Other$/.test(c.title) ? -1 : c.code.endsWith('.00') ? payFor(c.code)?.us?.employment || 0 : 0);
 
-export function careersAbout() { return { ...ensure().about, pay: payAbout() }; }
+export function careersAbout() { return { ...ensure().about, pay: payAbout(), outlook: outlookAbout() }; }
 
 const summary = c => {
   const p = payFor(c.code);
-  return { code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, educationPercent: c.education?.percent ?? null, titles: c.titles.slice(0, 3), medianPay: p ? { annual: p.us.median, hourly: p.us.hourlyMedian } : null };
+  return { code: c.code, title: c.title, jobZone: c.jobZone, education: c.education?.level || null, educationPercent: c.education?.percent ?? null, titles: c.titles.slice(0, 3), medianPay: p ? { annual: p.us.median, hourly: p.us.hourlyMedian } : null, growth: outlookFor(c.code)?.us?.percent ?? null };
 };
 
 /** Search jobs by name, other job titles, and description. Name matches first. */
@@ -131,6 +157,7 @@ export function getCareer(code) {
     majors: (majorsFor.get(code) || []).map(id => ({ id, name: MAJOR_BY_ID[id]?.name || id })),
     onetUrl: ONET_PAGE(code),
     pay: payFor(code),
+    outlook: outlookFor(code),
   };
 }
 
@@ -283,5 +310,5 @@ export function planBFor(code) {
     toolSkills: { both: skillNames(x.tools.both), add: skillNames(x.tools.add).filter(n => !mine.includes(n)) },
     majors: (majorsFor.get(x.code) || []).map(id => ({ id, name: MAJOR_BY_ID[id]?.name || id })),
   });
-  return { ...summary(c), toolSkills: mine, related: r.related.map(out), similar: r.similar.map(out), onetUrl: ONET_PAGE(code) };
+  return { ...summary(c), toolSkills: mine, related: r.related.map(out), similar: r.similar.map(out), onetUrl: ONET_PAGE(code), outlookTo: outlookAbout()?.areas?.us?.projected ?? null };
 }

@@ -259,6 +259,7 @@
 .rc-badge { font: 700 .62rem var(--f-type); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 .rc-deadline .rc-badge { color: var(--pen-dark); }
 .rc-fair .rc-badge { color: var(--ok); }
+.rc-fit { justify-self: start; background: var(--hl); font-weight: 700; font-size: .8rem; padding: 0 .35rem; border-radius: 4px 2px 5px 3px; }
 .rc-gcal { white-space: nowrap; }
 .rc-ics { margin-top: 1rem; }
 .rc-src { margin-top: 1rem; }

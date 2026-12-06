@@ -7,6 +7,7 @@
 import { escapeHtml as esc } from '/shared/text.js';
 import { MAJOR_BY_ID } from '/shared/umd.js';
 import { sheet } from './sheet.js';
+import { outlookLine } from '/shared/outlook.js';
 
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const people = n => Math.round(n).toLocaleString('en-US');
@@ -49,6 +50,10 @@ export function careerPanels({ pick } = {}) {
       <p class="small muted">Middle pay (half earn more, half less) for a year of work, all experience levels, so first jobs usually pay less. ${p.us.p10 != null && p.us.p90 != null ? `Lowest 10% earn under ${money(p.us.p10)}; top 10% over ${money(p.us.p90)}. ` : ''}${p.shared ? 'BLS counts this job with similar ones, so this is for the wider group. ' : ''}Source: <a href="${esc(p.url)}" target="_blank" rel="noopener">BLS ↗</a>${p.survey ? `, ${esc(p.survey)}` : ''}.</p>
       ${p.dc?.employment ? `<p><b>${people(p.dc.employment)}</b> people do this job in the DC area${p.baltimore?.employment ? `, and ${people(p.baltimore.employment)} around Baltimore` : ''}.</p>` : ''}`
       : '<p class="muted">BLS doesn’t publish pay for this job.</p>';
+    const o = c.outlook;
+    const outlook = o ? `${['us', 'md'].filter(k => o[k]).map(k => `<p><span class="label">${esc(o[k].label)}</span> ${esc(outlookLine(o[k], o.allJobs[k], o.to))}</p>`).join('')}
+      <p class="small muted">Projected from ${o.from} to ${o.to}, not a promise. Openings include jobs that open up when people retire or change careers, not only new ones. ${o.shared ? 'Counted with similar jobs, so this is for the wider group. ' : ''}Source: <a href="${esc(o.url)}" target="_blank" rel="noopener">Projections Central ↗</a> (${esc(o.us?.by || o.md?.by)}${o.us && o.md ? `; ${esc(o.md.by)} for Maryland` : ''}).</p>`
+      : '<p class="muted">No published outlook for this job.</p>';
     const mine = pick && pick.current() === c.code;
     careerSheet.body.innerHTML = `
       ${pick ? `<p class="fx-pick">${mine ? '<span class="chip">Your dream job</span>' : `<button type="button" class="btn small" data-pick-dream="${esc(c.code)}" data-title="${esc(c.title)}">Make this my dream job</button>`}</p>` : ''}
@@ -57,6 +62,7 @@ export function careerPanels({ pick } = {}) {
       <h3 class="t-head3 fx-h">A typical day</h3>
       <ul class="fx-tasks">${c.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <h3 class="t-head3 fx-h">Pay</h3>${pay}
+      <h3 class="t-head3 fx-h">Outlook</h3>${outlook}
       <h3 class="t-head3 fx-h">Getting there</h3>
       <p>${c.education ? `Most people in this job have a <b>${esc(c.education.level.toLowerCase())}</b>${c.education.percent ? ` (${c.education.percent}% in O*NET’s survey)` : ''}. ` : ''}${ZONE[c.jobZone] ? `O*NET rates it as needing <b>${ZONE[c.jobZone].toLowerCase()}</b>.` : ''}</p>
       ${c.skills?.length ? `<p class="label">Skills it uses most</p><div class="fx-chips">${c.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}

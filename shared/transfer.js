@@ -1,7 +1,7 @@
 // Transfer path (E9): which semester you can start, the deadlines for it, whether MTAP still fits, and a
 // checklist from your own answers. Data: shared/data/transfer.js (UMD Admissions). Dates are calendar days
 // in College Park ('YYYY-MM-DD').
-import { DEADLINES, MTAP, MTAP_COLLEGES, MIN_TRANSFER_CREDITS, HS_TRANSCRIPT_BELOW } from './data/transfer.js';
+import { DEADLINES, MTAP, MTAP_COLLEGES, MIN_TRANSFER_CREDITS, HS_TRANSCRIPT_BELOW, TRANSFER_SOURCES as SRC } from './data/transfer.js';
 
 const pad = n => String(n).padStart(2, '0');
 const ymd = (y, [m, d]) => `${y}-${pad(m)}-${pad(d)}`;
@@ -109,4 +109,19 @@ export function transferChecklist(input, now = new Date()) {
   else if (a.college === 'other-md' || a.college === 'out') out.push({ id: 'mtap', status: 'info', title: 'MTAP', text: 'MTAP (guaranteed admission) is only for the 13 partner Maryland community colleges.' });
 
   return out;
+}
+
+/** Your transfer deadlines still ahead, for calendars and reminders: MTAP (partner colleges only), then
+ *  UMD's early action and regular deadlines for the semester you picked. [{ id, title, from, details }] */
+export function transferDates(input, now = new Date()) {
+  const a = cleanTransfer(input);
+  const t = termById(a.term);
+  if (!t) return [];
+  const today = campusToday(now);
+  const out = [];
+  const why = `Transferring to UMD for ${t.label}. From ${SRC.deadlines} (unofficial reminder from TerpLaunch).`;
+  if (MTAP_COLLEGES.includes(a.college) && t.mtap >= today) out.push({ id: `mtap-${t.id}`, title: 'Apply to MTAP', from: t.mtap, details: `MTAP deadline for transferring in ${t.label}. ${SRC.mtap}` });
+  if (t.earlyAction >= today) out.push({ id: `ea-${t.id}`, title: `UMD transfer application: early action (${t.label})`, from: t.earlyAction, details: why });
+  if (t.regular >= today) out.push({ id: `reg-${t.id}`, title: `UMD transfer application: regular deadline (${t.label})`, from: t.regular, details: why });
+  return out.sort((x, y) => x.from.localeCompare(y.from));
 }

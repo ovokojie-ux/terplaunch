@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, ROOT } from './config.js';
@@ -14,6 +15,8 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  // Gzip pages, scripts, styles and API answers (about 75% smaller over the network once hosted).
+  app.use(compression());
 
   app.use((req, res, next) => {
     res.set({

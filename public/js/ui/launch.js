@@ -135,30 +135,38 @@ export function eventCard(e, rel) {
 
 export const eventReminder = ev => ({ kind: 'event', id: ev.id, title: ev.name, when: ev.startsAt, icsUrl: `/api/events/${encodeURIComponent(ev.id)}/ics`, googleUrl: ev.googleCalendarUrl, location: ev.location });
 
-// ---- "Remind me": by text or email (verified once), or add to a calendar
+// ---- "Remind me": by email (verified once; texts too when the server can send them), or add to a calendar
 const OFFSETS = {
   event: [[10080, '1 week before'], [1440, '1 day before'], [180, '3 hours before'], [60, '1 hour before'], [30, '30 minutes before']],
   job: [[10080, '1 week before the deadline'], [4320, '3 days before'], [1440, '1 day before']],
+  // UMD career fairs, registrar dates and your own dates: at 8 a.m. on the day, or days before.
+  fair: [[20160, '2 weeks before'], [10080, '1 week before'], [4320, '3 days before'], [1440, '1 day before'], [0, 'That morning']],
 };
+OFFSETS.term = OFFSETS.fair;
+OFFSETS.milestone = OFFSETS.fair;
+const DEFAULTS = { event: [1440, 60], job: [4320, 1440], fair: [1440], term: [1440], milestone: [1440] };
 const CHECK = '<span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>';
 export const checkbox = (attrs, text) => `<label class="check"><input type="checkbox" ${attrs}>${CHECK}<span>${text}</span></label>`;
 
 export async function openReminder(item) {
   const meta = await getMeta();
   const notify = meta?.notify || { email: 'log', sms: 'log' };
-  const off = [notify.email === 'log' && 'email', notify.sms === 'log' && 'text'].filter(Boolean);
-  const devNote = off.length ? `<p class="muted lj-fine">This server isn’t connected to ${off.join(' or ')} delivery yet, so those reminders are written to its log instead of sent. Calendar reminders always work.</p>` : '';
-  let step = store.contactToken ? 'offsets' : 'channel';
-  let channel = store.contactChannel || 'sms';
+  // Reminders go by email. Texting is offered only when this server can send texts.
+  const smsOk = notify.sms && notify.sms !== 'log';
+  const devNote = notify.email === 'log' ? `<p class="muted lj-fine">This server isn’t connected to an email account yet, so reminder emails are written to its log instead of sent. Calendar reminders always work.</p>` : '';
+  const usable = store.contactToken && (store.contactChannel === 'email' || smsOk);
+  let step = usable ? 'offsets' : 'channel';
+  let channel = smsOk && store.contactChannel === 'sms' ? 'sms' : 'email';
   let contactId = null, masked = '';
-  const whenText = item.kind === 'event' ? `${fmtDate(item.when, { weekday: 'short', month: 'short', day: 'numeric' })} at ${fmtTime(item.when)}` : `Deadline ${fmtDate(item.when, { month: 'long', day: 'numeric' })}`;
+  const dayOnly = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' });
+  const whenText = item.kind === 'event' ? `${fmtDate(item.when, { weekday: 'short', month: 'short', day: 'numeric' })} at ${fmtTime(item.when)}` : item.kind === 'job' ? `Deadline ${fmtDate(item.when, { month: 'long', day: 'numeric' })}` : dayOnly(item.when);
 
   const body = () => {
     if (step === 'channel') return `
-      <div class="choice-row" role="group" aria-label="Send reminders by">
-        <button type="button" class="choice-chip" data-ch="sms" aria-pressed="${channel === 'sms'}">Text message</button>
+      ${smsOk ? `<div class="choice-row" role="group" aria-label="Send reminders by">
         <button type="button" class="choice-chip" data-ch="email" aria-pressed="${channel === 'email'}">Email</button>
-      </div>
+        <button type="button" class="choice-chip" data-ch="sms" aria-pressed="${channel === 'sms'}">Text message</button>
+      </div>` : ''}
       <label class="field"><span class="label">${channel === 'sms' ? 'Mobile number' : 'Email address'}</span><input class="blank" name="address" ${channel === 'sms' ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="(301) 555-0123"' : 'type="email" autocomplete="email" placeholder="you@example.com"'} required></label>
       ${checkbox('name="consent" required', `Send me the reminder ${channel === 'sms' ? 'texts' : 'emails'} I ask for. ${channel === 'sms' ? 'Message and data rates may apply. Reply STOP to stop.' : 'Every email has a one-click unsubscribe.'}`)}
       <button class="btn">Send a code</button>
@@ -170,15 +178,16 @@ export async function openReminder(item) {
     return `
       <p>Reminders go to your ${store.contactChannel === 'email' ? 'email' : 'phone'}. <button type="button" class="linkish" data-switch>Change</button></p>
       <fieldset class="lj-fs"><legend class="label">When?</legend>
-      ${OFFSETS[item.kind].map(([v, l]) => checkbox(`name="off" value="${v}" ${(item.kind === 'event' ? [1440, 60] : [4320, 1440]).includes(v) ? 'checked' : ''}`, l)).join('')}</fieldset>
+      ${OFFSETS[item.kind].map(([v, l]) => checkbox(`name="off" value="${v}" ${DEFAULTS[item.kind].includes(v) ? 'checked' : ''}`, l)).join('')}</fieldset>
+      ${item.kind === 'event' || item.kind === 'job' ? '' : '<p class="muted lj-fine">Emails go out at 8 a.m. College Park time.</p>'}
       <button class="btn">Schedule reminders</button>`;
   };
   const html = () => `<div class="head"><span class="label">Remind me</span><button type="button" class="btn small line" data-close>Close</button></div>
     <form class="modal-body">
       <p><b>${esc(item.title)}</b><br><span class="muted">${esc(whenText)}${item.location ? ' · ' + esc(item.location) : ''}</span></p>
       ${body()}
-      <p class="label lj-or">Or add it to your calendar</p>
-      <div class="row"><a class="btn small line" href="${esc(item.icsUrl)}" download>Apple / Outlook (.ics)</a>${item.googleUrl ? `<a class="btn small line" href="${esc(item.googleUrl)}" target="_blank" rel="noopener">Google Calendar ↗</a>` : ''}</div>
+      ${item.icsUrl || item.googleUrl ? `<p class="label lj-or">Or add it to your calendar</p>
+      <div class="row">${item.icsUrl ? `<a class="btn small line" href="${esc(item.icsUrl)}" download>Apple / Outlook (.ics)</a>` : ''}${item.googleUrl ? `<a class="btn small line" href="${esc(item.googleUrl)}" target="_blank" rel="noopener">Google Calendar ↗</a>` : ''}</div>` : ''}
       ${devNote}
     </form>`;
 
@@ -205,8 +214,9 @@ export async function openReminder(item) {
         } else {
           const offsets = [...m.querySelectorAll('input[name="off"]:checked')].map(i => parseInt(i.value, 10));
           if (!offsets.length) throw new Error('Pick at least one time.');
-          const r = await api('/reminders', { method: 'POST', body: { kind: item.kind, itemId: item.id, offsets } });
+          const r = await api('/reminders', { method: 'POST', body: { kind: item.kind, itemId: item.id, offsets, ...(item.extra ? { extra: item.extra } : {}) } });
           closeModal();
+          item.onDone?.(r);
           toast(`${r.created.length} reminder${r.created.length > 1 ? 's' : ''} set by ${r.channel === 'sms' ? 'text' : 'email'}`, { ms: 2600 });
         }
       } catch (err) {

@@ -7,6 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getDb } from '../db.js';
+import { FAIRS_SOURCE } from '../../shared/data/careerFairs.js';
+import { CLEARANCE_TIMES } from '../../shared/data/clearanceTimes.js';
+import { TAXES_READ, TAX_SOURCES } from '../../shared/data/taxes.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DAY = 86_400_000;
@@ -49,6 +52,22 @@ export const SOURCES = [
       return !year || year < now.getFullYear() - (now.getMonth() >= 5 ? 1 : 2);
     },
     todo: 'Each spring BLS publishes the previous May’s survey: npm run data:pay (needs BLS_API_KEY).' },
+  { id: 'fairs', name: `UMD career fairs (Career Center page, ${FAIRS_SOURCE.term})`, maxDays: 120, every: 'semester (by hand)',
+    at: () => FAIRS_SOURCE.read,
+    todo: 'Each semester, when the Career Center posts the next fairs: npm run data:fairs lists new dates, then update shared/data/careerFairs.js by hand.' },
+  { id: 'clearance', name: 'Clearance investigation times (Trusted Workforce progress report)', maxDays: 120, every: 'quarter (by hand)',
+    at: () => CLEARANCE_TIMES.read, detail: () => CLEARANCE_TIMES.quarter,
+    todo: 'Each quarter, when Performance.gov posts a new Trusted Workforce 2.0 report: copy the Background Investigations table into shared/data/clearanceTimes.js.' },
+  { id: 'outlook', name: 'Job outlook (BLS and Maryland projections, via Projections Central)', maxDays: 400,
+    at: () => readJson('datasets/projections/outlook.json')?.about?.builtAt,
+    detail: () => { const a = readJson('datasets/projections/outlook.json')?.about?.areas?.us; return a ? `${a.base} to ${a.projected}` : null; },
+    todo: 'Once a year: BLS updates national projections each fall, states every year or two. npm run data:outlook (no key needed).' },
+  { id: 'taxes', name: 'Income tax rules (IRS, Maryland, DC, Virginia) and the IRS mileage rate', maxDays: 365, every: 'year (by hand)',
+    at: () => TAXES_READ, detail: () => `federal ${TAX_SOURCES.federal.year}, Maryland ${TAX_SOURCES.md.year}, DC ${TAX_SOURCES.dc.year}`,
+    todo: 'Each fall the IRS publishes next year’s brackets; Maryland, DC and Virginia publish theirs around the new year. Copy them into shared/data/taxes.js (each table names its source) and run npm test.' },
+  { id: 'rent', name: 'Typical rent (Census survey, 1-year)', maxDays: 400,
+    at: () => readJson('datasets/census/rent.json')?.about?.builtAt, detail: () => readJson('datasets/census/rent.json')?.about?.year,
+    todo: 'Each September the Census releases a new 1-year survey: update YEAR (and the table link) in scripts/data/rent.js, then npm run data:rent (no key needed).' },
 ];
 
 /** Every source with its age and state: ok, soon (within a month of due), due, or never (no data yet). */

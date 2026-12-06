@@ -26,7 +26,7 @@ export const TOURS = {
   schedule: [
     { target: '.sc-plans-wrap', title: 'As many plans as you like', text: 'Try different schedules side by side. + makes a new plan; ⋯ copies, renames or deletes this one.' },
     { target: '#sc-search', title: 'Add your classes', text: 'Type a course code or a few words from the title. Sections, seats, and times come from Testudo’s Schedule of Classes.' },
-    { target: '.sc-week', title: 'Your week', text: 'Your classes land here. Click a class (above, or on the calendar) to read about it, see student reviews, and see every section with seats and PlanetTerp ratings. Full section? Tap Alert me for a text or email when a seat opens.' },
+    { target: '.sc-week', title: 'Your week', text: 'Your classes land here. Click a class (above, or on the calendar) to read about it, see student reviews, and see every section with seats and PlanetTerp ratings. Full section? Tap Alert me for an email when a seat opens.' },
     { target: '[data-make-open]', title: 'Or let us make them', text: 'Arrange your classes, or let it fill your semester with classes that fit your Gen Eds and interests. Pick professors, days off and hours; compare the results as little week previews.' },
     { target: '[data-register-open]', title: 'Ready to register', text: 'The section numbers to type into Testudo, and a calendar file that skips breaks and holidays.' },
     { target: '[data-pop="more"]', title: 'More', text: 'Check seats again, see key dates and your seat alerts, add to your calendar, or print.' },
@@ -138,7 +138,27 @@ export const TOURS = {
   ],
   calendar: [
     { target: '.ev-tags', title: 'Filter the calendar', text: 'Career fairs, workshops, free food and more. “Picked for me” uses your major and interests.' },
-    { target: '[data-remind]', title: 'Never miss it', text: 'Get a text or email before an event, or add it to your own calendar.' },
+    { target: '[data-remind]', title: 'Never miss it', text: 'Get an email before an event, or add it to your own calendar.' },
+  ],
+  checkIn: [
+    { target: '.ci-sum', title: 'Your check-in', text: 'How many of these are done, and what changed since the check-in you saved last time.' },
+    { target: '.ci-list', title: 'What to look at', text: 'Each line says Done, Update it or Not started, why, and where to go to fix it.' },
+    { target: '.ci-side .sticky', title: 'For your year', text: 'Listings for your dream job that are open to your class year.' },
+  ],
+  reminders: [
+    { target: '.rm-list', title: 'Your dates', text: 'Deadlines of jobs you saved, UMD career fairs that fit you, registrar dates and your plan. Pick Email me on any of them.' },
+    { target: '.rm-own', title: 'Your own dates', text: 'An interview, an offer deadline, anything. We email you before it.' },
+    { target: '.rm-side .sticky', title: 'What’s scheduled', text: 'Every email you set up, with Cancel. Each email also has a one-click unsubscribe.' },
+  ],
+  searchPlan: [
+    { target: '.sp-status', title: 'Where you are', text: 'The week you’re in, and your applications against the weekly number you set. Applications count when you mark a job Applied in your tracker.' },
+    { target: '.sp-now', title: 'This week', text: 'Deadlines, UMD career fairs that fit you, career events and UMD dates, with a few things to do first. Other weeks open with a click.' },
+    { target: '.sp-side .sticky', title: 'Your tracker', text: 'Your saved jobs by stage. You can get an email before any of these dates.' },
+  ],
+  offers: [
+    { target: '.of-card', title: 'One card per offer', text: 'Salary, signing bonus and 401(k), where you’d live and how you’d get to work. Type a city or county and typical rent fills in.' },
+    { target: '.of-results', title: 'What each one leaves you', text: 'Taxes, rent and commuting come out, month by month. The top line says which offer leaves you more, and what you’d trade for it.' },
+    { target: '.of-side .sticky', title: 'Next to typical pay', text: 'What your dream job typically pays, and offers from your tracker to add.' },
   ],
   tracker: [
     { target: '.lj-bar', title: 'Your applications', text: 'Every job you save lands here. Move it along as you apply, interview, and hear back.' },
@@ -166,6 +186,10 @@ export function pageTour(path) {
   if (path === '/plan/plan-b') return { id: 'planB', steps: TOURS.planB, waitFor: '.pb-main, .empty, .form-error' };
   if (path === '/plan/ladder') return { id: 'ladder', steps: TOURS.ladder, waitFor: '.il-ladder, .empty, .form-error' };
   if (path === '/plan/recruiting') return { id: 'recruiting', steps: TOURS.recruiting, waitFor: '.rc-side .sticky' };
+  if (path === '/launch/check-in') return { id: 'checkIn', steps: TOURS.checkIn, waitFor: '.ci-list' };
+  if (path === '/me/reminders') return { id: 'reminders', steps: TOURS.reminders, waitFor: '.rm-list, .rm-main .empty' };
+  if (path === '/launch/plan') return { id: 'searchPlan', steps: TOURS.searchPlan, waitFor: '.sp-now, .sp-setup' };
+  if (path === '/launch/offers') return { id: 'offers', steps: TOURS.offers, waitFor: '.of-side .sticky' };
   if (path === '/plan/projects') return { id: 'projects', steps: TOURS.projects, waitFor: '.pj-main, .empty, .form-error' };
   if (path === '/plan/dream-job') return { id: 'dreamJob', steps: TOURS.dreamJob, waitFor: '.dj-modes' };
   if (path === '/find/first-year') return { id: 'firstYear', steps: TOURS.firstYear, waitFor: '.fy1-prog' };

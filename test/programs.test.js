@@ -40,3 +40,13 @@ test('old major ids still work', () => {
   // Aerospace Engineering is not offered as a minor; Statistics is.
   assert.deepEqual(p.school.minorIds, ['statistics']);
 });
+
+test('links UMD’s page gets wrong are replaced with the department’s current page', async () => {
+  const { PROGRAM_LINK_FIXES, PROGRAM_BY_ID } = await import('../shared/umd.js');
+  for (const [id, url] of Object.entries(PROGRAM_LINK_FIXES)) {
+    assert.ok(PROGRAM_BY_ID[id], `${id} is a UMD program`);
+    assert.equal(PROGRAM_BY_ID[id].url, url);
+    assert.notEqual(snap.all.find(p => p.name === PROGRAM_BY_ID[id].name)?.url, url, `${id}: UMD's page has changed its link; drop the fix if UMD's works now`);
+  }
+  assert.equal(findMajor('psychology').url, 'https://psyc.umd.edu/undergraduate/program-overview');
+});

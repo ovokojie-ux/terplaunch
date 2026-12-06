@@ -8,6 +8,7 @@ import { skillChecker, mySkills } from '../state/skills.js';
 import { careerPanels } from '../ui/careerPanels.js';
 import { toast } from '../ui/toast.js';
 import { payText } from './comparejobs.js';
+import { growthLabel } from '/shared/outlook.js';
 
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const own = t => (/s$/.test(t) ? `${t}’` : `${t}’s`);
@@ -59,7 +60,7 @@ export async function renderPlanB(main) {
         <span class="pb-pay">${payDiff(c)}</span>
       </div>
       <div class="pb-bar" role="img" aria-label="Uses ${Math.round(c.share * 100)}% of what ${esc(r.title)} uses"><span style="width:${Math.round(c.share * 100)}%"></span></div>
-      <p class="small"><b>${Math.round(c.share * 100)}%</b> of what your dream job uses${skillsBoth.length ? `, including ${esc(list(skillsBoth.slice(0, 3).map(s => s.toLowerCase())))}` : ''}.${c.education ? ` Usually needs: ${esc(c.education.replace(/ or other 2-year degree/, ''))}${c.educationPercent ? ` (${c.educationPercent}% in O*NET’s survey)` : ''}.` : ''}</p>
+      <p class="small"><b>${Math.round(c.share * 100)}%</b> of what your dream job uses${skillsBoth.length ? `, including ${esc(list(skillsBoth.slice(0, 3).map(s => s.toLowerCase())))}` : ''}.${c.growth != null && r.outlookTo ? ` Jobs by ${r.outlookTo}: <b>${growthLabel(c.growth)}</b> in the U.S.${r.growth != null ? ` (${esc(r.title)}: ${growthLabel(r.growth)})` : ''}.` : ''}${c.education ? ` Usually needs: ${esc(c.education.replace(/ or other 2-year degree/, ''))}${c.educationPercent ? ` (${c.educationPercent}% in O*NET’s survey)` : ''}.` : ''}</p>
       ${both.length ? `<p class="label">Tools you’d keep using</p><div class="pb-chips">${chips(both, true)}</div>` : ''}
       ${add.length ? `<p class="label">New tools to learn${known ? ` <span class="pb-count">you have ${haveAdd.length} of ${add.length}</span>` : ''}</p><div class="pb-chips">${chips(add, true)}</div>` : both.length ? '<p class="small muted">No new in-demand tools to learn.</p>' : ''}
       <div class="pb-acts">
@@ -85,7 +86,7 @@ export async function renderPlanB(main) {
     <aside class="pb-side"><div class="sticky pb-how" style="--r:1deg"><span class="tape"></span>
       <span class="label">How these were picked</span>
       <p class="small">From <a href="${esc(r.onetUrl)}" target="_blank" rel="noopener">O*NET ↗</a> (U.S. Department of Labor): its own list of related jobs, then other jobs needing about the same preparation that share the most of ${esc(own(r.title))} in-demand tools, top skills and knowledge. Rare ones count more: sharing Python says more than sharing Excel.</p>
-      <p class="small">Pay is BLS’s typical U.S. pay${dreamPay ? `, next to ${money(dreamPay)} for ${esc(r.title)}` : ''}.</p>
+      <p class="small">Pay is BLS’s typical U.S. pay${dreamPay ? `, next to ${money(dreamPay)} for ${esc(r.title)}` : ''}.${r.outlookTo ? ` “Jobs by ${r.outlookTo}” is BLS’s projected change in the number of jobs, from <a href="https://projectionscentral.org/" target="_blank" rel="noopener">Projections Central ↗</a>.` : ''}</p>
       <p class="small">${known ? `✓ marks tools you have, from your resume check or <a href="/plan/readiness" data-link>How ready am I?</a>` : `Check your <a href="/plan/resume" data-link>resume</a> or tick skills on <a href="/plan/readiness" data-link>How ready am I?</a> to see which of these tools you already have.`}</p>
     </div></aside>
   </div>`;

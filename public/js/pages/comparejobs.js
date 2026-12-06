@@ -6,6 +6,7 @@ import { compareCareers } from '/shared/careerPaths.js';
 import { dreamJob, setDreamJob } from '../state/dreamJob.js';
 import { careerPanels } from '../ui/careerPanels.js';
 import { toast } from '../ui/toast.js';
+import { growthWords, versusAll } from '/shared/outlook.js';
 
 const KEY = 'tl.compareJob';
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -116,6 +117,13 @@ export function renderCompareJobs(main) {
     const x = compareCareers(A, B);
     const row = (label, a, b) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
     const md = c => (c.pay?.md?.median ? `${money(c.pay.md.median)} in Maryland` : '');
+    const outlook = c => {
+      const o = c.outlook;
+      if (!o?.us && !o?.md) return 'No published outlook';
+      const main = o.us || o.md;
+      const words = growthWords(main.percent, o.to);
+      return `<b>${esc(words.charAt(0).toUpperCase() + words.slice(1))}</b> ${o.us ? 'in the U.S.' : 'in Maryland'}, ${esc(versusAll(main.percent, o.us ? o.allJobs.us : o.allJobs.md))}${o.us && o.md ? `<span class="small muted">Maryland: ${esc(growthWords(o.md.percent))}</span>` : ''}`;
+    };
     mainBox.innerHTML = `<div class="card cj-table-card" style="--r:-.15deg"><div class="body">
       <div class="cj-scroll"><table class="cj-table">
         <thead><tr><td></td><th scope="col">${esc(A.title)}</th><th scope="col">${esc(B.title)}</th></tr></thead>
@@ -123,6 +131,7 @@ export function renderCompareJobs(main) {
           ${row('What you’d do', esc(A.description), esc(B.description))}
           ${row('Typical pay (U.S.)', `${payText(A.pay) ? `<b>${payText(A.pay)}</b>` : 'Not reported'}<span class="small muted">${md(A)}</span>`, `${payText(B.pay) ? `<b>${payText(B.pay)}</b>` : 'Not reported'}<span class="small muted">${md(B)}</span>`)}
           ${row('Preparation', prep(A) || '–', prep(B) || '–')}
+          ${row(`Outlook${A.outlook?.to ? ` to ${A.outlook.to}` : ''}`, outlook(A), outlook(B))}
           ${row('Listings near campus', hiringText(A), hiringText(B))}
         </tbody>
       </table></div>

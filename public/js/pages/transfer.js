@@ -3,7 +3,7 @@
 // Below: where to check how your classes transfer, and what you'll send. Data: shared/data/transfer.js (UMD
 // Admissions, read by hand). Nothing guessed.
 import { TRANSFER_SOURCES as SRC, TRANSFER_RULES, MTAP, MTAP_COLLEGES } from '/shared/data/transfer.js';
-import { entryTerms, termById, transferChecklist, cleanTransfer, campusToday, deadlineState, niceDay } from '/shared/transfer.js';
+import { entryTerms, termById, transferChecklist, cleanTransfer, campusToday, deadlineState, niceDay, transferDates } from '/shared/transfer.js';
 import { MAJOR_BY_ID } from '/shared/umd.js';
 import { plansFor } from '/shared/fourYearPlans.js';
 import { googleDayUrl, datesIcs } from '/shared/share.js';
@@ -120,16 +120,7 @@ export function renderTransfer(main) {
   }
 
   // ---------------------------------------------------------------- your dates
-  function dates() {
-    const t = term();
-    if (!t) return [];
-    const out = [];
-    const why = `Transferring to UMD for ${t.label}. From ${SRC.deadlines} (unofficial reminder from TerpLaunch).`;
-    if (MTAP_COLLEGES.includes(a.college) && t.mtap >= today) out.push({ id: `mtap-${t.id}`, title: 'Apply to MTAP', from: t.mtap, details: `MTAP deadline for transferring in ${t.label}. ${SRC.mtap}` });
-    if (t.earlyAction >= today) out.push({ id: `ea-${t.id}`, title: `UMD transfer application: early action (${t.label})`, from: t.earlyAction, details: why });
-    if (t.regular >= today) out.push({ id: `reg-${t.id}`, title: `UMD transfer application: regular deadline (${t.label})`, from: t.regular, details: why });
-    return out.sort((x, y) => x.from.localeCompare(y.from));
-  }
+  const dates = () => transferDates(a);
   function drawSide() {
     const t = term();
     const list = dates();

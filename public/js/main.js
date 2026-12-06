@@ -44,6 +44,10 @@ import { renderPlanB } from './pages/planb.js';
 import { renderLadder } from './pages/ladder.js';
 import { renderRecruiting } from './pages/recruiting.js';
 import { renderProjects } from './pages/projects.js';
+import { renderOffers } from './pages/offers.js';
+import { renderSearchPlan } from './pages/searchplan.js';
+import { renderReminders } from './pages/reminders.js';
+import { renderCheckIn } from './pages/checkin.js';
 import { autoEnhance } from './ui/dropdown.js';
 
 const main = document.getElementById('main');
@@ -53,6 +57,7 @@ const ROUTES = [
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
   { re: /^\/me\/routes$/, title: 'My routes', render: m => renderRoutes(m) },
+  { re: /^\/me\/reminders$/, title: 'Reminders', render: m => renderReminders(m) },
   { re: /^\/about$/, title: 'About', render: m => renderAbout(m) },
   { re: /^\/find\/about-you$/, title: 'About you', render: m => renderAboutYou(m) },
   { re: /^\/find\/first-year$/, title: 'Your first year at UMD', render: m => renderFirstYear(m) },
@@ -82,6 +87,9 @@ const ROUTES = [
   { re: /^\/launch\/jobs$/, title: 'Jobs', render: m => renderJobs(m) },
   { re: /^\/launch\/jobs\/([^/]+)$/, title: 'Job', render: (el, ctx, m) => renderJob(el, decodeURIComponent(m[1])) },
   { re: /^\/launch\/tracker$/, title: 'Application tracker', render: m => renderTracker(m) },
+  { re: /^\/launch\/plan$/, title: '90-day job search plan', render: m => renderSearchPlan(m) },
+  { re: /^\/launch\/check-in$/, title: 'Am I on track?', render: m => renderCheckIn(m) },
+  { re: /^\/launch\/offers$/, title: 'Compare job offers', render: m => renderOffers(m) },
   // Every tool on one page. The old section pages open it at their group.
   { re: /^\/(tools|find|plan|launch)$/, title: 'All tools', render: (el, ctx, m) => renderTools(el, m[1]) },
 ];

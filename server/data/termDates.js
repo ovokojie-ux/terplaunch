@@ -104,18 +104,23 @@ export function allTermDates() {
   return [...out.values()];
 }
 
-/** UMD's official dates that touch [from, to] (YYYY-MM-DD), for "This week". Repeats across terms (Commencement) count once. */
+/**
+ * UMD's official dates that touch [from, to] (YYYY-MM-DD), for "This week". Repeats across terms count once,
+ * under the latest term that lists them: the registrar puts May's Commencement on the Fall page too, and it
+ * belongs to Spring.
+ */
 export function datesBetween(from, to) {
-  const seen = new Set(), items = [];
+  const seen = new Map(), items = [];
   let fetchedAt = null;
-  for (const t of allTermDates()) {
+  for (const t of allTermDates().sort((a, b) => String(a.term).localeCompare(String(b.term)))) {
     const list = [...(t.events || []), ...(t.noClasses || []).map(n => ({ ...n, note: '' })), ...(t.finals ? [{ name: 'Final exams', from: t.finals.from, to: t.finals.to, note: '' }] : [])];
     for (const e of list) {
       if (!e.from || (e.to || e.from) < from || e.from > to) continue;
       const k = `${e.name}|${e.from}`;
-      if (seen.has(k)) continue;
-      seen.add(k);
-      items.push({ term: t.term, label: t.label, name: e.name, note: e.note || '', from: e.from, to: e.to || e.from, source: DATES_PAGE });
+      const item = { term: t.term, label: t.label, name: e.name, note: e.note || '', from: e.from, to: e.to || e.from, source: DATES_PAGE };
+      if (seen.has(k)) { items[seen.get(k)] = item; continue; }
+      seen.set(k, items.length);
+      items.push(item);
     }
     if (t.fetchedAt && (!fetchedAt || t.fetchedAt > fetchedAt)) fetchedAt = t.fetchedAt;
   }

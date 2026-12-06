@@ -95,6 +95,14 @@ export function googleDayUrl({ title, from, to, details = '' }) {
   return `https://calendar.google.com/calendar/render?${p}`;
 }
 
+/** A Google Calendar link for a timed event: { title, startsAt, endsAt?, details? } (ISO times; an hour if no end). */
+export function googleTimedUrl({ title, startsAt, endsAt, details = '' }) {
+  const g = iso => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const end = endsAt || new Date(Date.parse(startsAt) + 3600000).toISOString();
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${g(startsAt)}/${g(end)}`, details: String(details).slice(0, 900) });
+  return `https://calendar.google.com/calendar/render?${p}`;
+}
+
 const icsText = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const fold = line => { const out = []; let s = line; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); };
 const utc = iso => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');

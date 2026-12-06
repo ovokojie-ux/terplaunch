@@ -36,6 +36,7 @@ export const SECTIONS = {
         { id: 'P3', title: 'Four-year plan', blurb: 'Your department’s plan, filled in with classes that fit you. Every requirement checked, ready for your advisor.', now: true, fresh: true, href: '/plan/four-year' },
         { id: 'P11', title: 'Semester schedule', blurb: 'Every section on a week calendar, with live Testudo seats and PlanetTerp ratings. Or let it make schedules with no conflicts.', now: true, fresh: true, href: '/plan/schedule' },
         { id: 'P4', title: 'Course finder', blurb: 'UMD classes that teach the skills you’re missing, with open seats, prerequisites and major limits.', now: true, fresh: true, href: '/plan/courses' },
+        { id: 'S4', title: 'Reminders', blurb: 'An email before the dates that matter: your job deadlines, UMD career fairs, registrar dates and dates of your own.', now: true, fresh: true, href: '/me/reminders' },
         { id: 'S6', title: 'My routes', blurb: 'Save more than one major + dream job, each with its four-year plan, and switch between them.', now: true, fresh: true, href: '/me/routes' },
         { id: 'P10', title: 'This week', blurb: 'One checklist for the next 7 days: UMD deadlines, jobs you saved, campus events and next steps, plus your progress.', now: true, fresh: true, href: '/plan/week' },
       ]],
@@ -62,12 +63,12 @@ export const SECTIONS = {
       ['Core tools', [
         { id: 'jobs', title: 'Jobs board', blurb: 'Internships and entry-level jobs, verified, ranked for you, with who can apply.', now: true, href: '/launch/jobs' },
         { id: 'tracker', title: 'Application tracker', blurb: 'Saved → Applied → Interviewing → Offer.', now: true, href: '/launch/tracker' },
+        { id: 'L1', title: '90-day job search plan', blurb: 'Your next 13 weeks: the deadlines, fairs and events in each, and your applications against the number you set.', now: true, fresh: true, href: '/launch/plan' },
+        { id: 'L4', title: 'Am I on track?', blurb: 'A check-in from what you’ve done here: resume, readiness, applications and your plan, with what changed since last time. It adjusts your weekly number to what you actually keep.', now: true, fresh: true, href: '/launch/check-in' },
+        { id: 'L3', title: 'Compare job offers', blurb: 'What each offer leaves you every month after taxes, rent and getting to work. Maryland, DC and Virginia taxes built in.', now: true, fresh: true, href: '/launch/offers' },
       ]],
       ['Coming next', [
-        { id: 'L1', title: '90-day job search plan', blurb: 'Weekly targets tied to your tracker.', round: 6 },
         { id: 'L2', title: 'Application kit', blurb: 'A tailored resume, cover letter draft, and likely interview questions.', round: 6 },
-        { id: 'L3', title: 'Offer comparison', blurb: 'Take-home pay, rent, and commute side by side.', round: 6 },
-        { id: 'L4', title: 'Am I on track?', blurb: 'A check-in that adjusts your plan.', round: 6 },
       ]],
     ],
   },
@@ -80,7 +81,7 @@ export const TOOL_GROUPS = [
   { id: 'jobs', name: 'Jobs and internships', ids: ['jobs', 'tracker', 'resume', 'L1', 'L2', 'L3', 'L4'] },
   { id: 'classes', name: 'Classes and your degree', ids: ['P11', 'P3', 'E7', 'P4', 'E5', 'E9'] },
   { id: 'majors', name: 'Choosing a major', ids: ['E1', 'E3', 'E4', 'E2', 'S1', 'E6', 'E8'] },
-  { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'S6', 'P5', 'P6', 'P7', 'P8', 'P9'] },
+  { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'S6', 'S4', 'P5', 'P6', 'P7', 'P8', 'P9'] },
   { id: 'campus', name: 'Campus life and experience', ids: ['events', 'clubs'] },
 ];
 // The most-used tools: their own tabs in the header (in this order) and the big cards on the home page.

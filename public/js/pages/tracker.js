@@ -1,6 +1,6 @@
 // Launch → Application tracker (/launch/tracker). One main thing: the board of saved jobs, by stage.
 // Your text and email reminders sit in a side panel.
-import { store, saveStore, api, STAGES } from '../state/launch.js';
+import { store, saveStore, setStage, api, STAGES } from '../state/launch.js';
 import { esc, fmtDate } from '../ui/launch.js';
 import { sheet } from '../ui/sheet.js';
 import { toast } from '../ui/toast.js';
@@ -41,13 +41,13 @@ export async function renderTracker(main) {
     const sel = e.target.closest('[data-stage]');
     if (!sel) return;
     const id = sel.dataset.stage;
-    if (sel.value === '__remove') { delete store.tracker[id]; toast('Removed'); }
-    else { store.tracker[id].stage = sel.value; store.tracker[id].updatedAt = new Date().toISOString(); }
-    saveStore(); draw();
+    if (sel.value === '__remove') { delete store.tracker[id]; saveStore(); toast('Removed'); }
+    else setStage(id, sel.value);
+    draw();
   });
 
   const drawReminders = async () => {
-    if (!store.contactToken) { remSheet.body.innerHTML = '<p class="muted">You set up text or email reminders the first time you press “Remind me” on an event or a job deadline.</p>'; return; }
+    if (!store.contactToken) { remSheet.body.innerHTML = '<p class="muted">You set up email reminders the first time you press “Remind me” on an event, a job deadline or a date on <a href="/me/reminders" data-link>your reminders page</a>.</p>'; return; }
     remSheet.body.innerHTML = '<p class="muted">Loading…</p>';
     let list = [];
     try { list = (await api('/reminders')).items; } catch { /* the verification expired */ }

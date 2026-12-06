@@ -130,8 +130,19 @@ const CAREER_TAGS = {
 export const MAJOR_ALIASES = {"operations-management-business-analytics":"operations-management-and-business-analytics","african-american-and-africana-studies":"african-american-studies","community-health":"public-health-practice","family-science":"family-health","spanish-language-literatures-and-cultures":"spanish-language-literatures-and-culture","animal-sciences":"animal-science","plant-sciences":"plant-science","real-estate-development":"real-estate-and-the-built-environment","early-childhood-education":"early-childhood-and-early-childhood-special-education","special-education":"elementary-middle-special-education","individual-studies":"individual-studies-program"};
 
 const collegeLabel = p => (p.colleges.length ? COLLEGES[p.colleges[0]].short : 'Other programs');
+/**
+ * Links on UMD Admissions' "All programs" page that no longer work, with the department's current page for the
+ * same program (each checked Dec 6, 2026). The generated file keeps UMD's link as UMD publishes it; drop an entry
+ * once UMD fixes its page (`npm run data:programs` will pick that up).
+ */
+export const PROGRAM_LINK_FIXES = {
+  psychology: 'https://psyc.umd.edu/undergraduate/program-overview', // psyc.umd.edu/landing/Undergraduate: not found
+  'history-and-theory-of-architecture': 'https://arch.umd.edu/programs/undergraduate-programs/minors/history-and-theory-architecture', // not found
+  'disability-studies': 'https://education.umd.edu/academics/programs/undergraduate/disability-studies-minor-0', // education.umd.edu/disability-studies-minor-0: forbidden
+};
 const toEntry = p => ({
   ...p,
+  url: PROGRAM_LINK_FIXES[p.id] || p.url,
   college: collegeLabel(p),
   roleFamilies: CAREER_TAGS[p.id]?.[0] || [],
   keywords: CAREER_TAGS[p.id]?.[1] || [],

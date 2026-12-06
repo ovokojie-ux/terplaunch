@@ -333,7 +333,7 @@ export function renderSchedule(main) {
   bindPop(main, 'more', () => [
     { label: 'Check seats now', sub: syncAt() ? `Last checked ${ago(syncAt())}` : 'Ask Testudo about your classes', act: () => liveCheck(), disabled: checking || !plan().courses.length },
     { label: 'Key dates', sub: 'First day, breaks, finals and deadlines', act: () => datesSheet.open($('[data-pop="more"]')) },
-    { label: 'Seat alerts', sub: alerts.some(x => x.status === 'watching') ? `Watching ${alerts.filter(x => x.status === 'watching').length} section${alerts.filter(x => x.status === 'watching').length === 1 ? '' : 's'}` : 'A text or email when a full section opens', act: showAlerts },
+    { label: 'Seat alerts', sub: alerts.some(x => x.status === 'watching') ? `Watching ${alerts.filter(x => x.status === 'watching').length} section${alerts.filter(x => x.status === 'watching').length === 1 ? '' : 's'}` : 'An email when a full section opens', act: showAlerts },
     { sep: true },
     { label: `Share ${planLabel()}`, sub: 'A link with its classes and sections', act: sharePlan, disabled: !plan().courses.length },
     { label: 'Add to my calendar', sub: 'A file for Google, Apple or Outlook', act: downloadIcs, disabled: !Object.keys(plan().picks).length },
@@ -499,7 +499,7 @@ export function renderSchedule(main) {
           </button>
           <div class="sc-people">${people(s)}</div>
           <div class="sc-sec-tools">
-            ${s.open > 0 ? '' : `<button type="button" class="sc-hide sc-alert-btn${alertFor(c.id, s.section) ? ' on' : ''}" data-alert="${esc(s.section)}" title="Get a text or email when a seat opens">${alertFor(c.id, s.section) ? 'Alert on ✓' : 'Alert me'}</button>`}
+            ${s.open > 0 ? '' : `<button type="button" class="sc-hide sc-alert-btn${alertFor(c.id, s.section) ? ' on' : ''}" data-alert="${esc(s.section)}" title="Get an email when a seat opens">${alertFor(c.id, s.section) ? 'Alert on ✓' : 'Alert me'}</button>`}
             <button type="button" class="sc-hide" data-exclude="${esc(s.section)}" aria-pressed="${off}" title="${off ? 'Use this section again' : 'The schedule maker will never use this section'}">${off ? 'Use again' : 'Skip'}</button>
           </div>
         </li>`;
@@ -901,7 +901,7 @@ export function renderSchedule(main) {
     }
   });
 
-  // ---------------------------------------------------------------- seat alerts (a text or email when a seat opens)
+  // ---------------------------------------------------------------- seat alerts (an email when a seat opens; texts when the server can send them)
   // The same verified email or phone as event reminders, kept in the same place in this browser.
   const CONTACT_KEY = 'terplaunch.v1';
   const readStore = () => { try { return JSON.parse(localStorage.getItem(CONTACT_KEY) || '{}') || {}; } catch { return {}; } };
@@ -953,18 +953,19 @@ export function renderSchedule(main) {
         const step = box.querySelector('[data-step]');
         // On a server without email or texting set up, messages are only logged. Say so.
         getJson('/api/meta').then(m => {
-          const off = ['email', 'sms'].filter(k => m.notify?.[k] === 'log');
-          if (off.length) box.querySelector('h2').insertAdjacentHTML('afterend', `<p class="muted sc-fine-print">This server can’t send ${off.map(k => (k === 'sms' ? 'texts' : 'email')).join(' or ')} yet, so those messages are only written to its log.</p>`);
+          // Texting is offered only when this server can send texts; email is the default.
+          if (m.notify?.sms && m.notify.sms !== 'log') box.querySelector('[data-sms-opt]')?.removeAttribute('hidden');
+          if (m.notify?.email === 'log') box.querySelector('h2').insertAdjacentHTML('afterend', '<p class="muted sc-fine-print">This server isn’t connected to an email account yet, so alert emails are only written to its log.</p>');
         }).catch(() => {});
         const ask = () => {
           step.innerHTML = `<form class="sc-verify-form">
             <div class="sc-mode" role="radiogroup" aria-label="How">
               <label class="sc-mode-btn"><input type="radio" name="ch" value="email" checked> <b>Email</b><small>Free, works anywhere</small></label>
-              <label class="sc-mode-btn"><input type="radio" name="ch" value="sms"> <b>Text message</b><small>U.S. mobile numbers</small></label>
+              <label class="sc-mode-btn" data-sms-opt hidden><input type="radio" name="ch" value="sms"> <b>Text message</b><small>U.S. mobile numbers</small></label>
             </div>
             <label class="field"><span class="label" data-addr-label>Email address</span><input class="blank" name="addr" type="email" autocomplete="email" required maxlength="200"></label>
             <label class="check"><input type="checkbox" name="ok"><span class="box"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 16 L11 24 L27 2" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span><span>Send me the seat alerts I ask for. Each message has a link to stop them.</span></label>
-            <p class="muted sc-fine-print">We only use it for alerts and reminders you turn on. Texts: message and data rates may apply; reply STOP to end.</p>
+            <p class="muted sc-fine-print">We only use it for alerts and reminders you turn on.</p>
             <div class="row"><button class="btn">Send my code</button><button type="button" class="btn line" data-close>Not now</button><span class="muted" data-msg role="status"></span></div>
           </form>`;
           const f = step.querySelector('form');
@@ -1015,7 +1016,7 @@ export function renderSchedule(main) {
     const sent = alerts.filter(a => a.status === 'sent');
     const termName = t => meta?.terms.find(x => x.term === t)?.label || t;
     openModal(`<div class="modal-body sc-alerts"><h2 class="t-head3">Your seat alerts</h2>
-      ${!c ? '<p>No alerts yet. Open a class, find a full section, and tap <b>Alert me</b>. We’ll text or email you when a seat opens.</p>'
+      ${!c ? '<p>No alerts yet. Open a class, find a full section, and tap <b>Alert me</b>. We’ll email you when a seat opens.</p>'
         : `<p class="muted">Sent to your ${c.channel === 'sms' ? 'phone' : 'email'}. We check Testudo every 10 minutes and send one message per alert.</p>
         ${watching.length ? `<ul class="sc-alert-list">${watching.map(a => `<li><span class="code">${esc(a.course)} ${esc(a.section || 'any')}</span> <span class="muted">${esc(termName(a.term))}</span><button type="button" class="sc-hide" data-off="${esc(a.term)}|${esc(a.course)}|${esc(a.section)}">Turn off</button></li>`).join('')}</ul>` : '<p>You’re not watching any sections right now.</p>'}
         ${sent.length ? `<p class="muted">Sent recently: ${sent.map(a => `${esc(a.course)} ${esc(a.section || '')}`).join(', ')}</p>` : ''}

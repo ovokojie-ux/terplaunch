@@ -11,11 +11,11 @@ const pick = (list, id) => list.find(x => x.id === id);
 test('freshness: every source is listed, with nothing claimed for data we never had', () => {
   const now = new Date('2026-12-05T12:00:00Z');
   const list = F.freshness(now);
-  assert.deepEqual(list.map(x => x.id), ['seats', 'courses', 'planetterp', 'term-dates', 'exam-charts', 'programs', 'plans', 'requirements', 'careers', 'grads', 'pay']);
+  assert.deepEqual(list.map(x => x.id), ['seats', 'courses', 'planetterp', 'term-dates', 'exam-charts', 'programs', 'plans', 'requirements', 'careers', 'grads', 'pay', 'fairs', 'clearance', 'outlook', 'taxes', 'rent']);
   // An empty database: the self-refreshing ones haven't run yet.
   for (const id of ['seats', 'courses', 'planetterp', 'term-dates', 'exam-charts']) assert.equal(pick(list, id).state, 'never', id);
   // The files kept in the project were built this month.
-  for (const id of ['programs', 'plans', 'requirements', 'careers', 'pay']) assert.equal(pick(list, id).state, 'ok', id);
+  for (const id of ['programs', 'plans', 'requirements', 'careers', 'pay', 'fairs', 'clearance', 'outlook', 'taxes', 'rent']) assert.equal(pick(list, id).state, 'ok', id);
 });
 
 test('freshness: yearly files go "due soon", then "due"; pay follows BLS’s spring release', () => {

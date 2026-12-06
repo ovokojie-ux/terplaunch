@@ -15,7 +15,7 @@ One route through UMD, in three modes:
 **Round 0, Foundations**
 - [x] 0.1 Data-source check · [x] 0.2 Name and purpose line · [x] 0.3 Design system, UMD touches, Appearance settings · [review] notebook drop-downs
 - [x] 0.4 App shell, shared profile, optional sign-in · [x] 0.5 Guided tour (with animations)
-- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [ ] outlook data (waiting on your O*NET key) · [review] refresh schedule
+- [~] 0.6 Data layer: [review] programs · [review] courses · [review] grades · [review] careers · [review] AP/IB chart · [review] 4-year plans · [review] requirements as data (5 majors) · [review] pay data (BLS) · [review] outlook data (Projections Central, no key needed; see S5) · [review] refresh schedule
 - [~] 0.7 Fields → subfields map ([review] part 1: the map; [review] part 2: where grads work; [review] part 3: major summaries) · [review] 0.8 Jobs, tracker, resume check, campus calendar, clubs moved into the new design
 
 **Pulled ahead (you asked Dec 4):** [review] P3 plan builder: engine + API, page + advisor export · [review] P11 schedule builder (synced with Testudo, PlanetTerp; RateMyProfessors as links)
@@ -26,12 +26,18 @@ One route through UMD, in three modes:
 
 **Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [review] E4 compare majors · [review] E7 first-year plan (Round 1 built Dec 5)
 
-**On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done.
+**On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done. On Dec 6 you asked for no keys for now: L2 and S2 wait for the Anthropic key, and reminders are email-only (the text option stays hidden until Twilio is set up).
 
-**Then:** Round 2 Plan it core · Round 3 Route map, sharing, saved routes · Round 4 Find it extras · Round 5 Plan it extras · Round 6 Launch · Round 7 AI and alerts · Round 8 Polish and ship
+**Rounds 2–5:** built (see each round below, marked [review]).
+
+**Round 6, Launch (Dec 6):** [review] L1 90-day plan · [ ] L2 application kit (needs the Anthropic key) · [review] L3 offer comparison · [review] L4 Am I on track?
+
+**Round 7, AI and alerts (Dec 6):** [ ] S2 Ask-a-Terp (needs the Anthropic key) · [review] S4 milestone reminders by email · [review] S5 career outlook · [review] P5 additions: UMD's own career fairs and clearance times
+
+**Round 8, Polish (Dec 6):** [review] tests for every feature, fresh install, speed, UMD facts and links · skipped as you asked: phones and accessibility · hosting on the backburner
 
 **Your to-dos (only you can do these)**
-- [ ] Sign-in setup on your computer (`docs/SIGN_IN_SETUP.md`): Google keys and a Gmail app password
+- [ ] Sign-in setup on your computer (`docs/SIGN_IN_SETUP.md`): Google keys and a Gmail app password. The Gmail app password is also what makes reminder emails actually send; until then they're written to the server's log (the outbox) instead.
 - [x] BLS free API key (for 0.6g pay): saved on the cloud environment as `BLS_API_KEY` (Dec 5). CareerOneStop stopped taking new sign-ups, so pay comes straight from BLS.
 - [ ] Later (backburner): an Anthropic API key for the AI features (Rounds 6–7)
 
@@ -107,9 +113,15 @@ How we work: I build one step, show it to you, you give feedback, and we perfect
 | registrar.umd.edu | AP/IB credit charts (PDF) | Works |
 | academiccatalog.umd.edu | Official major requirements | **Blocked:** the site resets connections from this workspace. It may work from your laptop; otherwise we link to it. |
 | www.onetcenter.org | ~900 careers: tasks, skills, education, related careers, major-to-career crosswalk (free, CC BY 4.0) | Works |
-| BLS (bls.gov) | Pay and job outlook | **Blocked:** BLS refuses automated requests without a key (question Q4) |
+| BLS (bls.gov) | Pay | Works with the free key (question Q4). Its outlook pages still turn away automated requests, so outlook comes from Projections Central (below) |
 | Greenhouse, TerpLink | Jobs, events | Works |
 | The Muse | Jobs | Refuses requests from this workspace (403); may work elsewhere |
+| projectionscentral.org | Job outlook: jobs now and in ten years, yearly openings, for the U.S. (BLS Employment Projections) and Maryland (Maryland Department of Labor) | Works, no key (added Dec 6 for S5) |
+| careers.umd.edu | UMD's career fair dates, times and places | Works (added Dec 6); copied by hand, `npm run data:fairs` reports changes |
+| performance.gov | How long clearance investigations take (Trusted Workforce 2.0 progress report) | Works (added Dec 6) |
+| irs.gov, marylandcomptroller.gov, otr.cfo.dc.gov, tax.virginia.gov | Income tax and payroll tax rules for the offer comparison | Works (added Dec 6); copied by hand, checked once a year |
+| api.census.gov (ACS table B25031) | Typical rent by number of bedrooms, by county and metro area | Works (added Dec 6); `npm run data:rent` |
+| huduser.gov, ssa.gov, dcsa.mil | Fair market rents, the Social Security wage limit, clearance times | **Blocked:** these sites turn away automated requests. We used the Census, IRS Publication 15 and Performance.gov instead |
 
 ---
 
@@ -464,7 +476,7 @@ All five need a dream job (from **Pick a dream job**); without one, each page sa
   - **For:** your dream job plus the kinds of jobs you want (up to 4, e.g. Software Engineering, Cybersecurity). Adding or removing one saves it to your profile, so the jobs board uses it too.
   - **The next four months, month by month:** application deadlines from listings that give one, and career events from the campus calendar (TerpLink and clubs). Chips: Everything, Deadlines, Career fairs, Career events. "Career fair" only when the event's name says career, job or internship fair (or expo). Each item has a Google Calendar link; **Add all to my calendar** downloads a calendar file. Long months show 8, then a "Show N more" button.
   - **Side note, "From N listings on our board":** when they start (as the listings say it, e.g. "Summer 2027"), how many give a deadline and how many don't, and security clearance: how many mention one, which levels, how many say you can get it after you're hired, need one already, or require U.S. citizenship. A plain link to the DCSA for how long investigations take.
-  - Left out on purpose: official career fair dates (careers.umd.edu), clearance processing times (dcsa.mil, performance.gov) and industry recruiting seasons. Those sites are blocked from this build environment, and we won't state times or seasons we can't source. If you allow those hosts, they can be added.
+  - Left out on purpose: official career fair dates (careers.umd.edu), clearance processing times (dcsa.mil, performance.gov) and industry recruiting seasons. Those sites are blocked from this build environment, and we won't state times or seasons we can't source. If you allow those hosts, they can be added. **Update Dec 6:** you allowed them; fair dates and clearance times are in (see Round 5 additions). Industry recruiting seasons are still left out: no official source states them.
 - [review] **P6 Internship ladder** (Dec 6). Page: **Plan it → Internship ladder** (`/plan/ladder`).
   - Five rungs: freshman, sophomore, junior and senior year, then ★ after you graduate. Each rung: how many internships on our board say that year can apply (from the posting's own words: class years, graduation dates, "graduate students only"), the 3 newest, and the skills they ask for (✓ for ones you have). After graduation: entry-level jobs (new grad or up to 2 years).
   - "You are here" from your graduation date. Internships that don't say who can apply are counted apart, never guessed into a year.
@@ -483,22 +495,49 @@ All five need a dream job (from **Pick a dream job**); without one, each page sa
   - With no listings for the job, the skills are O*NET's in-demand tools. With no hands-on tasks, it says so instead of inventing ideas.
   - **Side note:** employers hiring for the job near campus (or on the board), how many listings, UMD ties and what they ask for.
 
+## Round 5 additions (Dec 6, after you allowed the sites)
+- [review] **P5 Recruiting calendar: UMD's own career fairs and clearance times.**
+  - **Career fairs** from the University Career Center's spring fair page (read Dec 6; Spring 2027), in `shared/data/careerFairs.js`: date, hours, place and who it's for, in the page's words. Fairs for everyone show for everyone; department fairs (Smith Business, Computer Science, Education, Architecture, Health Professions…) are marked **Fits you** when they match your major or the kinds of jobs you want, and the others show only under "Career fairs" ("2 department fairs for other majors aren't shown. See all career fairs"). A fair the campus calendar also lists isn't shown twice. Google Calendar links carry the real times. Fairs the page hasn't dated yet are listed as "Not dated yet". `npm run data:fairs` re-reads the page and lists anything that differs from our copy.
+  - **How long a clearance takes,** in the side note when listings mention clearances: the background investigation averaged 82 days for Top Secret and 57 for Secret (April to June 2026; goals 45 and 15), and about 80% of people start work before the final decision. From the government's Trusted Workforce 2.0 progress report (FY2026 Q3, DCSA cases) on Performance.gov, in `shared/data/clearanceTimes.js`. It says this is the investigation step only.
+  - Fixed on the way: the calendar crashed when a fair had times (the Google Calendar link expected an all-day date). Test added.
+  - Tests: `test/fairs.test.js`. Screenshot: `docs/design/plan/recruiting-fairs.png`.
+
 ## Round 6 — Launch
-- [ ] **L1 90-day job search plan** tied to the tracker.
-- [ ] **L2 AI application kit:** tailored resume (every change shown for approval), cover letter, interview questions.
-- [ ] **L3 Offer comparison:** take-home pay, rent, commute.
-- [ ] **L4 "Am I on track?" check-in.**
+- [review] **L1 90-day job search plan** (Dec 6). Page: **90-day job search plan** (`/launch/plan`), in All tools under Jobs and internships.
+  - Pick a start date (today by default; weeks run Monday to Sunday) and, if you want, a number of applications a week. The plan is 13 weeks; each week opens to show its real dates: deadlines of jobs you saved, deadlines of listings for the jobs you want that you haven't saved ("Save it"), UMD career fairs that fit you, career events (3, then "Show N more"), and the registrar's class, exam, break and graduation dates, with a short note on what each means for a job search. No made-up weekly tasks.
+  - Your applications come from the tracker: each week shows how many you applied to against your number, and the status card says where you are ("Week 3 of 13. You've applied to 7 jobs; your number by the end of this week is 9. That's 2 to go"). The tracker now keeps the date you applied, so moving a job to Interviewing doesn't move it to another week.
+  - This week also lists what to do first, from your own data: pick a dream job, check your resume, track your first application, and your top 3 missing skills.
+  - Side note: your tracker by stage, Change or End the plan. Kept in this browser. Tour added. Tests: `test/searchplan.test.js`. Screenshots: `docs/design/launch/plan-*.png`.
+- [ ] **L2 AI application kit:** tailored resume (every change shown for approval), cover letter, interview questions. Waits for the Anthropic key.
+- [review] **L3 Offer comparison** (Dec 6). Page: **Compare job offers** (`/launch/offers`), in All tools under Jobs and internships.
+  - Up to three offers. Each: salary, signing bonus, your 401(k) % and the employer's match, where you'd live (search as you type: Maryland counties, DC, Virginia counties, and every U.S. county and metro area the Census reports rent for; "College Park" finds Prince George's County), rent (the Census's typical rent for studio, 1 or 2 bedrooms, with "Use it", or your own), and how you'd get to work (drive, bus or train, walk or bike, from home).
+  - The answer first: "Offer A leaves you $N more a month than Offer B after taxes, rent and getting to work", then anything that cuts the other way (more 401(k) money, a bigger signing bonus, hours of commuting saved). Then the table: take-home, federal, Social Security and Medicare, state and county tax, 401(k), rent, getting to work, time commuting, and what's left.
+  - Taxes for a single filer with the standard deduction: federal for 2027 (IRS), Social Security and Medicare (IRS Pub 15), Maryland state plus each county's rate (Comptroller's 2026 withholding guide; Anne Arundel and Frederick use brackets), DC and Virginia. Maryland's rule for people who live in DC, PA, VA or WV is explained (Form MW507). Bonuses are taxed like pay; the page notes employers usually hold back 22% for federal (Pub 15) and you settle up at tax time. Driving at the IRS mileage rate (76¢ a mile) plus parking and tolls; a month is 52 ÷ 12 weeks.
+  - "How we figure it" lists every source and its year. Side note: typical pay for your dream job (BLS, Maryland and U.S.) and offers already in your tracker. Kept in this browser. Tour added.
+  - Checked by hand: $85,000 in Prince George's County gives federal $9,589.50, Maryland $3,671.50 and county $2,508.80. Tests: `test/offers.test.js`. Screenshots: `docs/design/launch/offers-*.png`.
+- [review] **L4 "Am I on track?"** (Dec 6). Page: **Am I on track?** (`/launch/check-in`), in All tools under Jobs and internships.
+  - One line each for your dream job, resume, readiness, applications, 90-day plan and reminders, marked **Done**, **Update it** or **Not started** (in words), with why and a button to the right page. "Update it" only when something real changed: a resume checked before this plan started or against another job, readiness not measured in 30 days, saved jobs closing in the next 14 days, behind your weekly number.
+  - **Adjust your plan:** after two finished weeks, if you've averaged a different number than you set, it offers "Make it 3 a week" or "Keep 5".
+  - **Save this check-in:** next time it shows what changed ("Applications: 3 → 7"). **Email me in 2 weeks to check in** sets a reminder.
+  - Side note: how many listings for your dream job are open to your class year (seniors also see how many are for after graduation). Tour added. Tests: `test/checkin.test.js`. Screenshot: `docs/design/launch/checkin-desktop.png`.
 
 ## Round 7 — AI and alerts
-- [ ] **S2 Ask-a-Terp:** answers grounded in the site's own data (needs an Anthropic API key).
-- [ ] **S4 Milestone reminders** by text or email (uses the existing reminder system).
-- [ ] **S5 Career outlook** shown everywhere (BLS pay; outlook source to be decided).
+- [ ] **S2 Ask-a-Terp:** answers grounded in the site's own data. Waits for the Anthropic key.
+- [review] **S4 Milestone reminders by email** (Dec 6). Page: **Reminders** (`/me/reminders`), in All tools under Planning a career, and linked from the 90-day plan and the check-in.
+  - One list by month of every dated thing that matters to you: deadlines of jobs you saved, UMD career fairs that fit you, the registrar's dates that matter for a job search or registration, your transfer deadlines, your 90-day plan's halfway point and end, and dates of your own ("Add a date of your own"). Each has **Email me** (or **Change**).
+  - Email only for now: you confirm your address with a 6-digit code once. Pick when: 2 weeks, 1 week, 3 days or 1 day before, or the morning of. They go out at 8 a.m. College Park time. Every email has a link back to the page and one-click unsubscribe. If the Career Center moves a fair, the old reminder is cancelled instead of sent.
+  - Side note: your scheduled emails (in College Park time) with Cancel, and "Use a different email". The text-message option is hidden everywhere until Twilio is set up.
+  - Until a Gmail app password is added (`docs/SIGN_IN_SETUP.md`), emails are written to the server's outbox log instead of sent; the page says so on a local copy.
+  - Fixed on the way: May Commencement was labeled "Fall 2026" (the registrar lists it under both terms); it's now Spring 2027. Tests: `test/milestones.test.js`. Screenshot: `docs/design/plan/reminders-desktop.png`.
+- [review] **S5 Career outlook** (Dec 6), without an O*NET key. Jobs now and in ten years, the percent change and average openings a year, for the U.S. (BLS Employment Projections) and Maryland (Maryland Department of Labor), through Projections Central. Shown on the dream job card, Compare two dream jobs, Plan B cards and career details, in plain words, always next to all jobs (software developers in the U.S.: "15.8% more jobs by 2034, faster than all jobs (+3.1%). About 115,200 openings a year."), projected from 2024 to 2034. Jobs without a published projection say so. `npm run data:outlook` rebuilds `datasets/projections/outlook.json`. Tests: `test/outlook.test.js`.
 
 ## Round 8 — Polish and ship
-- [ ] Accessibility (keyboard, screen reader, contrast), mobile, speed.
-- [ ] Content accuracy review of UMD-specific facts.
-- [ ] Tests for every feature; a fresh-install check on Windows.
-- [ ] Hosting so others can use it.
+- [ ] Accessibility (keyboard, screen reader, contrast) and phones: skipped for now, as you asked.
+- [review] **Tests for every feature** (Dec 6): new tests for the text helpers, club and event recommendations, job-board links and the course catalog, which had none. 247 tests, all passing.
+- [review] **Fresh install** (Dec 6): a clean copy, `npm ci`, `npm test` and `npm start` all work with no database and no keys. Every `npm` script works the same in Windows PowerShell (none use Mac/Linux-only `NAME=value` syntax).
+- [review] **Speed** (Dec 6): the server now compresses pages, scripts, styles and data (about 75% less to download once hosted). Every page finishes loading in well under a second locally.
+- [review] **UMD facts and links** (Dec 6): the career fair page and AP/IB charts match our copies. Every link the site gives was tried: 326 work; 163 couldn't be reached from this build workspace (its network only allows some sites), so they weren't checked. Three UMD links were broken on UMD Admissions' own program list (Psychology, History & Theory of Architecture minor, Disability Studies minor); the site now uses each department's current page (`PROGRAM_LINK_FIXES` in `shared/umd.js`). One four-year plan (Environmental Economics, AGNR) is a Google Sheet that asks you to sign in; it may open with a UMD Google account.
+- [ ] Hosting so others can use it (backburner).
 
 ---
 

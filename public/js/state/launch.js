@@ -74,10 +74,21 @@ export function track(job, stage) {
   store.tracker[job.id] = {
     id: job.id, title: job.title, company: job.company, location: job.location, deadline: job.analysis?.deadline || null, applyUrl: job.applyUrl,
     stage, updatedAt: new Date().toISOString(), addedAt: cur?.addedAt || new Date().toISOString(), notes: cur?.notes || '',
+    // When you applied, for the 90-day plan's weekly count. Moving back to Saved clears it.
+    appliedAt: stage === 'saved' ? null : cur?.appliedAt || (stage === 'applied' ? new Date().toISOString() : null),
   };
   saveStore();
 }
 export function untrack(id) { delete store.tracker[id]; saveStore(); }
+/** Move a tracked job to another stage (the tracker board), keeping when you applied. */
+export function setStage(id, stage) {
+  const t = store.tracker[id];
+  if (!t) return;
+  t.stage = stage;
+  t.updatedAt = new Date().toISOString();
+  t.appliedAt = stage === 'saved' ? null : t.appliedAt || (stage === 'applied' ? t.updatedAt : null);
+  saveStore();
+}
 
 // ---- site status (job counts, which delivery methods work), fetched once per visit
 let metaP = null;
