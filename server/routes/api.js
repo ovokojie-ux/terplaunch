@@ -21,6 +21,7 @@ import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, m
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
+import { extractSkills, categoryOf } from '../../shared/skills.js';
 import { parseResume, scoreResume } from '../../shared/resume.js';
 import { recommend } from '../../shared/recommend.js';
 import { htmlToText } from '../../shared/text.js';
@@ -464,6 +465,30 @@ api.get('/careers/:code/hiring', wrap(async (req, res) => {
     employers: [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10)
       .map(([name, count]) => ({ name, count, tie: findUmdEmployer(name)?.basis || null })),
     jobs: near.sort((a, b) => t(b) - t(a)).slice(0, 6).map(j => ({ id: j.id, title: j.title, company: j.company, location: j.location, demo: j.demo })),
+  });
+}));
+
+// What a career asks for (P2 readiness): skills from real listings on our board whose titles match it
+// (any location, any level), plus O*NET's in-demand tools for it. Only real listings and O*NET; no guesses.
+api.get('/careers/:code/skills', wrap(async (req, res) => {
+  const code = String(req.params.code);
+  if (!/^\d{2}-\d{4}\.\d{2}$/.test(code)) return res.status(400).json({ error: 'That isn’t a job code (like 15-1252.00).' });
+  const c = getCareer(code);
+  if (!c) return res.status(404).json({ error: 'No job with that code.' });
+  const phrases = careerPhrases(c);
+  const jobs = loadJobs().filter(j => titleMatches(j.title, phrases));
+  const by = new Map();
+  const get = name => { if (!by.has(name)) by.set(name, { name, category: categoryOf(name), listings: 0, required: 0, onet: false }); return by.get(name); };
+  for (const j of jobs) {
+    const req = new Set(j.analysis.skills?.required || []), pref = new Set(j.analysis.skills?.preferred || []);
+    for (const n of new Set([...req, ...pref])) { const x = get(n); x.listings++; if (req.has(n)) x.required++; }
+  }
+  // O*NET's tools, in our skill names. A tool counts once, as its first match ("Microsoft Excel" → Excel).
+  for (const t of c.hotTechnology || []) { const first = extractSkills(t, { includeSoft: false })[0]; if (first) get(first.name).onet = true; }
+  res.json({
+    code, title: c.title, listings: jobs.length, phrases,
+    skills: [...by.values()].filter(x => x.category !== 'soft' || x.listings),
+    onet: { skills: c.skills || [], knowledge: c.knowledge || [], url: c.onetUrl },
   });
 }));
 

@@ -29,7 +29,7 @@ const LATER = {
   matches: { t: 'See which UMD majors fit you', href: '/find/majors' },
   fields: { t: 'Explore fields and careers', href: '/find/fields' },
   firstYear: { t: 'Plan your first year at UMD', href: '/find/first-year' },
-  dream: w => (w.dream ? { t: `Your dream job: ${w.dream}`, href: '/plan/dream-job' } : { t: 'Pick a dream job', href: '/plan/dream-job' }),
+  dream: w => (w.dream ? { t: `How ready am I for ${w.dream}?`, href: '/plan/readiness' } : { t: 'Pick a dream job', href: '/plan/dream-job' }),
   schedule: { t: 'Make this semester’s schedule', href: '/plan/schedule' },
   fourYear: { t: 'Build your four-year plan', href: '/plan/four-year' },
   look: { t: 'Make it yours: Settings → Appearance', appearance: true },

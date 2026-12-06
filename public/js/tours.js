@@ -41,6 +41,11 @@ export const TOURS = {
     { target: '.ay-steps', title: 'Four short steps', text: 'Then your favorite subjects, your classes, and what matters to you. Answers save as you go, so you can stop and come back.' },
     { target: '[data-pop="ay-more"]', title: 'More', text: 'How we rank fields, or start over.' },
   ],
+  readiness: [
+    { target: '.rd-score', title: 'Your score', text: 'The share of your dream job’s skills you have, counted by how often real listings ask for each. Skills only.' },
+    { target: '.rd-bars', title: 'The skill gap', text: 'Longest bars matter most. Skills from your resume check are ticked for you; tick any others you have.' },
+    { target: '.rd-side', title: 'Close the gap', text: 'Clubs and ideas at UMD for your top missing skills.' },
+  ],
   dreamJob: [
     { target: '.dj-modes', title: 'Two ways to pick', text: 'Search 1,016 career titles, or find a real listing on our jobs board. A listing is matched to the career it is, and its skills are kept.' },
     { target: '[data-results]', title: 'Ideas for you', text: 'Common jobs for your major and your top field from About you. “Details” shows a typical day and pay.' },
@@ -87,6 +92,7 @@ export const TOURS = {
 export function pageTour(path) {
   if (path === '/') return { id: 'home', steps: TOURS.home };
   if (path === '/me') return { id: 'me', steps: TOURS.me };
+  if (path === '/plan/readiness') return { id: 'readiness', steps: TOURS.readiness, waitFor: '.rd-score, .rd-empty' };
   if (path === '/plan/dream-job') return { id: 'dreamJob', steps: TOURS.dreamJob, waitFor: '.dj-modes' };
   if (path === '/find/first-year') return { id: 'firstYear', steps: TOURS.firstYear, waitFor: '.fy1-prog' };
   if (path === '/find/compare') return { id: 'compare', steps: TOURS.compare, waitFor: '.cmp-grid, .cmp-empty' };

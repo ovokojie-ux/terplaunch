@@ -36,3 +36,46 @@
   .dj-pay { display: none; }
   .dj-row .dj-acts { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* How ready am I? (P2): rd-* */
+.rd-page { display: grid; gap: 1.2rem; }
+.rd-page .page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.rd-head-more { margin-left: auto; }
+.rd-layout { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.8rem; align-items: start; }
+.rd-main { display: grid; gap: 1.4rem; }
+.rd-score .body, .rd-gap .body { display: grid; gap: .55rem; }
+.rd-hero { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.rd-num { font: 700 3.4rem/1 var(--f-head, inherit); color: var(--ink); }
+.rd-level { font: 700 1.25rem var(--f-body); color: var(--ink-soft); }
+/* meter: one ratio against 100; the track is the same hue, lighter */
+.rd-meter { height: .9rem; border-radius: 999px; background: color-mix(in srgb, var(--ok) 16%, var(--card)); border: 1px solid var(--card-border); overflow: hidden; }
+.rd-meter span { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
+.rd-nores { color: var(--warn); }
+/* skill-gap bars: ranked, one baseline; have = filled, missing = grey with diagonal hatching, and a word for each */
+.rd-bars { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .15rem; }
+.rd-row { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 8.5rem; grid-template-areas: "name track state" ". why why"; gap: .1rem .8rem; align-items: center; padding: .35rem 0; border-bottom: 1px dashed var(--rule); }
+.rd-row:hover { background: color-mix(in srgb, var(--hl, #fff3a8) 30%, transparent); }
+.rd-name { grid-area: name; display: flex; gap: .45rem; align-items: center; font-weight: 700; min-width: 0; }
+.rd-name span { overflow-wrap: anywhere; }
+.rd-name input { width: 1.05rem; height: 1.05rem; accent-color: var(--ok); flex: none; }
+.rd-track { grid-area: track; height: .8rem; display: block; }
+.rd-bar { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.rd-row.have .rd-bar { background: var(--ok); }
+.rd-row.miss .rd-bar { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--pencil) 55%, transparent) 0 3px, color-mix(in srgb, var(--pencil) 22%, transparent) 3px 7px); }
+.rd-state { grid-area: state; font-size: .88rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.rd-row.miss .rd-state { color: var(--pencil); }
+.rd-why { grid-area: why; }
+.rd-legend { display: flex; align-items: center; gap: .4rem; margin-top: .6rem; }
+.rd-key { display: inline-block; width: 1.4rem; height: .7rem; border-radius: 0 3px 3px 0; margin-left: .6rem; }
+.rd-key:first-child { margin-left: 0; }
+.rd-key.have { background: var(--ok); }
+.rd-key.miss { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--pencil) 55%, transparent) 0 3px, color-mix(in srgb, var(--pencil) 22%, transparent) 3px 7px); }
+.rd-side { display: grid; gap: 1.4rem; }
+.rd-recs { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .5rem; }
+.rd-recs li { display: grid; }
+.rd-how { display: grid; gap: .5rem; padding-left: 1.1rem; }
+.rd-empty .body { display: grid; gap: .8rem; padding: 1.4rem; }
+@media (max-width: 860px) { .rd-layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .rd-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name state" "track track" "why why"; }
+}

@@ -31,7 +31,7 @@ export const SECTIONS = {
     groups: [
       ['Core tools', [
         { id: 'P1', title: 'Pick a dream job', blurb: 'From real job listings or 1,016 career titles. Your four-year plan aims at it.', now: true, fresh: true, href: '/plan/dream-job' },
-        { id: 'P2', title: 'How ready am I?', blurb: 'Your readiness score and the skills you’re missing.', round: 2 },
+        { id: 'P2', title: 'How ready am I?', blurb: 'A readiness score for your dream job, and the skills you’re missing, from real listings.', now: true, fresh: true, href: '/plan/readiness' },
         { id: 'P3', title: 'Four-year plan', blurb: 'Your department’s plan, filled in with classes that fit you. Every requirement checked, ready for your advisor.', now: true, fresh: true, href: '/plan/four-year' },
         { id: 'P11', title: 'Semester schedule', blurb: 'Every section on a week calendar, with live Testudo seats and PlanetTerp ratings. Or let it make schedules with no conflicts.', now: true, fresh: true, href: '/plan/schedule' },
         { id: 'P4', title: 'Course finder', blurb: 'UMD classes that teach your missing skills, with open seats and prerequisites.', round: 2 },
