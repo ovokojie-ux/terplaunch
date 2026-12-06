@@ -37,7 +37,7 @@ export function renderFirstYear(main) {
   const top = Object.fromEntries(rankFields(find).slice(0, 4).map(r => [r.id, r]));
 
   main.innerHTML = `<div class="fy1-page" data-fy1>
-    <div class="page-head"><h1 class="t-head" tabindex="-1">Your first year at UMD</h1><span class="label">Find it · unofficial, check with an advisor</span></div>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">Your first year at UMD</h1><span class="label">Unofficial · check with an advisor</span></div>
     <div class="fy1-pick">
       <label class="field"><span class="label">Major</span>${majorSelect({ name: 'major', id: 'fy1-major', selected: chosen })}</label>
       ${matches.length ? `<p class="small muted">Your top matches: ${matches.slice(0, 3).map(m => `<button type="button" class="linkish" data-pick="${m.id}">${esc(m.name)}</button>`).join(', ')}</p>` : ''}

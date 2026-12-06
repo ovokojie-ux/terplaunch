@@ -44,7 +44,7 @@ export function renderAboutYou(main) {
     pairAt = Math.max(0, firstOpen(find));
   }
   main.innerHTML = `<div class="ay-page" data-ay>
-    <div class="page-head"><h1 class="t-head" tabindex="-1">About you</h1><span class="label">Find it · about 5 minutes</span>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">About you</h1><span class="label">About 5 minutes</span>
       <span class="ay-head-more">${popButton('ay-more', 'More')}</span></div>
     <ol class="ay-steps" aria-label="Steps"></ol>
     <div data-step></div>

@@ -1,8 +1,8 @@
-// TerpLaunch shell: routing between Find it / Plan it / Launch, the section loader, and header actions.
-import { withLoader, launchOnce } from './ui/loader.js';
+// TerpLaunch shell: routing, the header tabs, the first-visit rocket loader, and header actions.
+import { launchOnce } from './ui/loader.js';
 import { destroySheets } from './ui/sheet.js';
 import { closePop } from './ui/popmenu.js';
-import { initMenus, close as closeMenu, markSection } from './ui/menus.js';
+import { initMenus, close as closeMenu, markTab } from './ui/menus.js';
 import { initSeasonal } from './ui/seasonal.js';
 import { openAppearance } from './ui/appearance.js';
 import { toast } from './ui/toast.js';
@@ -12,10 +12,9 @@ import { currentProfile } from './state/profile.js';
 import { openModal, closeModal } from './ui/modal.js';
 import { startTour, stopTour, tourSeen, tipsOff, setTipsOff, tourActive } from './ui/tour.js';
 import { TOURS, pageTour } from './tours.js';
-import { SECTIONS } from './features.js';
 import { renderStart } from './pages/start.js';
 import { renderHome } from './pages/home.js';
-import { renderSection } from './pages/section.js';
+import { renderTools } from './pages/tools.js';
 import { renderMe } from './pages/me.js';
 import { renderFourYear } from './pages/fouryear.js';
 import { renderSchedule } from './pages/schedule.js';
@@ -55,10 +54,10 @@ const ROUTES = [
   { re: /^\/launch\/jobs$/, title: 'Jobs', render: m => renderJobs(m) },
   { re: /^\/launch\/jobs\/([^/]+)$/, title: 'Job', render: (el, ctx, m) => renderJob(el, decodeURIComponent(m[1])) },
   { re: /^\/launch\/tracker$/, title: 'Application tracker', render: m => renderTracker(m) },
-  { re: /^\/(find|plan|launch)$/, title: m => SECTIONS[m[1]].name, render: (el, ctx, m) => renderSection(el, m[1]) },
+  // Every tool on one page. The old section pages open it at their group.
+  { re: /^\/(tools|find|plan|launch)$/, title: 'All tools', render: (el, ctx, m) => renderTools(el, m[1]) },
 ];
 
-const sectionOf = path => (path.match(/^\/(find|plan|launch)(\/|$)/) || [])[1] || null;
 let first = true;
 
 const currentPath = () => location.pathname.replace(/\/+$/, '') || '/';
@@ -75,7 +74,7 @@ function render() {
     if ((location.pathname.replace(/\/+$/, '') || '/') !== path) return; // the page redirected
     const t = typeof r.title === 'function' ? r.title(m) : r.title;
     document.title = `${t} · TerpLaunch`;
-    markSection(path === '/about' ? 'about' : sectionOf(path));
+    markTab(path);
     closeMenu({ focus: false, instant: true });
     if (!first) { main.querySelector('h1')?.focus({ preventScroll: true }); if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); else window.scrollTo(0, 0); }
     else if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 50);
@@ -83,16 +82,13 @@ function render() {
     scheduleTour(path);
     return;
   }
-  main.innerHTML = `<div class="empty"><h1 class="t-head2" tabindex="-1">This page isn’t in the notebook</h1><p style="margin-top:.6rem"><a href="/" data-link>Go to My route</a></p></div>`;
+  main.innerHTML = `<div class="empty"><h1 class="t-head2" tabindex="-1">This page isn’t in the notebook</h1><p style="margin-top:.6rem"><a href="/" data-link>Go home</a> or see <a href="/tools" data-link>all tools</a></p></div>`;
   document.title = 'Not found · TerpLaunch';
 }
 
 export async function navigate(to, { replace = false } = {}) {
-  const from = sectionOf(location.pathname);
-  const target = sectionOf(new URL(to, location.origin).pathname);
   if (replace) history.replaceState({}, '', to); else history.pushState({}, '', to);
-  if (target && target !== from) await withLoader(`Opening ${SECTIONS[target].name}…`, render);
-  else render();
+  render();
 }
 
 document.addEventListener('click', e => {

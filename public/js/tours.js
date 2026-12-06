@@ -2,14 +2,14 @@
 // "site" is the welcome tour; the others run the first time each page is opened.
 export const TOURS = {
   site: [
-    { target: null, title: 'Welcome to TerpLaunch', text: 'One route through UMD: find a major that fits, plan your way to a dream job, then launch your career. This quick tour shows you around.' },
-    { target: '.menus', title: 'Three sections', text: '<b>Find it</b> is for high schoolers and transfers. <b>Plan it</b> is for UMD students. <b>Launch</b> is for grads. Each tab opens a menu of its tools.' },
-    { target: '.logo', title: 'Home', text: 'Click the rocket to get back to My route: your next steps and where to start.' },
+    { target: null, title: 'Welcome to TerpLaunch', text: 'Free tools for majors, classes, careers and jobs at UMD, for anyone. This quick tour shows you around.' },
+    { target: '.menus', title: 'The popular tools', text: 'Jobs, your class schedule, the four-year plan, majors and events each have a tab. <b>All tools</b> lists every other tool.' },
+    { target: '.logo', title: 'Home', text: 'Click the rocket to get back home: the popular tools, and your next step if you’ve told us where you are.' },
     { target: '[data-settings]', title: 'Settings', text: 'Your profile (Me), Appearance (colors, cursor, holiday looks), Help, and Sign in all live here.' },
   ],
   home: [
-    { target: '.hero-card', title: 'Your next step', text: 'One thing to do next, picked for where you are. The button takes you straight there.' },
-    { target: '.hero-then', title: 'After that', text: 'What comes next. Grey tags mark tools that are still being built.' },
+    { target: '.hero-then', title: 'Your next step', text: 'One thing to do next, picked for where you are, and what comes after.' },
+    { target: '.home-popular', title: 'Popular tools', text: 'Jump straight into any of them. “See all tools” lists everything.' },
     { target: '[data-about-you]', title: 'What you told us', text: 'Your answers open in a side panel. Change them on the Me page.' },
   ],
   me: [
@@ -77,10 +77,9 @@ export const TOURS = {
   tracker: [
     { target: '.lj-bar', title: 'Your applications', text: 'Every job you save lands here. Move it along as you apply, interview, and hear back.' },
   ],
-  section: [
-    { target: '.hero-card', title: 'The main tool here', text: 'Each section page opens on the one tool to start with.' },
-    { target: '.menus', title: 'Everything else', text: 'Every tool that works now is in the menus up here.' },
-    { target: '[data-soon]', title: 'Coming soon', text: 'The tools on the way, and which build round they arrive in.' },
+  tools: [
+    { target: '.tools-group', title: 'Every tool', text: 'Grouped by what you’re doing, not your year. Use whatever helps.' },
+    { target: '.tools-soon', title: 'Coming soon', text: 'The tools on the way.' },
   ],
 };
 
@@ -101,6 +100,5 @@ export function pageTour(path) {
   if (path === '/plan/resume') return document.querySelector('.rs-drop') ? { id: 'resume', steps: TOURS.resume } : null;
   if (path === '/plan/calendar') return { id: 'calendar', steps: TOURS.calendar, waitFor: '.ev-card, [data-list] .empty' };
   if (path === '/launch/tracker') return { id: 'tracker', steps: TOURS.tracker };
-  const m = path.match(/^\/(find|plan|launch)$/);
-  return m ? { id: `section:${m[1]}`, steps: TOURS.section } : null;
+  return /^\/(tools|find|plan|launch)$/.test(path) ? { id: 'tools', steps: TOURS.tools } : null;
 }

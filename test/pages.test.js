@@ -20,7 +20,7 @@ test('pages: every ready tool in the menus has a route in the new design', () =>
 });
 
 test('pages: nothing links to the old design any more', () => {
-  const files = ['public/js/features.js', 'public/js/pages/home.js', 'public/js/pages/section.js', 'public/js/ui/menus.js', 'server/notify/reminders.js'];
+  const files = ['public/js/features.js', 'public/js/pages/home.js', 'public/js/pages/tools.js', 'public/js/ui/menus.js', 'server/notify/reminders.js'];
   for (const f of files) assert.doesNotMatch(read(f), /classic\.html/, f);
   for (const old of ['app.js', 'jobs.js', 'resume.js', 'events.js', 'profile.js']) assert.ok(!fs.existsSync(new URL(`../public/js/${old}`, import.meta.url)), `public/js/${old} is gone`);
   // Old bookmarks: classic.html#/jobs and friends redirect to the new pages.

@@ -1,35 +1,27 @@
-// Header menus: Find it, Plan it, Launch and About drop down from their folder tabs; Settings holds
-// Me, Appearance, Help and Sign in. Each menu is an index card that unfolds (see header.css).
+// Header: the most-used tools are their own folder tabs (Jobs, Schedule, Four-year plan, Majors, Events),
+// and "All tools" drops down a card with every tool, grouped by what you're doing (D6, asked Dec 6: don't
+// hide popular tools behind the old life-stage sections). Settings holds Me, Appearance, Help and Sign in.
 // Keyboard: Enter/Space/ArrowDown opens, arrows move, Home/End jump, Esc closes, Tab leaves.
-import { SECTIONS } from '../features.js';
+import { toolGroups, HEADER_TABS, TOOL_BY_ID, toolForPath } from '../features.js';
 import { escapeHtml as esc } from '/shared/text.js';
 
 const CHEV = '<svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const WHO = { find: 'for high schoolers', plan: 'for UMD students', launch: 'for seniors and grads' };
 let openMenu = null;
 
-const sectionMenu = id => {
-  const s = SECTIONS[id];
-  const all = s.groups.flatMap(([, list]) => list);
-  const ready = all.filter(f => f.now && f.href);
-  const soon = all.filter(f => !f.now);
+function allToolsMenu() {
   let i = 0;
-  const item = f => `<a class="mi" role="menuitem" href="${esc(f.href)}" data-link style="--i:${i++}"><b>${esc(f.title)}</b><small>${esc(f.blurb)}</small></a>`;
-  return `<div class="mhead"><span class="label">${esc(s.name)} · ${WHO[id]}</span></div>
-    <a class="mi" role="menuitem" href="/${id}" data-link style="--i:${i++}"><b>Start here</b><small>${esc(s.title)}</small></a>
-    ${ready.map(item).join('')}
-    ${soon.length ? `<p class="soon"><span class="label">Coming soon</span>${soon.slice(0, 4).map(f => esc(f.title)).join(' · ')}${soon.length > 4 ? ` · ${soon.length - 4} more` : ''}</p>` : ''}`;
-};
+  const item = f => `<a class="mi" role="menuitem" href="${esc(f.href)}" data-link style="--i:${Math.min(i++, 6)}"><b>${esc(f.title)}</b><small>${esc(f.blurb)}</small></a>`;
+  return `<div class="mhead"><span class="label">Every tool · free, for anyone</span></div>
+    <div class="mgrid">${toolGroups().filter(g => g.ready.length).map(g => `<div class="mgroup"><p class="mgroup-h label">${esc(g.name)}</p>${g.ready.map(item).join('')}</div>`).join('')}</div>
+    <div class="mfoot">
+      <a class="mi" role="menuitem" href="/tools" data-link style="--i:${i++}"><b>All tools on one page</b><small>Including what’s coming soon.</small></a>
+      <a class="mi" role="menuitem" href="/about" data-link style="--i:${i++}"><b>About TerpLaunch</b><small>Who made it, and where the data comes from.</small></a>
+      <button type="button" class="mi" role="menuitem" data-tour-site style="--i:${i++}"><b>Take the tour</b><small>A quick walk around the site.</small></button>
+    </div>`;
+}
 
 const MENUS = {
-  find: () => sectionMenu('find'),
-  plan: () => sectionMenu('plan'),
-  launch: () => sectionMenu('launch'),
-  about: () => `<div class="mhead"><span class="label">About TerpLaunch</span></div>
-    <a class="mi" role="menuitem" href="/about" data-link style="--i:0"><b>What this is</b><small>A student-made guide from picking a major to landing a job.</small></a>
-    <a class="mi" role="menuitem" href="/about#data" data-link style="--i:1"><b>Where the data comes from</b><small>Testudo, PlanetTerp, the Registrar, O*NET and more, and how fresh it is.</small></a>
-    <button type="button" class="mi" role="menuitem" data-tour-site style="--i:2"><b>Take the tour</b><small>A quick walk around the site.</small></button>
-    <p class="soon">Unofficial: not run by the University of Maryland.</p>`,
+  tools: allToolsMenu,
   settings: ({ user }) => `<div class="mhead"><span class="label">Settings</span></div>
     <p class="mwho">${user ? `Signed in as ${esc(user.email)}` : 'Not signed in. Everything saves in this browser.'}</p>
     <a class="mi" role="menuitem" href="/me" data-link style="--i:0"><b>Me</b><small>Your major, goals, and where you’d like to work.</small></a>
@@ -45,11 +37,12 @@ const motionOff = () => document.documentElement.dataset.motion === 'off' || (!d
 export function initMenus() {
   const nav = document.querySelector('.menus');
   if (!nav) return;
-  // Swap the plain links (shown before scripts load) for menu buttons.
-  nav.innerHTML = ['find', 'plan', 'launch', 'about'].map(id => `<div class="menu" data-menu="${id}">
-      <button type="button" class="menu-btn tab-${id}" data-section="${id}" aria-haspopup="true" aria-expanded="false" aria-controls="menu-${id}">${id === 'about' ? 'About' : esc(SECTIONS[id].name)}${CHEV}</button>
-      <div class="menu-pop" id="menu-${id}" role="menu" aria-label="${id === 'about' ? 'About' : esc(SECTIONS[id].name)}" hidden></div>
-    </div>`).join('');
+  // Swap the plain links (shown before scripts load) for the tabs and the All tools menu.
+  nav.innerHTML = HEADER_TABS.map(t => { const f = TOOL_BY_ID[t.id]; return `<a class="menu-btn ${t.tab}${t.extra ? ' tab-extra' : ''}" href="${esc(f.href)}" data-link data-tool="${esc(t.id)}">${t.short ? `<span class="long">${esc(t.label)}</span><span class="short">${esc(t.short)}</span>` : esc(t.label)}</a>`; }).join('')
+    + `<div class="menu" data-menu="tools">
+      <button type="button" class="menu-btn tab-all" data-tool="all" aria-haspopup="true" aria-expanded="false" aria-controls="menu-tools">All tools${CHEV}</button>
+      <div class="menu-pop menu-wide" id="menu-tools" role="menu" aria-label="All tools" hidden></div>
+    </div>`;
   const settings = document.querySelector('.menu-settings');
   settings.dataset.menu = 'settings';
   settings.insertAdjacentHTML('beforeend', '<div class="menu-pop" id="menu-settings" role="menu" aria-label="Settings" hidden></div>');
@@ -126,9 +119,11 @@ export function close({ focus = true, instant = false } = {}) {
   setTimeout(() => { if (openMenu !== m) { pop.hidden = true; pop.classList.remove('closing'); } }, 160);
 }
 
-/** Mark the tab of the section being viewed. */
-export function markSection(sec) {
-  document.querySelectorAll('.menu-btn[data-section]').forEach(b => {
-    if (b.dataset.section === sec) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+/** Mark the header tab for the page being viewed: its own tab, or "All tools" for everything else. */
+export function markTab(path) {
+  const f = toolForPath(path);
+  const tab = f && HEADER_TABS.some(t => t.id === f.id) ? f.id : f || ['/tools', '/about'].includes(path) ? 'all' : null;
+  document.querySelectorAll('.menu-btn[data-tool]').forEach(b => {
+    if (b.dataset.tool === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
 }

@@ -43,7 +43,7 @@ export function createApp() {
   app.use('/fonts', express.static(path.join(ROOT, 'node_modules/@fontsource'), { maxAge: '30d', immutable: true }));
   app.get('/vendor/mammoth.browser.min.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules/mammoth/mammoth.browser.min.js')));
   // Page addresses handled by the front-end router
-  app.get(/^\/(find|plan|launch|start|me|about)(\/.*)?$/, (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
+  app.get(/^\/(find|plan|launch|tools|start|me|about)(\/.*)?$/, (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
   app.use(express.static(path.join(ROOT, 'public'), { maxAge: 0 }));
   app.use((req, res) => {
     // Unknown page addresses get the site's friendly "not found" page; API and file requests get JSON.

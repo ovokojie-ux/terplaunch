@@ -40,7 +40,7 @@ export function renderCompare(main) {
   if (!picks.length && matches.length >= 2) { picks = matches.slice(0, 2).map(m => m.id); setComparePicks(picks); }
 
   main.innerHTML = `<div class="cmp-page" data-cmp>
-    <div class="page-head"><h1 class="t-head" tabindex="-1">Compare majors</h1><span class="label">Find it · up to ${MAX} side by side</span>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">Compare majors</h1><span class="label">Up to ${MAX} side by side</span>
       <span class="cmp-head-more">${popButton('cmp-more', 'More', { align: 'right' })}</span></div>
     <div class="cmp-pick" data-pick></div>
     <div data-body></div>

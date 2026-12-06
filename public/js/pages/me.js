@@ -34,7 +34,7 @@ export function renderMe(main, { navigate }) {
           <div data-show="hs">
             <span class="label" style="display:block;margin-bottom:.4rem">Grade</span>
             ${chips({ name: 'hsGrade', label: 'Grade', options: HS_GRADES, selected: s.hsGrade || '', multi: false })}
-            <p class="hint muted" style="margin:.6rem 0 1rem;font-size:.85rem">Majors you’re curious about come from the “About you” game in Find it (Round 1).</p>
+            <p class="hint muted" style="margin:.6rem 0 1rem;font-size:.85rem">Majors you’re curious about come from the “About you” game.</p>
           </div>
           <label class="field"><span class="label">Major</span>${majorSelect({ name: 'major', selected: (s.majorIds || [])[0] || '', placeholder: 'Undecided / not listed' })}</label>
           <label class="field"><span class="label">Second major (optional)</span>${majorSelect({ name: 'major2', selected: (s.majorIds || [])[1] || '', placeholder: 'None' })}</label>

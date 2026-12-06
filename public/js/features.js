@@ -1,4 +1,5 @@
-// Every planned feature, grouped by section, with the build round it arrives in.
+// Every planned feature, with the build round it arrives in. SECTIONS is the build plan's grouping;
+// the site's menus and home page use TOOL_GROUPS below, which list each tool once, by what you're doing.
 // "now" features link to pages that already work.
 export const SECTIONS = {
   find: {
@@ -29,7 +30,7 @@ export const SECTIONS = {
     note: 'pick a dream job to begin',
     groups: [
       ['Core tools', [
-        { id: 'P1', title: 'Pick a dream job', blurb: 'From real job listings or 1,016 career titles. It steers the rest of Plan it.', now: true, fresh: true, href: '/plan/dream-job' },
+        { id: 'P1', title: 'Pick a dream job', blurb: 'From real job listings or 1,016 career titles. Your four-year plan aims at it.', now: true, fresh: true, href: '/plan/dream-job' },
         { id: 'P2', title: 'How ready am I?', blurb: 'Your readiness score and the skills you’re missing.', round: 2 },
         { id: 'P3', title: 'Four-year plan', blurb: 'Your department’s plan, filled in with classes that fit you. Every requirement checked, ready for your advisor.', now: true, fresh: true, href: '/plan/four-year' },
         { id: 'P11', title: 'Semester schedule', blurb: 'Every section on a week calendar, with live Testudo seats and PlanetTerp ratings. Or let it make schedules with no conflicts.', now: true, fresh: true, href: '/plan/schedule' },
@@ -59,7 +60,6 @@ export const SECTIONS = {
       ['Core tools', [
         { id: 'jobs', title: 'Jobs board', blurb: 'Entry-level jobs, de-duplicated and verified, ranked for you.', now: true, href: '/launch/jobs' },
         { id: 'tracker', title: 'Application tracker', blurb: 'Saved → Applied → Interviewing → Offer.', now: true, href: '/launch/tracker' },
-        { id: 'resume-link', title: 'Resume check', blurb: 'A score out of 100, fixes, and missing keywords.', now: true, href: '/plan/resume' },
       ]],
       ['Coming next', [
         { id: 'L1', title: '90-day job search plan', blurb: 'Weekly targets tied to your tracker.', round: 6 },
@@ -70,3 +70,37 @@ export const SECTIONS = {
     ],
   },
 };
+
+// ------------------------------------------------------------------ how the site shows the tools (D6)
+// Grouped by what you're trying to do, not by year in school, so nobody has to guess a section first.
+// Each tool appears once. Ids point into SECTIONS above.
+export const TOOL_GROUPS = [
+  { id: 'jobs', name: 'Jobs and internships', ids: ['jobs', 'tracker', 'resume', 'L1', 'L2', 'L3', 'L4'] },
+  { id: 'classes', name: 'Classes and your degree', ids: ['P11', 'P3', 'E7', 'P4', 'E5', 'E9'] },
+  { id: 'majors', name: 'Choosing a major', ids: ['E1', 'E3', 'E4', 'E2', 'E6', 'E8'] },
+  { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'P5', 'P6', 'P7', 'P8', 'P9'] },
+  { id: 'campus', name: 'Campus life and experience', ids: ['events', 'clubs'] },
+];
+// The most-used tools: their own tabs in the header (in this order) and the big cards on the home page.
+export const HEADER_TABS = [
+  { id: 'jobs', label: 'Jobs', tab: 'tab3' },
+  { id: 'P11', label: 'Schedule', tab: 'tab2' },
+  { id: 'P3', label: 'Four-year plan', short: '4-year plan', tab: 'tab2', extra: true },
+  { id: 'E3', label: 'Majors', tab: 'tab1' },
+  { id: 'events', label: 'Events', tab: 'tab3', extra: true },
+];
+export const POPULAR = ['jobs', 'P11', 'P3', 'E3', 'resume', 'events', 'P1', 'clubs'];
+
+const ALL = Object.values(SECTIONS).flatMap(s => s.groups.flatMap(([, list]) => list));
+export const TOOL_BY_ID = Object.fromEntries(ALL.map(f => [f.id, f]));
+/** The groups with their tools filled in: [{ id, name, ready: [...], soon: [...] }]. */
+export function toolGroups() {
+  return TOOL_GROUPS.map(g => {
+    const list = g.ids.map(id => TOOL_BY_ID[id]).filter(Boolean);
+    return { ...g, ready: list.filter(f => f.now), soon: list.filter(f => !f.now) };
+  });
+}
+/** The ready tool a page address belongs to (for the header's "you are here"). */
+export function toolForPath(path) {
+  return ALL.filter(f => f.now && f.href).sort((a, b) => b.href.length - a.href.length).find(f => path === f.href || path.startsWith(`${f.href}/`)) || null;
+}

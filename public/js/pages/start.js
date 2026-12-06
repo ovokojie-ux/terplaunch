@@ -4,9 +4,9 @@ import { HS_GRADES, gradTerms } from '/shared/profile.js';
 import { majorSelect, plainSelect, chips, readChips, bindChips } from '../ui/fields.js';
 
 const CARDS = [
-  { stage: 'hs', section: 'find', tab: 'find', tag: 'Find it', who: 'I’m in high school', also: 'or transferring to UMD', what: 'Find fields and UMD majors that fit what you like, and see which classes to take.', go: 'Find my fit →', r: '-1deg' },
-  { stage: 'umd', section: 'plan', tab: 'plan', tag: 'Plan it', who: 'I’m at UMD now', also: 'any year, any major', what: 'Pick a dream job and get a semester-by-semester route to get there.', go: 'Plan my route →', r: '.6deg' },
-  { stage: 'grad', section: 'launch', tab: 'launch', tag: 'Launch', who: 'I’m graduating', also: 'or just graduated', what: 'Find real, still-open entry-level jobs and get ready to apply.', go: 'Start my search →', r: '-.5deg' },
+  { stage: 'hs', section: 'find', tab: 'find', tag: 'High school', who: 'I’m in high school', also: 'or transferring to UMD', what: 'Find fields and UMD majors that fit what you like, and see which classes to take.', go: 'Find my fit →', r: '-1deg' },
+  { stage: 'umd', section: 'plan', tab: 'plan', tag: 'At UMD', who: 'I’m at UMD now', also: 'any year, any major', what: 'Pick a dream job and get a semester-by-semester route to get there.', go: 'Plan my route →', r: '.6deg' },
+  { stage: 'grad', section: 'launch', tab: 'launch', tag: 'Graduating', who: 'I’m graduating', also: 'or just graduated', what: 'Find real, still-open entry-level jobs and get ready to apply.', go: 'Start my search →', r: '-.5deg' },
 ];
 
 function questions(stage, p) {
@@ -69,8 +69,8 @@ function renderQuestions(main, stage, section, navigate) {
       const major = form.elements.major.value;
       updateProfile({ school: { majorIds: major ? [major] : [], gradTerm: form.elements.gradTerm.value } });
     }
-    navigate(`/${section}`);
+    navigate('/');
   });
-  form.querySelector('[data-skip]').addEventListener('click', () => navigate(`/${section}`));
+  form.querySelector('[data-skip]').addEventListener('click', () => navigate('/'));
   form.querySelector('[data-back]').addEventListener('click', () => renderStart(main, { navigate }));
 }

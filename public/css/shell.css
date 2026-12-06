@@ -175,3 +175,27 @@ label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .rv-rules { font-size: .84rem; line-height: 1.45; padding: .6rem .75rem; border-left: 3px solid var(--pen); background: color-mix(in srgb, var(--hl) 25%, transparent); }
 .rv .form-error { color: var(--pen-dark); font-size: .86rem; font-weight: 700; }
 @media (max-width: 560px) { .rv-grid { grid-template-columns: 1fr; } }
+
+/* All tools (/tools) and the home page's popular tools (D6) */
+.tools-page .page-lede { max-width: 44rem; }
+.tools-group { margin-top: 2.2rem; scroll-margin-top: 7rem; }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.1rem; margin-top: .9rem; }
+.tool-card { display: block; text-decoration: none; color: var(--ink); }
+.tool-card .body { display: grid; gap: .35rem; padding: 1rem 1.15rem 1.1rem; }
+.tool-card .body > span { color: var(--ink-soft); font-size: .95rem; line-height: 1.4; }
+.tool-card:hover .t-head3 { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tool-card.big .body { padding: 1.2rem 1.3rem 1.3rem; }
+.tools-soon { margin-top: .9rem; color: var(--pencil); font-size: .92rem; line-height: 1.6; }
+.tools-soon .label { margin-right: .4rem; }
+.home-popular { margin-top: 2.4rem; }
+.home-all { margin-top: 1.2rem; }
+.home-intro { grid-template-columns: minmax(0, 46rem); }
+
+/* About (rewritten Dec 6) */
+.about-lead { font-size: 1.15rem; }
+.about-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem; }
+.about-who-card .body { display: grid; gap: .5rem; padding: 1.1rem 1.2rem 1.2rem; align-content: start; }
+.about-tools { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
+.about-all { margin-top: 1.2rem; }
+.about-promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.2rem; }
+.about-promises p { margin-top: .35rem; }

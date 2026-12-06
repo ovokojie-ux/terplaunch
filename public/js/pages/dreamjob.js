@@ -27,7 +27,7 @@ export function renderDreamJob(main) {
   main.innerHTML = `<div class="dj-page" data-dj>
     <div class="page-head"><h1 class="t-head" tabindex="-1">Pick a dream job</h1>
       <span class="dj-head-more">${popButton('dj-more', 'More', { align: 'right' })}</span></div>
-    <p class="page-lede">It doesn’t have to be forever. Your dream job steers the rest of Plan it: the four-year plan picks classes for it, and the readiness check (coming next) measures you against it.</p>
+    <p class="page-lede">It doesn’t have to be forever. Your dream job steers your planning: the four-year plan picks classes for it, and the readiness check (coming next) measures you against it.</p>
     <section data-current aria-live="polite"></section>
     <section class="card dj-pick" style="--r:.15deg"><div class="body">
       <h2 class="t-head2" data-pick-h>Choose one</h2>

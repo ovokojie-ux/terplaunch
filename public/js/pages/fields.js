@@ -35,7 +35,7 @@ export function renderFields(main) {
   const list = [...FIELDS].sort((a, b) => (a.id === 'own-path') - (b.id === 'own-path') || (played ? (fit[a.id]?.rank ?? 99) - (fit[b.id]?.rank ?? 99) : 0));
   const majors = f => new Set(f.subfields.flatMap(s => s.majors)).size;
   main.innerHTML = `<div class="fx-page" data-fx>
-    <div class="page-head"><h1 class="t-head" tabindex="-1">Fields, subfields and careers</h1><span class="label">Find it</span></div>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">Fields, subfields and careers</h1><span class="label">Every UMD major, by field</span></div>
     <p class="page-lede">Every UMD major sits in one of these fields. Open one to see its subfields, the majors in each, and the jobs people do with them.</p>
     ${played ? '<p class="fx-sorted"><span class="star">★</span> Sorted by your <a href="/find/about-you" data-link>About you</a> answers. Best fits first.</p>'
       : '<p class="fx-sorted muted">Play <a href="/find/about-you" data-link>About you</a> and we’ll put the fields that fit you first.</p>'}

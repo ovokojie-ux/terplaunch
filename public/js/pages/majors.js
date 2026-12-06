@@ -22,7 +22,7 @@ const filters = { noLep: false, colleges: [] };
 export async function renderMajors(main) {
   const find = currentProfile()?.find;
   main.innerHTML = `<div class="mj-page" data-mj>
-    <div class="page-head"><h1 class="t-head" tabindex="-1">Majors that fit you</h1><span class="label">Find it · from your About you answers</span>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">Majors that fit you</h1><span class="label">From your About you answers</span>
       <span class="mj-head-more">${popButton('mj-more', 'More', { align: 'right' })}</span></div>
     <div data-body><p class="muted">Loading…</p></div>
   </div>`;

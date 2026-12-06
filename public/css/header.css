@@ -1,4 +1,4 @@
-/* The header band: rocket logo, section menus (Find it, Plan it, Launch, About) and the
+/* The header band: rocket logo, tabs for the popular tools plus the All tools menu, and the
    settings menu, set apart from the page by a ruled line. Menus: public/js/ui/menus.js. */
 
 .site-head { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 3px solid var(--ink); box-shadow: 0 3px 0 var(--bg), 0 5px 0 var(--pen); margin-bottom: 5px; }
@@ -32,11 +32,12 @@
 .menus { display: flex; gap: .35rem; align-self: flex-end; }
 .menu { position: relative; }
 .menu-btn { display: inline-flex; align-items: center; gap: .4rem; font: 700 1rem var(--f-body); padding: .6rem 1.05rem .5rem; border-radius: 10px 10px 0 0; border: 1.5px solid var(--card-border); border-bottom: none; color: #22304F; background: var(--card); text-decoration: none; cursor: var(--cur-go, pointer); transition: transform .18s ease, box-shadow .18s ease; }
-.menu-btn.tab-find { background: var(--tab1); } .menu-btn.tab-plan { background: var(--tab2); } .menu-btn.tab-launch { background: var(--tab3); }
-.menu-btn.tab-about { background: var(--card); color: var(--ink); }
-:root[data-theme="chalk"] .menu-btn:not(.tab-about) { filter: saturate(.72) brightness(.88); }
+.menu-btn.tab1 { background: var(--tab1); } .menu-btn.tab2 { background: var(--tab2); } .menu-btn.tab3 { background: var(--tab3); }
+.menu-btn.tab-all { background: var(--card); color: var(--ink); }
+:root[data-theme="chalk"] .menu-btn:not(.tab-all) { filter: saturate(.72) brightness(.88); }
 .menu-btn:hover { transform: translateY(-3px); color: #22304F; }
-.menu-btn.tab-about:hover { color: var(--ink); }
+.menu-btn.tab-all:hover { color: var(--ink); }
+.menu-btn .short { display: none; }
 .menu-btn[aria-current="page"] { transform: translateY(-5px); box-shadow: 0 3px 0 var(--pen); }
 .menu-btn[aria-expanded="true"] { transform: translateY(-7px); }
 .menu-btn .chev { width: 11px; height: 8px; transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
@@ -55,6 +56,11 @@
 .menu-pop { position: absolute; top: calc(100% + 8px); left: -.4rem; z-index: 70; width: 23rem; max-width: calc(100vw - 1.5rem); background: var(--card); color: var(--ink); border: 1px solid var(--card-border); border-top: 3px solid var(--pen); border-radius: 2px 2px 6px 6px; box-shadow: 0 2px 2px var(--shadow), 3px 14px 28px -10px rgba(0, 0, 0, .4); padding: .55rem 0 .7rem; transform-origin: 50% 0; }
 .menu-pop[hidden] { display: none; }
 .menu-settings .menu-pop { left: auto; right: 0; width: 19rem; }
+/* All tools: one wide card, every tool in columns by what you're doing */
+.menu-pop.menu-wide { left: auto; right: -9rem; width: min(52rem, calc(100vw - 2rem)); max-height: calc(100vh - 7rem); overflow-y: auto; }
+.menu-pop .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem .4rem; }
+.menu-pop .mgroup-h { position: relative; padding: .5rem 1.1rem .15rem; margin: 0; color: var(--pen); }
+.menu-pop .mfoot { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .45rem 0 0; padding-top: .4rem; border-top: 1.5px dashed var(--rule); }
 .menu-pop.opening { animation: tl-unfold .34s cubic-bezier(.2, .9, .25, 1.12) both; }
 .menu-pop.opening .mi { animation: tl-mi .32s ease both; animation-delay: calc(var(--i, 0) * 38ms + 90ms); }
 .menu-pop.closing { animation: tl-fold .16s ease-in both; }
@@ -85,7 +91,11 @@
   .logo .word { font-size: 2.1rem; }
   .menu-settings { padding-bottom: 0; }
   .menus { order: 3; width: 100%; }
-  .menus > .menu { flex: 1; position: static; }
+  .menus > .menu-btn, .menus > .menu { flex: 1; position: static; }
+  .menus > .menu > .menu-btn { width: 100%; }
+  .menu-btn .long { display: none; } .menu-btn .short { display: inline; }
+  .menu-pop.menu-wide { left: 12px; right: 12px; width: auto; max-width: none; }
+  .menu-pop .mgrid, .menu-pop .mfoot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .menu-btn { width: 100%; justify-content: center; padding: .55rem .4rem .45rem; font-size: .95rem; }
   .menu-pop, .menu-settings .menu-pop { left: 12px; right: 12px; width: auto; max-width: none; }
   .menu-settings { position: static; }
@@ -95,6 +105,9 @@
   .settings-btn .txt { display: none; }
   .settings-btn { padding: .4rem .5rem; }
   .menu-btn .chev { display: none; }
+  .menu-btn.tab-extra { display: none; }
+  .menu-btn { white-space: nowrap; font-size: .9rem; padding-left: .25rem; padding-right: .25rem; }
+  .menu-pop .mgrid, .menu-pop .mfoot { grid-template-columns: 1fr; }
 }
 
 /* ------------------------------------------------------------------ cursors */

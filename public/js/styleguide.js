@@ -20,7 +20,7 @@ document.getElementById('stars').innerHTML =
 
 document.addEventListener('click', e => {
   if (e.target.closest('[data-open-appearance]')) openAppearance();
-  if (e.target.closest('[data-demo-loader]')) withLoader('Opening Plan it…', () => new Promise(r => setTimeout(r, 300)));
+  if (e.target.closest('[data-demo-loader]')) withLoader('Opening…', () => new Promise(r => setTimeout(r, 300)));
   const chip = e.target.closest('.choice-chip');
   if (chip) chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
 });
