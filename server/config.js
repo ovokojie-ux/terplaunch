@@ -37,7 +37,8 @@ const bool = (v, d = false) => (v === undefined || v === '' ? d : /^(1|true|yes|
 
 export const config = {
   port: int(env.PORT, 3000),
-  publicUrl: (env.PUBLIC_URL || `http://localhost:${int(env.PORT, 3000)}`).replace(/\/$/, ''),
+  // Railway fills in RAILWAY_PUBLIC_DOMAIN once the site has a public address.
+  publicUrl: (env.PUBLIC_URL || (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : `http://localhost:${int(env.PORT, 3000)}`)).replace(/\/$/, ''),
   dbPath: env.DB_PATH || path.join(ROOT, 'data', 'terplaunch.db'),
   adminToken: env.ADMIN_TOKEN || '',
   reviewSecret: env.REVIEW_SECRET || '',

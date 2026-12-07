@@ -188,6 +188,19 @@ docker run -p 3000:3000 -v terplaunch-data:/data --env-file .env terplaunch
 
 Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONTACT` so sites can reach you about the crawler, and set `ADMIN_TOKEN`.
 
+### On Railway
+
+`railway.json` tells Railway to build the `Dockerfile`, check `/api/meta` before switching to a new version, and restart the site if it crashes. Every push to the branch the service follows deploys by itself.
+
+1. On railway.com, sign in with GitHub and pick the Hobby plan.
+2. **New Project → Deploy from GitHub repo →** this repository. In the service's **Settings**, set the branch it follows.
+3. Add a **Volume** to the service with mount path `/data` (the database lives there, so it survives updates).
+4. In **Variables → Raw Editor**, paste your `.env` without the `PORT` and `PUBLIC_URL` lines (Railway sets the port, and the site reads its own address from Railway). Set `ADMIN_TOKEN` to a new long password. Never set `DEMO`.
+5. **Settings → Networking → Generate Domain** gives the site its `https://….up.railway.app` address.
+6. For Google sign-in, add `https://<that address>/api/auth/google/callback` under **Authorized redirect URIs** in Google Cloud (see `docs/SIGN_IN_SETUP.md`).
+
+The first start imports this semester's classes from Testudo (about 5 minutes); the rest of the site works meanwhile.
+
 ## Data stewardship (please read)
 
 - `config/sources.json`: entries marked `"verify": true` are best-guess board names that couldn't be confirmed when written. Run `npm run sources:check`, then fix or disable failures.
