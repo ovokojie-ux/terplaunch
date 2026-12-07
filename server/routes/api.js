@@ -33,7 +33,8 @@ import { rateLimit } from '../ratelimit.js';
 import { searchCourses, getCourse, courseRows, courseTerms, latestTerm, liveSections, LIVE_MINUTES, SOC } from '../data/testudo.js';
 import { termDates, DATES_PAGE, datesBetween } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
-import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, fieldsMap, getField, majorFacts, careersForTitle, planBFor } from '../data/careers.js';
+import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, fieldsMap, getField, majorFacts, careersForTitle, planBFor, onetKeyword } from '../data/careers.js';
+import { onetKeywordSearch } from '../data/onetSearch.js';
 import { ladder, recruitingFacts, topSkills } from '../../shared/careerPaths.js';
 import { ROLE_FAMILIES } from '../../shared/roles.js';
 import { freshness } from '../data/freshness.js';
@@ -476,7 +477,10 @@ api.get('/fields/:id', wrap(async (req, res) => {
 api.get('/careers', rateLimit('careers', 240, 600_000), wrap(async (req, res) => {
   const { q = '', zone, limit, offset } = req.query;
   if (zone && !/^[1-5]$/.test(String(zone))) return res.status(400).json({ error: 'zone is 1 to 5.' });
-  res.json(searchCareers({ q: String(q).slice(0, 100), zone, limit, offset }));
+  const text = String(q).slice(0, 100);
+  // O*NET's own search, when there's a key (never waits more than a few seconds; null → ours alone).
+  const onet = await onetKeywordSearch(onetKeyword(text));
+  res.json(searchCareers({ q: text, zone, limit, offset, onet }));
 }));
 
 // Dream job from a real listing (P1): the careers a job title is, closest first.

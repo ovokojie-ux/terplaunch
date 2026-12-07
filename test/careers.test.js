@@ -128,3 +128,85 @@ test('career search: whole words, plurals, everyday phrasing, common jobs first'
   assert.equal(searchCareers({ q: 'nurse.' }).total, searchCareers({ q: 'nurse' }).total);
   assert.ok(searchCareers({ q: 'c#' }).results.some(r => r.title === 'Software Developers'));
 });
+
+test('job names list: every name O*NET gives a career, once, only for careers we have', () => {
+  const rows = B.parseCsv(['O*NET-SOC Code,Title,Job Title,Short Title,Source(s)',
+    '33-3051.00,Police,Cop,,04', '33-3051.00,Police,Patrol Officer (Police Patrol Officer),Patrol Officer,08', '33-3051.00,Police,Cop,,08', '99-9999.00,Gone,Nobody,,01'].join('\n'));
+  assert.deepEqual(B.buildJobTitles(rows, ['33-3051.00']), { '33-3051.00': ['Cop', 'Patrol Officer (Police Patrol Officer)', 'Patrol Officer'] });
+  const all = JSON.parse(fs.readFileSync(new URL('../datasets/onet/job-titles.json', import.meta.url), 'utf8'));
+  const codes = new Set(JSON.parse(fs.readFileSync(new URL('../datasets/onet/careers.json', import.meta.url), 'utf8')).careers.map(c => c.code));
+  assert.ok(Object.keys(all).every(c => codes.has(c)) && Object.keys(all).length > 1000);
+  assert.ok(all['33-3051.00'].includes('Cop'));
+});
+
+test('career search: everyday names, half-typed words, helpers and phrases', () => {
+  const top = (q, n = 3) => C.searchCareers({ q, limit: n }).results.map(r => r.title);
+  assert.equal(top('cop', 1)[0], 'Police and Sheriff\'s Patrol Officers', 'O*NET lists "Cop" as a name for police officers');
+  assert.equal(top('vet', 3).filter(t => /^Veterinar/.test(t)).length, 3);
+  assert.equal(top('babysitter', 1)[0], 'Nannies');
+  assert.equal(top('nurs', 1)[0], 'Registered Nurses', 'the last word may still be being typed');
+  assert.match(top('doctor', 1)[0], /Physicians$/, 'a doctor is a physician, not a physician assistant');
+  assert.match(top('teacher assistant', 1)[0], /^Teaching Assistants/);
+  assert.ok(top('psychology', 4).includes('Clinical and Counseling Psychologists'), '"psychology" finds psychologists');
+  assert.equal(top('coding', 1)[0], 'Software Developers');
+  assert.equal(C.onetKeyword('I want to be a nurse'), 'nurse');
+  assert.equal(C.onetKeyword('social work'), 'social work');
+  assert.equal(C.onetKeyword('I want to work with kids'), 'kids');
+  assert.equal(C.onetKeyword('I want a job'), '');
+});
+
+test('career search with O*NET: named jobs first, then O*NET picks, never its unrelated ones', () => {
+  const s = (q, onet) => C.searchCareers({ q, limit: 100, onet });
+  // "cop": O*NET also offers Proofreaders and Copy Markers, which share no word with "cop".
+  const cop = s('cop', ['33-3051.00', '43-9081.00', '33-3021.00']);
+  assert.equal(cop.onet, true);
+  assert.equal(cop.results[0].code, '33-3051.00');
+  assert.ok(!cop.results.some(r => r.code === '43-9081.00'));
+  // "help animals": no job is called that, so O*NET's pick leads.
+  assert.equal(s('help animals', null).total, 0);
+  assert.equal(s('help animals', ['39-2021.00']).results[0].code, '39-2021.00');
+  // "python": jobs that only list Python as a tool keep our order; O*NET's order doesn't jump ahead.
+  assert.equal(s('python', ['11-2021.00']).results[0].code, s('python', null).results[0].code);
+  // Zone filter still applies to O*NET's picks.
+  assert.ok(s('help animals', ['39-2021.00', '29-1131.00']).results.length === 2);
+  assert.deepEqual(C.searchCareers({ q: 'help animals', zone: 5, onet: ['39-2021.00', '29-1131.00'] }).results.map(r => r.code), ['29-1131.00']);
+  // No O*NET (no key or it failed): same as before, no credit needed.
+  assert.equal(s('nurse', null).onet, undefined);
+});
+
+test('O*NET search: key header, caching, pauses after a refused key, never without a key', async () => {
+  const { config } = await import('../server/config.js');
+  const O = await import('../server/data/onetSearch.js');
+  const realFetch = globalThis.fetch, oldKey = config.keys.onetKey;
+  const calls = [];
+  let reply = () => new Response(JSON.stringify({ start: 1, end: 2, total: 2, occupation: [{ code: '33-3051.00', title: 'Police and Sheriff\'s Patrol Officers' }, { code: 'bad' }] }), { status: 200 });
+  globalThis.fetch = async (url, opts) => { if (!String(url).startsWith('https://api-v2.onetcenter.org/')) return realFetch(url, opts); calls.push({ url: String(url), key: opts.headers['X-API-Key'] }); return reply(); };
+  try {
+    O.resetOnetSearch();
+    config.keys.onetKey = '';
+    assert.equal(await O.onetKeywordSearch('cop'), null, 'no key: O*NET is never asked');
+    assert.equal(calls.length, 0);
+    config.keys.onetKey = 'test-key';
+    assert.deepEqual(await O.onetKeywordSearch('Cop'), ['33-3051.00']);
+    assert.equal(calls[0].key, 'test-key');
+    assert.match(calls[0].url, /\/online\/search\?keyword=cop&start=1&end=10$/);
+    await O.onetKeywordSearch('cop');
+    assert.equal(calls.length, 1, 'the same search is remembered');
+    assert.equal(await O.onetKeywordSearch('ab'), null, 'too short to ask');
+    reply = () => new Response('{"error":"Invalid API key"}', { status: 401 });
+    assert.equal(await O.onetKeywordSearch('nurse'), null);
+    assert.equal(await O.onetKeywordSearch('teacher'), null);
+    assert.equal(calls.length, 2, 'after a refused key, it stops asking for a while');
+
+    // Through the API: the answer says O*NET helped, so the page shows O*NET's credit.
+    O.resetOnetSearch();
+    reply = () => new Response(JSON.stringify({ occupation: [{ code: '39-2021.00' }] }), { status: 200 });
+    const app = createApp(), server = app.listen(0);
+    try {
+      const r = await (await realFetch(`http://127.0.0.1:${server.address().port}/api/careers?q=${encodeURIComponent('I want to help animals')}`)).json();
+      assert.equal(r.onet, true);
+      assert.equal(r.results[0].code, '39-2021.00');
+      assert.match(calls.at(-1).url, /keyword=help%20animals&/);
+    } finally { server.close(); }
+  } finally { globalThis.fetch = realFetch; config.keys.onetKey = oldKey; O.resetOnetSearch(); }
+});

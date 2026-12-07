@@ -23,6 +23,9 @@
 .fy-results li small { display: block; font: .76rem var(--f-type); color: var(--pencil); }
 .fy-results li:hover, .fy-results li[data-active] { background: var(--hl); }
 .fy-results li[aria-disabled] { cursor: var(--cur, default); font-style: italic; }
+.fy-results li.fy-credit { position: sticky; bottom: -.25rem; cursor: var(--cur, default); padding: .35rem .9rem .5rem; background: var(--card); border-top: 1px solid var(--card-border); }
+.fy-results li.fy-credit:hover { background: var(--card); }
+.fy-results .onet-credit { margin: 0; font-size: .74rem; line-height: 1.35; }
 
 /* AP / IB rows */
 .fy-exam { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) 5rem 2rem; gap: .6rem; align-items: end; margin: .2rem 0 .5rem; }

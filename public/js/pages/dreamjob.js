@@ -11,6 +11,7 @@ import { sheet } from '../ui/sheet.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
 import { toast } from '../ui/toast.js';
 import { growthLabel, versusAll } from '/shared/outlook.js';
+import { onetCredit } from '../ui/onetCredit.js';
 
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
 const people = n => Math.round(n).toLocaleString('en-US');
@@ -175,7 +176,7 @@ export function renderDreamJob(main) {
       if (mode === 'titles') {
         const r = await getJson(`/api/careers?q=${encodeURIComponent(q)}&limit=10`);
         if (n !== ask) return;
-        results.innerHTML = r.results.length ? `<ul class="dj-list">${r.results.map(careerRow).join('')}</ul>${r.total > 10 ? `<p class="small muted">${r.total} match. Add a word to narrow it down.</p>` : ''}`
+        results.innerHTML = r.results.length ? `<ul class="dj-list">${r.results.map(careerRow).join('')}</ul>${r.total > 10 ? `<p class="small muted">${r.total} match. Add a word to narrow it down.</p>` : ''}${onetCredit(r)}`
           : '<p class="muted">No career titles match. Try a shorter or more general word.</p>';
       } else {
         const r = await getJson(`/api/jobs?q=${encodeURIComponent(q)}&pageSize=10&level=${ALL_LEVELS}&sort=newest`);

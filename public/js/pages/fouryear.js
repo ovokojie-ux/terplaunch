@@ -15,6 +15,7 @@ import { popButton, bindPop } from '../ui/popmenu.js';
 import { openShare } from '../ui/share.js';
 import { saveCurrentRoute, savedAs, currentRoute, routesFull } from '../state/routes.js';
 import { encodeFourYear, fourYearFromHash } from '/shared/share.js';
+import { onetCredit } from '../ui/onetCredit.js';
 
 const KEY = 'tl.fourYear';
 const SUGGESTED_INTERESTS = ['machine learning', 'music', 'health', 'sustainability', 'business', 'sports', 'writing', 'design', 'law', 'video games', 'space', 'public policy', 'teaching', 'art', 'genetics', 'robotics'];
@@ -293,6 +294,7 @@ export function renderFourYear(main) {
         if (ask !== careerAsk) return;
         careerList.innerHTML = r.results.length
           ? r.results.map((c, i) => `<li role="option" id="fy-c${i}" data-code="${esc(c.code)}" data-title="${esc(c.title)}">${esc(c.title)}${c.titles?.length ? `<small>${esc(c.titles.slice(0, 2).join(', '))}</small>` : ''}</li>`).join('')
+            + (r.onet ? `<li class="fy-credit" role="presentation">${onetCredit(r)}</li>` : '')
           : '<li class="muted" aria-disabled="true">No jobs match. Try a shorter word.</li>';
         careerList.hidden = false;
         careerInput.setAttribute('aria-expanded', 'true');
@@ -318,6 +320,8 @@ export function renderFourYear(main) {
   careerList.addEventListener('mousedown', e => {
     const o = e.target.closest('[data-code]');
     if (o) { e.preventDefault(); setCareer({ code: o.dataset.code, title: o.dataset.title }); }
+    // The O*NET credit's link opens in a new tab; keep the list open while it's clicked.
+    else if (e.target.closest('.fy-credit')) e.preventDefault();
   });
   form.addEventListener('click', e => {
     if (e.target.closest('[data-del-career]')) { setCareer(null); careerInput.focus(); }

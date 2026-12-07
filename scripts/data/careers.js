@@ -1,7 +1,8 @@
 // Build TerpLaunch's careers dataset (datasets/onet/careers.json) from three public sources:
 //
 //   1. O*NET 31.0 (U.S. Department of Labor), CC BY 4.0: what each of about 1,000 jobs involves,
-//      its skills, knowledge, typical education, interests, in-demand software and related jobs.
+//      its skills, knowledge, typical education, interests, in-demand software and related jobs,
+//      and every name people use for it (datasets/onet/job-titles.json, for the career search).
 //   2. O*NET's crosswalk from federal program codes (CIP 2020) to jobs (O*NET-SOC 2019).
 //   3. UMD's own report to the U.S. Department of Education (College Scorecard): bachelor's
 //      graduates and median earnings 1 and 4 years after graduating, per field of study.
@@ -21,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CACHE = path.join(ROOT, 'data/onet');
 const OUT = path.join(ROOT, 'datasets/onet/careers.json');
+const JOB_TITLES_OUT = path.join(ROOT, 'datasets/onet/job-titles.json');
 const SCORECARD_SNAPSHOT = path.join(ROOT, 'datasets/scorecard/umd-fields.json');
 const MAJOR_CIP = path.join(ROOT, 'datasets/umd/major-cip.json');
 
@@ -30,7 +32,7 @@ const CROSSWALK_URL = 'https://www.onetcenter.org/crosswalks/cip/Education_CIP_t
 const UMD_UNITID = 163286;
 const ONET_FILES = ['occupation_data', 'task_statements', 'task_ratings', 'essential_skills', 'transferable_skills',
   'knowledge', 'education', 'education_categories', 'job_zones', 'career_interest_types', 'related_occupations',
-  'sample_of_reported_titles', 'software_skills'];
+  'sample_of_reported_titles', 'software_skills', 'job_titles'];
 
 // ---------- tiny readers (no dependencies) ----------
 
@@ -221,6 +223,21 @@ export function build({ csv, crosswalkRows, scorecard, majorCip, majors }) {
   };
 }
 
+/**
+ * Every name O*NET lists for each job ("Cop", "Auto Mechanic", "Equine Vet"), for the career search only:
+ * { code: [names] } for the careers in the dataset, so a search for "cop" finds Police officers.
+ */
+export function buildJobTitles(rows, codes) {
+  const keep = new Set(codes), out = {};
+  for (const r of rows) {
+    const code = r['O*NET-SOC Code'];
+    if (!keep.has(code)) continue;
+    const list = (out[code] ||= []);
+    for (const t of [r['Job Title'], r['Short Title']]) if (t && !list.includes(t)) list.push(t);
+  }
+  return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
+}
+
 function loadAndBuild() {
   const csv = {};
   for (const f of ONET_FILES) {
@@ -231,17 +248,21 @@ function loadAndBuild() {
   const crosswalkRows = readXlsx(fs.readFileSync(path.join(CACHE, 'cip-crosswalk.xlsx')));
   const scorecard = JSON.parse(fs.readFileSync(SCORECARD_SNAPSHOT, 'utf8'));
   const majorCip = JSON.parse(fs.readFileSync(MAJOR_CIP, 'utf8'));
-  return import('../../shared/umd.js').then(({ MAJORS }) => build({ csv, crosswalkRows, scorecard, majorCip, majors: MAJORS }));
+  return import('../../shared/umd.js').then(({ MAJORS }) => {
+    const data = build({ csv, crosswalkRows, scorecard, majorCip, majors: MAJORS });
+    return { data, jobTitles: buildJobTitles(csv.job_titles, data.careers.map(c => c.code)) };
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     if (!process.argv.includes('--build-only')) { console.log('Downloading…'); await download(); }
-    const data = await loadAndBuild();
+    const { data, jobTitles } = await loadAndBuild();
     if (data.careers.length < 800) throw new Error(`Only ${data.careers.length} careers; something went wrong, keeping the old file.`);
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     fs.writeFileSync(OUT, JSON.stringify(data) + '\n');
+    fs.writeFileSync(JOB_TITLES_OUT, JSON.stringify(jobTitles) + '\n');
     const linked = Object.values(data.majors).filter(m => m.careers.length).length;
-    console.log(`${data.careers.length} careers; ${linked} of ${Object.keys(data.majors).length} majors linked to careers; ${Object.keys(data.umdFields).length} UMD fields with graduate numbers. Wrote ${path.relative(ROOT, OUT)} (${Math.round(fs.statSync(OUT).size / 1024)} KB).`);
+    console.log(`${data.careers.length} careers; ${linked} of ${Object.keys(data.majors).length} majors linked to careers; ${Object.keys(data.umdFields).length} UMD fields with graduate numbers. Wrote ${path.relative(ROOT, OUT)} (${Math.round(fs.statSync(OUT).size / 1024)} KB) and ${Object.values(jobTitles).flat().length} job names to ${path.relative(ROOT, JOB_TITLES_OUT)}.`);
   } catch (e) { console.error(e.message); process.exitCode = 1; }
 }

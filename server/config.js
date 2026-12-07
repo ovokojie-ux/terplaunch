@@ -75,6 +75,7 @@ export const config = {
     anthropicKey: env.ANTHROPIC_API_KEY || '',
     blsKey: env.BLS_API_KEY || '',
     censusKey: env.CENSUS_API_KEY || '',
+    onetKey: (env.ONET_API_KEY || '').trim(),
   },
   llm: {
     enabled: bool(env.LLM_ENRICH, !!env.ANTHROPIC_API_KEY),

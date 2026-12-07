@@ -7,6 +7,7 @@ import { dreamJob, setDreamJob } from '../state/dreamJob.js';
 import { careerPanels } from '../ui/careerPanels.js';
 import { toast } from '../ui/toast.js';
 import { growthWords, versusAll } from '/shared/outlook.js';
+import { onetCredit } from '../ui/onetCredit.js';
 
 const KEY = 'tl.compareJob';
 const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -85,7 +86,7 @@ export function renderCompareJobs(main) {
       if (n !== asked[s]) return;
       const other = pick[s === 'a' ? 'b' : 'a'];
       const rows = r.results.filter(c => c.code !== other);
-      box.innerHTML = rows.length ? `<ul class="cj-list">${rows.map(c => `<li><button type="button" class="cj-opt" data-choose="${s}" data-code="${esc(c.code)}"><b>${esc(c.title)}</b>${c.medianPay?.annual ? `<span class="small muted">${money(c.medianPay.annual)} typical</span>` : ''}</button></li>`).join('')}</ul>${r.total > 8 ? `<p class="small muted">${r.total} match. Add a word to narrow it down.</p>` : ''}`
+      box.innerHTML = rows.length ? `<ul class="cj-list">${rows.map(c => `<li><button type="button" class="cj-opt" data-choose="${s}" data-code="${esc(c.code)}"><b>${esc(c.title)}</b>${c.medianPay?.annual ? `<span class="small muted">${money(c.medianPay.annual)} typical</span>` : ''}</button></li>`).join('')}</ul>${r.total > 8 ? `<p class="small muted">${r.total} match. Add a word to narrow it down.</p>` : ''}${onetCredit(r)}`
         : '<p class="small muted">No jobs match. Try a shorter or more general word.</p>';
     } catch (err) { if (n === asked[s]) box.innerHTML = `<p class="form-error">${esc(err.message)}</p>`; }
   }

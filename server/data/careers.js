@@ -18,6 +18,7 @@ const PAY_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const OUTLOOK_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/projections/outlook.json');
 const GRADS_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/census/grads-work.json');
 const FOD_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/umd/major-fod.json');
+const JOB_TITLES_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../datasets/onet/job-titles.json');
 const ONET_PAGE = code => `https://www.onetonline.org/link/summary/${code}`;
 const BLS_PAGE = soc => `https://www.bls.gov/oes/current/oes${soc}.htm`;
 
@@ -120,53 +121,129 @@ const summary = c => {
 };
 
 /** Search jobs by name, other job titles, and description. Name matches first. */
+// O*NET's full list of the names people use for each job (about 58,000: "Cop", "Auto Mechanic", "Vet").
+// Only the search reads it. Missing file: search uses the few names in careers.json.
+let jobTitles;
+/** Load (or swap in, for tests; null for none) { code: [job title, …] }. */
+export function loadJobTitles(d) {
+  if (d === undefined) { try { d = JSON.parse(fs.readFileSync(JOB_TITLES_FILE, 'utf8')); } catch { d = null; } }
+  jobTitles = d ? new Map(Object.entries(d).map(([code, list]) => [code, list.join(' | ').toLowerCase()])) : null;
+  return d;
+}
+const jobTitlesFor = code => { if (jobTitles === undefined) loadJobTitles(); return jobTitles?.get(code) || ''; };
+
 // Little words that don't say anything about the job ("I want a job in finance").
 const FILLER = new Set('a an the and or to of in for with on at as i me my im want wanna would like love be become becoming being am is are get go going into do doing job jobs career careers something someone work working'.split(' '));
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Dots stay inside words so ".NET" and "Node.js" still mean themselves; a sentence's last period doesn't.
+const splitWords = q => String(q).toLowerCase().replace(/[^a-z0-9+#./ -]/g, ' ').split(/[\s/]+/).map(w => w.replace(/\.+$/, '')).filter(w => /[a-z0-9]/.test(w)).slice(0, 8);
+
+/**
+ * What to ask O*NET's search: the words that say something about the job ("I want to be a nurse" → "nurse"),
+ * keeping "work" after a real word ("social work"). '' when nothing is left.
+ */
+export function onetKeyword(q) {
+  const all = splitWords(q);
+  return all.filter((w, i) => !FILLER.has(w) || (/^work(ing)?$/.test(w) && i > 0 && !FILLER.has(all[i - 1]))).join(' ');
+}
+
+// Everyday words and the words job names use for the same thing ("kids" → Childcare Workers, "fix cars" →
+// Automotive Service Technicians … Repair). A match on one of these counts a little less than the word typed.
+const SAME = {
+  kid: ['child', 'children', 'youth'], kids: ['child', 'children', 'youth'],
+  fix: ['repair', 'repairer'], fixing: ['repair', 'repairer'],
+  car: ['automotive', 'auto'], cars: ['automotive', 'auto'],
+  cop: ['police'], cops: ['police'],
+  doctor: ['physician'], doctors: ['physician'],
+  coding: ['programmer', 'developer'], coder: ['programmer', 'developer'], code: ['programmer', 'developer'],
+};
 
 /**
  * One search word -> how to find it. Whole words only ("cop" isn't "copilots"; plurals count: "nurse" finds
  * "Nurses"); words of 5+ letters also find words they start ("finance" finds "Financial", "design" finds
  * "Designers"), which counts a little less.
  */
-function wordMatcher(w) {
+function wordMatcher(w, { prefix = false, helpers = true } = {}) {
   const sing = w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
   // "Doctor's Assistant" is an assistant: a word followed by 's only counts as part of a word.
   const whole = new RegExp(`(^|[^a-z0-9+#])${escRe(sing)}(s|es)?(?![a-z0-9+#]|['’]s\\b)`);
+  // "Physician Assistants" helps a physician, so it counts less for "doctor" than Family Medicine Physicians.
+  const helper = new RegExp(`(^|[^a-z0-9+#])${escRe(sing)}(s|es)? (assistants?|aides?|helpers?)\\b`);
   // "writing" finds "Writers", "teaching" finds "Teachers"; "finance" finds "Financial".
-  const root = /ing$/.test(sing) && sing.length >= 7 ? sing.slice(0, -3) : sing.length >= 5 ? sing.replace(/e$/, '') : null;
-  const start = root ? new RegExp(`(^|[^a-z0-9])${escRe(root)}`) : null;
-  return text => (whole.test(text) ? 1 : start?.test(text) ? 0.7 : 0);
+  // "biology" finds "Biologists".
+  const root = /ing$/.test(sing) && sing.length >= 7 ? sing.slice(0, -3) : sing.length >= 5 ? sing.replace(/e$/, '').replace(/ogy$/, 'og') : null;
+  // While typing, the last word may be unfinished ("nurs" → Nurses).
+  // "police" without its e isn't "policy".
+  const start = root || prefix ? new RegExp(`(^|[^a-z0-9])${escRe(root || w)}${root && root !== sing ? '(?!(y|ies)\\b)' : ''}`) : null;
+  const own = text => (whole.test(text) ? (helpers && helper.test(text) && !whole.test(text.replace(helper, ' '))) ? 0.6 : 1 : start?.test(text) ? 0.7 : 0);
+  const same = (SAME[w] || []).map(x => wordMatcher(x, { helpers }));
+  return same.length ? text => Math.max(own(text), 0.9 * Math.max(...same.map(m => m(text)))) : own;
 }
 
-export function searchCareers({ q = '', zone, limit = 30, offset = 0 } = {}) {
+/**
+ * Search careers. `onet` (optional) is O*NET's own keyword search for the same words, best first
+ * (server/data/onetSearch.js). With it, the order is: careers named with every word typed; O*NET's picks
+ * that also match here (it knows which matter most); everything else that matches here; then O*NET's other
+ * picks that share at least one word with the search. O*NET's loosest picks ("actor" → Models) share none.
+ */
+export function searchCareers({ q = '', zone, limit = 30, offset = 0, onet = null } = {}) {
   ensure();
-  // Dots stay inside words so ".NET" and "Node.js" still mean themselves; a sentence's last period doesn't.
-  const all = String(q).toLowerCase().replace(/[^a-z0-9+#./ -]/g, ' ').split(/[\s/]+/).map(w => w.replace(/\.+$/, '')).filter(w => /[a-z0-9]/.test(w)).slice(0, 8);
+  const all = splitWords(q);
   // Keep the little words only when that's all there is.
   const words = all.filter(w => !FILLER.has(w)).length ? all.filter(w => !FILLER.has(w)) : all;
-  const matchers = words.map(wordMatcher);
+  // Someone who typed "assistant" means the assistant job.
+  const helpers = !words.some(w => /^(assistants?|aides?|helpers?)$/.test(w));
+  // Two or more words typed together ("teacher assistant") beat the same words apart ("Assistant Professor" of teachers).
+  const phrase = words.length > 1 ? new RegExp(`(^|[^a-z0-9+#])${words.map(w => escRe(w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w) + '(s|es)?').join('[\\s-]+')}(?![a-z0-9+#])`) : null;
+  const r = rank(words.map(w => wordMatcher(w, { helpers })), { zone, onet, phrase });
+  // Nothing yet, maybe because the last word is still being typed: let it match the start of a word.
+  const last = words[words.length - 1];
+  const r2 = !r.list.length && last && last.length >= 3 && /[a-z]$/.test(String(q)) ? rank(words.map((w, i) => wordMatcher(w, { helpers, prefix: i === words.length - 1 })), { zone, onet, phrase }) : r;
+  const lim = Math.min(Math.max(+limit || 30, 1), 100), off = Math.max(+offset || 0, 0);
+  return { total: r2.list.length, results: r2.list.slice(off, off + lim).map(summary), ...(r2.onet ? { onet: true } : {}) };
+}
+
+function rank(matchers, { zone, onet, phrase }) {
   const z = zone ? +zone : null;
-  const scored = [];
+  const scored = [], partly = new Set();
   for (const c of data.careers) {
     if (z && c.jobZone !== z) continue;
-    let score = 0;
+    let score = 0, named = matchers.length > 0, titled = named, some = false;
     if (matchers.length) {
       // "Sales Representatives …, Except … Financial Services" isn't a finance job: what follows "Except" doesn't count.
-      const title = c.title.toLowerCase().replace(/,? except\b.*$/, ''), alts = c.titles.map(t => t.toLowerCase()), desc = c.description.toLowerCase(), tech = c.hotTechnology.join(' · ').toLowerCase();
+      const title = c.title.toLowerCase().replace(/,? except\b.*$/, ''), alts = c.titles.map(t => t.toLowerCase()), desc = c.description.toLowerCase(), tech = c.hotTechnology.join(' · ').toLowerCase(), more = jobTitlesFor(c.code);
       for (const m of matchers) {
-        const s = Math.max(10 * m(title), 6 * Math.max(0, ...alts.map(m)), 3 * m(tech), 1 * m(desc));
-        if (!s) { score = -1; break; }
-        score += s;
+        const name = Math.max(10 * m(title), 6 * Math.max(0, ...alts.map(m)));
+        const alias = Math.max(name, 4 * m(more));
+        const s = Math.max(alias, 3 * m(tech), 1 * m(desc));
+        if (!name) named = false;
+        if (!alias) titled = false;
+        if (s) some = true;
+        if (!s) score = -1;
+        else if (score >= 0) score += s;
       }
-      if (score < 0) continue;
+      if (score < 0) { if (some && onet) partly.add(c.code); continue; }
+      if (phrase && (phrase.test(title) || alts.some(t => phrase.test(t)))) score += 6;
     }
-    scored.push([score, c]);
+    scored.push([score, c, named, titled]);
   }
   // Best match first; among equal matches, jobs more people do (BLS employment) before rare ones.
   scored.sort((a, b) => b[0] - a[0] || commonRank(b[1]) - commonRank(a[1]) || a[1].title.localeCompare(b[1].title));
-  const lim = Math.min(Math.max(+limit || 30, 1), 100), off = Math.max(+offset || 0, 0);
-  return { total: scored.length, results: scored.slice(off, off + lim).map(([, c]) => summary(c)) };
+  let list = scored.map(x => x[1]);
+  const useOnet = Array.isArray(onet) && onet.length > 0 && matchers.length > 0;
+  if (useOnet) {
+    // O*NET's order wins only among jobs known by the words typed (not ones that just use Python, say).
+    const here = new Set(list.map(c => c.code)), titledHere = new Set(scored.filter(x => x[3]).map(x => x[1].code));
+    const first = scored.filter(x => x[2]).map(x => x[1]);
+    const seen = new Set(first.map(c => c.code));
+    const picks = onet.map(code => byCode.get(code)).filter(c => c && !seen.has(c.code));
+    const agreed = picks.filter(c => titledHere.has(c.code));
+    agreed.forEach(c => seen.add(c.code));
+    const rest = list.filter(c => !seen.has(c.code));
+    const loose = picks.filter(c => !here.has(c.code) && partly.has(c.code));
+    list = [...first, ...agreed, ...rest, ...loose];
+  }
+  return { list, onet: useOnet };
 }
 
 /** One job, with its related jobs and the UMD majors that lead to it. */
