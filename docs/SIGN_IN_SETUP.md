@@ -38,8 +38,11 @@ PowerShell window where TerpLaunch is running instead of being emailed.
      `http://localhost:3000/api/auth/google/callback`
    
    Click **Create**.
-6. Copy the **Client ID** and **Client secret** shown. You'll paste them in part C.
-   (If you close the window, open the client again to see them.)
+6. Copy the **Client ID** and **Client secret** shown before you close the window. You'll paste them in part C.
+   Google shows the secret only once. If you lose it, open the client and add a new secret (the site needs only
+   the current one). If Google asks whether to use this client for AI-powered agents, say no: the site doesn't use that.
+   Under **Authorized JavaScript origins** leave it empty: the address in step 5 goes only under **Authorized redirect URIs**
+   (putting it in the origins box gives "can't contain a path").
 
 ## B. Gmail app password (for emailing codes)
 
