@@ -10,6 +10,8 @@ import { reviewsRouter } from './reviews.js';
 import { unsubscribe } from './notify/reminders.js';
 import { startScheduler } from './scheduler.js';
 import { escapeHtml } from '../shared/text.js';
+import { SECTIONS } from '../public/js/features.js';
+import { FIELDS } from '../shared/data/fields.js';
 
 export function createApp() {
   const app = express();
@@ -28,6 +30,21 @@ export function createApp() {
     next();
   });
   app.use(express.json({ limit: '300kb' }));
+
+  // One address for search engines: visits to Railway's own address go to the site's real name (PUBLIC_URL).
+  const home = new URL(config.publicUrl);
+  app.use((req, res, next) => {
+    if (config.production && req.hostname.endsWith('.up.railway.app') && req.hostname !== home.hostname && (req.method === 'GET' || req.method === 'HEAD')) return res.redirect(301, home.origin + req.originalUrl);
+    next();
+  });
+
+  // For search engines: what to read (every public page) and what to skip (personal pages, the admin page, the API).
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send(['User-agent: *', 'Disallow: /api/', 'Disallow: /me', 'Disallow: /u/', 'Disallow: /admin.html', 'Disallow: /styleguide.html', 'Disallow: /classic.html', '', `Sitemap: ${config.publicUrl}/sitemap.xml`, ''].join('\n')));
+  app.get('/sitemap.xml', (req, res) => {
+    const tools = Object.values(SECTIONS).flatMap(s => s.groups.flatMap(([, list]) => list)).filter(f => f.now && f.href?.startsWith('/') && !f.href.startsWith('/me'));
+    const paths = [...new Set(['/', '/about', '/ask', '/tools', ...tools.map(f => f.href.split(/[?#]/)[0]), ...FIELDS.map(f => `/find/fields/${f.id}`)])];
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map(p => `  <url><loc>${escapeHtml(config.publicUrl + p)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  });
 
   app.use('/api', authRouter);
   app.use('/api', reviewsRouter);

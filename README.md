@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 267 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks, page routes, About you game, field explorer, major matches, compare majors, first year, dream job, keyword search, tool menus, readiness, who can apply, holiday looks, course finder, this week, route map, share links and calendar dates, saved routes, AP and IB credit in plain words, what to take next in high school, a week at UMD, transfer path, recruiting calendar, internship ladder, compare two jobs, Plan B paths, project ideas, career fairs and clearance times, job outlook, 90-day plan, offer comparison (taxes, rent, commuting), check-in, milestone reminders, text helpers, club and event recommendations, job-board links, course catalog, career search with and without O*NET, application kit, ask a question
+npm test                # 269 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks, page routes, About you game, field explorer, major matches, compare majors, first year, dream job, keyword search, tool menus, readiness, who can apply, holiday looks, course finder, this week, route map, share links and calendar dates, saved routes, AP and IB credit in plain words, what to take next in high school, a week at UMD, transfer path, recruiting calendar, internship ladder, compare two jobs, Plan B paths, project ideas, career fairs and clearance times, job outlook, 90-day plan, offer comparison (taxes, rent, commuting), check-in, milestone reminders, text helpers, club and event recommendations, job-board links, course catalog, career search with and without O*NET, application kit, ask a question
 ```
 
 ### Preview the interface with fictional data
@@ -200,6 +200,8 @@ Set `PUBLIC_URL` to your https address so reminder links work. Set `CRAWLER_CONT
 6. For Google sign-in, add `https://<that address>/api/auth/google/callback` under **Authorized redirect URIs** in Google Cloud (see `docs/SIGN_IN_SETUP.md`).
 
 The first start imports this semester's classes from Testudo (about 5 minutes); the rest of the site works meanwhile.
+
+With `PUBLIC_URL` set to your own domain, visits to the `.up.railway.app` address are sent there (301), so search engines see one address. `/robots.txt` and `/sitemap.xml` (every public page, built from the tool list and the fields) are generated from `PUBLIC_URL`; submit the sitemap in Google Search Console.
 
 ## Data stewardship (please read)
 
