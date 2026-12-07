@@ -110,3 +110,21 @@ test('career API: search, one job, careers for a major', async () => {
     assert.equal((await fetch(`${base}/majors/underwater-basketry/careers`)).status, 404);
   } finally { server.close(); }
 });
+
+test('career search: whole words, plurals, everyday phrasing, common jobs first', async () => {
+  const { searchCareers } = await import('../server/data/careers.js');
+  const top = (q, n = 3) => searchCareers({ q, limit: n }).results.map(r => r.title);
+  assert.ok(!searchCareers({ q: 'cop', limit: 50 }).results.some(r => /Copilots/.test(r.title)), '"cop" is not part of "copilots"');
+  assert.equal(top('nurse', 1)[0], 'Registered Nurses');
+  assert.equal(top('nurses', 1)[0], 'Registered Nurses');
+  assert.equal(top('software developers', 1)[0], 'Software Developers');
+  assert.equal(top('I want a job in finance', 1)[0], 'Financial Managers', 'little words are ignored');
+  assert.equal(top('I want to be a nurse', 1)[0], 'Registered Nurses');
+  assert.equal(top('I would like to become a teacher', 3).length, 3);
+  assert.ok(!top('finance', 3).some(t => /^Sales Representatives of Services/.test(t)), 'what follows "Except" in a title does not count');
+  assert.ok(top('writing', 2).includes('Writers and Authors'), '"writing" finds writers');
+  assert.ok(!top('doctor', 5).includes('Medical Assistants'), '"Doctor’s Assistant" is an assistant');
+  assert.ok(top('teacher', 3).every(t => /Teachers/.test(t)) && !top('teacher', 3).some(t => /Postsecondary/.test(t)), 'common teaching jobs before narrow ones');
+  assert.equal(searchCareers({ q: 'nurse.' }).total, searchCareers({ q: 'nurse' }).total);
+  assert.ok(searchCareers({ q: 'c#' }).results.some(r => r.title === 'Software Developers'));
+});

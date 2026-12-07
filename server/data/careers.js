@@ -120,28 +120,51 @@ const summary = c => {
 };
 
 /** Search jobs by name, other job titles, and description. Name matches first. */
+// Little words that don't say anything about the job ("I want a job in finance").
+const FILLER = new Set('a an the and or to of in for with on at as i me my im want wanna would like love be become becoming being am is are get go going into do doing job jobs career careers something someone work working'.split(' '));
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * One search word -> how to find it. Whole words only ("cop" isn't "copilots"; plurals count: "nurse" finds
+ * "Nurses"); words of 5+ letters also find words they start ("finance" finds "Financial", "design" finds
+ * "Designers"), which counts a little less.
+ */
+function wordMatcher(w) {
+  const sing = w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w;
+  // "Doctor's Assistant" is an assistant: a word followed by 's only counts as part of a word.
+  const whole = new RegExp(`(^|[^a-z0-9+#])${escRe(sing)}(s|es)?(?![a-z0-9+#]|['’]s\\b)`);
+  // "writing" finds "Writers", "teaching" finds "Teachers"; "finance" finds "Financial".
+  const root = /ing$/.test(sing) && sing.length >= 7 ? sing.slice(0, -3) : sing.length >= 5 ? sing.replace(/e$/, '') : null;
+  const start = root ? new RegExp(`(^|[^a-z0-9])${escRe(root)}`) : null;
+  return text => (whole.test(text) ? 1 : start?.test(text) ? 0.7 : 0);
+}
+
 export function searchCareers({ q = '', zone, limit = 30, offset = 0 } = {}) {
   ensure();
-  const words = String(q).toLowerCase().replace(/[^a-z0-9+#/ -]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 8);
+  // Dots stay inside words so ".NET" and "Node.js" still mean themselves; a sentence's last period doesn't.
+  const all = String(q).toLowerCase().replace(/[^a-z0-9+#./ -]/g, ' ').split(/[\s/]+/).map(w => w.replace(/\.+$/, '')).filter(w => /[a-z0-9]/.test(w)).slice(0, 8);
+  // Keep the little words only when that's all there is.
+  const words = all.filter(w => !FILLER.has(w)).length ? all.filter(w => !FILLER.has(w)) : all;
+  const matchers = words.map(wordMatcher);
   const z = zone ? +zone : null;
   const scored = [];
   for (const c of data.careers) {
     if (z && c.jobZone !== z) continue;
     let score = 0;
-    if (words.length) {
-      const title = c.title.toLowerCase(), alt = c.titles.join(' ').toLowerCase(), desc = c.description.toLowerCase(), tech = c.hotTechnology.join(' ').toLowerCase();
-      for (const w of words) {
-        if (title.includes(w)) score += 10;
-        else if (alt.includes(w)) score += 6;
-        else if (tech.includes(w)) score += 3;
-        else if (desc.includes(w)) score += 1;
-        else { score = -1; break; }
+    if (matchers.length) {
+      // "Sales Representatives …, Except … Financial Services" isn't a finance job: what follows "Except" doesn't count.
+      const title = c.title.toLowerCase().replace(/,? except\b.*$/, ''), alts = c.titles.map(t => t.toLowerCase()), desc = c.description.toLowerCase(), tech = c.hotTechnology.join(' · ').toLowerCase();
+      for (const m of matchers) {
+        const s = Math.max(10 * m(title), 6 * Math.max(0, ...alts.map(m)), 3 * m(tech), 1 * m(desc));
+        if (!s) { score = -1; break; }
+        score += s;
       }
       if (score < 0) continue;
     }
     scored.push([score, c]);
   }
-  scored.sort((a, b) => b[0] - a[0] || a[1].title.localeCompare(b[1].title));
+  // Best match first; among equal matches, jobs more people do (BLS employment) before rare ones.
+  scored.sort((a, b) => b[0] - a[0] || commonRank(b[1]) - commonRank(a[1]) || a[1].title.localeCompare(b[1].title));
   const lim = Math.min(Math.max(+limit || 30, 1), 100), off = Math.max(+offset || 0, 0);
   return { total: scored.length, results: scored.slice(off, off + lim).map(([, c]) => summary(c)) };
 }
