@@ -19,7 +19,7 @@ const SECTION_PATTERNS = [
   ['interests', /^(interests|hobbies)$/i],
 ];
 
-function sectionOf(line) {
+export function sectionOf(line) {
   const clean = line.replace(/[:|_\-–—=]+$/, '').replace(/\s+/g, ' ').trim();
   if (clean.length > 48) return null;
   for (const [key, re] of SECTION_PATTERNS) if (re.test(clean)) return key;

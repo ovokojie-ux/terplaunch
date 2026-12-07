@@ -45,7 +45,7 @@ test('pages: the newest pages load, and scripts, styles and API answers are sent
   const server = createApp().listen(0);
   try {
     const base = `http://127.0.0.1:${server.address().port}`;
-    for (const p of ['/launch/plan', '/launch/offers', '/launch/check-in', '/me/reminders']) assert.equal((await fetch(base + p)).status, 200, p);
+    for (const p of ['/launch/plan', '/launch/offers', '/launch/check-in', '/launch/kit', '/me/reminders']) assert.equal((await fetch(base + p)).status, 200, p);
     // fetch() unzips for us, so ask with node:http to see the raw header.
     const http = await import('node:http');
     const enc = p => new Promise((ok, bad) => http.get(base + p, { headers: { 'Accept-Encoding': 'gzip' } }, r => { r.resume(); ok(r.headers['content-encoding']); }).on('error', bad));

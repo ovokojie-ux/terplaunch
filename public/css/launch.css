@@ -313,3 +313,32 @@
 @media (max-width: 900px) { .ci-layout { grid-template-columns: minmax(0, 1fr); } .ci-side { position: static; } }
 @media (max-width: 560px) { .ci-row { grid-template-columns: minmax(0, 1fr); } }
 .ci-adjust .ci-acts { margin-top: .8rem; }
+
+/* Application kit (L2) */
+.kt-page { max-width: 62rem; }
+.kt-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.2rem; }
+.kt-step .body { display: grid; gap: .5rem; align-content: start; }
+.kt-chosen { margin: 0; line-height: 1.4; }
+.kt-picks { display: flex; flex-wrap: wrap; gap: .4rem; }
+.kt-picks .choice-chip { font-size: .84rem; padding: .3rem .7rem; text-align: left; }
+.kt-hits { list-style: none; margin: 0; padding: 0; }
+.kt-hit { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-top: 1px dashed var(--rule); padding: .45rem .1rem; cursor: var(--cur-go, pointer); color: var(--ink); }
+.kt-hit:hover, .kt-hit:focus-visible { background: var(--hl); }
+.kt-drop { display: block; border: 2px dashed var(--card-border); border-radius: 6px; padding: .9rem 1rem; cursor: var(--cur-go, pointer); }
+.kt-drop:hover, .kt-drop:focus-visible { border-color: var(--pen); }
+.kt-sugs { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.kt-sug { border: 1.5px solid var(--card-border); border-radius: 6px; padding: .7rem .9rem; background: var(--card); }
+.kt-sug.on { border-color: var(--ok); }
+.kt-sug p { margin: .3rem 0 0; }
+.kt-tick { display: flex; gap: .5rem; align-items: baseline; cursor: var(--cur-go, pointer); }
+.kt-diff { margin-top: .4rem; display: grid; gap: .2rem; }
+.kt-diff p { margin: 0; font-size: .9rem; line-height: 1.45; }
+.kt-before { color: var(--pencil); }
+.kt-diff .label { display: inline-block; min-width: 6.5rem; }
+.kt-gaps { margin-top: .6rem; }
+.kt-result { margin-top: .6rem; }
+.kt-text { width: 100%; resize: vertical; font: .92rem/1.5 var(--f-body); border: 2px solid var(--card-border); border-bottom-color: var(--ink); padding: .6rem .7rem; white-space: pre-wrap; }
+.kt-qs { margin: 0; padding-left: 1.3rem; display: grid; gap: .55rem; }
+.kt-qs li span { display: block; color: var(--pencil); margin-top: .1rem; }
+.kt-ask { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
+@media (max-width: 760px) { .kt-steps { grid-template-columns: 1fr; } }

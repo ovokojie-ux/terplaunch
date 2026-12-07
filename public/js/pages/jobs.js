@@ -343,6 +343,7 @@ export async function renderJob(main, id) {
         <div class="row lj-go">
           ${closed ? '' : `<a class="btn" href="${esc(job.applyUrl)}" target="_blank" rel="noopener" data-apply>Apply on ${esc(applyAt)} ↗</a>`}
           <button type="button" class="btn ${store.tracker[job.id] ? '' : 'line'}" data-save-job aria-pressed="${!!store.tracker[job.id]}">${store.tracker[job.id] ? 'Saved' : 'Save'}</button>
+          ${closed ? '' : `<a class="btn line" href="/launch/kit?job=${encodeURIComponent(job.id)}" data-link>Application kit</a>`}
           ${a.deadline && !closed ? '<button type="button" class="btn line" data-remind>Deadline reminder</button>' : ''}
           ${popButton('more', 'More', { cls: 'btn line', align: 'right' })}
         </div>

@@ -65,10 +65,8 @@ export const SECTIONS = {
         { id: 'tracker', title: 'Application tracker', blurb: 'Saved → Applied → Interviewing → Offer.', now: true, href: '/launch/tracker' },
         { id: 'L1', title: '90-day job search plan', blurb: 'Your next 13 weeks: the deadlines, fairs and events in each, and your applications against the number you set.', now: true, fresh: true, href: '/launch/plan' },
         { id: 'L4', title: 'Am I on track?', blurb: 'A check-in from what you’ve done here: resume, readiness, applications and your plan, with what changed since last time. It adjusts your weekly number to what you actually keep.', now: true, fresh: true, href: '/launch/check-in' },
+        { id: 'L2', title: 'Application kit', blurb: 'Fit your resume to one job (you approve every change), a cover letter draft from your own resume, and the interview questions to expect.', now: true, fresh: true, href: '/launch/kit' },
         { id: 'L3', title: 'Compare job offers', blurb: 'What each offer leaves you every month after taxes, rent and getting to work. Maryland, DC and Virginia taxes built in.', now: true, fresh: true, href: '/launch/offers' },
-      ]],
-      ['Coming next', [
-        { id: 'L2', title: 'Application kit', blurb: 'A tailored resume, cover letter draft, and likely interview questions.', round: 6 },
       ]],
     ],
   },

@@ -26,11 +26,11 @@ One route through UMD, in three modes:
 
 **Round 1, Find it core:** [review] E1 About you · [review] E2 field explorer · [review] E3 major matches · [review] E4 compare majors · [review] E7 first-year plan (Round 1 built Dec 5)
 
-**On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done. On Dec 6 you asked for no keys for now: L2 and S2 wait for the Anthropic key, and reminders are email-only (the text option stays hidden until Twilio is set up).
+**On the backburner (you asked Dec 5: they cost money):** Twilio texts (email reminders still work), the Anthropic API (AI coach, L2, S2), JSearch job search through RapidAPI, hosting and a domain. Built pieces keep working without them; we come back to these after the free work is done. On Dec 6 you asked for no keys for now: L2 and S2 wait for the Anthropic key, and reminders are email-only (the text option stays hidden until Twilio is set up). On Dec 7 you asked for free versions of L2 and S2: they're built from the site's own data and rules, with no AI and no key.
 
 **Rounds 2–5:** built (see each round below, marked [review]).
 
-**Round 6, Launch (Dec 6):** [review] L1 90-day plan · [ ] L2 application kit (needs the Anthropic key) · [review] L3 offer comparison · [review] L4 Am I on track?
+**Round 6, Launch (Dec 6):** [review] L1 90-day plan · [review] L2 application kit (free version, Dec 7) · [review] L3 offer comparison · [review] L4 Am I on track?
 
 **Round 7, AI and alerts (Dec 6):** [ ] S2 Ask-a-Terp (needs the Anthropic key) · [review] S4 milestone reminders by email · [review] S5 career outlook · [review] P5 additions: UMD's own career fairs and clearance times
 
@@ -509,7 +509,14 @@ All five need a dream job (from **Pick a dream job**); without one, each page sa
   - Your applications come from the tracker: each week shows how many you applied to against your number, and the status card says where you are ("Week 3 of 13. You've applied to 7 jobs; your number by the end of this week is 9. That's 2 to go"). The tracker now keeps the date you applied, so moving a job to Interviewing doesn't move it to another week.
   - This week also lists what to do first, from your own data: pick a dream job, check your resume, track your first application, and your top 3 missing skills.
   - Side note: your tracker by stage, Change or End the plan. Kept in this browser. Tour added. Tests: `test/searchplan.test.js`. Screenshots: `docs/design/launch/plan-*.png`.
-- [ ] **L2 AI application kit:** tailored resume (every change shown for approval), cover letter, interview questions. Waits for the Anthropic key.
+- [review] **L2 Application kit, free version** (Dec 7, no AI and no key). Page: **Application kit** (`/launch/kit`), in All tools under Jobs and internships, and an "Application kit" button on each open job's page.
+  - Pick a job (from your tracker, or search the jobs board) and your resume (PDF, Word or text; a resume you checked on the Resume page this visit is reused). Read in your browser; not saved or sent anywhere.
+  - **Fit your resume to this job:** changes to tick, none made until you do, each showing every line before and after. Only three kinds: write a skill the way the listing does when it's the same thing (JS → JavaScript, ML → machine learning; never one activity for another, so "usability testing" is never turned into "user interviews"), put the skills the job asks for first in a skills line, and move your bullet that fits the job to the top of its section. Your words, lines and facts stay the same.
+  - **It asks for these, and your resume doesn't show them:** listed (required, preferred), never added. "Don't add a skill you don't have." Links to classes and project ideas.
+  - Your resume with the changes you ticked: copy or download as text.
+  - **Cover letter draft:** your name, the job and company, and for each skill the job asks for that your resume shows, your own line where you used it (skills on the same line share it). The parts only you can write are left in [brackets].
+  - **Interview questions:** about each matched skill (with the resume line to talk about), each missing one ("How would you get up to speed?"), the job's soft skills, three common ones, and questions to ask them.
+  - Tour added. Tests: `test/applicationKit.test.js`. The AI version (rewording with Claude) stays on the backburner.
 - [review] **L3 Offer comparison** (Dec 6). Page: **Compare job offers** (`/launch/offers`), in All tools under Jobs and internships.
   - Up to three offers. Each: salary, signing bonus, your 401(k) % and the employer's match, where you'd live (search as you type: Maryland counties, DC, Virginia counties, and every U.S. county and metro area the Census reports rent for; "College Park" finds Prince George's County), rent (the Census's typical rent for studio, 1 or 2 bedrooms, with "Use it", or your own), and how you'd get to work (drive, bus or train, walk or bike, from home).
   - The answer first: "Offer A leaves you $N more a month than Offer B after taxes, rent and getting to work", then anything that cuts the other way (more 401(k) money, a bigger signing bonus, hours of commuting saved). Then the table: take-home, federal, Social Security and Medicare, state and county tax, 401(k), rent, getting to work, time commuting, and what's left.

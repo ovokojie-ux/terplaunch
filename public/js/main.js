@@ -45,6 +45,7 @@ import { renderLadder } from './pages/ladder.js';
 import { renderRecruiting } from './pages/recruiting.js';
 import { renderProjects } from './pages/projects.js';
 import { renderOffers } from './pages/offers.js';
+import { renderKit } from './pages/kit.js';
 import { renderSearchPlan } from './pages/searchplan.js';
 import { renderReminders } from './pages/reminders.js';
 import { renderCheckIn } from './pages/checkin.js';
@@ -90,6 +91,7 @@ const ROUTES = [
   { re: /^\/launch\/plan$/, title: '90-day job search plan', render: m => renderSearchPlan(m) },
   { re: /^\/launch\/check-in$/, title: 'Am I on track?', render: m => renderCheckIn(m) },
   { re: /^\/launch\/offers$/, title: 'Compare job offers', render: m => renderOffers(m) },
+  { re: /^\/launch\/kit$/, title: 'Application kit', render: m => renderKit(m) },
   // Every tool on one page. The old section pages open it at their group.
   { re: /^\/(tools|find|plan|launch)$/, title: 'All tools', render: (el, ctx, m) => renderTools(el, m[1]) },
 ];
