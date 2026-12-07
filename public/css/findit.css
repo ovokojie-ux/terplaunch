@@ -446,3 +446,33 @@ a.wa-ev:hover, a.wa-ev:focus-visible { box-shadow: 0 0 0 2px var(--ink); z-index
 .tr-src { margin-top: 1.4rem; }
 @media (max-width: 860px) { .tr-layout { grid-template-columns: minmax(0, 1fr); } .tr-side { grid-column: 1; grid-row: auto; position: static; } }
 @media (max-width: 480px) { .tr-list > li { grid-template-columns: minmax(0, 1fr); } .tr-badge { justify-self: start; } }
+
+/* Ask a question (S2) */
+.ask-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); gap: 1.8rem; align-items: start; margin-top: 1.4rem; }
+.ask-form .field { margin: 0; }
+.ask-q { font-size: 1.25rem; width: 100%; }
+.ask-try[hidden] { display: none; }
+.ask-try { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .9rem; }
+.ask-answers { display: grid; gap: 1.2rem; margin-top: 1.4rem; }
+.ask-card h2 { margin: 0; }
+.ask-sub { margin: .3rem 0 0; }
+.ask-text { margin: .6rem 0 0; line-height: 1.5; }
+.ask-text .label { margin-right: .3rem; }
+.ask-facts { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: .3rem 1rem; margin: .8rem 0 0; }
+.ask-facts dt { font-weight: 600; color: var(--ink-soft); }
+.ask-facts dd { margin: 0; }
+.ask-card h3.label { display: block; margin: .9rem 0 0; }
+.ask-rows { list-style: none; margin: .6rem 0 0; padding: 0; }
+.ask-rows li { padding: .45rem 0; border-top: 1px dashed var(--rule); display: grid; gap: .1rem; }
+.ask-rows li:first-child { border-top: 0; }
+.ask-links { margin: .9rem 0 0; }
+.ask-source { margin: .5rem 0 0; }
+.ask-none { padding: 1rem 0; }
+.ask-none p { margin: 0 0 .5rem; }
+.ask-tools ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+.ask-tools li { margin: .3rem 0; }
+.ask-side { position: sticky; top: 1rem; }
+.ask-knows { list-style: none; padding: 0; margin: .5rem 0; }
+.ask-knows li { margin: 0 0 .6rem; line-height: 1.4; }
+.ask-knows .small { display: block; opacity: .8; }
+@media (max-width: 860px) { .ask-layout { grid-template-columns: minmax(0, 1fr); } .ask-side { position: static; } .ask-facts { grid-template-columns: minmax(0, 1fr); } .ask-facts dd { margin-bottom: .3rem; } }

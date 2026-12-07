@@ -35,6 +35,7 @@ import { termDates, DATES_PAGE, datesBetween } from '../data/termDates.js';
 import { courseGpa, courseGrades, courseUrl, professor, lastPlanetTerpRun } from '../data/planetterp.js';
 import { searchCareers, getCareer, careersForMajor, routeMapData, careersAbout, fieldsMap, getField, majorFacts, careersForTitle, planBFor, onetKeyword } from '../data/careers.js';
 import { onetKeywordSearch } from '../data/onetSearch.js';
+import { answer as askAnswer, ASK_MAX } from '../data/ask.js';
 import { ladder, recruitingFacts, topSkills } from '../../shared/careerPaths.js';
 import { ROLE_FAMILIES } from '../../shared/roles.js';
 import { freshness } from '../data/freshness.js';
@@ -482,6 +483,9 @@ api.get('/careers', rateLimit('careers', 240, 600_000), wrap(async (req, res) =>
   const onet = await onetKeywordSearch(onetKeyword(text));
   res.json(searchCareers({ q: text, zone, limit, offset, onet }));
 }));
+
+// Ask-a-Terp (S2), free version: answers only from the site's own data, each with its source.
+api.get('/ask', rateLimit('ask', 240, 600_000), wrap(async (req, res) => res.json(askAnswer(String(req.query.q || '').slice(0, ASK_MAX)))));
 
 // Dream job from a real listing (P1): the careers a job title is, closest first.
 api.get('/careers/for-title', wrap(async (req, res) => {

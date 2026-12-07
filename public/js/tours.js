@@ -160,6 +160,10 @@ export const TOURS = {
     { target: '.of-results', title: 'What each one leaves you', text: 'Taxes, rent and commuting come out, month by month. The top line says which offer leaves you more, and what you’d trade for it.' },
     { target: '.of-side .sticky', title: 'Next to typical pay', text: 'What your dream job typically pays, and offers from your tracker to add.' },
   ],
+  ask: [
+    { target: '.ask-q', title: 'Ask in your own words', text: 'A class code, a UMD date, an AP score, a major, a career fair or a job. Answers show as you type.' },
+    { target: '.ask-side .sticky', title: 'Only what it knows', text: 'Every answer comes from the data listed here and links its source. If the data doesn’t have it, it says so.' },
+  ],
   kit: [
     { target: '.kt-step', title: 'Pick the job', text: 'One from your tracker, or search our jobs board. A job’s page also has an Application kit button.' },
     { target: '.kt-step:nth-child(2)', title: 'Add your resume', text: 'It’s read in this browser and not sent anywhere. Then you get changes to tick, a cover letter draft and likely interview questions.' },
@@ -193,6 +197,7 @@ export function pageTour(path) {
   if (path === '/launch/check-in') return { id: 'checkIn', steps: TOURS.checkIn, waitFor: '.ci-list' };
   if (path === '/me/reminders') return { id: 'reminders', steps: TOURS.reminders, waitFor: '.rm-list, .rm-main .empty' };
   if (path === '/launch/plan') return { id: 'searchPlan', steps: TOURS.searchPlan, waitFor: '.sp-now, .sp-setup' };
+  if (path === '/ask') return { id: 'ask', steps: TOURS.ask, waitFor: '.ask-q' };
   if (path === '/launch/kit') return { id: 'kit', steps: TOURS.kit, waitFor: '.kt-step' };
   if (path === '/launch/offers') return { id: 'offers', steps: TOURS.offers, waitFor: '.of-side .sticky' };
   if (path === '/plan/projects') return { id: 'projects', steps: TOURS.projects, waitFor: '.pj-main, .empty, .form-error' };

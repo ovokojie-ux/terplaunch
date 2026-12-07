@@ -132,6 +132,14 @@ export function loadJobTitles(d) {
 }
 const jobTitlesFor = code => { if (jobTitles === undefined) loadJobTitles(); return jobTitles?.get(code) || ''; };
 
+/** Every name O*NET gives a job, lowercased: its title (without "Except …"), the short list, and the full list. */
+export function jobNames(code) {
+  ensure();
+  const c = byCode.get(code);
+  if (!c) return [];
+  return [c.title.replace(/,? except\b.*$/i, ''), ...c.titles, ...jobTitlesFor(code).split(' | ')].map(s => s.toLowerCase().trim()).filter(Boolean);
+}
+
 // Little words that don't say anything about the job ("I want a job in finance").
 const FILLER = new Set('a an the and or to of in for with on at as i me my im want wanna would like love be become becoming being am is are get go going into do doing job jobs career careers something someone work working'.split(' '));
 const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

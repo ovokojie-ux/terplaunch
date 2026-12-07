@@ -32,7 +32,7 @@ One route through UMD, in three modes:
 
 **Round 6, Launch (Dec 6):** [review] L1 90-day plan · [review] L2 application kit (free version, Dec 7) · [review] L3 offer comparison · [review] L4 Am I on track?
 
-**Round 7, AI and alerts (Dec 6):** [ ] S2 Ask-a-Terp (needs the Anthropic key) · [review] S4 milestone reminders by email · [review] S5 career outlook · [review] P5 additions: UMD's own career fairs and clearance times
+**Round 7, AI and alerts (Dec 6):** [review] S2 Ask-a-Terp (free version, Dec 7) · [review] S4 milestone reminders by email · [review] S5 career outlook · [review] P5 additions: UMD's own career fairs and clearance times
 
 **Round 8, Polish (Dec 6):** [review] tests for every feature, fresh install, speed, UMD facts and links · skipped as you asked: phones and accessibility · hosting on the backburner
 
@@ -530,7 +530,10 @@ All five need a dream job (from **Pick a dream job**); without one, each page sa
   - Side note: how many listings for your dream job are open to your class year (seniors also see how many are for after graduation). Tour added. Tests: `test/checkin.test.js`. Screenshot: `docs/design/launch/checkin-desktop.png`.
 
 ## Round 7 — AI and alerts
-- [ ] **S2 Ask-a-Terp:** answers grounded in the site's own data. Waits for the Anthropic key.
+- [review] **S2 Ask a question, free version** (Dec 7, no AI and no key). Page: **Ask a question** (`/ask`), first in All tools under Classes and your degree. Answers show as you type; the address keeps the question, so it can be shared.
+  - Answers only from the site's data, each with its source and date: a **class code** (credits, Gen Eds, prerequisites and other rules in Testudo's words, sections and open seats this term, PlanetTerp's average GPA, "Add to your schedule"); **UMD dates** (breaks, finals, first and last day of classes, drop and withdraw deadlines, registration, waitlist, grades, graduation), the next one ahead or the term you name; **AP and IB scores** (credits, the UMD class and Gen Ed, from the registrar's current chart, which the answer names); **majors** (college, Limited Enrollment, UMD Admissions' own description, UMD grads' earnings, common jobs and pay, four-year plan links); **career fairs** (this semester's, or the one you name); **security clearance** times; and **careers** (pay in the U.S., Maryland and DC, job growth, usual education).
+  - Careful with words: "make 100k" isn't a course, "AP Psychology" isn't the major, "fair" isn't a job, a field ("engineering") isn't a job, and a word only in a job's description doesn't name it ("what jobs pay the most" gets no career). When nothing fits: "No direct answer in this site's data", with tools that might help, never a guess. It says it doesn't know your own record and to ask your advisor.
+  - Side note: what it knows and where each part comes from. Tour added. Tests: `test/ask.test.js`. The AI version stays on the backburner.
 - [review] **S4 Milestone reminders by email** (Dec 6). Page: **Reminders** (`/me/reminders`), in All tools under Planning a career, and linked from the 90-day plan and the check-in.
   - One list by month of every dated thing that matters to you: deadlines of jobs you saved, UMD career fairs that fit you, the registrar's dates that matter for a job search or registration, your transfer deadlines, your 90-day plan's halfway point and end, and dates of your own ("Add a date of your own"). Each has **Email me** (or **Change**).
   - Email only for now: you confirm your address with a 6-digit code once. Pick when: 2 weeks, 1 week, 3 days or 1 day before, or the morning of. They go out at 8 a.m. College Park time. Every email has a link back to the page and one-click unsubscribe. If the Career Center moves a fair, the old reminder is cancelled instead of sent.

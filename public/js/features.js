@@ -20,6 +20,7 @@ export const SECTIONS = {
         { id: 'E5', title: 'AP/IB credit', blurb: 'What each score earns at UMD: credits, the class it counts as, and the Gen Ed it covers. From the official charts.', now: true, fresh: true, href: '/find/ap-credit' },
         { id: 'E6', title: 'What to take next', blurb: 'High school classes: what UMD expects by graduation, and the AP and IB exams that count for the majors you like.', now: true, fresh: true, href: '/find/next-classes' },
         { id: 'E8', title: 'A week at UMD', blurb: 'Your first semester on a real week: class times from Testudo and campus events that fit around them.', now: true, fresh: true, href: '/find/week' },
+        { id: 'S2', title: 'Ask a question', blurb: 'Class facts, UMD dates, AP credit, majors, career fairs and pay, answered from the site’s data with the source. No guesses.', now: true, fresh: true, href: '/ask' },
         { id: 'E9', title: 'Transfer path', blurb: 'Coming from another college: what UMD needs from you, your deadlines, and whether MTAP’s guaranteed admission still fits.', now: true, fresh: true, href: '/find/transfer' },
       ]],
     ],
@@ -77,7 +78,7 @@ export const SECTIONS = {
 // Each tool appears once. Ids point into SECTIONS above.
 export const TOOL_GROUPS = [
   { id: 'jobs', name: 'Jobs and internships', ids: ['jobs', 'tracker', 'resume', 'L1', 'L2', 'L3', 'L4'] },
-  { id: 'classes', name: 'Classes and your degree', ids: ['P11', 'P3', 'E7', 'P4', 'E5', 'E9'] },
+  { id: 'classes', name: 'Classes and your degree', ids: ['S2', 'P11', 'P3', 'E7', 'P4', 'E5', 'E9'] },
   { id: 'majors', name: 'Choosing a major', ids: ['E1', 'E3', 'E4', 'E2', 'S1', 'E6', 'E8'] },
   { id: 'career', name: 'Planning a career', ids: ['P1', 'P2', 'P10', 'S6', 'S4', 'P5', 'P6', 'P7', 'P8', 'P9'] },
   { id: 'campus', name: 'Campus life and experience', ids: ['events', 'clubs'] },
