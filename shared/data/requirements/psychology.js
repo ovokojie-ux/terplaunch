@@ -26,6 +26,7 @@ export default {
   name: 'Psychology',
   degree: 'B.A. or B.S.',
   college: 'BSOS',
+  subjects: ['PSYC'],
   effective: 'Students who added the major after Fall 2021 schedule adjustment',
   sources: [
     { title: 'Degree Requirements (BS and BA), Department of Psychology', url: 'https://psyc.umd.edu/undergraduate/degree-requirements-bs-and-ba' },

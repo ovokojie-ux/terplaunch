@@ -203,17 +203,21 @@ function candidates(g, ctx) {
   const lists = g.areas ? [...new Set(Object.values(g.areas).flat())] : g.from || [];
   const avail = ctx.entries.filter(e => e.kind === 'course' && ctx.canUse(e, g));
   for (const item of lists) {
-    if (isPattern(item)) {
+    const alts = parseItem(item);
+    // A lone pattern (CMSC4xx): every matching course counts on its own.
+    if (alts.length === 1 && alts[0].length === 1 && isPattern(item)) {
       for (const e of avail) if (matchesPattern(e.code, item) && !excluded(e.code) && passesWhere(e) && !seen.has(e.code)) {
         seen.add(e.code);
         units.push({ item, entries: [e], areas: areaKeys(item) });
       }
       continue;
     }
-    for (const alt of parseItem(item)) {
-      const found = alt.map(c => avail.find(e => e.code === c));
-      if (found.every(Boolean) && !alt.some(excluded) && !seen.has(alt.join('+'))) {
-        seen.add(alt.join('+'));
+    // An item with choices (BMGT485|INST453, BMGT321|BMGT428*) counts once, for the first choice in the plan.
+    for (const alt of alts) {
+      const found = alt.map(c => avail.find(e => matchesPattern(e.code, c) && (!isPattern(c) || (!excluded(e.code) && passesWhere(e)))));
+      const key = found.every(Boolean) && found.map(e => e.code).join('+');
+      if (key && !found.some(e => excluded(e.code)) && !seen.has(key)) {
+        seen.add(key);
         units.push({ item, entries: found, areas: areaKeys(item) });
         break;
       }
@@ -512,5 +516,7 @@ export function validatePlan(program, plan, { facts, option } = {}) {
   return { program: program.id, option: opt, ok: problems === 0, problems, credits, perTerm, groups, genEd: genEd.slots, rules, benchmarks, warnings, items, prior };
 }
 
+/** The sample plan for a degree option: its own when the department publishes one per track, else the major's. */
+export const sampleFor = (program, option) => program.options?.find(o => o.id === (option || program.options.find(x => x.default)?.id))?.sample || program.sample;
 /** The department's own sample plan, in the shape validatePlan takes. */
-export const samplePlan = program => ({ terms: program.sample.map(t => ({ label: t.label, items: [...t.items] })) });
+export const samplePlan = (program, option) => ({ terms: sampleFor(program, option).map(t => ({ label: t.label, items: [...t.items] })) });

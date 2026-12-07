@@ -5,6 +5,7 @@ export default {
   name: 'Computer Science',
   degree: 'B.S.',
   college: 'CMNS',
+  subjects: ['CMSC'],
   track: 'General Track',
   effective: 'Students who started at UMD in Fall 2024 or later',
   sources: [

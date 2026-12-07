@@ -51,7 +51,7 @@ export function renderCompare(main) {
   const { openCareer, openMajor } = careerPanels();
   const about = sheet({ title: 'About this comparison', kicker: 'Compare majors' });
   about.body.innerHTML = `<ul class="fx-sources">
-      <li><b>Math load and sample classes</b> come from the department’s own requirements, which we’ve copied as data for a few majors so far (Computer Science, Psychology, Finance, Biological Sciences, Mechanical Engineering). “Heavy”, “Medium” and “Light” are our rough labels from how many math and statistics courses every student must take; the list under it is what they’re based on.</li>
+      <li><b>Math load and sample classes</b> come from the department’s own requirements, which we’ve copied as data for some majors so far (the four-year plan’s major list shows which). “Heavy”, “Medium” and “Light” are our rough labels from how many math and statistics courses every student must take; the list under it is what they’re based on.</li>
       <li>For other majors, the department’s own 4-year plan is linked instead. We’ll add more majors’ requirements over time.</li>
       <li><b>Earnings:</b> College Scorecard, for UMD graduates in the major’s field, a year and four years after graduating. Some majors share one field’s numbers.</li>
       <li><b>Where graduates work:</b> U.S. Census Bureau, American Community Survey, people 25 to 64 with that college major (all schools).</li>

@@ -5,6 +5,7 @@ export default {
   name: 'Finance',
   degree: 'B.S.',
   college: 'BMGT',
+  subjects: ['BMGT'],
   effective: 'Fall 2024 (Smith School curriculum checklist 0503F)',
   sources: [
     { title: 'Business Four Year Academic Plan (Finance), Smith School (Google Drive PDF)', url: 'https://drive.google.com/file/d/1zl__a5n-jNycoQgslANXfOQ3DfUBq1ZE/view' },

@@ -15,6 +15,7 @@ export default {
   name: 'Biological Sciences',
   degree: 'B.S.',
   college: 'CMNS',
+  subjects: ['BSCI'],
   track: 'General Biology (GENB)',
   effective: 'August 2026',
   sources: [

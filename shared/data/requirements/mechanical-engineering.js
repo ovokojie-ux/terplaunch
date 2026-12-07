@@ -5,6 +5,7 @@ export default {
   name: 'Mechanical Engineering',
   degree: 'B.S.',
   college: 'ENGR',
+  subjects: ['ENME'],
   effective: 'Fall 2026 graduation plan',
   sources: [
     { title: 'Mechanical Engineering requirements and graduation plan, updated Fall 2026 (Clark School PDF)', url: 'https://eng.umd.edu/sites/clark.umd.edu/files/resource_documents/mechanical_fall_2026_gradplan.pdf' },

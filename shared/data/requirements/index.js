@@ -2,8 +2,11 @@
 // pages and documents (listed in its `sources`), so a person can check every line against the original.
 //
 // Format of one major:
-//   id, name, degree, college, track?, effective, sources[{ title, url }], totalCredits
-//   options?   [{ id, name, default?, adds?: [group ids] }]  e.g. Psychology B.A. or B.S.
+//   id, name, degree, college, track?, read? (date we copied it; else REQUIREMENTS_READ), effective, sources[{ title, url }],
+//   totalCredits, sampleCredits? (the sample plan's total, for the tests)
+//   subjects   the major's own subject codes (['BMGT']); Gen Ed slots that must be outside the major skip them
+//   options?   [{ id, name, default?, adds?: [group ids], sample? }]  e.g. Psychology B.A. or B.S.; a track with its own
+//              official plan gives its own `sample` (Accounting's CPA and Advisory tracks)
 //   groups     the major's requirements, checked in order:
 //     { id, title, kind: 'all', items: [item] }                 every item is needed
 //     { id, title, kind: 'pick', count?, credits?, from?: [item or pattern], areas?, ... }   choose from a list
@@ -16,6 +19,8 @@
 //       overlap [group ids]     may reuse courses those groups already counted
 //       option                  only for that degree option (e.g. 'bs')
 //       needsApproval [patterns], concentrations { name: [codes] }, minGrade, afterCredits, note
+//       chooseFrom 'the department’s list of …'   the source says to pick from a list it doesn't print; with no
+//                               `from`, the plan leaves the slot for you and says where the list is (never guessed)
 //   benchmarks [{ by: credits, items, minGrade?, note }]   courses due by a credit count
 //   rules      [{ type: 'totalCredits'|'upperLevelCredits'|'deptCredits'|'courseCount'|'maxPerTerm'|
 //                       'maxCreditsPerTerm'|'combined'|'note', ... }]
@@ -37,9 +42,20 @@ import psychology from './psychology.js';
 import finance from './finance.js';
 import biologicalSciences from './biological-sciences.js';
 import mechanicalEngineering from './mechanical-engineering.js';
+// Robert H. Smith School of Business
+import accounting from './accounting.js';
+import informationSystems from './information-systems.js';
+import internationalBusiness from './international-business.js';
+import management from './management.js';
+import marketing from './marketing.js';
+import operationsManagement from './operations-management-and-business-analytics.js';
+import supplyChainManagement from './supply-chain-management.js';
 
 export const REQUIREMENTS = Object.fromEntries(
-  [computerScience, psychology, finance, biologicalSciences, mechanicalEngineering].map(p => [p.id, p]),
+  [
+    computerScience, psychology, finance, biologicalSciences, mechanicalEngineering,
+    accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
+  ].map(p => [p.id, p]),
 );
 
 export const REQUIREMENTS_READ = '2026-12-04';

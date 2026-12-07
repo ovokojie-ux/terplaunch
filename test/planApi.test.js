@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const { createApp } = await import('../server/index.js');
+const { REQUIREMENTS } = await import('../shared/data/requirements/index.js');
 const server = createApp().listen(0);
 const base = `http://127.0.0.1:${server.address().port}/api`;
 test.after(() => server.close());
@@ -12,7 +13,9 @@ const post = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Co
 
 test('lists the majors we have requirements for', async () => {
   const r = await (await fetch(`${base}/requirements`)).json();
-  assert.deepEqual(r.majors.map(m => m.id).sort(), ['biological-sciences', 'computer-science', 'finance', 'mechanical-engineering', 'psychology']);
+  assert.deepEqual(r.majors.map(m => m.id).sort(), Object.keys(REQUIREMENTS).sort());
+  for (const id of ['biological-sciences', 'computer-science', 'finance', 'mechanical-engineering', 'psychology', 'accounting', 'supply-chain-management']) assert.ok(r.majors.some(m => m.id === id), id);
+  assert.ok(r.majors.every(m => m.collegeName && /^\d{4}-\d\d-\d\d$/.test(m.read)), 'each major says its school and when we read it');
   assert.ok(r.majors.every(m => m.sources.length && m.sources.every(s => /^https:\/\//.test(s.url))));
   const cs = await (await fetch(`${base}/requirements/computer-science`)).json();
   assert.ok(cs.groups.length && cs.sample.length === 8);

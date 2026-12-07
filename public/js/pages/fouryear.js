@@ -60,6 +60,10 @@ export function renderFourYear(main) {
   if (!viewOnly) { const d = dreamJob(); state.career = d ? { code: d.code, title: d.title } : null; }
   let majors = [];
   let readOn = '';      // when we last read the departments' requirement sheets
+  const readDate = () => {
+    const read = majors.find(m => m.id === state.major)?.read || readOn;
+    return read ? new Date(read + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'when we last read them';
+  };
   let plan = null;       // the last plan from the server
   let building = 0;      // request counter, so an old answer never replaces a newer one
 
@@ -81,7 +85,7 @@ export function renderFourYear(main) {
       <div class="body fy-setup-grid">
         <div>
           <label class="field"><span class="label">Major</span><select class="blank" name="major"><option value="">Loading majors…</option></select></label>
-          <p class="hint muted fy-major-hint">Five majors so far. More are on the way.</p>
+          <p class="hint muted fy-major-hint"></p>
           <div class="field" data-option-field hidden><span class="label">Degree</span><div data-options></div></div>
           <div class="field">
             <label class="label" for="fy-interest">Interests</label>
@@ -125,6 +129,7 @@ export function renderFourYear(main) {
   const result = main.querySelector('.fy-result');
   const status = main.querySelector('[data-status]');
   const majorSel = form.querySelector('[name=major]');
+  const majorHint = form.querySelector('.fy-major-hint');
   const setupSheet = sheet({ title: 'Your answers', kicker: 'The plan is built from', className: 'fy-setup-sheet' });
   const checkSheet = sheet({ title: 'Requirement checklist', kicker: 'Checked after every change', className: 'fy-check-sheet' });
   const summaryBar = main.querySelector('.fy-summary');
@@ -189,7 +194,11 @@ export function renderFourYear(main) {
       const mine = (currentProfile()?.school?.majorIds || []).find(id => majors.some(m => m.id === id));
       if (mine) state.major = mine;
     }
-    majorSel.innerHTML = `<option value="">Choose your major…</option>${majors.map(m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}`;
+    // Grouped by school or college, A to Z, so a long list stays easy to scan.
+    const colleges = [...new Set(majors.map(m => m.collegeName))].sort();
+    const opt = m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}</option>`;
+    majorSel.innerHTML = `<option value="">Choose your major…</option>${colleges.map(c => `<optgroup label="${esc(c)}">${majors.filter(m => m.collegeName === c).sort((a, b) => a.name.localeCompare(b.name)).map(opt).join('')}</optgroup>`).join('')}`;
+    majorHint.textContent = `${majors.length} majors so far. More are on the way.`;
     majorSel._ddSync?.();
     drawOptions();
     drawCareerSuggestions();
@@ -555,7 +564,7 @@ export function renderFourYear(main) {
       </div>
       ${asks.length ? `<section class="fy-ask fy-print-only" aria-hidden="true"><h3>Questions for my advisor</h3><ol>${asks.map(q => `<li>${esc(q)}</li>`).join('')}</ol><p class="fy-ask-notes">Notes: ______________________________________________________________________________</p></section>` : ''}
       <div class="fy-sign"><p>Advisor ______________________________ Date __________</p><p>Student ______________________________ Date __________</p></div>
-      <p class="fy-fine muted">TerpLaunch is a student project, not UMD. This plan follows the department’s published sample plan and requirements as of ${esc(readOn ? new Date(readOn + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'when we last read them')}, and Testudo’s Fall 2026 and Spring 2027 schedules. Courses and requirements change; your advisor and the UMD catalog have the final word.</p>`;
+      <p class="fy-fine muted">TerpLaunch is a student project, not UMD. This plan follows the department’s published sample plan and requirements as of ${esc(readDate())}, and Testudo’s Fall 2026 and Spring 2027 schedules. Courses and requirements change; your advisor and the UMD catalog have the final word.</p>`;
     checkSheet.setTitle(toFix ? `Requirement checklist: ${toFix} to fix` : 'Requirement checklist');
     checkSheet.body.innerHTML = `${p.notes.length ? `<div class="sticky fy-sheet-notes" style="--r:-.5deg"><span class="label">Notes</span><ul class="fy-notes">${p.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
       <div class="fy-check-body">${checklist(c)}</div>`;

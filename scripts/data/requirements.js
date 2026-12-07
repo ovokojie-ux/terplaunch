@@ -25,7 +25,7 @@ export function namedCodes(p) {
   for (const b of p.benchmarks || []) b.items.filter(i => !i.startsWith('#')).forEach(add);
   for (const r of p.rules || []) [...(r.exclude || []), ...(Array.isArray(r.labs) ? r.labs : [])].forEach(add);
   (p.labs || []).forEach(add);
-  for (const t of p.sample) for (const s of t.items) { const slot = parseSlot(s); if (slot.type === 'course') slot.alts.flat().forEach(c => codes.add(c)); }
+  for (const t of [...p.sample, ...(p.options || []).flatMap(o => o.sample || [])]) for (const s of t.items) { const slot = parseSlot(s); if (slot.type === 'course') slot.alts.flat().forEach(c => codes.add(c)); }
   return { codes, patterns };
 }
 
@@ -35,7 +35,13 @@ function main() {
   if (!terms.length) throw new Error('No Testudo terms in the database. Run `npm run data:courses` first.');
   const testudo = testudoRecords(db);
   const ptIds = new Set(db.prepare('SELECT id FROM pt_courses').all().map(r => r.id));
-  if (!ptIds.size) console.warn('No PlanetTerp courses in the database; run `npm run data:grades` to check older courses too.');
+  if (!ptIds.size) {
+    // Without PlanetTerp, keep the older courses the last build found there, so a rebuild never drops them.
+    let last = null;
+    try { last = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch { /* no earlier build */ }
+    for (const c of last?.pastOnly || []) ptIds.add(c);
+    console.warn(`No PlanetTerp courses in the database (run \`npm run data:grades\` to check older courses); kept ${ptIds.size} from the last build.`);
+  }
 
   const courses = {}, pastOnly = new Set(), missing = {}, unverified = {};
   for (const p of Object.values(REQUIREMENTS)) {

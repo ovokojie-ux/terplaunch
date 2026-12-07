@@ -11,7 +11,7 @@
 //   priorCredits  other credit coming in that isn't a specific UMD course (elective AP credit, college classes
 //                 with no UMD equivalent). It counts toward the 120, not toward a requirement.
 //   swaps     { 'termIndex:itemIndex': 'CODE' } the student's own picks, kept as they are
-import { validatePlan, parseSlot, matchesPattern, isPattern, parseItem, GEN_ED_SLOTS, GEN_ED_TITLES } from './requirements.js';
+import { sampleFor, validatePlan, parseSlot, matchesPattern, isPattern, parseItem, GEN_ED_SLOTS, GEN_ED_TITLES } from './requirements.js';
 import { prereqStatus, prereqSummary, prereqCodes } from './prereqs.js';
 
 // ---------- what the student cares about
@@ -175,7 +175,7 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     const s = /spring/i.test(label) ? 'spring' : /fall/i.test(label) ? 'fall' : null;
     return s && (!loadedSeasons.size || loadedSeasons.has(s)) ? s : null;
   };
-  const terms = program.sample.map(t => ({
+  const terms = sampleFor(program, opt).map(t => ({
     label: t.label,
     season: seasonOf(t.label),
     slots: t.items.map(raw => ({ raw, slot: parseSlot(raw), value: raw })),
@@ -218,7 +218,7 @@ function build({ program, option, catalog, interests = [], career = null, prior 
   {
     const slotCredits = s => s.slot.credits ?? (s.slot.type === 'course' ? s.slot.alts[0].reduce((n, c) => n + credit(c), 0) : 3);
     const priorCredits = otherCredits + prior.reduce((n, p) => n + (typeof p === 'string' ? credit(p) : p.credits ?? credit(p.code)), 0);
-    const sampleTotal = program.sample.reduce((n, t) => n + t.items.reduce((m, raw) => { const sl = parseSlot(raw); return m + (sl.credits ?? (sl.type === 'course' ? sl.alts[0].reduce((k, c) => k + credit(c), 0) : 3)); }, 0), 0);
+    const sampleTotal = sampleFor(program, opt).reduce((n, t) => n + t.items.reduce((m, raw) => { const sl = parseSlot(raw); return m + (sl.credits ?? (sl.type === 'course' ? sl.alts[0].reduce((k, c) => k + credit(c), 0) : 3)); }, 0), 0);
     const target = Math.max(sampleTotal, program.rules?.find(r => r.type === 'totalCredits')?.min || 120);
     let total = priorCredits + terms.reduce((n, t) => n + t.slots.reduce((m, s) => m + slotCredits(s), 0), 0);
     for (const t of terms) {
@@ -377,7 +377,9 @@ function build({ program, option, catalog, interests = [], career = null, prior 
 
   function fillGroup(s, ctx) {
     const g = groups[s.slot.group];
-    const st = (groupState[g.id] ??= { picks: [], areaCount: {}, dept: null });
+    // The department keeps the list of choices somewhere our sources don't show: say where, don't guess.
+    if (g.chooseFrom && !(g.from || []).length && !g.areas) { s.status = 'open'; s.why = [`Pick one from ${g.chooseFrom}. Your advisor can confirm it counts.`]; s.done = true; return; }
+    const st = (groupState[g.id] ??= { picks: [], items: new Set(), areaCount: {}, dept: null });
     let cands = groupCandidates(g, s.slot);
     // Area rules (CS: 3+ areas, at most 3 per area; Biology: one from each category).
     const rule = g.areaRule || {};
@@ -405,9 +407,24 @@ function build({ program, option, catalog, interests = [], career = null, prior 
       const enough = cands.filter(c => c.courses.reduce((n, x) => n + x.credits, 0) >= per);
       if (per > 3 && enough.length) cands = enough;
     }
+    // A line with choices (BMGT485 or INST453) counts once: once it has a pick, or you have one of its courses, skip it.
+    const itemDone = it => st.items.has(it) || parseItem(it).some(a => a.every(code => !isPattern(code) && priorSet.has(code)));
+    cands = cands.filter(c => parseItem(c.item).length < 2 || !itemDone(c.item));
     for (const l of g.limits || []) {
       const n = st.picks.filter(p => l.from.some(it => matchesPattern(p, it))).length;
       if (n >= l.max) cands = cands.filter(c => !l.from.some(it => matchesPattern(c.unit[0], it)));
+    }
+    // A subject-credit rule (Smith: 45 credits of BMGT). If the courses planned so far and the major's other open slots
+    // can't reach it without this one, this pick has to be in that subject.
+    for (const r of program.rules || []) {
+      if (r.type !== 'deptCredits') continue;
+      const inDept = code => code.slice(0, 4) === r.dept;
+      const deptCr = codes => codes.filter(inDept).reduce((n, c) => n + credit(c), 0);
+      let have = deptCr(priorCodes);
+      for (const t of terms) for (const x of t.slots) have += x.codes ? deptCr(x.codes) : x.slot.type === 'course' ? deptCr(x.slot.alts[0]) : 0;
+      const later = terms.reduce((n, t) => n + t.slots.filter(x => x !== s && !x.done && x.slot.type === 'group' && groups[x.slot.group] && [...acceptsCode(groups[x.slot.group])].some(inDept)).reduce((m, x) => m + (x.slot.credits || 3), 0), 0);
+      const mine = cands.filter(c => c.unit.every(inDept));
+      if (have + later < r.min && mine.length) cands = mine;
     }
     if (g.sameDept) {
       st.dept ??= chooseDept(g, cands, ctx);
@@ -426,6 +443,7 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     const unit = pick.c._c.unit;
     take(s, unit, { status: 'suggested', why: pick.why.length ? pick.why : [`counts for ${s.need}`], alternatives: goodAlts(ranked, ranked[0]) }, ctx);
     st.picks.push(...unit);
+    st.items.add(pick.c._c.item);
     if (g.areas) {
       const keys = s.slot.area ? [s.slot.area] : areasOf(pick.c._c);
       const k = keys.sort((a, b) => (st.areaCount[a] || 0) - (st.areaCount[b] || 0))[0];
@@ -440,16 +458,18 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     return accepts.get(g.id);
   }
 
-  /** Courses (or lecture+lab pairs) a group accepts: [{ unit: [codes], courses: [course] }]. */
+  /** Courses (or lecture+lab pairs) a group accepts: [{ unit: [codes], courses: [course], item }]. */
   function groupCandidates(g, slot) {
     const list = slot.area ? g.areas[slot.area] : g.areas ? [...new Set(Object.values(g.areas).flat())] : g.from || g.items || [];
     const out = new Map();
     const ok = c => c && !(g.exclude || []).includes(c.id) && !(g.excludeDept || []).includes(c.dept) && passesWhere(g, c);
+    const add = (key, unit) => { if (!out.has(key)) out.set(key, unit); };
     for (const it of list) {
-      if (isPattern(it)) { for (const c of catalog.list()) if (matchesPattern(c.id, it) && ok(c)) out.set(c.id, { unit: [c.id], courses: [c] }); continue; }
+      // Each choice of a line ("BMGT321|BMGT428*"); a pattern choice (BMGT428*) brings every course it matches.
       for (const a of parseItem(it)) {
+        if (a.length === 1 && isPattern(a[0])) { for (const c of catalog.list()) if (matchesPattern(c.id, a[0]) && ok(c)) add(c.id, { unit: [c.id], courses: [c], item: it }); continue; }
         const courses = a.map(code => catalog.get(code));
-        if (courses.every(ok)) out.set(a.join('+'), { unit: a, courses });
+        if (courses.every(ok)) add(a.join('+'), { unit: a, courses, item: it });
       }
     }
     return [...out.values()];
@@ -471,7 +491,9 @@ function build({ program, option, catalog, interests = [], career = null, prior 
 
   function fillGenEd(s, ctx) {
     const parts = s.slot.parts;
-    const cands = catalog.list().filter(c => c.genEd.length && parts.every(p => p.some(code => c.genEd.includes(code))) && !/H$/.test(c.id));
+    // UMD wants a Scholarship in Practice course outside your major; the major's own (BMGT495 for Smith) come as required courses.
+    const outside = parts.flat().includes('DSSP');
+    const cands = catalog.list().filter(c => c.genEd.length && parts.every(p => p.some(code => c.genEd.includes(code))) && !/H$/.test(c.id) && !(outside && (program.subjects || []).includes(c.dept)));
     const ok = cands.filter(c => !blocked(c, ctx, { strictPrereq: true }));
     const overlay = ['SCIS', 'DVUP', 'DVCC'].filter(x => !parts.flat().includes(x));
     const ranked = rank(ok, ctx, { credits: s.slot.credits, extra: c => overlay.filter(x => c.genEd.includes(x)).length * 0.75 + (ctx.year <= 2 && c.level <= 200 ? 0.5 : 0) });

@@ -17,7 +17,7 @@ import { createSeatAlert, listSeatAlerts, cancelSeatAlert } from '../notify/seat
 import { reviewStats, moderationQueue, moderate, ReviewError } from '../reviews.js';
 import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipeline/llm.js';
 import { analyzeJob } from '../../shared/jobAnalysis.js';
-import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer } from '../../shared/umd.js';
+import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer, COLLEGES } from '../../shared/umd.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
@@ -653,7 +653,7 @@ const COURSE_CODE = /^[A-Z]{4}\d{3}[A-Z]?$/;
 const SLOT = /^[A-Za-z0-9@#~:|+/*-]{1,60}$/;
 const programParam = (id, option) => {
   const program = REQUIREMENTS[String(id || '')];
-  if (!program) throw new UserError(`We don't have the requirements for that major yet. We have: ${Object.values(REQUIREMENTS).map(p => p.name).join(', ')}.`, 404);
+  if (!program) throw new UserError(`We don't have the requirements for that major yet (${Object.keys(REQUIREMENTS).length} majors so far).`, 404);
   if (option && !(program.options || []).some(o => o.id === option)) throw new UserError('That degree option isn’t one this major offers.', 400);
   return program;
 };
@@ -668,7 +668,7 @@ const priorParam = v => (Array.isArray(v) ? v : []).slice(0, 40).map(p => {
 api.get('/requirements', wrap(async (req, res) => {
   res.json({
     read: REQUIREMENTS_READ,
-    majors: Object.values(REQUIREMENTS).map(p => ({ id: p.id, name: p.name, degree: p.degree, college: p.college, effective: p.effective, options: p.options || [], sources: p.sources })),
+    majors: Object.values(REQUIREMENTS).map(p => ({ id: p.id, name: p.name, degree: p.degree, college: p.college, collegeName: COLLEGES[p.college]?.short || 'Other programs', effective: p.effective, read: p.read || REQUIREMENTS_READ, options: p.options || [], sources: p.sources })),
   });
 }));
 

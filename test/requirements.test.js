@@ -52,7 +52,7 @@ test('each major file is complete and points at its sources', () => {
     assert.ok(prog.sources.length && prog.sources.every(s => s.title && /^https:\/\//.test(s.url)), `${prog.id} sources`);
     const ids = prog.groups.map(g => g.id);
     assert.equal(new Set(ids).size, ids.length, `${prog.id} group ids are unique`);
-    for (const t of prog.sample) for (const s of t.items) {
+    for (const t of [...prog.sample, ...(prog.options || []).flatMap(o => o.sample || [])]) for (const s of t.items) {
       const slot = parseSlot(s);
       if (slot.type === 'group') {
         assert.ok(ids.includes(slot.group), `${prog.id}: ${s} names a group`);
@@ -75,11 +75,11 @@ test('every course a requirement names is a real UMD course (or marked unverifie
 test("every department's own sample plan passes its checklist", () => {
   const credits = { 'computer-science': 120, psychology: 120, finance: 120, 'biological-sciences': 121, 'mechanical-engineering': 124 };
   for (const prog of Object.values(REQUIREMENTS)) for (const option of prog.options?.map(o => o.id) || [null]) {
-    const r = validatePlan(prog, samplePlan(prog), { facts, option });
+    const r = validatePlan(prog, samplePlan(prog, option), { facts, option });
     const problems = [...r.groups, ...r.genEd, ...r.rules, ...r.benchmarks].filter(x => ['missing', 'violation', 'late'].includes(x.status));
     assert.deepEqual(problems.map(x => x.id || x.title), [], `${prog.id} ${option || ''}`);
     assert.equal(r.ok, true);
-    assert.equal(r.credits, credits[prog.id], `${prog.id} adds up to the department's total`);
+    assert.equal(r.credits, credits[prog.id] ?? prog.sampleCredits, `${prog.id} adds up to the department's total`);
     assert.deepEqual(r.warnings, [], `${prog.id} has no warnings`);
   }
 });
@@ -202,4 +202,17 @@ test('the same class twice, or under its cross-listed code, only counts once', (
   assert.match(repeats[0].text, /WGSS255 and ENGL250 are the same class/);
   const base = validatePlan(p('computer-science'), samplePlan(p('computer-science')), { facts });
   assert.equal(r.credits, base.credits + 3, 'only the first ENGL250 adds credits');
+});
+
+test('a line with choices counts once, and a choice can be a lettered topic (BMGT428*)', () => {
+  const ib = p('international-business');
+  const group = r => r.groups.find(g => g.id === 'ib-electives');
+  // BMGT485 and INST453 are one line ("BMGT485 or INST453"): together they count as one of the four.
+  const twice = validatePlan(ib, edit(ib, { 'Year 4 Fall': ['#ib-electives', 'BMGT485', '#ib-electives', 'INST453'], 'Year 4 Spring': ['#ib-electives', 'BMGT454', '#ib-electives', 'BMGT466'] }), { facts });
+  assert.equal(group(twice).status, 'missing');
+  assert.equal(group(twice).have.courses, 3);
+  // BMGT428J (a topic of BMGT428) fills the "BMGT321 or BMGT428" line.
+  const topic = validatePlan(ib, edit(ib, { 'Year 4 Fall': ['#ib-electives', 'BMGT428J', '#ib-electives', 'INST453'], 'Year 4 Spring': ['#ib-electives', 'BMGT454', '#ib-electives', 'BMGT466'] }), { facts });
+  assert.equal(group(topic).status, 'met');
+  assert.ok(group(topic).used.some(u => u.code === 'BMGT428J'));
 });

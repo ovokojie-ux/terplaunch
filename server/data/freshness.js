@@ -10,6 +10,7 @@ import { getDb } from '../db.js';
 import { FAIRS_SOURCE } from '../../shared/data/careerFairs.js';
 import { CLEARANCE_TIMES } from '../../shared/data/clearanceTimes.js';
 import { TAXES_READ, TAX_SOURCES } from '../../shared/data/taxes.js';
+import { REQUIREMENTS } from '../../shared/data/requirements/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DAY = 86_400_000;
@@ -36,7 +37,7 @@ export const SOURCES = [
     at: () => readJson('datasets/umd/programs.json')?.fetchedAt, todo: 'Once a year, after UMD publishes the new catalog: npm run data:programs, then check the changes before committing.' },
   { id: 'plans', name: 'Four-year plan links (college pages)', maxDays: 365,
     at: () => readJson('datasets/umd/four-year-plans.json')?.fetchedAt, todo: 'Once a year, usually summer, when colleges post plans for the new class: npm run data:plans.' },
-  { id: 'requirements', name: 'Degree requirements (5 majors, copied by hand)', maxDays: 365,
+  { id: 'requirements', name: `Degree requirements (${Object.keys(REQUIREMENTS).length} majors, copied by hand)`, maxDays: 365,
     at: () => { const a = readJson('datasets/umd/requirement-courses.json')?.about; return a?.requirementsRead || a?.builtAt; }, todo: 'Once a year: re-read each department’s checklist and sample plan (links are in shared/data/requirements/), update by hand, then npm run data:requirements.' },
   { id: 'careers', name: 'Careers (O*NET) and UMD graduate earnings (College Scorecard)', maxDays: 365,
     at: () => readJson('datasets/onet/careers.json')?.about?.builtAt, todo: 'Once a year, or when O*NET releases a new database version: npm run data:careers (update ONET_VERSION in scripts/data/careers.js first).' },

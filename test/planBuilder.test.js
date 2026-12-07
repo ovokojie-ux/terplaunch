@@ -145,3 +145,18 @@ test('credit coming in (AP elective credit, college classes) counts toward 120 a
   // Nothing coming in: nothing changes.
   assert.deepEqual(build('psychology', { interests: ['sports'], priorCredits: 0 }).incoming, { courses: 0, other: 0, total: 0 });
 });
+
+test('Scholarship in Practice slots go outside the major, and Smith plans keep 45 BMGT credits', () => {
+  for (const id of Object.keys(REQUIREMENTS)) {
+    const prog = REQUIREMENTS[id];
+    assert.ok(prog.subjects?.length, `${id} names its own subject`);
+    for (const interest of ['business', 'video games', 'health']) {
+      const plan = build(id, { interests: [interest] });
+      for (const t of plan.terms) for (const i of t.items) {
+        if (i.slot.startsWith('@') && i.slot.includes('DSSP') && i.status === 'suggested') assert.ok(!prog.subjects.includes(i.value.slice(0, 4)), `${id}: ${i.value} for ${i.slot}`);
+      }
+      const bmgt = prog.rules.find(r => r.type === 'deptCredits');
+      if (bmgt) assert.equal(plan.check.rules.find(r => r.type === 'deptCredits').status !== 'missing', true, `${id} "${interest}"`);
+    }
+  }
+});
