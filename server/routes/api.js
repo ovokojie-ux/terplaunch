@@ -17,7 +17,8 @@ import { createSeatAlert, listSeatAlerts, cancelSeatAlert } from '../notify/seat
 import { reviewStats, moderationQueue, moderate, ReviewError } from '../reviews.js';
 import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipeline/llm.js';
 import { analyzeJob } from '../../shared/jobAnalysis.js';
-import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer, COLLEGES } from '../../shared/umd.js';
+import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer, COLLEGES, MAJORS } from '../../shared/umd.js';
+import { FOUR_YEAR_PLANS, COLLEGE_PLAN_PAGES } from '../../shared/data/four-year-plans.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
@@ -669,6 +670,11 @@ api.get('/requirements', wrap(async (req, res) => {
   res.json({
     read: REQUIREMENTS_READ,
     majors: Object.values(REQUIREMENTS).map(p => ({ id: p.id, name: p.name, degree: p.degree, college: p.college, collegeName: COLLEGES[p.college]?.short || 'Other programs', effective: p.effective, read: p.read || REQUIREMENTS_READ, options: p.options || [], sources: p.sources })),
+    // Every other UMD major: listed so students can find theirs, with the department's own plans until we copy its rules.
+    others: MAJORS.filter(m => !REQUIREMENTS[m.id]).map(m => {
+      const college = m.colleges?.[0] || '';
+      return { id: m.id, name: m.name, college, collegeName: COLLEGES[college]?.short || 'Other programs', plans: FOUR_YEAR_PLANS[m.id] || [], collegePage: COLLEGE_PLAN_PAGES[college] || null, programUrl: m.url || null };
+    }),
   });
 }));
 

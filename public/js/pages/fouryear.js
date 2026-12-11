@@ -59,6 +59,7 @@ export function renderFourYear(main) {
   // The dream job is shared with Plan it → Pick a dream job.
   if (!viewOnly) { const d = dreamJob(); state.career = d ? { code: d.code, title: d.title } : null; }
   let majors = [];
+  let others = [];      // UMD majors whose rules we haven't copied yet: links to the department's own plans
   let readOn = '';      // when we last read the departments' requirement sheets
   const readDate = () => {
     const read = majors.find(m => m.id === state.major)?.read || readOn;
@@ -189,16 +190,18 @@ export function renderFourYear(main) {
   // ---------------------------------------------------------------- setup: major and degree option
   getJson('/api/requirements').then(r => {
     majors = r.majors;
+    others = r.others || [];
     readOn = r.read;
     if (!state.major) {
-      const mine = (currentProfile()?.school?.majorIds || []).find(id => majors.some(m => m.id === id));
+      const mine = (currentProfile()?.school?.majorIds || []).find(id => majors.some(m => m.id === id) || others.some(m => m.id === id));
       if (mine) state.major = mine;
     }
-    // Grouped by school or college, A to Z, so a long list stays easy to scan.
-    const colleges = [...new Set(majors.map(m => m.collegeName))].sort();
-    const opt = m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}</option>`;
-    majorSel.innerHTML = `<option value="">Choose your major…</option>${colleges.map(c => `<optgroup label="${esc(c)}">${majors.filter(m => m.collegeName === c).sort((a, b) => a.name.localeCompare(b.name)).map(opt).join('')}</optgroup>`).join('')}`;
-    majorHint.textContent = `${majors.length} majors so far. More are on the way.`;
+    // Every UMD major, grouped by school or college, A to Z. Ones we haven't copied yet say so in their name.
+    const all = [...majors, ...others];
+    const colleges = [...new Set(all.map(m => m.collegeName))].sort();
+    const opt = m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}${m.plans ? ' (department’s plan)' : ''}</option>`;
+    majorSel.innerHTML = `<option value="">Choose your major…</option>${colleges.map(c => `<optgroup label="${esc(c)}">${all.filter(m => m.collegeName === c).sort((a, b) => a.name.localeCompare(b.name)).map(opt).join('')}</optgroup>`).join('')}`;
+    majorHint.textContent = `All ${all.length} UMD majors. ${majors.length} have a plan you can build and change here; for the rest we link to the department’s own plan.`;
     majorSel._ddSync?.();
     drawOptions();
     drawCareerSuggestions();
@@ -477,6 +480,8 @@ export function renderFourYear(main) {
 
   async function build({ scroll = false } = {}) {
     if (!state.major) { status.textContent = 'Choose your major first.'; majorSel.parentElement.querySelector('.dd-button')?.focus(); return; }
+    const other = others.find(m => m.id === state.major);
+    if (other) { showDepartmentPlan(other); return; }
     const ask = ++building;
     const btn = form.querySelector('[data-build]');
     btn.disabled = true;
@@ -511,6 +516,32 @@ export function renderFourYear(main) {
     } finally {
       if (ask === building) { btn.disabled = false; result.removeAttribute('aria-busy'); btn.textContent = 'Rebuild my plan'; }
     }
+  }
+
+  // A major we haven't copied yet: no guessed plan, just the department's own.
+  function showDepartmentPlan(m) {
+    ++building;
+    plan = null;
+    state.majorName = m.name;
+    saveState(state);
+    const files = m.plans.filter(l => l.kind === 'file');
+    const pages = m.plans.filter(l => l.kind !== 'file');
+    const link = l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`;
+    result.innerHTML = `<div class="sticky fy-dept" style="--r:-.4deg">
+      <span class="label">${esc(m.collegeName)}</span>
+      <h2 class="t-head3">${esc(m.name)}: use the department’s plan for now</h2>
+      <p>We haven’t copied ${esc(m.name)}’s requirements into TerpLaunch yet, so we can’t build or check a plan for it. We won’t guess. Here is the official plan from the department:</p>
+      ${files.length ? `<ul>${files.map(link).join('')}</ul>` : ''}
+      ${pages.length ? `<p class="small">${files.length ? 'More from the department:' : 'The department’s plans are on these pages:'}</p><ul>${pages.map(link).join('')}</ul>` : ''}
+      ${m.collegePage ? `<p class="small">All of ${esc(m.collegeName)}’s plans: <a href="${esc(m.collegePage)}" target="_blank" rel="noopener">college plans page ↗</a></p>` : ''}
+      ${!m.plans.length && !m.collegePage && m.programUrl ? `<p><a href="${esc(m.programUrl)}" target="_blank" rel="noopener">The program’s page ↗</a></p>` : ''}
+      <p class="small muted">Bring it to your advisor. UMD asks every student to make an advisor-approved four-year plan.</p>
+    </div>`;
+    status.textContent = '';
+    const btn = form.querySelector('[data-build]');
+    btn.disabled = false; btn.textContent = 'Show my plan';
+    result.removeAttribute('aria-busy');
+    if (form.parentElement === setupSheet.body) setupSheet.close?.();
   }
 
   // ---------------------------------------------------------------- the plan
