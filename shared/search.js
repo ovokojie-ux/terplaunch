@@ -48,6 +48,60 @@ export const TOPICS = {
   startup: ['entrepreneur', 'start-up', 'founder', 'pitch'],
   government: ['federal', 'public service', 'policy', 'agency'],
   policy: ['government', 'public service', 'advocacy'],
+  // Campus life (asked Dec 11: search should know what an event is about, not just its exact words)
+  music: ['concert', 'band', 'choir', 'orchestra', 'a cappella', 'jazz', 'recital', 'open mic'],
+  art: ['arts', 'gallery', 'exhibit', 'painting', 'drawing', 'studio', 'museum'],
+  dance: ['ballet', 'hip hop', 'salsa', 'choreograph'],
+  theater: ['theatre', 'musical', 'improv', 'acting'],
+  film: ['movie', 'screening', 'cinema', 'documentary'],
+  sports: ['sport', 'game', 'tournament', 'intramural', 'athletic', 'fitness', 'soccer', 'basketball', 'football', 'volleyball'],
+  fitness: ['workout', 'yoga', 'gym', 'exercise', 'wellness'],
+  wellness: ['mental health', 'stress', 'mindful', 'meditat', 'yoga', 'counsel', 'self-care'],
+  volunteer: ['volunteering', 'service', 'community service', 'nonprofit', 'charity', 'donat'],
+  service: ['volunteer', 'community service', 'nonprofit'],
+  environment: ['sustainab', 'climate', 'recycl', 'nature', 'garden'],
+  sustainability: ['sustainab', 'climate', 'environment', 'recycl'],
+  culture: ['cultural', 'heritage', 'international', 'diversity', 'festival'],
+  diversity: ['inclusion', 'equity', 'multicultural', 'heritage', 'identity'],
+  international: ['global', 'study abroad', 'culture', 'exchange'],
+  religion: ['faith', 'church', 'bible', 'muslim', 'jewish', 'hillel', 'christian', 'prayer', 'spiritual'],
+  faith: ['religio', 'church', 'bible', 'prayer', 'spiritual', 'ministry'],
+  writing: ['writer', 'poetry', 'author', 'essay', 'journal', 'literary'],
+  journalism: ['news', 'reporting', 'media', 'press', 'reporter'],
+  politics: ['political', 'election', 'vote', 'government', 'debate', 'policy'],
+  science: ['scien', 'biology', 'chemistry', 'physics', 'lab', 'research', 'stem'],
+  biology: ['bio', 'life science', 'genetic', 'ecology'],
+  chemistry: ['chem'],
+  math: ['mathematic', 'statistic', 'calculus'],
+  psychology: ['psych', 'mental health', 'behavior'],
+  education: ['teach', 'tutor', 'school'],
+  gaming: ['video game', 'esports', 'game night', 'board game'],
+  game: ['gaming', 'esports', 'game night'],
+  social: ['mixer', 'meet and greet', 'game night', 'party', 'hangout', 'social'],
+  leadership: ['leader', 'officer', 'student government', 'mentor'],
+  scholarship: ['funding', 'grant', 'fellowship', 'award'],
+  abroad: ['study abroad', 'international', 'exchange'],
+};
+// Phrases people type as one idea (event search only: keywordScorer). Looked up whole before the words are split, so "computer science" finds
+// a coding night even when the words "computer" and "science" aren't both there.
+export const PHRASES = {
+  'computer science': ['computer', 'coding', 'programming', 'software', 'developer', 'hackathon', 'cmsc', 'cs club', 'artificial intelligence', 'machine learning'],
+  'data science': ['machine learning', 'analytic', 'statistic', 'python', 'sql'],
+  'artificial intelligence': ['ai', 'machine learning', 'neural', 'llm'],
+  'machine learning': ['ai', 'artificial intelligence', 'neural', 'data science'],
+  'mental health': ['wellness', 'stress', 'counsel', 'mindful', 'meditat', 'self-care'],
+  'free food': ['food', 'pizza', 'snack', 'lunch', 'dinner', 'breakfast', 'refreshment'],
+  'study abroad': ['abroad', 'international', 'exchange'],
+  'grad school': ['graduate school', 'graduate program', 'phd', 'master', 'gre'],
+  'graduate school': ['grad school', 'graduate program', 'phd', 'master', 'gre'],
+  'pre med': ['pre-med', 'medical school', 'mcat', 'health', 'physician', 'clinic'],
+  'pre-med': ['pre med', 'medical school', 'mcat', 'health', 'physician', 'clinic'],
+  'pre law': ['pre-law', 'law school', 'lsat', 'legal', 'attorney'],
+  'pre-law': ['pre law', 'law school', 'lsat', 'legal', 'attorney'],
+  'career fair': ['fair', 'employer', 'recruit', 'hiring', 'networking'],
+  'public health': ['health', 'epidemiolog', 'community health'],
+  'social justice': ['justice', 'equity', 'activism', 'advocacy', 'diversity'],
+  'climate change': ['climate', 'sustainab', 'environment'],
 };
 const TOPIC_BY_ROOT = new Map(Object.entries(TOPICS).map(([k, v]) => [stem(k), v]));
 
@@ -57,10 +111,14 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const wordRe = w => new RegExp(`(^|[^a-z0-9])${esc(w)}${w.length <= 4 && /[a-z]$/.test(w) ? '(s|es)?(?![a-z])' : ''}`);
 
 /** The words to look for, as alternatives: [[{word, root, also}], ...]. Exposed so pages can show them. */
-export function parseQuery(query) {
+export function parseQuery(query, { phrases = false } = {}) {
   return String(query || '').toLowerCase().split(/\s+or\s+|,|\|/)
-    .map(alt => alt.replace(/[^a-z0-9+#&' -]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)).slice(0, 8)
-      .map(word => { const root = stem(word); return { word, root, also: TOPIC_BY_ROOT.get(root) || [] }; }))
+    .map(alt => {
+      const words = alt.replace(/[^a-z0-9+#&' -]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)).slice(0, 8);
+      const phrase = words.join(' ');
+      if (phrases && words.length > 1 && PHRASES[phrase]) return [{ word: phrase, root: phrase, also: PHRASES[phrase] }];
+      return words.map(word => { const root = stem(word); return { word, root, also: TOPIC_BY_ROOT.get(root) || [] }; });
+    })
     .filter(alt => alt.length);
 }
 
@@ -71,5 +129,47 @@ export function keywordMatcher(query) {
   return text => {
     const t = String(text || '').toLowerCase();
     return alts.some(alt => alt.every(res => res.some(re => re.test(t))));
+  };
+}
+
+// The whole word a pattern matched in a text ("mindful" → "mindfulness"), to quote it back.
+function wordAt(re, text) {
+  const m = re.exec(text);
+  if (!m) return '';
+  const start = m.index + m[1].length;
+  return (/^[a-z0-9][a-z0-9'-]*(?: [a-z0-9][a-z0-9'-]*)?/.exec(text.slice(start))?.[0] || '').split(' ').slice(0, re.source.includes(' ') ? 2 : 1).join(' ');
+}
+
+/**
+ * How well a thing matches the query, for ranking: fields is { title, org, tags, body } (any can be missing).
+ * Your own words count more than related ones, and the title counts more than the description.
+ * -> { score (0 = no match), why: 'the title says “coding”' }
+ */
+export function keywordScorer(query) {
+  const alts = parseQuery(query, { phrases: true }).map(alt => alt.map(t => ({ t, own: wordRe(t.root), also: t.also.map(w => [w, wordRe(w)]) })));
+  if (!alts.length) return () => ({ score: 1, why: '' });
+  const WEIGHT = { title: 3, tags: 2, org: 2, body: 1 };
+  const SAYS = { title: 'the title says', tags: 'it’s tagged', org: 'the group’s name says', body: 'the description says' };
+  const MENTIONS = { title: 'the title mentions', tags: 'it’s tagged', org: 'the group’s name mentions', body: 'the description mentions' };
+  return fields => {
+    const f = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, String(v || '').toLowerCase()]));
+    let best = { score: 0, why: '' };
+    for (const alt of alts) {
+      let score = 0, why = '', ok = true;
+      for (const { t, own, also } of alt) {
+        let termBest = 0, termWhy = '';
+        for (const [k, w] of Object.entries(WEIGHT)) {
+          if (!f[k]) continue;
+          if (own.test(f[k]) && w > termBest) { termBest = w; termWhy = `${SAYS[k]} “${t.word}”`; }
+          const hit = also.find(([, re]) => re.test(f[k]));
+          if (hit && w * 0.6 > termBest) { termBest = w * 0.6; termWhy = `${MENTIONS[k]} “${wordAt(hit[1], f[k]) || hit[0]}” (related to “${t.word}”)`; }
+        }
+        if (!termBest) { ok = false; break; }
+        score += termBest;
+        why ||= termWhy;
+      }
+      if (ok && score > best.score) best = { score, why };
+    }
+    return best;
   };
 }

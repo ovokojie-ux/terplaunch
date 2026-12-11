@@ -2,6 +2,7 @@
 import { launchOnce } from './ui/loader.js';
 import { destroySheets } from './ui/sheet.js';
 import { closePop } from './ui/popmenu.js';
+import { openReport } from './ui/report.js';
 import { initMenus, close as closeMenu, markTab } from './ui/menus.js';
 import { initSeasonal } from './ui/seasonal.js';
 import { openAppearance } from './ui/appearance.js';
@@ -144,6 +145,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-tour-site]')) startTour([{ id: 'site', steps: TOURS.site }]);
   if (e.target.closest('[data-open-appearance]')) openAppearance();
+  if (e.target.closest('[data-report]')) openReport();
   if (e.target.closest('[data-help]')) openHelp();
   if (e.target.closest('[data-sign-in]')) {
     if (signedInUser()) openAccount({ navigate });

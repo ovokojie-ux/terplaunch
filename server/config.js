@@ -41,6 +41,7 @@ export const config = {
   publicUrl: (env.PUBLIC_URL || (env.RAILWAY_PUBLIC_DOMAIN ? `https://${env.RAILWAY_PUBLIC_DOMAIN}` : `http://localhost:${int(env.PORT, 3000)}`)).replace(/\/$/, ''),
   dbPath: env.DB_PATH || path.join(ROOT, 'data', 'terplaunch.db'),
   adminToken: env.ADMIN_TOKEN || '',
+  issuesEmail: env.ISSUES_EMAIL || '', // optional: where "Report an issue" sends a copy (reports always wait on the admin page)
   reviewSecret: env.REVIEW_SECRET || '',
   userAgent: env.CRAWLER_USER_AGENT || 'TerpLaunchBot/1.0 (+unofficial UMD student career hub; contact: set CRAWLER_CONTACT)',
   crawlerContact: env.CRAWLER_CONTACT || '',

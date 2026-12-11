@@ -1,7 +1,7 @@
 // Loose keyword search (campus calendar, clubs, jobs board): word roots, a few topic names, "or" alternatives.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keywordMatcher, stem, parseQuery } from '../shared/search.js';
+import { keywordMatcher, keywordScorer, stem, parseQuery } from '../shared/search.js';
 
 const m = (q, text) => keywordMatcher(q)(text);
 
@@ -39,4 +39,18 @@ test('search: the jobs board uses it', async () => {
   process.env.SCHEDULER = '0';
   const src = (await import('node:fs')).readFileSync(new URL('../server/routes/api.js', import.meta.url), 'utf8');
   assert.match(src, /keywordMatcher\(/);
+});
+
+test('search: events rank by what they are about (asked Dec 11)', () => {
+  const s = q => keywordScorer(q);
+  const hack = { title: 'Hack Night with the Coding Club', body: 'Bring a laptop.' };
+  assert.ok(s('computer science events')(hack).score > 0, 'a phrase finds its topic');
+  assert.match(s('computer science')(hack).why, /“coding”.*computer science/i);
+  assert.equal(s('computer science')({ title: 'Bake sale' }).score, 0);
+  assert.ok(s('cs')({ title: 'Intro to CS' }).score > 0);
+  const own = s('yoga')({ title: 'Yoga on the mall' }).score, related = s('wellness')({ title: 'Yoga on the mall' }).score;
+  assert.ok(own > related && related > 0, 'your own word counts more than a related one');
+  assert.ok(s('pizza')({ title: 'Pizza night' }).score > s('pizza')({ body: 'Pizza provided' }).score, 'the title counts more');
+  assert.equal(s('theater')({ body: 'Come play board games' }).score, 0, 'ambiguous words are not synonyms');
+  assert.ok(s('accounting or music')({ title: 'Jazz concert' }).score > 0);
 });

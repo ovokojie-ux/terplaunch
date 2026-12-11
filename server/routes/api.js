@@ -11,7 +11,7 @@ import { disabledKeyedSources } from '../sources/registry.js';
 import { runEventIngest, eventFromDb, upsertEvent } from '../events/ingest.js';
 import { buildIcs, googleCalendarUrl } from '../events/ics.js';
 import { easternIso } from '../events/time.js';
-import { providerStatus } from '../notify/providers.js';
+import { providerStatus, sendEmail } from '../notify/providers.js';
 import { startVerification, confirmVerification, createReminders, listReminders, cancelReminder, UserError } from '../notify/reminders.js';
 import { createSeatAlert, listSeatAlerts, cancelSeatAlert } from '../notify/seatAlerts.js';
 import { reviewStats, moderationQueue, moderate, ReviewError } from '../reviews.js';
@@ -808,6 +808,28 @@ api.post('/events/submit', rateLimit('submit', 5, 3600_000), wrap(async (req, re
   res.json({ ok: true, message: 'Thanks! A moderator will review it (usually within a day) before it appears.' });
 }));
 
+// ------------------------------------------------------------------ report an issue (asked Dec 11)
+// What's broken or wrong, from any page. Kept for the admin page; ISSUES_EMAIL, if set, also gets a copy.
+// Only what the person typed, the page address and their screen size are kept; no account or IP.
+const ISSUE_KINDS = { broken: 'Something’s broken', wrong: 'Wrong information', idea: 'An idea', other: 'Something else' };
+api.post('/issues', rateLimit('issues', 5, 3600_000), wrap(async (req, res) => {
+  const b = req.body || {};
+  const kind = ISSUE_KINDS[b.kind] ? b.kind : 'other';
+  const what = clampStr(b.what, 2000).trim();
+  if (what.length < 5) throw new UserError('Tell us a little about what happened.');
+  const page = typeof b.page === 'string' && /^\/[\w\-./?=&%#]*$/.test(b.page) ? b.page.slice(0, 200) : null;
+  const email = clampStr(b.email, 200).trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserError('That email doesn’t look right. Leave it empty if you don’t need a reply.');
+  const screen = /^\d{2,5}x\d{2,5}$/.test(String(b.screen || '')) ? String(b.screen) : null;
+  const payload = { kind, what, page, screen };
+  getDb().prepare(`INSERT INTO submissions (kind, payload_json, submitter, created_at) VALUES ('issue', ?, ?, ?)`).run(JSON.stringify(payload), email || null, nowIso());
+  if (config.issuesEmail) {
+    sendEmail({ to: config.issuesEmail, subject: `TerpLaunch issue: ${ISSUE_KINDS[kind]}`, text: `${what}\n\nPage: ${page || 'not given'}\nScreen: ${screen || 'not given'}\nReply to: ${email || 'no email given'}\n\nAll reports: /admin.html` })
+      .catch(e => console.error('[issues] email failed:', e.message));
+  }
+  res.json({ ok: true, message: email ? 'Thanks! We got it, and we’ll write back if we need more.' : 'Thanks! We got it.' });
+}));
+
 // ------------------------------------------------------------------ reminders
 api.post('/notify/start', rateLimit('notify', 6, 3600_000), wrap(async (req, res) => {
   const { channel, address, consent } = req.body || {};
@@ -847,7 +869,8 @@ api.get('/admin/overview', requireAdmin, wrap(async (req, res) => {
     status: db.prepare('SELECT status, COUNT(*) n FROM jobs GROUP BY status').all(),
     trust: loadJobs().reduce((m, j) => { const l = j.trust?.level || 'unchecked'; m[l] = (m[l] || 0) + 1; return m; }, {}),
     flagged: loadJobs().filter(j => j.trust?.level === 'flagged').slice(0, 50).map(strip),
-    submissions: db.prepare(`SELECT * FROM submissions WHERE status = 'pending' ORDER BY id DESC LIMIT 100`).all().map(s => ({ ...s, payload: parseJson(s.payload_json, {}) })),
+    submissions: db.prepare(`SELECT * FROM submissions WHERE status = 'pending' AND kind = 'event' ORDER BY id DESC LIMIT 100`).all().map(s => ({ ...s, payload: parseJson(s.payload_json, {}) })),
+    issues: db.prepare(`SELECT * FROM submissions WHERE status = 'pending' AND kind = 'issue' ORDER BY id DESC LIMIT 200`).all().map(s => ({ ...s, payload: parseJson(s.payload_json, {}) })),
     reminders: db.prepare(`SELECT status, COUNT(*) n FROM reminders GROUP BY status`).all(),
     outbox: db.prepare('SELECT id, channel, to_addr, subject, substr(body, 1, 300) body, provider, status, error, created_at FROM outbox ORDER BY id DESC LIMIT 30').all(),
     freshness: freshness(),
@@ -885,6 +908,10 @@ api.post('/admin/submissions/:id', requireAdmin, wrap(async (req, res) => {
   const s = db.prepare('SELECT * FROM submissions WHERE id = ?').get(req.params.id);
   if (!s || s.status !== 'pending') throw new UserError('Submission not found.', 404);
   const action = req.body?.action;
+  if (s.kind === 'issue') { // reported issues are just marked done
+    db.prepare('UPDATE submissions SET status = ?, reviewed_at = ?, note = ? WHERE id = ?').run('resolved', nowIso(), clampStr(req.body?.note, 500), s.id);
+    return res.json({ ok: true });
+  }
   if (action === 'approve') {
     const e = parseJson(s.payload_json, {});
     upsertEvent({ source: 'submitted', sourceId: String(s.id), name: e.name, organization: e.organization, description: e.description, location: e.location, startsAt: new Date(e.startsAt).toISOString(), endsAt: e.endsAt ? new Date(e.endsAt).toISOString() : null, url: e.url || null, imageUrl: null, categories: ['Submitted by organizer'], perks: [] });

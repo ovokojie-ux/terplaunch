@@ -2,7 +2,7 @@
 // day, with filters as chips. Submitting an event sits in the More menu.
 import { findMajor } from '/shared/umd.js';
 import { eventRelevance } from '/shared/recommend.js';
-import { keywordMatcher } from '/shared/search.js';
+import { keywordScorer } from '/shared/search.js';
 import { store, api, jobProfile, loadEvents, getMeta } from '../state/launch.js';
 import { esc, timeAgo, fmtDate, TAG_LABELS, eventCard, eventReminder, openReminder } from '../ui/launch.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
@@ -48,14 +48,18 @@ export async function renderCalendar(main) {
     let items = data.items.map(e => ({ e, rel: eventRelevance(e, { families: fams, missingSkills: store.resume?.missing || [], majorName: major?.name }) }));
     if (active.size) items = items.filter(x => [...active].every(t => x.e.tags.includes(t)));
     if (q) {
-      // Loose topic search: "accounting" also finds accountants and CPA nights; "accounting or sales" finds either.
-      const ok = keywordMatcher(q);
-      items = items.filter(x => ok(`${x.e.name} ${x.e.organization} ${x.e.description} ${x.e.location} ${(x.e.categories || []).join(' ')} ${x.e.tags.map(t => TAG_LABELS[t] || t).join(' ')}`));
+      // Topic search (asked Dec 11): "computer science" also finds hackathons and coding nights, "free food"
+      // finds pizza. Best matches first, each saying why it matched; "accounting or sales" finds either.
+      const score = keywordScorer(q);
+      items = items.map(x => ({ ...x, hit: score({ title: x.e.name, org: x.e.organization, tags: [...(x.e.categories || []), ...x.e.tags.map(t => TAG_LABELS[t] || t)].join(' · '), body: `${x.e.description || ''} ${x.e.location || ''}` }) }))
+        .filter(x => x.hit.score > 0)
+        .sort((a, b) => b.hit.score - a.hit.score || new Date(a.e.startsAt) - new Date(b.e.startsAt));
     }
-    root.querySelector('[data-hint]').textContent = q ? `${items.length} event${items.length === 1 ? ' matches' : 's match'} “${q}”.` : 'Results update as you type. Use “or” for more than one topic: accounting or sales.';
+    root.querySelector('[data-hint]').textContent = q ? `${items.length} event${items.length === 1 ? ' matches' : 's match'} “${q}”, best matches first.` : 'Results update as you type. Search a topic, like coding, free food or mental health. Use “or” for more than one: accounting or sales.';
     if (forMe) items = items.filter(x => x.rel.score > 0);
     const list = root.querySelector('[data-list]');
     if (!items.length) { list.innerHTML = `<div class="card empty"><p>${!data.total ? 'No upcoming events have been loaded yet.' : q ? `No upcoming events match “${esc(q)}”. Try a broader word, or “or” for more than one topic.` : 'No events match. Try turning off a filter.'}</p></div>`; return; }
+    if (q) { list.innerHTML = `<div class="lj-list">${items.map(x => eventCard(x.e, { why: [`Matches because ${x.hit.why}.`] })).join('')}</div>`; return; }
     const byDay = new Map();
     for (const x of items) { const k = new Date(x.e.startsAt).toDateString(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x); }
     const today = new Date().toDateString(), tomorrow = new Date(Date.now() + 86400000).toDateString();

@@ -37,6 +37,7 @@ function otherMenu() {
       <a class="mi" role="menuitem" href="/tools" data-link style="--i:${Math.min(i++, 8)}"><b>Every tool on one page</b><small>Grouped by what you’re doing, plus what’s coming soon.</small></a>
       <a class="mi" role="menuitem" href="/about" data-link style="--i:${Math.min(i++, 8)}"><b>About TerpLaunch</b><small>Who made it, and where the data comes from.</small></a>
       <button type="button" class="mi" role="menuitem" data-tour-site style="--i:${Math.min(i++, 8)}"><b>Take the tour</b><small>A quick walk around the site.</small></button>
+      <button type="button" class="mi" role="menuitem" data-report style="--i:${Math.min(i++, 8)}"><b>Report an issue</b><small>Something broken or wrong? Tell us.</small></button>
     </div>`;
 }
 
