@@ -5,7 +5,7 @@ process.env.SCHEDULER = '0';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { SECTIONS, TOOL_GROUPS, HEADER_TABS, POPULAR, TOOL_BY_ID, toolGroups, toolForPath } from '../public/js/features.js';
+import { SECTIONS, TOOL_GROUPS, HEADER_TABS, POPULAR, TOOL_BY_ID, toolGroups, toolForPath, TAB_MENUS, tabMenu, otherTools, tabForTool } from '../public/js/features.js';
 
 const read = p => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -45,4 +45,15 @@ test('tools: /tools and the old section addresses load', async () => {
     assert.equal((await fetch(`${base}/js/pages/tools.js`)).status, 200);
     assert.equal((await fetch(`${base}/js/pages/section.js`)).status, 404, 'the old section page is gone');
   } finally { server.close(); }
+});
+
+test('tools: each ready tool is under exactly one header tab or in Other features (asked Dec 11)', () => {
+  const ready = Object.values(TOOL_BY_ID).filter(f => f.now && f.href).map(f => f.id);
+  const placed = [...HEADER_TABS.flatMap(t => tabMenu(t.id).flatMap(g => g.tools.map(f => f.id))), ...otherTools().map(f => f.id)];
+  assert.deepEqual([...placed].sort(), [...ready].sort());
+  assert.equal(new Set(placed).size, placed.length, 'no tool in two menus');
+  for (const t of HEADER_TABS) assert.ok(tabMenu(t.id).some(g => g.tools.some(f => f.id === t.id)), `${t.label}'s own page is in its menu`);
+  assert.deepEqual(Object.keys(TAB_MENUS).sort(), HEADER_TABS.map(t => t.id).sort());
+  assert.equal(tabForTool('P4'), 'P11', 'course finder lives under Schedule');
+  assert.equal(tabForTool('S2'), 'all');
 });

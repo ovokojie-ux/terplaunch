@@ -12,7 +12,7 @@
 .logo:hover .rocket { transform: rotate(32deg) translate(2px, -5px); }
 .logo-words { display: flex; flex-direction: column; line-height: 1; }
 .logo .word { font: 700 2.5rem/1 var(--f-hand); }
-.logo .tagline { font: 700 .66rem/1.2 var(--f-type); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); margin-top: .25rem; }
+.logo .tagline { white-space: nowrap; font: 700 .66rem/1.2 var(--f-type); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); margin-top: .25rem; }
 
 /* rocket parts (the same drawing is the loader and favicon) */
 .rocket .rk-body { fill: #FFFFFF; stroke: #22304F; stroke-width: 2.4; stroke-linejoin: round; }
@@ -43,6 +43,43 @@
 .menu-btn .chev { width: 11px; height: 8px; transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
 .menu-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 
+/* A tab is its link plus an arrow that drops down its tools; both wear the tab's color so they read as one
+   folder tab. The lift (hover, you-are-here) uses margin, not transform, so phone menus still span the width. */
+.menu.tab, .menu.tab-other { display: flex; align-items: stretch; border-radius: 10px 10px 0 0; transition: margin .2s cubic-bezier(.3, 1.5, .5, 1); }
+.menu.tab1 { --tabc: var(--tab1); } .menu.tab2 { --tabc: var(--tab2); } .menu.tab3 { --tabc: var(--tab3); }
+.menu.tab > .menu-btn { border-radius: 10px 0 0 0; border-right: none; padding-right: .3rem; transform: none !important; box-shadow: none !important; }
+.menu-btn { position: relative; white-space: nowrap; }
+.menu.tab > .menu-btn { padding-left: .85rem; }
+@media (max-width: 1240px) {
+  .menu-btn .long { display: none; } .menu-btn .short { display: inline; }
+  .head-inner { gap: 1rem; }
+  .logo .tagline { white-space: nowrap; }
+}
+.tab-drop { display: inline-flex; align-items: center; padding: .1rem .6rem 0 .35rem; border: 1.5px solid var(--card-border); border-left: none; border-bottom: none; border-radius: 0 10px 0 0; background: var(--tabc, var(--card)); color: #22304F; cursor: var(--cur-go, pointer); }
+.tab-drop .chev { width: 11px; height: 8px; transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.tab-drop[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.tab-drop:hover, .tab-drop:focus-visible { background: color-mix(in srgb, var(--tabc, var(--card)) 90%, #22304F); }
+:root[data-theme="chalk"] .tab-drop { filter: saturate(.72) brightness(.88); }
+.menu.tab:hover, .menu.tab-other:hover { margin-bottom: 3px; }
+.menu.current { margin-bottom: 5px; box-shadow: 0 3px 0 var(--pen); }
+.menu.current > .menu-btn.tab-all { transform: none; box-shadow: none; }
+.menu:has(> [aria-expanded="true"]) { margin-bottom: 7px; }
+/* the rocket in the corner of the tab you're under */
+.tab-badge { position: absolute; top: -15px; right: -9px; width: 24px; height: 26px; transform: rotate(32deg); pointer-events: none; z-index: 2; display: none; filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, .15)); }
+.menu.tab > .menu-btn .tab-badge { right: -4px; }
+.menu.current .tab-badge { display: block; animation: tl-badge .45s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes tl-badge { from { opacity: 0; transform: rotate(32deg) translate(-4px, 10px) scale(.6); } }
+/* a tab's menu hangs from its tab: same color across the top */
+.menu.tab .menu-pop { border-top: 6px solid var(--tabc); top: 100%; border-radius: 0 6px 6px 6px; max-height: calc(100vh - 7rem); overflow-y: auto; }
+.menu-pop .tgrid.two { columns: 2; column-gap: .4rem; }
+.menu-pop .tgrid.two .mi { break-inside: avoid; }
+.menu-pop .tgrid .mgroup-h { break-after: avoid; }
+.menu.tab .menu-pop:has(.tgrid.two) { width: min(40rem, calc(100vw - 1.5rem)); }
+.mi.mi-step { padding-left: 2.85rem; }
+.mi-n { position: absolute; left: 1rem; top: .55rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 700 .74rem/1 var(--f-type); color: var(--ink); background: var(--card); }
+.mi[aria-current="page"] .mi-n { background: var(--pen); border-color: var(--pen); color: #fff; }
+.menu-pop .only-narrow, .menu-pop .narrow-tabs { display: none; }
+
 /* settings: one round button for Me, Appearance, Help, Sign in */
 .menu-settings { align-self: center; padding-bottom: .3rem; }
 .settings-btn { display: inline-flex; align-items: center; gap: .45rem; font: 700 .9rem var(--f-body); border: 2px solid var(--ink); color: var(--ink); background: var(--card); border-radius: 999px; padding: .38rem .85rem .38rem .55rem; cursor: var(--cur-go, pointer); }
@@ -57,7 +94,7 @@
 .menu-pop[hidden] { display: none; }
 .menu-settings .menu-pop { left: auto; right: 0; width: 19rem; }
 /* All tools: one wide card, every tool in columns by what you're doing */
-.menu-pop.menu-wide { left: auto; right: -9rem; width: min(52rem, calc(100vw - 2rem)); max-height: calc(100vh - 7rem); overflow-y: auto; }
+.menu-pop.menu-wide { left: auto; right: -9rem; width: min(44rem, calc(100vw - 2rem)); max-height: calc(100vh - 7rem); overflow-y: auto; }
 .menu-pop .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem .4rem; }
 .menu-pop .mgroup-h { position: relative; padding: .5rem 1.1rem .15rem; margin: 0; color: var(--pen); }
 .menu-pop .mfoot { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .45rem 0 0; padding-top: .4rem; border-top: 1.5px dashed var(--rule); }
@@ -84,7 +121,7 @@
 .menu-pop .msep { position: relative; border-top: 1.5px dashed var(--rule); margin: .45rem 1.1rem; }
 .menu-pop .mwho { position: relative; padding: .1rem 1.1rem .45rem; font-size: .85rem; color: var(--pencil); word-break: break-word; }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .head-inner { padding: .5rem 16px 0 34px; flex-wrap: wrap; gap: .3rem .8rem; }
   .logo { padding-bottom: .2rem; }
   .logo .rocket { width: 2.6rem; height: 2.8rem; }
@@ -93,6 +130,8 @@
   .menus { order: 3; width: 100%; }
   .menus > .menu-btn, .menus > .menu { flex: 1; position: static; }
   .menus > .menu > .menu-btn { width: 100%; }
+  .menus > .menu.tab > .menu-btn { width: auto; flex: 1; }
+  .menu.tab .menu-pop { border-radius: 2px 2px 6px 6px; }
   .menu-btn .long { display: none; } .menu-btn .short { display: inline; }
   .menu-pop.menu-wide { left: 12px; right: 12px; width: auto; max-width: none; }
   .menu-pop .mgrid, .menu-pop .mfoot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -105,7 +144,14 @@
   .settings-btn .txt { display: none; }
   .settings-btn { padding: .4rem .5rem; }
   .menu-btn .chev { display: none; }
-  .menu-btn.tab-extra { display: none; }
+  .menu.tab-extra { display: none; }
+  .tab-drop { display: none; }
+  .menu.tab.current .tab-drop { display: inline-flex; padding: 0 .35rem 0 .1rem; }
+  .menu.tab > .menu-btn { padding-right: .25rem; }
+  .menu-pop .tgrid.two { grid-template-columns: 1fr; }
+  .menu-pop .narrow-tabs { display: grid; margin-top: .3rem; padding-top: .3rem; border-top: 1.5px dashed var(--rule); }
+  .menu-pop .only-narrow { display: block; }
+  .tab-badge { width: 20px; height: 22px; top: -12px; }
   .menu-btn { white-space: nowrap; font-size: .9rem; padding-left: .25rem; padding-right: .25rem; }
   .menu-pop .mgrid, .menu-pop .mfoot { grid-template-columns: 1fr; }
 }

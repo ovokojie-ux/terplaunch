@@ -95,6 +95,35 @@ export const POPULAR = ['jobs', 'P11', 'P3', 'E3', 'resume', 'events', 'P1', 'cl
 
 const ALL = Object.values(SECTIONS).flatMap(s => s.groups.flatMap(([, list]) => list));
 export const TOOL_BY_ID = Object.fromEntries(ALL.map(f => [f.id, f]));
+// ------------------------------------------------------------------ the header's tab menus
+// Each header tab drops down the tools that belong with it, in the order you'd use them (asked Dec 11:
+// "arrange the features into the categories already there in order of when they should be completed").
+// Steps are numbered across the whole menu. A heading splits a long menu into stages; null means none.
+// Tools in no tab land in "Other features", so a new tool is never lost from the header.
+export const TAB_MENUS = {
+  jobs: [['Pick a direction', ['P1', 'P7', 'P8']], ['Get ready', ['P2', 'resume', 'P6', 'P9']], ['Apply', ['P5', 'jobs', 'L2', 'tracker', 'L1', 'L4']], ['Decide', ['L3']]],
+  P11: [[null, ['E8', 'P4', 'P11']]],
+  P3: [[null, ['E5', 'E7', 'P3', 'S6']]],
+  E3: [['Explore', ['E1', 'E2']], ['Choose', ['E3', 'E4', 'S1']], ['Get in', ['E6', 'E9']]],
+  events: [[null, ['events', 'clubs']]],
+};
+/** A tab's menu with the ready tools filled in: [{ name, tools: [...] }]. */
+export function tabMenu(tabId) {
+  return (TAB_MENUS[tabId] || []).map(([name, ids]) => ({ name, tools: ids.map(id => TOOL_BY_ID[id]).filter(f => f?.now && f.href) })).filter(g => g.tools.length);
+}
+/** Ready tools that aren't in any tab's menu, in the order of TOOL_GROUPS. */
+export function otherTools() {
+  const inTabs = new Set(Object.values(TAB_MENUS).flatMap(gs => gs.flatMap(([, ids]) => ids)));
+  return TOOL_GROUPS.flatMap(g => g.ids).map(id => TOOL_BY_ID[id]).filter(f => f?.now && f.href && !inTabs.has(f.id));
+}
+/** The header tab a tool lives under ('all' for Other features), or null. */
+export function tabForTool(id) {
+  if (!id) return null;
+  if (TAB_MENUS[id]) return id;
+  for (const [tab, gs] of Object.entries(TAB_MENUS)) if (gs.some(([, ids]) => ids.includes(id))) return tab;
+  return 'all';
+}
+
 /** The groups with their tools filled in: [{ id, name, ready: [...], soon: [...] }]. */
 export function toolGroups() {
   return TOOL_GROUPS.map(g => {

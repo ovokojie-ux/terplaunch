@@ -3,7 +3,7 @@
 export const TOURS = {
   site: [
     { target: null, title: 'Welcome to TerpLaunch', text: 'Free tools for majors, classes, careers and jobs at UMD, for anyone. This quick tour shows you around.' },
-    { target: '.menus', title: 'The popular tools', text: 'Jobs, your class schedule, the four-year plan, majors and events each have a tab. <b>All tools</b> lists every other tool.' },
+    { target: '.menus', title: 'The popular tools', text: 'Jobs, your class schedule, the four-year plan, majors and events each have a tab. A tab’s arrow lists the tools that go with it, numbered in the order you’d use them. <b>Other features</b> has the rest.' },
     { target: '.logo', title: 'Home', text: 'Click the rocket to get back home: the popular tools, and your next step if you’ve told us where you are.' },
     { target: '[data-settings]', title: 'Settings', text: 'Your profile (Me), Appearance (colors, cursor, holiday looks), Help, and Sign in all live here.' },
   ],
