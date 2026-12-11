@@ -120,6 +120,7 @@ function profileFromQuery(q) {
   };
 }
 
+export const MILE_STEPS = [5, 10, 25, 50, 100, 250];
 function filterJobs(items, q, profile) {
   // Same loose search as the campus calendar: word roots, a few topic names, "or" for alternatives.
   const matches = keywordMatcher(String(q.q || '').slice(0, 100));
@@ -133,9 +134,15 @@ function filterJobs(items, q, profile) {
   const trustMin = q.trust || 'any';
   const posted = q.postedWithin ? parseInt(q.postedWithin, 10) : null;
   const salMin = q.salaryMin ? parseInt(q.salaryMin, 10) : null;
+  const miles = MILE_STEPS.includes(+q.miles) ? +q.miles : null; // the distance slider
   return items.filter(j => {
     const a = j.analysis;
     if (!matches(j._search)) return false;
+    if (miles) {
+      // Remote jobs have no distance: they stay unless you turn them off. A job with no place we can map is left out.
+      if (a.workMode === 'remote' || matchCities(j.location || '').includes('remote')) { if (q.remote === '0') return false; }
+      else { const d = milesFromCampus(j); if (d == null || d > miles) return false; }
+    }
     if (cities.length) {
       const jc = matchCities(j.location || '');
       const remote = a.workMode === 'remote' || jc.includes('remote');

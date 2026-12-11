@@ -18,9 +18,12 @@ import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 
 // Kept while you move between the list and a job, so Back returns to the same search.
-const filters = { q: '', city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', who: '', gpaOk: false, kind: '', sort: '', page: 1, init: false };
+const filters = { q: '', city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', who: '', gpaOk: false, kind: '', miles: 0, remoteToo: true, sort: '', page: 1, init: false };
+// The distance slider's stops (miles from campus); 0 is "any distance". The server accepts the same steps.
+const MILES = [0, 5, 10, 25, 50, 100, 250];
+const milesText = m => (m ? `Within ${m} miles of campus` : 'Any distance');
 const FILTER_KEYS = ['city', 'family', 'workMode', 'platform'];
-const activeFilters = () => FILTER_KEYS.reduce((n, k) => n + filters[k].length, 0) + ['umd', 'noClearance', 'salaryListed', 'gpaOk'].filter(k => filters[k]).length + (filters.trust !== 'any') + !!filters.postedWithin + !!filters.who + !!filters.kind;
+const activeFilters = () => FILTER_KEYS.reduce((n, k) => n + filters[k].length, 0) + ['umd', 'noClearance', 'salaryListed', 'gpaOk'].filter(k => filters[k]).length + (filters.trust !== 'any') + !!filters.postedWithin + !!filters.who + !!filters.kind + !!filters.miles;
 
 function countsLine(m) {
   if (!m) return '';
@@ -94,6 +97,14 @@ export async function renderJobs(main) {
       <section><h3 class="label">Internship or full-time</h3>
         <div class="choice-row">${[['', 'Both'], ['intern', 'Internships'], ['full', 'Full-time jobs']].map(([v, l]) => `<button type="button" class="choice-chip" data-kind="${v}" aria-pressed="${filters.kind === v}">${l}</button>`).join('')}</div>
       </section>
+      <section><h3 class="label">Distance from campus</h3>
+        <label class="lj-miles"><span class="sr-only">Distance from campus</span>
+          <input type="range" min="0" max="${MILES.length - 1}" step="1" value="${Math.max(0, MILES.indexOf(filters.miles))}" data-miles aria-valuetext="${milesText(filters.miles)}">
+          <span class="lj-miles-ticks" aria-hidden="true">${MILES.map(m => `<span>${m || 'Any'}</span>`).join('')}</span>
+        </label>
+        <p class="lj-miles-out" data-miles-out>${milesText(filters.miles)}</p>
+        ${checkbox(`data-b="remoteToo" ${filters.remoteToo ? 'checked' : ''} ${filters.miles ? '' : 'disabled'}`, 'Keep remote jobs in the list')}
+      </section>
       <section><h3 class="label">Places</h3>${group('city', cities)}</section>
       <section><h3 class="label">Kind of job</h3>${group('family', fams)}</section>
       <section><h3 class="label">Where you work</h3>${group('workMode', [['onsite', 'On-site', f.workMode.onsite || 0], ['hybrid', 'Hybrid', f.workMode.hybrid || 0], ['remote', 'Remote', f.workMode.remote || 0]])}</section>
@@ -120,6 +131,7 @@ export async function renderJobs(main) {
     if (filters.noClearance) params.set('noClearance', '1');
     if (filters.salaryListed) params.set('salaryListed', '1');
     if (filters.postedWithin) params.set('postedWithin', filters.postedWithin);
+    if (filters.miles) { params.set('miles', filters.miles); if (!filters.remoteToo) params.set('remote', '0'); }
     if (filters.who) params.set('who', filters.who);
     if (filters.kind) params.set('level', filters.kind === 'intern' ? 'intern' : 'entry,early,unspecified');
     if (filters.gpaOk) params.set('gpaOk', '1');
@@ -169,9 +181,23 @@ export async function renderJobs(main) {
     if (w && !w.disabled) { filters.who = w.dataset.who; filterSheet.body.querySelectorAll('[data-who]').forEach(b => b.setAttribute('aria-pressed', String(b === w))); reload(); return; }
     const t = e.target.closest('[data-trust]');
     if (t) { filters.trust = t.dataset.trust; filterSheet.body.querySelectorAll('[data-trust]').forEach(b => b.setAttribute('aria-pressed', String(b === t))); reload(); return; }
-    if (e.target.closest('[data-clear]')) { Object.assign(filters, { city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', who: '', gpaOk: false, kind: '' }); drawFilters(); reload(); }
+    if (e.target.closest('[data-clear]')) { Object.assign(filters, { city: [], family: [], workMode: [], platform: [], umd: false, trust: 'any', noClearance: false, salaryListed: false, postedWithin: '', who: '', gpaOk: false, kind: '', miles: 0, remoteToo: true }); drawFilters(); reload(); }
+  });
+  // The slider says where it is while you drag, and searches when you let go.
+  filterSheet.body.addEventListener('input', e => {
+    if (!e.target.matches('[data-miles]')) return;
+    const m = MILES[+e.target.value] || 0;
+    e.target.setAttribute('aria-valuetext', milesText(m));
+    filterSheet.body.querySelector('[data-miles-out]').textContent = milesText(m);
   });
   filterSheet.body.addEventListener('change', e => {
+    if (e.target.matches('[data-miles]')) {
+      filters.miles = MILES[+e.target.value] || 0;
+      const keep = filterSheet.body.querySelector('[data-b="remoteToo"]');
+      if (keep) keep.disabled = !filters.miles;
+      reload();
+      return;
+    }
     if (e.target.dataset.b) { filters[e.target.dataset.b] = e.target.checked; reload(); }
     if (e.target.dataset.s) { filters[e.target.dataset.s] = e.target.value; reload(); }
   });

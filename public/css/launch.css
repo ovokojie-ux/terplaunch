@@ -342,3 +342,10 @@
 .kt-qs li span { display: block; color: var(--pencil); margin-top: .1rem; }
 .kt-ask { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
 @media (max-width: 760px) { .kt-steps { grid-template-columns: 1fr; } }
+
+/* distance slider: a pen-colored track with a stop for each distance, labelled underneath */
+.lj-miles { display: block; padding: 0 .55rem; }
+.lj-miles input[type="range"] { width: 100%; margin: 0; accent-color: var(--pen); height: 2rem; cursor: var(--cur-go, pointer); touch-action: pan-y; }
+.lj-miles-ticks { display: flex; justify-content: space-between; margin: 0 -.55rem; font: 700 .7rem var(--f-type); color: var(--pencil); }
+.lj-miles-ticks span { width: 2.2rem; text-align: center; }
+.lj-miles-out { margin: .35rem 0 .2rem; font-weight: 700; }
