@@ -34,6 +34,23 @@ const visible = el => !!el && el.getClientRects().length > 0 && getComputedStyle
 const findTarget = sel => [...document.querySelectorAll(sel)].find(visible) || null;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// Anything that opens on top of the page. While one is open the tour steps aside (note and spotlight
+// hidden) so the two never sit on top of each other, and comes back on the same tip when it closes.
+const COVERS = '.menu-pop:not([hidden]):not(.closing), .sheet:not([hidden]), .drawer:not([hidden]), .modal, .dd-pop';
+let watcher = null, watchFrame = 0;
+function checkCovered() {
+  watchFrame = 0;
+  if (!active) return;
+  const covered = !!document.querySelector(COVERS);
+  if (covered === active.paused) return;
+  active.paused = covered;
+  active.note.classList.toggle('tour-paused', covered);
+  active.mark.classList.toggle('tour-paused', covered);
+  if (covered) seq++; // stop any step animation halfway
+  else show({ instant: true }); // re-measure: a side panel may have moved the page
+}
+const watchCovers = () => { if (!watchFrame) watchFrame = requestAnimationFrame(checkCovered); };
+
 /** A loose, slightly overlapping pen loop around a w×h box (a rounded "squircle", not an ellipse). */
 function penLoop(w, h) {
   const a = w / 2, b = h / 2, n = 5, pts = [];
@@ -156,7 +173,9 @@ export function startTour(parts, { onEnd } = {}) {
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   setBox(mark, { left: window.scrollX + vw / 2, top: window.scrollY + vh / 2, width: 0, height: 0, radius: 0 });
   document.body.append(mark, note);
-  active = { steps, i: 0, ids: [...new Set(parts.map(p => p.id))], note, mark, onEnd, lastFocus: document.activeElement, fresh: true };
+  active = { steps, i: 0, ids: [...new Set(parts.map(p => p.id))], note, mark, onEnd, lastFocus: document.activeElement, fresh: true, paused: false };
+  watcher = new MutationObserver(watchCovers);
+  watcher.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'] });
 
   note.addEventListener('click', e => {
     if (e.target.closest('[data-skip]')) return stopTour('skipped');
@@ -166,19 +185,20 @@ export function startTour(parts, { onEnd } = {}) {
   });
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', onResize);
-  show();
+  if (document.querySelector(COVERS)) checkCovered(); else show();
   return true;
 }
 
-function onKey(e) { if (e.key === 'Escape' && active && !document.querySelector('.modal')) stopTour('skipped'); }
+// Esc skips the tour only when nothing else is open (otherwise Esc is closing that).
+function onKey(e) { if (e.key === 'Escape' && active && !active.paused && !document.querySelector(COVERS)) stopTour('skipped'); }
 let resizeTimer;
-function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => active && show({ instant: true }), 80); }
+function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => active && !active.paused && show({ instant: true }), 80); }
 
 function go(delta) {
   if (!active) return;
   const next = active.i + delta;
   if (next >= active.steps.length) return stopTour('done');
-  if (next < 0) return;
+  if (next < 0 || active.paused) return;
   active.i = next;
   show();
 }
@@ -243,6 +263,8 @@ export function stopTour(how) {
   const { note, mark, ids, onEnd, lastFocus } = active;
   active = null;
   seq++;
+  watcher?.disconnect(); watcher = null;
+  if (watchFrame) { cancelAnimationFrame(watchFrame); watchFrame = 0; }
   document.removeEventListener('keydown', onKey);
   window.removeEventListener('resize', onResize);
   delete note.dataset.ready;

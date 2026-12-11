@@ -267,6 +267,7 @@ select.blank { appearance: none; background: linear-gradient(45deg, transparent 
 .tour-note.below .tour-arrow { display: block; top: -32px; }
 .tour-note:not(.below):not(.centered) .tour-arrow { display: block; bottom: -32px; transform: rotate(180deg); }
 .tour-mark { position: absolute; z-index: 57; pointer-events: none; }
+.tour-note.tour-paused, .tour-mark.tour-paused { display: none !important; }
 .tour-mark svg { position: absolute; left: -4px; top: -4px; overflow: visible; }
 .tour-mark path { stroke: var(--pen); }
 /* a light dim around the circled item (or the whole page for the welcome note) */
