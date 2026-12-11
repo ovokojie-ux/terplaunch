@@ -234,3 +234,11 @@ button.sc-block:hover, button.sc-block:focus-visible { box-shadow: 1px 2px 0 var
 .sc-revline:hover { border-color: var(--pen); }
 .sc-revline > span:last-child { margin-left: auto; color: var(--pen-dark); font-weight: 700; }
 .sc-revs { font-size: .78rem; }
+
+/* seats update by themselves: a small live dot; a class you just added shows at once while it loads */
+.sc-live { display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: #2E8B57; margin-right: .4rem; vertical-align: .08em; box-shadow: 0 0 0 0 rgba(46, 139, 87, .5); animation: sc-live 2.4s ease-out infinite; }
+@keyframes sc-live { 0% { box-shadow: 0 0 0 0 rgba(46, 139, 87, .45); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(46, 139, 87, 0); } }
+:root[data-motion="off"] .sc-live { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="on"]) .sc-live { animation: none; } }
+.sc-chip.pending { opacity: .6; }
+.sc-chip.pending small { font-style: italic; }

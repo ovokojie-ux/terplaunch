@@ -248,11 +248,15 @@ export function renderSchedule(main) {
   const termLabel = () => meta?.terms.find(t => t.term === state.term)?.label || 'this semester';
   const syncAt = () => [checkedAt, meta?.terms.find(x => x.term === state.term)?.seatsAt].filter(Boolean).sort().at(-1);
 
-  async function liveCheck({ quiet = false } = {}) {
-    const ids = [...new Set([...plan().courses, ...allPlanCourses()])].slice(0, 12); // the open plan first
+  // Seats update by themselves (asked Dec 11: "auto check for seats like Jupiterp, not a refresh button"):
+  // after loading, after adding a class (just that class), every few minutes while the page is open and
+  // visible, and when you come back to the tab. The server keeps each class's answer for LIVE_MINUTES.
+  async function liveCheck({ quiet = false, only = null } = {}) {
+    const ids = (only || [...new Set([...plan().courses, ...allPlanCourses()])]).slice(0, 12); // the open plan first
     if (!ids.length || checking) { drawSync(); return; }
     checking = true;
-    $('[data-sync]').textContent = 'Checking Testudo…';
+    lastLive = Date.now();
+    $('[data-sync]').innerHTML = '<span class="sc-live" aria-hidden="true"></span>Updating seats…';
     try {
       const r = await getJson('/api/schedule/live', { term: state.term, ids });
       const changes = [];
@@ -275,8 +279,17 @@ export function renderSchedule(main) {
 
   function drawSync() {
     const at = syncAt();
-    if (!checking) $('[data-sync]').textContent = at ? `Seats checked ${ago(at)}` : '';
+    if (!checking) $('[data-sync]').innerHTML = at ? `<span class="sc-live" aria-hidden="true"></span>Seats update by themselves · checked ${esc(ago(at))}` : '';
   }
+  let lastLive = 0;
+  const autoSeats = () => {
+    if (!main.isConnected) { clearInterval(seatTimer); document.removeEventListener('visibilitychange', autoSeats); return; }
+    if (document.visibilityState !== 'visible') return;
+    if (Date.now() - lastLive >= (meta?.liveMinutes || 4) * 60_000 - 5000) liveCheck({ quiet: true });
+    else drawSync(); // keeps "checked 2 min ago" current
+  };
+  const seatTimer = setInterval(autoSeats, 30_000);
+  document.addEventListener('visibilitychange', autoSeats);
 
   // ---------------------------------------------------------------- toolbar
   function switchPlan(k) {
@@ -339,7 +352,6 @@ export function renderSchedule(main) {
   $('[data-make-open]').addEventListener('click', e => makerSheet.toggle(e.currentTarget));
   $('[data-register-open]').addEventListener('click', e => registerSheet.toggle(e.currentTarget));
   bindPop(main, 'more', () => [
-    { label: 'Check seats now', sub: syncAt() ? `Last checked ${ago(syncAt())}` : 'Ask Testudo about your classes', act: () => liveCheck(), disabled: checking || !plan().courses.length },
     { label: 'Key dates', sub: 'First day, breaks, finals and deadlines', act: () => datesSheet.open($('[data-pop="more"]')) },
     { label: 'Seat alerts', sub: alerts.some(x => x.status === 'watching') ? `Watching ${alerts.filter(x => x.status === 'watching').length} section${alerts.filter(x => x.status === 'watching').length === 1 ? '' : 's'}` : 'An email when a full section opens', act: showAlerts },
     { sep: true },
@@ -397,11 +409,14 @@ export function renderSchedule(main) {
     p.courses.push(id);
     options = null;
     save();
+    drawTabs(); drawChips(); // the chip shows right away, marked "loading…"
     await loadCourses([id]);
     if (data[id]) {
       if (!data[id].sections.length) toast(`${id} has no sections listed yet.`);
+      // On a phone the section list would cover the page after every class; tap the class to open it.
+      else if (matchMedia('(max-width: 700px)').matches) toast(`Added ${id}. Tap it to pick a section, or add more.`, { ms: 2600 });
       else openCourse(id, search);
-      liveCheck({ quiet: true });
+      liveCheck({ quiet: true, only: [id] });
     }
   }
 
@@ -410,7 +425,8 @@ export function renderSchedule(main) {
     const p = plan();
     const list = courseList();
     const box = $('[data-chips]');
-    if (!list.length && !addedIds().length) {
+    const pending = p.courses.filter(id => !data[id]);
+    if (!list.length && !addedIds().length && !pending.length) {
       box.innerHTML = `<p class="muted sc-empty">No classes yet. Add the ones you want to take in ${esc(termLabel())}${p.courses.length ? '…' : ' with the box above. Your four-year plan has a “Make this semester’s schedule” link too.'}</p>`;
       return;
     }
@@ -426,6 +442,7 @@ export function renderSchedule(main) {
       </span>`;
     }).join('') + addedIds().map(id => extra[id]).filter(Boolean).map(c => `<span class="sc-chip suggested" style="--cc: var(--sc-c${color[c.id]})">
         <button type="button" class="sc-chip-main" data-suggested="${esc(c.id)}" title="${esc(c.title)}: read about it"><span class="sc-swatch" aria-hidden="true"></span><b class="code">${esc(c.id)}</b><small>suggested · ${esc(shownOption().picks[c.id] || '')}</small></button></span>`).join('')
+      + pending.map(id => `<span class="sc-chip pending"><span class="sc-chip-main"><span class="sc-swatch" aria-hidden="true"></span><b class="code">${esc(id)}</b><small>loading…</small></span></span>`).join('')
       + `<span class="sc-credits">${shownOption()?.added ? `${shownOption().credits} credits with suggestions` : `${total} credits`}</span>`;
   }
 

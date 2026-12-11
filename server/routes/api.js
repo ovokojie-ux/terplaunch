@@ -416,7 +416,8 @@ api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (re
   const term = termParam(req.query.term);
   const ids = courseIds(req.query.ids).slice(0, 12);
   if (!ids.length) return res.status(400).json({ error: 'Add a course code like CMSC131.' });
-  const grades = await gradesFor(ids);
+  // Don't hold the class up for PlanetTerp: wait briefly, and the page's seat check fills grades in after.
+  const grades = await gradesFor(ids, 900);
   const stats = reviewStats(ids);
   const courses = [], missing = [];
   for (const id of ids) {
@@ -452,8 +453,8 @@ api.get('/schedule/candidates', rateLimit('schedule-fill', 60, 600_000), wrap(as
   res.json({ term, courses });
 }));
 
-// "Check seats now": asks Testudo for just these courses (cached a few minutes per course).
-api.post('/schedule/live', rateLimit('schedule-live', 30, 600_000), wrap(async (req, res) => {
+// Live seats: the schedule page asks for its classes every few minutes and after you add one (cached LIVE_MINUTES per course).
+api.post('/schedule/live', rateLimit('schedule-live', 60, 600_000), wrap(async (req, res) => {
   const term = termParam(req.body?.term);
   const ids = courseIds((req.body?.ids || []).join?.(',') ?? req.body?.ids).slice(0, 12);
   if (!term || !courseTerms().some(t => t.term === term)) return res.status(400).json({ error: 'We don’t have that semester.' });
