@@ -4,6 +4,8 @@
 //   courses:  { id, title, credits, sections }
 // A schedule is { picks: { CMSC131: '0101', ... } } plus the measures it was ranked by.
 
+import { programsOf, fcSection, scholarsCode } from './data/schedule-programs.js';
+
 export const DAYS = ['M', 'Tu', 'W', 'Th', 'F', 'Sa', 'Su'];
 export const DAY_NAMES = { M: 'Monday', Tu: 'Tuesday', W: 'Wednesday', Th: 'Thursday', F: 'Friday', Sa: 'Saturday', Su: 'Sunday' };
 const ICS_DAY = { M: 'MO', Tu: 'TU', W: 'WE', Th: 'TH', F: 'FR', Sa: 'SA', Su: 'SU' };
@@ -63,9 +65,14 @@ export function conflicts(courses, picks) {
 
 /**
  * Why a section is left out of generated schedules, or null if it's fine.
- * filters: { openOnly, earliest (minutes), latest (minutes), daysOff: ['F'], delivery: ['f2f','blended','online'] }
+ * filters: { openOnly, earliest (minutes), latest (minutes), daysOff: ['F'], delivery: ['f2f','blended','online'], fc }
+ * Freshmen Connection sections (FC01, FCW1…) are only for FC students: with `fc` they're the only ones used,
+ * without it they're never used.
  */
 export function sectionFilteredOut(section, filters = {}) {
+  const fc = fcSection(section);
+  if (filters.fc && !fc) return 'not a Freshmen Connection section';
+  if (!filters.fc && fc) return 'only for Freshmen Connection students';
   if (filters.openOnly && !(section.open > 0)) return 'no open seats';
   if (filters.delivery?.length && !filters.delivery.includes(section.delivery || 'f2f')) return 'not the way you want to take it';
   for (const b of sectionBlocks(section)) {
@@ -239,7 +246,7 @@ const words = s => String(s || '').toLowerCase();
  * prerequisite, restriction or corequisite, since we can't tell whether you've met them. Classes that only give
  * credit instead of one in `exclude` ("Credit only granted for CMSC131 or CMSC133") are left out too.
  */
-export function rankCandidates(courses, { need = [], interests = [], exclude = [], maxLevel = 200, skipReqs = true, openOnly = true, limit = 40 } = {}) {
+export function rankCandidates(courses, { need = [], interests = [], exclude = [], maxLevel = 200, skipReqs = true, openOnly = true, limit = 40, programs = [], scholars = null } = {}) {
   const ex = new Set(exclude);
   const keys = interests.map(words).map(s => s.trim()).filter(s => s.length > 1);
   const out = [];
@@ -248,18 +255,24 @@ export function rankCandidates(courses, { need = [], interests = [], exclude = [
     if (ex.has(c.id) || c.level > maxLevel || c.level >= 500 || typeof c.credits !== 'number' || c.credits < 1) continue;
     if (openOnly && !(c.openSeats > 0)) continue;
     const reqs = c.reqs || {};
-    if (skipReqs && (REQ_KEYS.some(k => reqs[k]) || /^(HNUH|HONR)/.test(c.id))) continue; // HNUH/HONR: Honors College only
-    const only = reqs['Credit only granted for'] || '';
-    if ([...ex].some(id => only.includes(id))) continue;
+    // A class only for some programs (Honors, Scholars, FIRE, ROTC…): never for people outside them; for people
+    // in them, its restriction is one they meet, so only a prerequisite or corequisite still leaves it out.
+    const only = programsOf(c);
+    const code = scholarsCode(c.id);
+    const mine = only.length > 0 && only.some(p => programs.includes(p)) && (!code || code === scholars); // another Scholars program's class isn't yours
+    if (only.length && !mine) continue;
+    if (skipReqs && (mine ? ['Prerequisite', 'Corequisite'] : REQ_KEYS).some(k => reqs[k])) continue;
+    const creditOnly = reqs['Credit only granted for'] || '';
+    if ([...ex].some(id => creditOnly.includes(id))) continue;
     const gen = genEdCodes(c);
     const covers = gen.filter(g => need.includes(g));
     const title = words(c.title), desc = words(c.description);
     const hits = keys.filter(k => title.includes(k) || desc.includes(k));
     const titleHits = keys.filter(k => title.includes(k)).length;
-    if ((need.length || keys.length) && !covers.length && !hits.length) continue;
+    if ((need.length || keys.length) && !covers.length && !hits.length && !mine) continue;
     // One class counts for one Gen Ed, so covering two only helps a little (it gives the plan room to move).
     const score = (covers.length ? 10 + covers.length - 1 : 0) + titleHits * 6 + hits.length * 3 + (gen.length ? 2 : 0)
-      + (c.avgGpa ? (c.avgGpa - 2.8) * 2 : 0) + Math.min(c.openSeats || 0, 60) / 30 - (c.level >= 300 ? 1 : 0);
+      + (c.avgGpa ? (c.avgGpa - 2.8) * 2 : 0) + Math.min(c.openSeats || 0, 60) / 30 - (c.level >= 300 ? 1 : 0) + (mine ? 8 : 0);
     if (titles.has(title)) continue;
     titles.add(title);
     out.push({ id: c.id, score, covers, interests: hits });

@@ -19,6 +19,7 @@ import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipel
 import { analyzeJob } from '../../shared/jobAnalysis.js';
 import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer, COLLEGES, MAJORS } from '../../shared/umd.js';
 import { FOUR_YEAR_PLANS, COLLEGE_PLAN_PAGES } from '../../shared/data/four-year-plans.js';
+import { PROGRAM_BY_ID, scholarsPrograms } from '../../shared/data/schedule-programs.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
 import { scoreJob, demandedSkills } from '../../shared/match.js';
@@ -410,13 +411,23 @@ const withPeople = (id, sections, grades, stats = null) => sections.map(s => ({
   }),
 }));
 
+// The College Park Scholars programs a semester has classes for (kept 10 minutes; classes change rarely).
+const scholarsCache = new Map();
+function scholarsFor(term) {
+  const hit = scholarsCache.get(term);
+  if (hit && Date.now() - hit.t < 600_000) return hit.list;
+  const list = scholarsPrograms(courseRows(term, 499));
+  scholarsCache.set(term, { t: Date.now(), list });
+  return list;
+}
 api.get('/schedule/meta', wrap(async (req, res) => {
   const terms = courseTerms().map(t => {
     const d = termDates(t.term);
     return { ...t, dates: d && { firstDay: d.firstDay, lastDay: d.lastDay, finals: d.finals, noClasses: d.noClasses, label: d.label, fetchedAt: d.fetchedAt,
       deadlines: d.events.filter(e => /drop|withdraw|add|schedule adjustment|registration/i.test(e.name)).map(({ name, from, to }) => ({ name, from, to })) } };
   });
-  res.json({ terms, term: termParam(req.query.term), liveMinutes: LIVE_MINUTES, sources: { testudo: `${SOC}/`, planetTerp: 'https://planetterp.com', dates: DATES_PAGE } });
+  const scholars = Object.fromEntries(terms.map(t => [t.term, scholarsFor(t.term)]));
+  res.json({ terms, term: termParam(req.query.term), liveMinutes: LIVE_MINUTES, scholars, sources: { testudo: `${SOC}/`, planetTerp: 'https://planetterp.com', dates: DATES_PAGE } });
 }));
 
 api.get('/schedule/courses', rateLimit('schedule', 240, 600_000), wrap(async (req, res) => {
@@ -451,7 +462,9 @@ api.get('/schedule/candidates', rateLimit('schedule-fill', 60, 600_000), wrap(as
   const maxLevel = [100, 200, 300, 400].includes(+req.query.maxLevel) ? +req.query.maxLevel : 499;
   const exclude = courseIds(req.query.exclude).slice(0, 12);
   const rows = courseRows(term, maxLevel).map(c => ({ ...c, avgGpa: courseGpa(c.id) }));
-  const ranked = rankCandidates(rows, { need, interests, exclude, maxLevel, skipReqs: req.query.skipReqs !== '0', openOnly: req.query.open !== '0', limit: 40 });
+  const programs = list(req.query.programs).filter(p => PROGRAM_BY_ID[p]).slice(0, 10);
+  const scholars = /^CP[A-Z]{2}$/.test(String(req.query.scholars || '')) ? String(req.query.scholars) : null;
+  const ranked = rankCandidates(rows, { need, interests, exclude, maxLevel, skipReqs: req.query.skipReqs !== '0', openOnly: req.query.open !== '0', limit: 40, programs, scholars });
   const courses = ranked.map(r => {
     const c = getCourse(r.id, term);
     return { id: c.id, title: c.title, credits: c.credits, genEd: c.genEd, reqs: c.reqs, testudo: c.testudo, description: c.description || '', grading: c.grading, avgGpa: courseGpa(c.id), planetTerp: courseUrl(c.id),

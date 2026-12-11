@@ -282,3 +282,31 @@ test('fill my semester keeps your classes and adds classes to reach the credit g
   // A class you must take that can't fit at all says so.
   assert.deepEqual(fill(must, candidates, { filters: { daysOff: ['M'] } }).empty, ['CMSC131']);
 });
+
+test('programs: Freshmen Connection sections are only for FC students, and program classes only for their program', async () => {
+  const { sectionFilteredOut, rankCandidates } = await import('../shared/schedule.js');
+  const { programsOf } = await import('../shared/data/schedule-programs.js');
+  const reg = { section: '0101', open: 5, meetings: [] }, fc = { section: 'FC01', open: 5, meetings: [] };
+  assert.equal(sectionFilteredOut(reg, {}), null);
+  assert.match(sectionFilteredOut(fc, {}), /Freshmen Connection/, 'everyone else never gets FC sections');
+  assert.equal(sectionFilteredOut(fc, { fc: true }), null);
+  assert.match(sectionFilteredOut(reg, { fc: true }), /not a Freshmen Connection/);
+  assert.deepEqual(programsOf({ id: 'CPSA101', reqs: { Restriction: 'Students must be matriculated into the College Park Scholars Arts (CPSA) program.' } }), ['scholars']);
+  assert.deepEqual(programsOf({ id: 'ENGL370', reqs: { Restriction: 'Admission to the English Honors Program.' } }), [], 'departmental honors is not the Honors College');
+  assert.deepEqual(programsOf({ id: 'HNUH218D', reqs: {} }), ['honors']);
+  const c = (id, extra = {}) => ({ id, title: id, description: '', level: 100, credits: 3, genEd: [], reqs: {}, openSeats: 10, ...extra });
+  const pool = [c('ARTT100'), c('CPSA101', { reqs: { Restriction: 'Must be in the College Park Scholars Arts program.' } }), c('HNUH100'), c('ARMY110', { reqs: { Prerequisite: 'ARMY105.' } })];
+  assert.deepEqual(rankCandidates(pool, { maxLevel: 200 }).map(x => x.id), ['ARTT100'], 'program classes stay out for everyone else');
+  assert.deepEqual(rankCandidates(pool, { maxLevel: 200, programs: ['scholars'], scholars: 'CPSA' }).map(x => x.id), ['CPSA101', 'ARTT100'], 'your program’s class comes first');
+  assert.deepEqual(rankCandidates(pool, { maxLevel: 200, programs: ['rotc'] }).map(x => x.id), ['ARTT100'], 'a prerequisite still keeps it out');
+});
+
+test('programs: a Scholars student gets their own program’s classes, not every Scholars program’s', async () => {
+  const { rankCandidates } = await import('../shared/schedule.js');
+  const { scholarsPrograms } = await import('../shared/data/schedule-programs.js');
+  const c = (id, r) => ({ id, title: id, description: '', level: 100, credits: 1, genEd: [], reqs: { Restriction: r }, openSeats: 10 });
+  const pool = [c('CPSA101', 'Students must be matriculated into the College Park Scholars Arts (CPSA) program.'), c('CPDJ101', 'Must be in the College Park Scholars Data Justice (CPDJ) program.'), c('CPSP110', 'CPSP110 restricted to students in College Park Scholars.')];
+  assert.deepEqual(rankCandidates(pool, { programs: ['scholars'] }).map(x => x.id), ['CPSP110']);
+  assert.deepEqual(rankCandidates(pool, { programs: ['scholars'], scholars: 'CPDJ' }).map(x => x.id).sort(), ['CPDJ101', 'CPSP110']);
+  assert.deepEqual(scholarsPrograms(pool), [{ code: 'CPSA', name: 'Arts' }, { code: 'CPDJ', name: 'Data Justice' }]);
+});

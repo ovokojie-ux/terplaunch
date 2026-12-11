@@ -6,6 +6,7 @@
 // ratings we use), and TerpLaunch's own student reviews (ui/reviews.js).
 import { generate, fill, genEdCodes, conflicts, sectionBlocks, untimed, scheduleIcs, SORTS, DAYS, DAY_NAMES, fromMinutes } from '/shared/schedule.js';
 import { GEN_ED_TITLES } from '/shared/requirements.js';
+import { SCHEDULE_PROGRAMS, PROGRAM_BY_ID, fcSection } from '/shared/data/schedule-programs.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
@@ -24,13 +25,14 @@ const TIMES = [480, 540, 600, 660, 720, 780, 840, 900, 960, 1020, 1080, 1140, 12
 const blankPlan = () => ({ courses: [], picks: {}, locks: {}, excludes: {}, profs: {} });
 // fill: "Fill my semester" settings (pick classes as well as sections).
 const blankFill = () => ({ on: false, target: 15, genEd: [], interests: '', level: 200, skipReqs: true });
-const blankState = () => ({ v: 2, term: '', active: 'A', terms: {}, filters: { openOnly: true, earliest: null, latest: null, daysOff: [], delivery: [] }, sort: 'balanced', fill: blankFill() });
+const blankState = () => ({ v: 2, term: '', active: 'A', terms: {}, filters: { openOnly: true, earliest: null, latest: null, daysOff: [], delivery: [] }, sort: 'balanced', fill: blankFill(), programs: [], scholars: '' });
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     const s = { ...blankState(), ...saved, v: saved?.v || (saved ? 1 : 2) };
     s.filters = { ...blankState().filters, ...s.filters };
     s.fill = { ...blankFill(), ...s.fill };
+    s.programs = Array.isArray(s.programs) ? s.programs.filter(id => PROGRAM_BY_ID[id]) : [];
     // Before plans were unlimited every semester had Plans A, B and C. Drop the empty ones once.
     if (s.v !== 2) {
       for (const t of Object.values(s.terms)) for (const [k, p] of Object.entries(t)) if (k !== 'A' && k !== s.active && !p.courses?.length) delete t[k];
@@ -687,6 +689,23 @@ export function renderSchedule(main) {
     return [...seen.values()].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
   }
 
+  // Freshmen Connection sections are only for FC students: the maker uses only them for you, or never.
+  const makeFilters = () => ({ ...state.filters, fc: state.programs.includes('fc') });
+  // What each program you picked means here, from its own pages (shared/data/schedule-programs.js).
+  function programNotes() {
+    const have = new Set(plan().courses);
+    const fcNow = Object.values(data).some(c => c.sections.some(fcSection));
+    return state.programs.map(id => PROGRAM_BY_ID[id]).map(pr => {
+      const effect = pr.id === 'fc'
+        ? (fcNow ? 'We use only FC sections for you.' : `None of your classes has an FC section in ${termLabel()}, so schedules can’t be made from them.`)
+        : pr.id === 'ltsc' ? ''
+        : pr.id === 'scholars' ? `“Fill my semester” can suggest classes Testudo marks for all Scholars${state.scholars ? ' and for your program' : ' (pick your program above for its own classes too)'}; other programs’ classes stay out.`
+        : `“Fill my semester” can suggest classes Testudo marks for ${pr.name} students; other programs’ classes stay out.`;
+      return `<div class="sc-prog-note"><b>${esc(pr.name)}</b>${effect ? `<p class="small">${esc(effect)}</p>` : ''}
+        <ul class="small">${pr.notes.map(n => `<li>${esc(n.text)} <a href="${esc(n.source)}" target="_blank" rel="noopener">Source</a>${n.add && !have.has(n.add) ? ` <button type="button" class="linkish" data-program-add="${esc(n.add)}">Add ${esc(n.add)}</button>` : ''}</li>`).join('')}</ul></div>`;
+    }).join('');
+  }
+
   function drawFilters() {
     const f = state.filters, fl = state.fill;
     const mine = courseList();
@@ -713,6 +732,12 @@ export function renderSchedule(main) {
         ${withChoice.map(c => `<label class="field"><span class="label">${esc(c.id)}</span><select class="blank" data-prof="${esc(c.id)}"><option value="">Any professor</option>${professorsOf(c).map(p => `<option value="${esc(p.name)}" ${profs[c.id] === p.name ? 'selected' : ''}>${esc(profName(p))}</option>`).join('')}</select></label>`).join('')}
         <p class="muted sc-src">Ratings and grade averages from PlanetTerp. Classes where you picked a section keep that section.</p>
       </fieldset>` : ''}
+      <fieldset class="sc-programs">
+        <legend class="label">Programs you’re in</legend>
+        <div class="choice-row" role="group" aria-label="Programs you’re in">${SCHEDULE_PROGRAMS.map(pr => `<button type="button" class="choice-chip" data-program="${pr.id}" aria-pressed="${state.programs.includes(pr.id)}">${esc(pr.name)}</button>`).join('')}</div>
+        ${state.programs.includes('scholars') && meta?.scholars?.[state.term]?.length ? `<label class="field"><span class="label">Your Scholars program</span><select class="blank" data-scholars><option value="">Not sure yet</option>${meta.scholars[state.term].map(x => `<option value="${esc(x.code)}" ${state.scholars === x.code ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
+        ${state.programs.length ? programNotes() : '<p class="muted sc-src">Some programs change which sections or classes you can take. Pick yours and we’ll follow its rules.</p>'}
+      </fieldset>
       <fieldset class="sc-when">
         <legend class="label">When</legend>
         <div class="sc-frow">
@@ -744,6 +769,7 @@ export function renderSchedule(main) {
     else if (t.dataset.fill === 'target' || t.dataset.fill === 'level') state.fill[t.dataset.fill] = +t.value;
     else if (t.dataset.fill === 'skipReqs') state.fill.skipReqs = t.checked;
     else if (t.dataset.fill === 'interests') state.fill.interests = t.value.slice(0, 200);
+    else if (t.matches('[data-scholars]')) state.scholars = /^CP[A-Z]{2}$/.test(t.value) ? t.value : '';
     else return;
     changed();
   });
@@ -757,7 +783,9 @@ export function renderSchedule(main) {
       on = on.includes(how.dataset.how) ? on.filter(x => x !== how.dataset.how) : [...on, how.dataset.how];
       if (!on.length) { toast('Keep at least one way to take classes.'); return; }
       f.delivery = on.length === all.length ? [] : on;
-    } else if (mode) state.fill.on = mode.dataset.mode === 'fill';
+    } else if (e.target.closest('[data-program-add]')) { makerSheet.close({ focus: false }); addCourse(e.target.closest('[data-program-add]').dataset.programAdd); return; }
+    else if (e.target.closest('[data-program]')) { const id = e.target.closest('[data-program]').dataset.program; state.programs = state.programs.includes(id) ? state.programs.filter(x => x !== id) : [...state.programs, id]; }
+    else if (mode) state.fill.on = mode.dataset.mode === 'fill';
     else if (gen) { const g = gen.dataset.gened, l = state.fill.genEd; state.fill.genEd = l.includes(g) ? l.filter(x => x !== g) : [...l, g]; }
     else return;
     const y = makerSheet.body.scrollTop;
@@ -785,20 +813,20 @@ export function renderSchedule(main) {
       status.textContent = 'Finding classes…';
       let found;
       try {
-        const q = new URLSearchParams({ term: state.term, genEd: fl.genEd.join(','), interests: fl.interests, maxLevel: fl.level, skipReqs: fl.skipReqs ? '1' : '0', open: state.filters.openOnly ? '1' : '0', exclude: plan().courses.join(',') });
+        const q = new URLSearchParams({ term: state.term, genEd: fl.genEd.join(','), interests: fl.interests, maxLevel: fl.level, skipReqs: fl.skipReqs ? '1' : '0', open: state.filters.openOnly ? '1' : '0', exclude: plan().courses.join(','), programs: state.programs.join(','), scholars: state.programs.includes('scholars') ? state.scholars || '' : '' });
         found = (await getJson(`/api/schedule/candidates?${q}`)).courses;
       } catch (e) { status.textContent = ''; btn.disabled = false; toast(e.message); return; }
       for (const c of found) extra[c.id] = c;
       status.textContent = 'Making schedules…';
       await new Promise(r => setTimeout(r, 20));
       const all = [...list, ...found];
-      options = fill(list, found, { target: fl.target, needGenEd: fl.genEd, filters: state.filters, pins, excludes: p.excludes, profs, sort: state.sort, gpa: gpaOf(all), ratings: ratingsOf(all) });
+      options = fill(list, found, { target: fl.target, needGenEd: fl.genEd, filters: makeFilters(), pins, excludes: p.excludes, profs, sort: state.sort, gpa: gpaOf(all), ratings: ratingsOf(all) });
       options.fill = true;
       options.found = found.length;
     } else {
       status.textContent = 'Working…';
       await new Promise(r => setTimeout(r, 20));
-      options = generate(list, { filters: state.filters, pins, excludes: p.excludes, profs, sort: state.sort, gpa: gpaOf(list), ratings: ratingsOf(list) });
+      options = generate(list, { filters: makeFilters(), pins, excludes: p.excludes, profs, sort: state.sort, gpa: gpaOf(list), ratings: ratingsOf(list) });
     }
     options.kept = Object.entries(pins);
     options.profs = Object.entries(profs);
@@ -835,6 +863,7 @@ export function renderSchedule(main) {
       if (f.openOnly && !c.sections.some(s => s.open > 0 && (!prof || s.instructors.includes(prof)))) reasons.push('every section is full (turn off “Only sections with open seats” to include waitlists)');
       if (f.daysOff.length) reasons.push(`it meets on your day off`);
       if (f.earliest != null || f.latest != null) reasons.push('its times are outside your hours');
+      if (state.programs.includes('fc') && !c.sections.some(fcSection)) reasons.push('it has no Freshmen Connection section this semester');
       return `No section of ${id} works: ${reasons.length ? reasons.join(', or ') : 'every section is skipped'}.`;
     }
     if (r.fill && !r.found) return 'No classes match what you asked for. Try more Gen Eds, other interests, more class levels, or let classes with prerequisites in.';
