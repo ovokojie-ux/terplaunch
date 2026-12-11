@@ -76,6 +76,7 @@ export function renderSchedule(main) {
   let checking = false;
   let options = null;    // generated schedules
   let optIndex = 0;
+  let optPicked = false; // you clicked one of the generated schedules (closing the maker then keeps it)
   let thumbsShown = 12; // schedule previews shown before “Show more”
   let preview = null;    // { id, section } shown as a dashed outline while hovering
   let shown = null;      // the course open in the sections sheet
@@ -785,6 +786,7 @@ export function renderSchedule(main) {
     options.kept = Object.entries(pins);
     options.profs = Object.entries(profs);
     optIndex = 0;
+    optPicked = false;
     thumbsShown = 12;
     status.textContent = '';
     btn.disabled = false;
@@ -793,8 +795,13 @@ export function renderSchedule(main) {
     drawChips();
     mk('[data-options]').scrollIntoView({ block: 'start' });
   });
-  // Closing the maker without choosing goes back to your saved sections.
-  makerSheet.el.addEventListener('sheet:close', () => { if (options) { options = null; drawOptions(); drawCalendar(); drawChips(); } });
+  // Closing the maker keeps the schedule you picked (it becomes your plan); if you never picked one, your saved
+  // sections come back.
+  makerSheet.el.addEventListener('sheet:close', () => {
+    if (!options) return;
+    if (optPicked && options.schedules[optIndex]) { useOption(); return; }
+    options = null; drawOptions(); drawCalendar(); drawChips();
+  });
   makerSheet.el.addEventListener('sheet:open', () => { const y = makerSheet.body.scrollTop; drawFilters(); makerSheet.body.scrollTop = y; });
 
   function why(r) {
@@ -870,12 +877,13 @@ export function renderSchedule(main) {
           ${options.fill && o.credits < state.fill.target ? `<small class="sc-miss">${o.credits} of ${state.fill.target} credits: nothing else fit around these.</small>` : ''}
           ${same.length ? `<small>Same times, also fine: ${same.map(([id, l]) => `${esc(id)} ${esc(l.slice(0, 6).join(', '))}${l.length > 6 ? '…' : ''}`).join('; ')}</small>` : ''}
       </div>
-      <div class="row"><button type="button" class="btn small" data-use>Use this schedule</button><span class="muted">${added.length ? 'It’s on the calendar now, suggestions dashed. Using it adds them to your classes.' : 'It’s on the calendar now. Your sections stay until you choose this.'}</span></div>
+      <div class="row"><button type="button" class="btn small" data-use>Use this schedule</button><span class="muted">${optPicked ? `Picked. It’s saved to ${esc(planLabel())} when you close this panel${added.length ? ', with the suggested classes' : ''}.` : added.length ? 'It’s on the calendar now, suggestions dashed. Click it, or Use this schedule, to keep it.' : 'It’s on the calendar now. Click it, or Use this schedule, to keep it.'}</span></div>
       ${added.length ? '<p class="muted sc-src">Check prerequisites and seats on Testudo before you register. We only suggest classes; your advisor knows your requirements best.</p>' : ''}`;
   }
   mk('[data-options]').addEventListener('click', e => {
     if (e.target.closest('[data-opt]')) {
       optIndex = +e.target.closest('[data-opt]').dataset.opt;
+      optPicked = true;
       drawOptions();
       drawCalendar();
       drawChips();
@@ -889,24 +897,29 @@ export function renderSchedule(main) {
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Show less' : 'Read more';
     } else if (e.target.closest('[data-use]')) {
-      const p = plan();
-      const o = options.schedules[optIndex];
-      for (const id of o.added || []) {
-        if (p.courses.length >= MAX_COURSES) break;
-        data[id] = extra[id];
-        if (!p.courses.includes(id)) p.courses.push(id);
-      }
-      p.picks = Object.fromEntries(Object.entries(o.picks).filter(([id]) => p.courses.includes(id)));
-      for (const id of Object.keys(p.locks)) if (!p.picks[id]) delete p.locks[id];
-      save();
-      const n = o.added?.length || 0;
-      options = null;
-      makerSheet.close();
-      drawAll();
-      toast(n ? `Added ${n} class${n === 1 ? '' : 'es'} to ${planLabel()}.` : `Saved to ${planLabel()}.`);
-      if (n) liveCheck({ quiet: true });
+      useOption();
     }
   });
+  // Make the shown option your plan: its sections, plus any classes it suggested.
+  function useOption() {
+    const p = plan();
+    const o = options.schedules[optIndex];
+    for (const id of o.added || []) {
+      if (p.courses.length >= MAX_COURSES) break;
+      data[id] = extra[id];
+      if (!p.courses.includes(id)) p.courses.push(id);
+    }
+    p.picks = Object.fromEntries(Object.entries(o.picks).filter(([id]) => p.courses.includes(id)));
+    for (const id of Object.keys(p.locks)) if (!p.picks[id]) delete p.locks[id];
+    save();
+    const n = o.added?.length || 0;
+    options = null;
+    optPicked = false;
+    if (makerSheet.isOpen) makerSheet.close();
+    drawAll();
+    toast(n ? `Added ${n} class${n === 1 ? '' : 'es'} to ${planLabel()}.` : `Saved to ${planLabel()}.`);
+    if (n) liveCheck({ quiet: true });
+  }
 
   // ---------------------------------------------------------------- seat alerts (an email when a seat opens; texts when the server can send them)
   // The same verified email or phone as event reminders, kept in the same place in this browser.
