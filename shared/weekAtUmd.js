@@ -1,6 +1,7 @@
 // A week at UMD (E8): real class sections on a week grid, plus real campus events from a real week that
 // fit around them. Times are College Park time (America/New_York).
 import { DAYS } from './schedule.js';
+import { dateFormat } from './text.js';
 
 const TZ = 'America/New_York';
 const WEEKDAYS = ['M', 'Tu', 'W', 'Th', 'F'];
@@ -10,7 +11,7 @@ const SHORT = { Mon: 'M', Tue: 'Tu', Wed: 'W', Thu: 'Th', Fri: 'F', Sat: 'Sa', S
 export function campusTime(iso) {
   const d = new Date(iso);
   if (Number.isNaN(+d)) return null;
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).map(p => [p.type, p.value]));
+  const parts = Object.fromEntries(dateFormat({ timeZone: TZ, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).map(p => [p.type, p.value]));
   return { day: SHORT[parts.weekday], minutes: +parts.hour * 60 + +parts.minute, date: `${parts.year}-${parts.month}-${parts.day}` };
 }
 

@@ -1,13 +1,14 @@
 // Transfer path (E9): which semester you can start, the deadlines for it, whether MTAP still fits, and a
 // checklist from your own answers. Data: shared/data/transfer.js (UMD Admissions). Dates are calendar days
 // in College Park ('YYYY-MM-DD').
+import { dateFormat } from './text.js';
 import { DEADLINES, MTAP, MTAP_COLLEGES, MIN_TRANSFER_CREDITS, HS_TRANSCRIPT_BELOW, TRANSFER_SOURCES as SRC } from './data/transfer.js';
 
 const pad = n => String(n).padStart(2, '0');
 const ymd = (y, [m, d]) => `${y}-${pad(m)}-${pad(d)}`;
 /** Today in College Park, 'YYYY-MM-DD'. */
 export function campusToday(now = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now).map(x => [x.type, x.value]));
+  const p = Object.fromEntries(dateFormat({ timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now).map(x => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
 /** 'YYYY-MM-DD' → 'March 1, 2027'. */

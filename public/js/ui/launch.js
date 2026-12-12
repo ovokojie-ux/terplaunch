@@ -1,6 +1,6 @@
 // Pieces shared by the jobs board, job page, tracker, resume check and campus calendar: job cards,
 // trust and skill stickers, the match circle, dates, and the "Remind me" dialog.
-import { escapeHtml as esc, timeAgo, formatMoney } from '/shared/text.js';
+import { escapeHtml as esc, timeAgo, formatMoney, dateFormat } from '/shared/text.js';
 import { LEVEL_LABELS } from '/shared/jobAnalysis.js';
 import { store, saveStore, api, jobProfile, resumeSkills, stageLabel, track, untrack, getMeta } from '../state/launch.js';
 import { openModal, closeModal } from './modal.js';
@@ -15,9 +15,9 @@ export const TAG_LABELS = { career: 'Career', networking: 'Networking', workshop
 export function fmtDate(iso, opts = { month: 'short', day: 'numeric' }) {
   if (!iso) return '';
   const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + 'T12:00:00') : new Date(iso);
-  return new Intl.DateTimeFormat('en-US', opts).format(d);
+  return dateFormat(opts).format(d);
 }
-export const fmtTime = iso => new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+export const fmtTime = iso => dateFormat({ hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 
 export function salaryText(s) {
   if (!s) return '';

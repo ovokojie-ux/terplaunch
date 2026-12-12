@@ -4,7 +4,7 @@
 // clearance, from the same listings. Nothing is guessed: listings without a deadline are counted, not dated.
 // UMD's own career fairs (from the Career Center's page) are added and marked when they fit your major or the
 // kinds of jobs you want; the side note adds how long clearance investigations take (federal progress report).
-import { escapeHtml as esc } from '/shared/text.js';
+import { escapeHtml as esc, dateFormat } from '/shared/text.js';
 import { ROLE_FAMILIES } from '/shared/roles.js';
 import { googleDayUrl, googleTimedUrl, datesIcs } from '/shared/share.js';
 import { dreamJob } from '../state/dreamJob.js';
@@ -28,7 +28,7 @@ async function getJson(url) {
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
   return data;
 }
-const campusDate = iso => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(iso));
+const campusDate = iso => dateFormat({ timeZone: TZ }, 'en-CA').format(new Date(iso));
 const timeText = iso => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
 const dayText = d => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 const monthText = k => new Date(`${k}-15T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });

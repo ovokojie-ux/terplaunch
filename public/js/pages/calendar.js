@@ -42,10 +42,16 @@ export async function renderCalendar(main) {
     root.querySelector('[data-fresh]').innerHTML = `<b>${data.total}</b> upcoming events${m?.counts?.eventsUpdatedAt ? ` · updated ${timeAgo(m.counts.eventsUpdatedAt)}` : ''}${tl && !tl.ok ? ' · <span class="due">the last TerpLink update failed</span>' : ''}`;
   });
 
+  // How well each event fits the student: worked out once per visit, not on every tap.
+  const rels = new Map();
+  const relOf = e => {
+    if (!rels.has(e)) rels.set(e, eventRelevance(e, { families: fams, missingSkills: store.resume?.missing || [], majorName: major?.name }));
+    return rels.get(e);
+  };
   const draw = () => {
     root.querySelector('[data-tags]').innerHTML = (jobProfile() ? `<button type="button" class="choice-chip" data-forme aria-pressed="${forMe}">Picked for me</button>` : '')
       + Object.entries(data.tags).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<button type="button" class="choice-chip" data-tag="${esc(t)}" aria-pressed="${active.has(t)}">${esc(TAG_LABELS[t] || t)} <span class="muted">${n}</span></button>`).join('');
-    let items = data.items.map(e => ({ e, rel: eventRelevance(e, { families: fams, missingSkills: store.resume?.missing || [], majorName: major?.name }) }));
+    let items = data.items.map(e => ({ e, rel: relOf(e) }));
     if (active.size) items = items.filter(x => [...active].every(t => x.e.tags.includes(t)));
     if (q) {
       // Topic search (asked Dec 11): "computer science" also finds hackathons and coding nights, "free food"

@@ -148,6 +148,9 @@
 .ev-tags { margin: 1rem 0 .4rem; }
 .ev-tags .choice-chip { font-size: .86rem; padding: .3rem .75rem; }
 .ev-day { margin-top: 1.6rem; }
+/* Long lists: the browser skips laying out days and cards that are off screen until you scroll to them (phones). */
+.ev-day, .lj-list > .card { content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.ev-day .lj-list > .card { content-visibility: visible; }
 .ev-dayhead { display: flex; align-items: baseline; gap: .7rem; padding-bottom: .3rem; margin-bottom: .8rem; border-bottom: 2px solid var(--pen); font: inherit; }
 .ev-card { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: 1rem; padding: 1rem 1.1rem; }
 .ev-card:nth-child(odd) { --r: -.2deg; }

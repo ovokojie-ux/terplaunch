@@ -218,3 +218,17 @@ label.btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .rt-on { margin: 0; font-size: .92rem; }
 .rt-more { min-width: 2rem; }
 @media (max-width: 480px) { .rt-facts li { grid-template-columns: 6.2rem minmax(0, 1fr); } }
+
+/* ------------------------------------------------------------------ touch screens (phones, tablets)
+   Bigger tap areas without changing the look, no double-tap-to-zoom wait, and a quick press effect so a tap
+   feels answered right away. */
+@media (pointer: coarse) {
+  a, button, summary, label, select, input, [role="button"] { touch-action: manipulation; }
+  .linkish, .fy-x { position: relative; }
+  .linkish::after, .fy-x::after { content: ""; position: absolute; inset: -6px -4px; }
+  .tab-drop { min-width: 2.3rem; justify-content: center; }
+  .choice-chip { min-height: 2.25rem; }
+  select:not(.dd-native) { min-height: 2.5rem; }
+  input[type="checkbox"], input[type="radio"] { width: 1.2rem; height: 1.2rem; }
+  button:active, .btn:active, .choice-chip:active, .tab-drop:active { filter: brightness(.93); }
+}

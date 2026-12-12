@@ -173,3 +173,13 @@ export function formatMoney(n) {
   if (n >= 1000) return '$' + Math.round(n / 1000) + 'k';
   return '$' + Math.round(n);
 }
+
+const DATE_FORMATS = new Map();
+/** One shared Intl.DateTimeFormat per locale and options. Making one is slow (a phone spends milliseconds on each);
+ *  formatting with one is fast, so lists of dates reuse them. */
+export function dateFormat(opts = {}, locale = 'en-US') {
+  const key = locale + JSON.stringify(opts);
+  let f = DATE_FORMATS.get(key);
+  if (!f) DATE_FORMATS.set(key, (f = new Intl.DateTimeFormat(locale, opts)));
+  return f;
+}

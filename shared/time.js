@@ -1,8 +1,9 @@
-// Time-zone helpers without dependencies (Intl-based). Used by the server and the pages.
+// Time-zone helpers (Intl-based). Used by the server and the pages.
+import { dateFormat } from './text.js';
 
 /** Offset in minutes of `tz` at the given UTC instant (e.g., -300 for EST, -240 for EDT). */
 export function tzOffsetMinutes(date, tz) {
-  const dtf = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dtf = dateFormat({ timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const p = Object.fromEntries(dtf.formatToParts(date).map(x => [x.type, x.value]));
   const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
   return Math.round((asUtc - date.getTime()) / 60000);

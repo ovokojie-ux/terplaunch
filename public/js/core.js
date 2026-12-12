@@ -1,5 +1,5 @@
 // Core: state (persisted per-device), API client, html helpers, icons, modal/toast, router.
-import { escapeHtml, timeAgo, formatMoney } from '/shared/text.js';
+import { escapeHtml, timeAgo, formatMoney, dateFormat } from '/shared/text.js';
 import { sanitizeProfile, toClassic, fromClassic } from '/shared/profile.js';
 
 export const esc = escapeHtml;
@@ -148,9 +148,9 @@ export function salaryText(s) {
 export function fmtDate(iso, opts = { month: 'short', day: 'numeric' }) {
   if (!iso) return '';
   const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + 'T12:00:00') : new Date(iso);
-  return new Intl.DateTimeFormat('en-US', opts).format(d);
+  return dateFormat(opts).format(d);
 }
-export function fmtTime(iso) { return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); }
+export function fmtTime(iso) { return dateFormat({ hour: 'numeric', minute: '2-digit' }).format(new Date(iso)); }
 
 export function ring(score, { big = false, label = 'match' } = {}) {
   const color = score >= 70 ? 'var(--ok)' : score >= 45 ? 'var(--gold)' : 'var(--muted)';
