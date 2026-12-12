@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { parsePlan, UNIT } from '../scripts/data/plan-parse.js';
 import { PLAN_FILES } from '../shared/data/plan-files.js';
 import { FOUR_YEAR_PLANS } from '../shared/data/four-year-plans.js';
-import { REVIEWED, splitTracks } from '../scripts/data/plan-files.js';
+import { REVIEWED, splitTracks, splitPages } from '../scripts/data/plan-files.js';
 
 /** A sheet: rows of cells → positioned cells (x = column, y = row). */
 const sheet = rows => rows.flatMap((r, y) => r.map((t, x) => (t === '' ? null : { p: 1, x0: x, x1: x, y0: y, y1: y, t: String(t) })).filter(Boolean));
@@ -156,4 +156,65 @@ test('copied plans: served one major at a time, listed with the majors', async (
     const req = await (await fetch(`${base}/requirements`)).json();
     assert.ok(req.others.find(o => o.id === 'economics').copied >= 1);
   } finally { server.close(); }
+});
+
+/**
+ * One PDF page of a four-year plan: Fall classes at x=100 (credits at 260), Spring at x=300 (credits at 460).
+ * Headers say "Fall (15 credits)"; footnote numbers sit after a class ("BMGT110 1"); one class runs onto a second
+ * line with its credit on that line; the footnotes are at the bottom.
+ */
+function pdfPage(p, { title = 'Business Four Year Plan – Early Option', year1Heading = true } = {}) {
+  const cells = [];
+  const put = (x, t, y) => { let at = x; const w = t.split(' ').map(s => { const x0 = at; at += (s.length + 1) * 3.6; return x0; }); cells.push({ p, x0: x, x1: at - 3.6, y0: y, y1: y + 11, t, w }); };
+  put(40, title, 10);
+  let y = 40;
+  for (let yr = 1; yr <= 4; yr++) {
+    if (yr > 1 || year1Heading) { put(20, `Year ${yr}`, y); put(160, 'Fall (15 credits)', y); put(360, 'Spring (15 credits)', y); y += 16; }
+    const fall = [['ENGL101 (FSAW)', '3'], ['BMGT110 1', '3'], ['MIEH321 Envir. Determinants Emerging Infectious', null], ['Diseases', '3'], ['Elective', '3'], ['Elective', '3']];
+    const spring = [['ECON201 (DSHS)', '3'], ['Natural Science (DSNS) 2', '3'], ['Elective', '3'], ['Elective', '3'], ['Elective', '3']];
+    for (let i = 0; i < fall.length; i++) {
+      put(100, fall[i][0], y); if (fall[i][1]) put(260, fall[i][1], y);
+      if (spring[i]) { put(300, spring[i][0], y); put(460, spring[i][1], y); }
+      y += 14;
+    }
+    y += 6;
+  }
+  put(20, '1 BMGT110 is only required for students who enter as freshmen, not transfer students.', y + 10);
+  put(20, '2 All students must complete two Distributive Studies courses that are also Big Questions.', y + 24);
+  return cells;
+}
+
+test('plan reader (PDF): totals in the headers, raised footnote numbers, and a credit on a class’s second line', () => {
+  const r = parsePlan(pdfPage(1), UNIT.pdf);
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.terms.length, 8);
+  assert.deepEqual(r.terms[0].items, [
+    { text: 'ENGL101 (FSAW)', credits: '3' }, { text: 'BMGT110¹', credits: '3' },
+    { text: 'MIEH321 Envir. Determinants Emerging Infectious Diseases', credits: '3' }, { text: 'Elective', credits: '3' }, { text: 'Elective', credits: '3' },
+  ]);
+  assert.equal(r.terms[1].items[1].text, 'Natural Science (DSNS)²');
+  assert.ok(r.terms.every(t => t.total === 15));
+  // Without the footnotes on the page, a number after a class stays as written.
+  const bare = parsePlan(pdfPage(1).filter(c => !/^\d \w+ /.test(c.t)), UNIT.pdf);
+  assert.equal(bare.terms[0].items[1].text, 'BMGT110 1');
+});
+
+test('plan reader (PDF): Year 1 with no heading of its own is the rows above Year 2', () => {
+  const r = parsePlan(pdfPage(1, { year1Heading: false }), UNIT.pdf);
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.terms.slice(0, 2).map(t => [t.label, t.items[0].text, t.total]), [['Year 1 Fall', 'ENGL101 (FSAW)', null], ['Year 1 Spring', 'ECON201 (DSHS)', null]]);
+  assert.ok(!JSON.stringify(r.terms).includes('Business Four Year Plan'), 'the title is not a class');
+});
+
+test('plan reader (PDF): one plan per page, and a blank worksheet page is left out', () => {
+  const blank = p => [{ p, x0: 40, x1: 70, y0: 30, y1: 42, t: 'Fall' }, { p, x0: 240, x1: 280, y0: 30, y1: 42, t: 'Spring' },
+    { p, x0: 40, x1: 100, y0: 46, y1: 58, t: 'Course Numbers' }, { p, x0: 240, x1: 300, y0: 46, y1: 58, t: 'Course Numbers' }, { p, x0: 40, x1: 100, y0: 62, y1: 74, t: 'Numbers' }];
+  const two = { unit: 'pdf', cells: [...pdfPage(1), ...pdfPage(2, { title: 'Business Four Year Plan – Transfer Students' }), ...blank(3)] };
+  assert.match(parsePlan(two.cells, UNIT.pdf).problems.join(), /appears twice/);
+  const v = splitPages(two);
+  assert.deepEqual(v.map(x => [x.name, x.terms.length]), [['Early Option', 8], ['Transfer Students', 8]]);
+  // A plan and a blank worksheet: the plan alone, under the link's own name.
+  assert.deepEqual(splitPages({ unit: 'pdf', cells: [...pdfPage(1), ...blank(2)] }).map(x => [x.name, x.terms.length]), [[null, 8]]);
+  // A page that isn't a whole plan keeps the file a link.
+  assert.equal(splitPages({ unit: 'pdf', cells: [...pdfPage(1), ...pdfPage(2).filter(c => c.y0 < 200)] }), null);
 });

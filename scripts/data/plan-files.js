@@ -23,7 +23,7 @@ const SNAPSHOT = path.join(ROOT, 'datasets/umd/plan-files.json.gz');
 const OUT = path.join(ROOT, 'shared/data/plan-files.js');
 const UA = 'TerpLaunch data build (student project; reads public 4-year plans)';
 
-const decode = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'")
+const decode = s => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;/g, "'")
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 
 // ------------------------------------------------------------------ reading files into cells
@@ -221,6 +221,32 @@ export function splitTracks(terms) {
   return names.map(n => ({ track: n, terms: terms.filter(t => byLabel.get(t.label).length === 1 || num(t) === n) }));
 }
 
+/**
+ * A PDF with one whole plan per page ("Early BMGT301 Option", "Late BMGT301 Option", "Transfer Students") reads as
+ * every semester several times, and one with a blank worksheet after the plan reads the worksheet as more semesters.
+ * Read each page on its own: pages with no credits at all (a blank worksheet, a checklist) are left out; when every
+ * other page is a whole plan, those are the plans, named by the part of the page's title after a dash (else "Page N").
+ * Null otherwise.
+ */
+export function splitPages(doc) {
+  if (doc.unit !== 'pdf') return null;
+  const pages = [...new Set(doc.cells.map(c => c.p))].sort((a, b) => a - b);
+  if (pages.length < 2) return null;
+  const out = [];
+  let blank = 0;
+  for (const p of pages) {
+    const cells = doc.cells.filter(c => c.p === p);
+    const r = parsePlan(cells, UNIT.pdf);
+    if (!r.terms.some(t => t.items.some(i => i.credits != null))) { blank++; continue; }
+    if (r.problems.length) return null;
+    const title = [...cells].sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)[0]?.t || '';
+    const name = title.match(/\s[–—-]\s+(.{3,60})$/)?.[1].trim() || `Page ${p}`;
+    out.push({ name, terms: r.terms });
+  }
+  if (!out.length || (out.length === 1 && !blank) || new Set(out.map(o => o.name)).size !== out.length) return null;
+  return out.length === 1 ? [{ name: null, terms: out[0].terms }] : out;
+}
+
 // ------------------------------------------------------------------ building
 function build(snapshot) {
   const plans = {};
@@ -234,12 +260,17 @@ function build(snapshot) {
         const r = parsePlan(doc.cells, UNIT[doc.unit]);
         const reviewed = REVIEWED[`${major}#${i}`] || { ok: [] };
         const tracks = splitTracks(r.terms);
-        r.problems = r.problems.filter(pr => !reviewed.ok.some(re => re.test(pr)) && !(tracks && / appears twice$/.test(pr)));
+        const pages = !tracks && r.problems.length ? splitPages(doc) : null;
+        r.problems = r.problems.filter(pr => !reviewed.ok.some(re => re.test(pr)) && !((tracks || pages) && / appears twice$/.test(pr)));
+        if (pages) r.problems = [];
         if (r.problems.length) { report.skipped.push(`${major} #${i}${doc.name ? ` (${doc.name})` : ''}: ${r.problems.join('; ')}`); continue; }
         const base = snap.docs.length > 1 ? `${link.label} · ${doc.name}` : link.label;
-        for (const v of tracks || [{ terms: r.terms }]) {
+        const versions = tracks ? tracks.map(v => ({ ...v, label: `${base} · Track ${v.track}` }))
+          : pages ? pages.map(v => ({ ...v, label: v.name ? `${base} · ${v.name}` : base }))
+            : [{ terms: r.terms, label: base }];
+        for (const v of versions) {
           (plans[major] ??= []).push({
-            label: v.track ? `${base} · Track ${v.track}` : base,
+            label: v.label,
             url: link.url,
             ...(reviewed.note ? { note: reviewed.note } : {}),
             terms: v.terms.map(t => ({ label: t.label, items: t.items.map(it => (it.credits != null ? [it.text, it.credits] : [it.text])), ...(t.total != null ? { total: t.total } : {}) })),
