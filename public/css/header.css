@@ -25,7 +25,10 @@
 .rocket .tt-head { fill: #7DB85E; stroke: #1D1D1B; stroke-width: 1; }
 .rocket .hat { display: none; }
 :root[data-holiday="christmas"] .rocket .hat { display: inline; }
-.rocket .flame { transform-origin: 32px 51px; animation: tl-flicker .32s steps(2, jump-none) infinite alternate; }
+/* The flame flickers between two sizes, switched by a timer in main.js (.flick). A CSS animation here would restyle
+   the page every frame, because part of an SVG can't be animated off the main thread: phones lagged. */
+.rocket .flame { transform-origin: 32px 51px; transform: scaleY(.82); }
+.rocket .flame.flick { transform: scaleY(1.08); }
 @keyframes tl-flicker { from { transform: scaleY(.82); } to { transform: scaleY(1.08); } }
 
 /* section menus: folder tabs sitting on the header line */

@@ -11,10 +11,13 @@ let scrim = null;
 const motionOff = () => document.documentElement.dataset.motion === 'off'
   || (!document.documentElement.dataset.motion && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-function place() {
+// Under the header. Set on the sheet itself: a variable set on the page root is inherited by every element, so
+// changing it restyles the whole page (a slow tap on phones).
+function place(el) {
   const h = document.querySelector('.site-head');
   const bottom = h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
-  document.documentElement.style.setProperty('--sheet-top', `${bottom + 5}px`);
+  const top = `${bottom + 5}px`;
+  if (el.style.top !== top) el.style.top = top;
 }
 
 export function sheet({ title = '', kicker = '', label = title, className = '' } = {}) {
@@ -37,7 +40,7 @@ export function sheet({ title = '', kicker = '', label = title, className = '' }
     open(from = document.activeElement) {
       if (current && current !== api) current.close({ focus: false });
       opener = from;
-      place();
+      place(el);
       if (!scrim) {
         scrim = Object.assign(document.createElement('div'), { className: 'sheet-scrim', hidden: true });
         scrim.addEventListener('click', () => current?.close());
@@ -74,4 +77,4 @@ export function sheet({ title = '', kicker = '', label = title, className = '' }
 // The router calls this before drawing a new page, so sheets from the old page go away.
 export function destroySheets() { for (const s of [...all]) s.destroy(); }
 
-addEventListener('resize', () => { if (current) place(); });
+addEventListener('resize', () => { if (current) place(current.el); });

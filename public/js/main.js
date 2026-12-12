@@ -211,6 +211,14 @@ const SIGNIN_ERRORS = {
 
 initMenus();
 initSeasonal();
+
+// The logo's flame flickers about three times a second. A timer, not a CSS animation: animating part of an SVG
+// restyles the page every frame on the main thread, which made taps lag on phones. Still when motion is off.
+setInterval(() => {
+  const root = document.documentElement;
+  if (document.hidden || root.dataset.motion === 'off' || (root.dataset.motion !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  for (const f of document.querySelectorAll('.rocket .flame')) f.classList.toggle('flick');
+}, 320);
 render();
 launchOnce();
 window.tlBooted?.(); // tells boot-guard.js the site started
