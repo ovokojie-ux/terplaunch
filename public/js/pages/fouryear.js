@@ -5,7 +5,9 @@
 // the form lives in a side sheet ("Change my answers"), and so does the requirement checklist.
 import { currentProfile } from '../state/profile.js';
 import { dreamJob, setDreamJob } from '../state/dreamJob.js';
-import { examList, estimate } from '/shared/examCredit.js';
+import { examList, estimate, lookup } from '/shared/examCredit.js';
+import { readTranscript } from '/shared/transcript.js';
+import { fileToText } from '../ui/resumeFile.js';
 import { escapeHtml as esc } from '/shared/text.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
@@ -105,6 +107,7 @@ export function renderFourYear(main) {
             <div class="fy-suggest" data-career-suggest></div>
           </div>
           <div class="fy-incoming" data-incoming aria-live="polite"></div>
+          <p class="fy-tr-cta"><button type="button" class="btn small line" data-read-transcript>Read my transcript or score report</button> <span class="muted small">Fills in AP and IB scores and college classes for you. Read on this device; nothing is uploaded.</span></p>
           <div class="field">
             <span class="label">AP and IB scores (optional)</span>
             <div data-exams></div>
@@ -439,6 +442,110 @@ export function renderFourYear(main) {
     const del = e.target.closest('[data-del-college]');
     if (del) { state.college.splice(+del.dataset.delCollege, 1); state.swaps = {}; saveState(state); drawCollege(); }
   });
+
+  // ---------------------------------------------------------------- reading a transcript or score report
+  form.addEventListener('click', e => { if (e.target.closest('[data-read-transcript]')) openTranscript(); });
+  function openTranscript() {
+    openModal(`
+      <div class="head"><span class="label">Read my transcript or score report</span><button type="button" class="btn small line" data-close>Close</button></div>
+      <div class="body stack fy-tr">
+        <p class="small">Use your AP score report from College Board, your IB results, a high school transcript, or a college transcript. It’s read in this browser and never uploaded.</p>
+        <label class="fy-tr-drop" tabindex="0">
+          <input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden data-tr-file>
+          <span class="t-head3">Pick a file, or drop it here</span>
+          <span class="muted small">PDF, Word (.docx), or text · up to 8 MB</span>
+        </label>
+        <details><summary>Paste the text instead</summary>
+          <label class="field"><span class="sr-only">Transcript text</span><textarea class="blank" rows="7" maxlength="200000" placeholder="Calculus BC 5&#10;Biology HL 6&#10;PSY 101 Intro to Psychology 3.00 A" data-tr-paste></textarea></label>
+          <button type="button" class="btn small" data-tr-go>Read the pasted text</button>
+        </details>
+        <div data-tr-out aria-live="polite"></div>
+      </div>`, { label: 'Read my transcript or score report', onMount: mountTranscript });
+  }
+  function mountTranscript(box) {
+    const out = box.querySelector('[data-tr-out]');
+    const drop = box.querySelector('.fy-tr-drop');
+    const input = box.querySelector('[data-tr-file]');
+    let found = null;
+    const go = async getText => {
+      out.innerHTML = '<p class="muted">Reading…</p>';
+      try {
+        const text = await getText();
+        if (!box.isConnected) return;
+        if (text.replace(/\s/g, '').length < 20) {
+          out.innerHTML = '<p class="form-error">We couldn’t find any text in that file. It may be a scanned picture. Open it, copy the text and paste it above, or add your scores and classes by hand.</p>';
+          return;
+        }
+        found = readTranscript(text);
+        drawFound();
+      } catch (err) { out.innerHTML = `<p class="form-error">${esc(err.message || 'We couldn’t read that file.')}</p>`; }
+    };
+    input.addEventListener('change', () => input.files[0] && go(() => fileToText(input.files[0])));
+    drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) go(() => fileToText(f)); });
+    box.querySelector('[data-tr-go]').addEventListener('click', () => go(async () => box.querySelector('[data-tr-paste]').value));
+
+    const examLabel = x => `${x.kind === 'ib' ? 'IB' : 'AP'} ${(lists[x.kind].find(y => y.id === x.exam)?.name || x.name).replace(/\s*\(\d+\)$/, '').replace(/^Math-/, '')}${x.level ? ' ' + x.level : ''}`;
+    const row = (key, checked, title, tag, detail, note, line) => `<li><label class="fy-tr-row">
+        <input type="checkbox" data-tr-pick="${key}" ${checked ? 'checked' : ''}>
+        <span><span class="fy-tr-title">${esc(title)}</span> <span class="fy-tr-tag ${tag.cls}">${esc(tag.text)}</span>${detail ? ` <span class="muted small">· ${esc(detail)}</span>` : ''}
+        ${note ? `<span class="fy-tr-note">${esc(note)}</span>` : ''}
+        <span class="fy-tr-line">From: “${esc(line.length > 90 ? line.slice(0, 88) + '…' : line)}”</span></span></label></li>`;
+    function drawFound() {
+      const r = found;
+      const exams = r.exams.map((x, i) => {
+        const res = lookup({ kind: x.kind, exam: x.exam, score: x.score, level: x.level });
+        const earn = res?.credits ? `${res.credits} credit${res.credits === 1 ? '' : 's'}` : 'no credit at that score';
+        return row(`e${i}`, true, examLabel(x), { cls: 'is-score', text: `Exam score ${x.score}` }, earn,
+          x.levelGuessed ? `The level (HL or SL) wasn’t on that line, so we picked ${x.level}. Change it after if that’s wrong.` : '', x.line);
+      });
+      const grades = r.grades.map((x, i) => row(`g${i}`, false, examLabel(x), { cls: 'is-grade', text: `Class grade ${x.grade}` }, '',
+        `That’s your grade in the ${x.kind === 'ib' ? 'IB' : 'AP'} class, not your exam score. UMD gives credit only for the exam score (${x.kind === 'ib' ? '1 to 7' : '1 to 5'}). Check this to add the exam so you can pick your score.`, x.line));
+      const classes = r.classes.map((x, i) => row(`c${i}`, x.earns, x.name, { cls: 'is-grade', text: `Grade ${x.grade}` },
+        `${x.credits} credit${x.credits === 1 ? '' : 's'}`, [x.note, x.creditsGuessed ? 'We couldn’t tell the college credits, so we used 3. Fix it after if that’s wrong.' : ''].filter(Boolean).join(' '), x.line));
+      const n = exams.length + grades.length + classes.length;
+      out.innerHTML = !n
+        ? `<p class="form-error">We didn’t find any AP or IB exam scores or college classes in that.</p>
+           <p class="small">Scores look like “Calculus BC 5” or “Biology HL 6”. College classes look like “PSY 101 Intro to Psychology 3.00 A”. You can paste lines like that above, or add them by hand.</p>
+           ${r.unknown.length ? `<p class="small">These lines mention AP or IB, but we couldn’t tell the exam or score:</p><ul class="fy-tr-unknown">${r.unknown.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`
+        : `${exams.length ? `<h3 class="label">AP and IB exam scores</h3><ul class="fy-tr-list">${exams.join('')}</ul>` : ''}
+           ${classes.length ? `<h3 class="label">College classes</h3><ul class="fy-tr-list">${classes.join('')}</ul><p class="muted small">Look up each class’s UMD code in the <a href="${TRANSFER_DB}" target="_blank" rel="noopener">Transfer Course Database ↗</a> and type it in after.</p>` : ''}
+           ${grades.length ? `<h3 class="label">AP and IB class grades (not exam scores)</h3><ul class="fy-tr-list">${grades.join('')}</ul>` : ''}
+           ${r.unknown.length ? `<details class="small"><summary>${r.unknown.length} line${r.unknown.length === 1 ? '' : 's'} we couldn’t place</summary><ul class="fy-tr-unknown">${r.unknown.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : ''}
+           <p class="muted small">Check everything against your report. Only the boxes you check are added.</p>
+           <div class="row"><button type="button" class="btn" data-tr-add>Add the checked ones</button><button type="button" class="btn line" data-close>Cancel</button></div>`;
+      out.querySelector('[data-tr-add]')?.addEventListener('click', addFound);
+    }
+    function addFound() {
+      const picked = new Set([...out.querySelectorAll('[data-tr-pick]:checked')].map(c => c.dataset.trPick));
+      let added = 0, already = 0, full = 0;
+      const addExam = (x, score) => {
+        const have = state.exams.find(y => y.kind === x.kind && y.exam === x.exam && (x.kind !== 'ib' || y.level === x.level));
+        if (have) { if (!have.score && score) { have.score = score; added++; } else already++; return; }
+        if (state.exams.length >= 20) { full++; return; }
+        state.exams.push({ kind: x.kind, exam: x.exam, score, ...(x.kind === 'ib' ? { level: x.level } : {}) });
+        added++;
+      };
+      found.exams.forEach((x, i) => picked.has(`e${i}`) && addExam(x, String(x.score)));
+      found.grades.forEach((x, i) => picked.has(`g${i}`) && addExam(x, ''));
+      found.classes.forEach((x, i) => {
+        if (!picked.has(`c${i}`)) return;
+        if (state.college.some(y => (y.name || '').trim().toLowerCase() === x.name.toLowerCase())) { already++; return; }
+        if (state.college.length >= 20) { full++; return; }
+        state.college.push({ name: x.name, credits: x.credits, code: '' });
+        added++;
+      });
+      if (!added && !already && !full) { toast('Check at least one box to add it.'); return; }
+      state.swaps = {};
+      saveState(state);
+      drawExams();
+      drawCollege();
+      closeModal();
+      toast([added ? `Added ${added}.` : '', already ? `${already} ${already === 1 ? 'was' : 'were'} already on your list.` : '', full ? `${full} didn’t fit (20 is the most).` : ''].filter(Boolean).join(' '), { ms: 3200 });
+    }
+  }
 
   // Everything you're coming in with. Specific UMD courses go to the plan as courses you have; the rest is
   // elective credit that counts toward your 120.

@@ -193,3 +193,23 @@
 .fy-off-t { overflow-wrap: anywhere; }
 .fy-off .fy-cr { flex: none; font-variant-numeric: tabular-nums; }
 .fy-official { margin-top: 1rem; }
+
+/* Reading a transcript or score report */
+.fy-tr-cta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; margin: .2rem 0 .9rem; }
+.modal:has(.fy-tr) { width: min(40rem, calc(100vw - 2rem)); }
+.fy-tr-drop { display: grid; gap: .3rem; justify-items: center; text-align: center; padding: 1.4rem 1rem; border: 2.5px dashed var(--pencil); border-radius: 10px; cursor: var(--cur-go, pointer); }
+.fy-tr-drop.over, .fy-tr-drop:hover, .fy-tr-drop:focus-visible { border-color: var(--pen); background: var(--star-bg); }
+.fy-tr textarea { width: 100%; font-size: 16px; }
+.fy-tr h3.label { margin: .9rem 0 .3rem; }
+.fy-tr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.fy-tr-row { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: .5rem; align-items: start; padding: .5rem .6rem; border: 1.5px solid var(--card-border); border-radius: 8px; cursor: var(--cur-go, pointer); touch-action: manipulation; }
+.fy-tr-row input { width: 1.15rem; height: 1.15rem; margin-top: .15rem; }
+.fy-tr-title { font-weight: 600; }
+.fy-tr-tag { display: inline-block; font-size: .78rem; padding: 0 .4rem; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.fy-tr-tag.is-score { color: #1f6b3a; }
+.fy-tr-tag.is-grade { color: #6a4a12; }
+.fy-tr-note { display: block; font-size: .86rem; margin-top: .2rem; }
+.fy-tr-line { display: block; font-size: .78rem; color: var(--pencil); margin-top: .15rem; overflow-wrap: anywhere; }
+.fy-tr-unknown { margin: .3rem 0 0 1.1rem; font-size: .85rem; overflow-wrap: anywhere; }
+:root[data-theme="chalk"] .fy-tr-tag.is-score { color: #9fe0b2; }
+:root[data-theme="chalk"] .fy-tr-tag.is-grade { color: #f1cf8e; }
