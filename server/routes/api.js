@@ -19,6 +19,7 @@ import { llmAvailable, aiResumeReview, enrichPending, enrichJob } from '../pipel
 import { analyzeJob } from '../../shared/jobAnalysis.js';
 import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer, COLLEGES, MAJORS } from '../../shared/umd.js';
 import { FOUR_YEAR_PLANS, COLLEGE_PLAN_PAGES } from '../../shared/data/four-year-plans.js';
+import { PLAN_FILES, PLAN_FILES_READ } from '../../shared/data/plan-files.js';
 import { PROGRAM_BY_ID, scholarsPrograms } from '../../shared/data/schedule-programs.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
@@ -694,12 +695,20 @@ api.get('/requirements', wrap(async (req, res) => {
     // Every other UMD major: listed so students can find theirs, with the department's own plans until we copy its rules.
     others: MAJORS.filter(m => !REQUIREMENTS[m.id]).map(m => {
       const college = m.colleges?.[0] || '';
-      return { id: m.id, name: m.name, college, collegeName: COLLEGES[college]?.short || 'Other programs', plans: FOUR_YEAR_PLANS[m.id] || [], collegePage: COLLEGE_PLAN_PAGES[college] || null, programUrl: m.url || null };
+      return { id: m.id, name: m.name, college, collegeName: COLLEGES[college]?.short || 'Other programs', plans: FOUR_YEAR_PLANS[m.id] || [], copied: (PLAN_FILES[m.id] || []).length, collegePage: COLLEGE_PLAN_PAGES[college] || null, programUrl: m.url || null };
     }),
   });
 }));
 
 api.get('/requirements/:id', wrap(async (req, res) => res.json(programParam(req.params.id))));
+
+// The department's own 4-year plans, copied semester by semester from their files (scripts/data/plan-files.js).
+api.get('/plan-files/:id', wrap(async (req, res) => {
+  const id = String(req.params.id || '');
+  const plans = Object.hasOwn(PLAN_FILES, id) ? PLAN_FILES[id] : null;
+  if (!plans) throw new UserError('We haven’t copied that major’s plan file yet.', 404);
+  res.json({ read: PLAN_FILES_READ, plans });
+}));
 
 api.post('/plans/build', rateLimit('plans', 60, 600_000), wrap(async (req, res) => {
   const b = req.body || {};

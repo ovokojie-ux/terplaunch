@@ -518,30 +518,99 @@ export function renderFourYear(main) {
     }
   }
 
-  // A major we haven't copied yet: no guessed plan, just the department's own.
+  // A major whose requirements we haven't copied yet: no guessed plan, just the department's own. When we've copied
+  // the department's plan file (scripts/data/plan-files.js), it's shown here semester by semester; else its links.
   function showDepartmentPlan(m) {
-    ++building;
+    const ask = ++building;
     plan = null;
     state.majorName = m.name;
     saveState(state);
     const files = m.plans.filter(l => l.kind === 'file');
     const pages = m.plans.filter(l => l.kind !== 'file');
     const link = l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`;
-    result.innerHTML = `<div class="sticky fy-dept" style="--r:-.4deg">
-      <span class="label">${esc(m.collegeName)}</span>
-      <h2 class="t-head3">${esc(m.name)}: use the department’s plan for now</h2>
-      <p>We haven’t copied ${esc(m.name)}’s requirements into TerpLaunch yet, so we can’t build or check a plan for it. We won’t guess. Here is the official plan from the department:</p>
-      ${files.length ? `<ul>${files.map(link).join('')}</ul>` : ''}
-      ${pages.length ? `<p class="small">${files.length ? 'More from the department:' : 'The department’s plans are on these pages:'}</p><ul>${pages.map(link).join('')}</ul>` : ''}
+    const more = `${pages.length ? `<p class="small">${files.length ? 'More from the department:' : 'The department’s plans are on these pages:'}</p><ul>${pages.map(link).join('')}</ul>` : ''}
       ${m.collegePage ? `<p class="small">All of ${esc(m.collegeName)}’s plans: <a href="${esc(m.collegePage)}" target="_blank" rel="noopener">college plans page ↗</a></p>` : ''}
-      ${!m.plans.length && !m.collegePage && m.programUrl ? `<p><a href="${esc(m.programUrl)}" target="_blank" rel="noopener">The program’s page ↗</a></p>` : ''}
-      <p class="small muted">Bring it to your advisor. UMD asks every student to make an advisor-approved four-year plan.</p>
-    </div>`;
+      ${!m.plans.length && !m.collegePage && m.programUrl ? `<p><a href="${esc(m.programUrl)}" target="_blank" rel="noopener">The program’s page ↗</a></p>` : ''}`;
+    const linksOnly = () => {
+      result.innerHTML = `<div class="sticky fy-dept" style="--r:-.4deg">
+        <span class="label">${esc(m.collegeName)}</span>
+        <h2 class="t-head3">${esc(m.name)}: use the department’s plan for now</h2>
+        <p>We haven’t copied ${esc(m.name)}’s requirements into TerpLaunch yet, so we can’t build or check a plan for it. We won’t guess. Here is the official plan from the department:</p>
+        ${files.length ? `<ul>${files.map(link).join('')}</ul>` : ''}
+        ${more}
+        <p class="small muted">Bring it to your advisor. UMD asks every student to make an advisor-approved four-year plan.</p>
+      </div>`;
+    };
     status.textContent = '';
     const btn = form.querySelector('[data-build]');
     btn.disabled = false; btn.textContent = 'Show my plan';
     result.removeAttribute('aria-busy');
     if (form.parentElement === setupSheet.body) setupSheet.close?.();
+    if (!m.copied) { linksOnly(); return; }
+    result.innerHTML = '<p class="muted">Loading the department’s plan…</p>';
+    getJson(`/api/plan-files/${encodeURIComponent(m.id)}`).then(r => {
+      if (ask !== building) return;
+      drawOfficial(m, r, files, more);
+    }).catch(() => { if (ask === building) linksOnly(); });
+  }
+
+  /** The department's own plan, copied from its file: every semester as the plan writes it. */
+  function drawOfficial(m, r, files, more) {
+    let pick = Math.min(Math.max(0, state.officialPick?.[m.id] ?? 0), r.plans.length - 1);
+    const copiedUrls = new Set(r.plans.map(p => p.url));
+    const notCopied = files.filter(f => !copiedUrls.has(f.url));
+    const read = new Date(r.read).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    const codesIn = text => [...text.matchAll(/\b([A-Z]{4})\s?(\d{3}[A-Z]?)\b/g)].map(x => x[1] + x[2]);
+    const draw = () => {
+      const p = r.plans[pick];
+      const years = [];
+      p.terms.forEach((t, ti) => { const y = +(t.label.match(/^Year (\d)/) || [])[1] || Math.floor(ti / 2) + 1; (years[y - 1] ??= []).push([t, ti]); });
+      const credits = p.terms.flatMap(t => t.items).reduce((n, [, c]) => n + (parseFloat(c) || 0), 0);
+      const hasCredits = p.terms.some(t => t.items.some(i => i[1] != null));
+      result.innerHTML = `
+        <div class="fy-print-head">
+          <h2>Four-year plan: ${esc(m.name)} (${esc(p.label)})</h2>
+          <p>The department’s sample plan, copied into TerpLaunch (unofficial) on ${esc(read)} from ${esc(p.url)}</p>
+        </div>
+        <div class="sticky fy-dept" style="--r:-.4deg">
+          <span class="label">${esc(m.collegeName)} · the department’s own plan</span>
+          <h2 class="t-head3">${esc(m.name)}</h2>
+          <p>This is ${esc(m.name)}’s official sample plan, copied word for word from the department’s file. We haven’t copied the full requirement list yet, so we can’t swap classes or check this plan against your record. If anything here differs from <a href="${esc(p.url)}" target="_blank" rel="noopener">the original ↗</a>, the original is right (and please <button type="button" class="linkish" data-report>tell us</button>).</p>
+          ${r.plans.length > 1 ? `<label class="small">Which plan <select data-official>${r.plans.map((x, i) => `<option value="${i}"${i === pick ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
+          <div class="row"><button type="button" class="btn small" data-print>Print for my advisor</button></div>
+        </div>
+        <div class="fy-years fy-official">
+          ${years.map((pair, y) => pair ? `
+            <section class="fy-year" aria-label="Year ${y + 1}">
+              <h2 class="fy-year-title"><span class="t-note">Year ${y + 1}</span></h2>
+              <div class="fy-pair">${pair.map(([t, ti]) => officialTerm(t, ti, codesIn)).join('')}</div>
+            </section>` : '').join('')}
+        </div>
+        <p class="small muted">${hasCredits ? `The plan’s semesters add up to ${credits} credits. ` : 'This plan doesn’t list credits for each class. '}Copied ${esc(read)}. Bring it to your advisor: UMD asks every student to make an advisor-approved four-year plan.</p>
+        ${notCopied.length ? `<p class="small">Other versions from the department:</p><ul>${notCopied.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>` : ''}
+        ${more}`;
+      result.querySelector('[data-official]')?.addEventListener('change', e => {
+        pick = +e.target.value;
+        state.officialPick = { ...(state.officialPick || {}), [m.id]: pick };
+        saveState(state);
+        draw();
+      });
+      result.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+    };
+    draw();
+  }
+
+  function officialTerm(t, ti, codesIn) {
+    const [year, season] = [t.label.replace(/ (Fall|Spring|Summer|Winter)$/, ''), (t.label.match(/(Fall|Spring|Summer|Winter)$/) || [])[1] || ''];
+    const sum = t.items.reduce((n, [, c]) => n + (parseFloat(c) || 0), 0);
+    const cr = t.total != null ? t.total : t.items.some(i => i[1] != null) ? sum : null;
+    // One class per line: "ECON230/BMGT230" or "MATH 140 or 141" is a choice, so its first class stands in.
+    const codes = [...new Set(t.items.flatMap(([text]) => codesIn(text).slice(0, 1)))].slice(0, 12);
+    return `<article class="card ruled fy-term" style="--r:${tilts[ti % tilts.length]}">
+      <div class="head"><span class="label">${esc(season || t.label)} <span class="fy-yr">· ${esc(year)}</span></span>${cr != null ? `<span class="code">${esc(cr)} cr</span>` : ''}</div>
+      <ol class="fy-items">${t.items.map(([text, c]) => `<li class="fy-off"><span class="fy-off-t">${esc(text)}</span>${c != null ? `<span class="fy-cr">${esc(c)}</span>` : ''}</li>`).join('')}</ol>
+      ${codes.length ? `<a class="fy-sched" href="/plan/schedule?add=${codes.join(',')}" data-link>Make this semester’s schedule →</a>` : ''}
+    </article>`;
   }
 
   // ---------------------------------------------------------------- the plan

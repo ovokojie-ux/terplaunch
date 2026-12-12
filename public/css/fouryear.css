@@ -187,3 +187,9 @@
 .fy-col-bad { grid-column: 1 / -1; margin: -.2rem 0 0; font-size: .8rem; color: var(--pen-dark); }
 .fy-setup-sheet .fy-college { grid-template-columns: minmax(0, 1fr) 4rem 5.6rem 2rem; }
 @media (max-width: 560px) { .fy-college { grid-template-columns: minmax(0, 1fr) 4rem 2rem; } .fy-college .field:nth-child(3) { grid-column: 1 / span 2; } }
+
+/* The department's own plan, copied from its file (read-only lines). */
+.fy-off { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; min-height: 1.7rem; padding: .2rem .7rem; line-height: 1.3; }
+.fy-off-t { overflow-wrap: anywhere; }
+.fy-off .fy-cr { flex: none; font-variant-numeric: tabular-nums; }
+.fy-official { margin-top: 1rem; }
