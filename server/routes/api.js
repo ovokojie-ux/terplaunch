@@ -50,6 +50,7 @@ import { validatePlan } from '../../shared/requirements.js';
 import { buildPlan } from '../../shared/planBuilder.js';
 import { rankCandidates } from '../../shared/schedule.js';
 import { GEN_ED_TITLES } from '../../shared/requirements.js';
+import { adminLocked, adminFailed } from '../security.js';
 
 export const api = express.Router();
 
@@ -67,8 +68,10 @@ const clampStr = (s, n) => String(s ?? '').slice(0, n);
 function requireAdmin(req, res, next) {
   const tok = (req.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!config.adminToken) return res.status(503).json({ error: 'Set ADMIN_TOKEN to enable the admin panel.' });
-  const a = Buffer.from(tok), b = Buffer.from(config.adminToken);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Unauthorized' });
+  if (adminLocked(req.ip)) return res.status(429).json({ error: 'Too many wrong tries. Wait 15 minutes.' });
+  // Compared as hashes: same length every time, so the time it takes says nothing about the token.
+  const h = s => crypto.createHash('sha256').update(s).digest();
+  if (!crypto.timingSafeEqual(h(tok), h(config.adminToken))) { adminFailed(req.ip); return res.status(401).json({ error: 'Unauthorized' }); }
   next();
 }
 

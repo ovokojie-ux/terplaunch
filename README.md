@@ -67,7 +67,7 @@ On first boot with an empty database, the server runs a full ingest â†’ events â
 npm run sources:check   # which configured sources respond (fix/disable FAIL rows)
 npm run ingest          # jobs + verification + AI enrichment + events
 npm run verify          # re-check links / recompute trust
-npm test                # 293 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks, page routes, About you game, field explorer, major matches, compare majors, first year, dream job, keyword search, tool menus, readiness, who can apply, holiday looks, course finder, this week, route map, share links and calendar dates, saved routes, AP and IB credit in plain words, what to take next in high school, a week at UMD, transfer path, recruiting calendar, internship ladder, compare two jobs, Plan B paths, project ideas, career fairs and clearance times, job outlook, 90-day plan, offer comparison (taxes, rent, commuting), check-in, milestone reminders, text helpers, club and event recommendations, job-board links, course catalog, career search with and without O*NET, application kit, ask a question, four-year plans copied from department files, reading transcripts and score reports
+npm test                # 298 tests: analysis, dedupe, resume, ICS, trust, connectors, reminders, HTTP API, profile, sign-in, UMD programs, courses, grades, careers, BLS pay, AP/IB credit, 4-year plans, degree requirements, prerequisites, plan builder, schedule builder and seat alerts, student reviews, appearance and holiday looks, page routes, About you game, field explorer, major matches, compare majors, first year, dream job, keyword search, tool menus, readiness, who can apply, holiday looks, course finder, this week, route map, share links and calendar dates, saved routes, AP and IB credit in plain words, what to take next in high school, a week at UMD, transfer path, recruiting calendar, internship ladder, compare two jobs, Plan B paths, project ideas, career fairs and clearance times, job outlook, 90-day plan, offer comparison (taxes, rent, commuting), check-in, milestone reminders, text helpers, club and event recommendations, job-board links, course catalog, career search with and without O*NET, application kit, ask a question, four-year plans copied from department files, reading transcripts and score reports
 ```
 
 ### Preview the interface with fictional data
@@ -161,6 +161,18 @@ The same verified email or phone is used for event and deadline reminders and fo
 - The server stores verified reminder contacts (email/phone), their reminders and seat alerts. Unsubscribing disables the contact and cancels everything.
 - Reviews are anonymous: shown without names or emails, moderators see only a writer code, and the database stores a keyed code instead of the account. Deleting the account still deletes its reviews (the server recomputes the code to find them). Reviews written before this change were converted on first start, and the old account links were wiped from the file.
 
+## Security
+
+What the server does on every request (`server/security.js`, tested in `test/security.test.js`):
+
+- **Browser protections:** only the site's own scripts run (Content-Security-Policy, no inline scripts), pages can't be put in a frame on another site, browsers that have visited once always use https (HSTS), and other sites' windows and pages can't reach into this one.
+- **Changes only from the site's own pages:** any request that changes something (a review, a report, a reminder, a seat alert, account sync) is refused if it comes from another site, and must be JSON, which a plain form on another site can't send.
+- **Limits:** about 2 API requests a second per address overall, tighter limits on sign-in, reports and reviews, and 20/60-second limits for a visitor to send a request.
+- **Admin page:** 8 wrong tokens in 15 minutes locks that address out for 15 minutes. Use a long random `ADMIN_TOKEN` (30+ characters).
+- **Secrets:** sign-in codes are stored only as a hash mixed with a random secret kept in the database; session cookies are HttpOnly, SameSite and Secure, and only their hash is stored.
+- **Errors:** a broken request gets a short message, never a stack trace; an unexpected error is logged and the site keeps running.
+- **Reporting a problem:** `/.well-known/security.txt` points to "Report an issue". `npm audit --omit=dev` should say 0 vulnerabilities before each deploy.
+
 ## Better career search (optional O*NET key)
 
 The career search (Dream job, Compare two jobs, the four-year plan's dream job box) works without any key: it matches job names, including O*NET's list of about 58,000 names people use ("cop" finds Police officers, "vet" finds Veterinarians), and puts the jobs most people do first.
@@ -232,7 +244,8 @@ With `PUBLIC_URL` set to your own domain, visits to the `.up.railway.app` addres
 
 ```
 server/
-  index.js            Express app, security headers, static files
+  index.js            Express app, static files
+  security.js         security headers, same-site check, admin lockout, error messages
   routes/api.js       REST API (jobs, events, reminders, resume, admin)
   scheduler.js        ingest / events / verify / reminders loops
   db.js               SQLite schema (node:sqlite)

@@ -10,10 +10,11 @@ import { escapeHtml } from '../../shared/text.js';
 import { easternIso } from '../events/time.js';
 import { CAREER_FAIRS, FAIRS_SOURCE } from '../../shared/data/careerFairs.js';
 import { datesBetween } from '../data/termDates.js';
+import { appSecret } from '../security.js';
 
 const TZ = 'America/New_York';
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
-const SECRET = () => config.adminToken || 'terplaunch-dev-secret';
+const SECRET = () => appSecret('contact-codes');
 
 export function normalizeAddress(channel, address = '') {
   const a = String(address).trim();

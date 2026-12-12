@@ -9,6 +9,8 @@ import { authRouter, authOptions } from './auth.js';
 import { reviewsRouter } from './reviews.js';
 import { unsubscribe } from './notify/reminders.js';
 import { startScheduler } from './scheduler.js';
+import { securityHeaders, sameSiteWrites, errorHandler, securityTxt } from './security.js';
+import { rateLimit } from './ratelimit.js';
 import { escapeHtml } from '../shared/text.js';
 import { SECTIONS } from '../public/js/features.js';
 import { FIELDS } from '../shared/data/fields.js';
@@ -20,16 +22,15 @@ export function createApp() {
   // Gzip pages, scripts, styles and API answers (about 75% smaller over the network once hosted).
   app.use(compression());
 
-  app.use((req, res, next) => {
-    res.set({
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    });
+  app.use(securityHeaders);
+  // The API: changes only from this site's own pages; no one address can flood it (about 2 requests a second,
+  // well above anyone using the site); account answers are never cached.
+  app.use('/api', sameSiteWrites, rateLimit('api', 1200, 600_000), (req, res, next) => {
+    if (/^\/(auth|account|admin)\b/.test(req.path)) res.set('Cache-Control', 'no-store');
     next();
   });
   app.use(express.json({ limit: '300kb' }));
+  app.get('/.well-known/security.txt', securityTxt);
 
   // One address for search engines: visits to Railway's own address go to the site's real name (PUBLIC_URL).
   const home = new URL(config.publicUrl);
@@ -73,6 +74,7 @@ export function createApp() {
     if (req.method === 'GET' && !req.path.startsWith('/api/') && !path.extname(req.path) && req.accepts('html')) return res.status(404).sendFile(path.join(ROOT, 'public', 'index.html'));
     res.status(404).json({ error: 'Not found' });
   });
+  app.use(errorHandler);
   return app;
 }
 
@@ -80,10 +82,17 @@ export function createApp() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   getDb();
   const app = createApp();
-  app.listen(config.port, () => {
+  // A promise nobody caught is logged, not a crash that takes the site down for everyone.
+  process.on('unhandledRejection', e => console.error('[unhandled]', e));
+  const server = app.listen(config.port, () => {
     console.log(`TerpLaunch running at ${config.publicUrl} (port ${config.port})${config.demo ? ' — DEMO MODE: showing fictional sample data' : ''}`);
     const o = authOptions();
     console.log(`Sign-in: Google ${o.google ? 'on' : 'off (add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env)'} · email codes ${o.email === 'smtp' ? 'sent by email' : o.email === 'console' ? 'shown in this window (add SMTP_USER and SMTP_PASS to .env to email them)' : 'off'}`);
     startScheduler();
   });
+  // A visitor gets 20 seconds to send their request headers and 60 for the whole request (stops slow-drip
+  // connections from tying the server up). Idle connections stay open a little longer than Railway's proxy keeps them.
+  server.headersTimeout = 20_000;
+  server.requestTimeout = 60_000;
+  server.keepAliveTimeout = 65_000;
 }

@@ -16,6 +16,7 @@ import { rateLimit } from './ratelimit.js';
 import { sanitizeProfile } from '../shared/profile.js';
 import { sanitizeAppearance } from '../shared/appearance.js';
 import { escapeHtml } from '../shared/text.js';
+import { appSecret } from './security.js';
 
 const SESSION_COOKIE = 'tl_session';
 const OAUTH_COOKIE = 'tl_oauth';
@@ -26,7 +27,7 @@ const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token';
 
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
-const SECRET = () => config.adminToken || 'terplaunch-dev-secret';
+const SECRET = () => appSecret('login-codes');
 const random = n => crypto.randomBytes(n).toString('base64url');
 const cookieOpts = maxAge => ({ httpOnly: true, sameSite: 'lax', secure: config.publicUrl.startsWith('https://'), path: '/', maxAge });
 
