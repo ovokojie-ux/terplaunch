@@ -213,3 +213,5 @@
 .fy-tr-unknown { margin: .3rem 0 0 1.1rem; font-size: .85rem; overflow-wrap: anywhere; }
 :root[data-theme="chalk"] .fy-tr-tag.is-score { color: #9fe0b2; }
 :root[data-theme="chalk"] .fy-tr-tag.is-grade { color: #f1cf8e; }
+.fy-off-note { font-size: .82rem; margin: .3rem .9rem .5rem; padding: .3rem .5rem; background: var(--star-bg); border-radius: 6px; }
+.fy-plan-note { margin: 1rem 0; font-size: .9rem; max-width: 46rem; }

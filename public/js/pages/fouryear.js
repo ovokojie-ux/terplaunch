@@ -686,6 +686,7 @@ export function renderFourYear(main) {
           ${r.plans.length > 1 ? `<label class="small">Which plan <select data-official>${r.plans.map((x, i) => `<option value="${i}"${i === pick ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
           <div class="row"><button type="button" class="btn small" data-print>Print for my advisor</button></div>
         </div>
+        ${p.note ? `<p class="fy-off-note fy-plan-note">${esc(p.note)}</p>` : ''}
         <div class="fy-years fy-official">
           ${years.map((pair, y) => pair ? `
             <section class="fy-year" aria-label="Year ${y + 1}">
@@ -711,11 +712,14 @@ export function renderFourYear(main) {
     const [year, season] = [t.label.replace(/ (Fall|Spring|Summer|Winter)$/, ''), (t.label.match(/(Fall|Spring|Summer|Winter)$/) || [])[1] || ''];
     const sum = t.items.reduce((n, [, c]) => n + (parseFloat(c) || 0), 0);
     const cr = t.total != null ? t.total : t.items.some(i => i[1] != null) ? sum : null;
+    // The original's own arithmetic, when its classes and its total disagree (only for plain numbers: "3-4" can't be checked).
+    const off = typeof t.total === 'number' && t.items.some(i => i[1] != null) && t.items.every(i => i[1] == null || /^\d+(\.\d)?$/.test(i[1])) && Math.abs(sum - t.total) > 0.01;
     // One class per line: "ECON230/BMGT230" or "MATH 140 or 141" is a choice, so its first class stands in.
     const codes = [...new Set(t.items.flatMap(([text]) => codesIn(text).slice(0, 1)))].slice(0, 12);
     return `<article class="card ruled fy-term" style="--r:${tilts[ti % tilts.length]}">
       <div class="head"><span class="label">${esc(season || t.label)} <span class="fy-yr">· ${esc(year)}</span></span>${cr != null ? `<span class="code">${esc(cr)} cr</span>` : ''}</div>
       <ol class="fy-items">${t.items.map(([text, c]) => `<li class="fy-off"><span class="fy-off-t">${esc(text)}</span>${c != null ? `<span class="fy-cr">${esc(c)}</span>` : ''}</li>`).join('')}</ol>
+      ${off ? `<p class="fy-off-note">The department’s plan says ${esc(t.total)} credits here, but the classes it lists add up to ${sum}. Ask your advisor which is right.</p>` : ''}
       ${codes.length ? `<a class="fy-sched" href="/plan/schedule?add=${codes.join(',')}" data-link>Make this semester’s schedule →</a>` : ''}
     </article>`;
   }

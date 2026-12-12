@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { parsePlan, UNIT } from '../scripts/data/plan-parse.js';
 import { PLAN_FILES } from '../shared/data/plan-files.js';
 import { FOUR_YEAR_PLANS } from '../shared/data/four-year-plans.js';
+import { REVIEWED, splitTracks } from '../scripts/data/plan-files.js';
 
 /** A sheet: rows of cells → positioned cells (x = column, y = row). */
 const sheet = rows => rows.flatMap((r, y) => r.map((t, x) => (t === '' ? null : { p: 1, x0: x, x1: x, y0: y, y1: y, t: String(t) })).filter(Boolean));
@@ -71,25 +72,75 @@ test('plan reader (PDF): a class written on two lines is one class, and its cred
 test('copied plans: every one is four whole years of clean lines, from a file the college links', () => {
   const links = new Set(Object.values(FOUR_YEAR_PLANS).flat().map(l => l.url));
   const majors = Object.keys(PLAN_FILES);
-  assert.ok(majors.length >= 60, `${majors.length} majors have a copied plan`);
+  assert.ok(majors.length >= 80, `${majors.length} majors have a copied plan`);
   const want = [1, 2, 3, 4].flatMap(y => [`Year ${y} Fall`, `Year ${y} Spring`]);
   for (const [m, plans] of Object.entries(PLAN_FILES)) {
     for (const p of plans) {
       assert.ok(links.has(p.url), `${m}: ${p.url} is one of the college's links`);
-      for (const l of want) assert.ok(p.terms.some(t => t.label === l), `${m} (${p.label}) has ${l}`);
+      // A plan checked by hand may break a rule only in the ways its review lists (the original's own quirks).
+      const ok = REVIEWED[`${m}#${FOUR_YEAR_PLANS[m].findIndex(l => l.url === p.url)}`]?.ok || [];
+      const check = (cond, msg) => assert.ok(cond || ok.some(re => re.test(msg)), `${m} (${p.label}): ${msg}`);
+      const missing = want.filter(l => !p.terms.some(t => t.label === l));
+      check(!missing.length, `missing ${missing.join(', ')}`);
       for (const t of p.terms) {
-        assert.ok(t.items.length >= 3 && t.items.length <= 9, `${m} ${t.label}: ${t.items.length} lines`);
+        check(t.items.length >= 3 && t.items.length <= 9, `${t.label} has ${t.items.length} lines`);
         for (const [text, cr] of t.items) {
           assert.ok(text.length > 1 && text.length < 200, `${m} ${t.label}: "${text}"`);
-          assert.doesNotMatch(text, /benchmark\s*\d*\s*requirements?|must be completed|^year\s*\d|^total\b|^;|credits must be/i, `${m} ${t.label}: "${text}" is a note, not a class`);
+          assert.doesNotMatch(text, /benchmark\s*\d*\s*requirements?|must be completed|gateway requirements|successfully complete|^year\s*\d|^total\b|^;|credits must be|^year\s*-?\s*long/i, `${m} ${t.label}: "${text}" is a note, not a class`);
           if (cr != null) assert.match(cr, /^\d/, `${m} ${t.label}: credits "${cr}"`);
         }
         if (typeof t.total === 'number' && t.items.every(i => i[1] != null && /^\d+$/.test(i[1]))) {
-          assert.equal(t.items.reduce((n, i) => n + +i[1], 0), t.total, `${m} (${p.label}) ${t.label} adds up`);
+          const sum = t.items.reduce((n, i) => n + +i[1], 0);
+          check(sum === t.total, `${t.label}: classes add to ${sum}, plan says ${t.total}`);
         }
       }
+      // Each semester once (a plan with tracks is split into one plan per track).
+      assert.equal(new Set(p.terms.map(t => t.label)).size, p.terms.length, `${m} (${p.label}) lists a semester twice`);
     }
   }
+});
+
+test('plan reader: a two-track plan becomes one plan per track, sharing the common semesters', () => {
+  const term = (label, first, n = 3) => ({ label, items: [{ text: first }, ...Array.from({ length: n }, (_, i) => ({ text: `EDSP 40${i}`, credits: '3' }))] });
+  const terms = [term('Year 3 Fall', 'EDSP 300'), term('Year 3 Spring', 'Track 1 - Professional Semester II'), term('Year 3 Spring', 'Track 2 - Professional Semester II'), term('Year 4 Fall', 'EDSP 410')];
+  const v = splitTracks(terms);
+  assert.deepEqual(v.map(x => [x.track, x.terms.map(t => t.items[0].text)]), [
+    ['1', ['EDSP 300', 'Track 1 - Professional Semester II', 'EDSP 410']],
+    ['2', ['EDSP 300', 'Track 2 - Professional Semester II', 'EDSP 410']],
+  ]);
+  // A semester listed twice without track names is not a track plan: it stays refused.
+  assert.equal(splitTracks([term('Year 3 Spring', 'EDSP 300'), term('Year 3 Spring', 'EDSP 301')]), null);
+  assert.equal(splitTracks([term('Year 3 Spring', 'EDSP 300')]), null);
+});
+
+test('plan reader (PDF): a notes column under a label left of the headers, a banner, and a side box are left out', () => {
+  // "Requirements" sits on the header line left of "Year 1: Fall"; the notes under it run into the Fall text.
+  const cells = [
+    { p: 1, x0: 20, x1: 90, y0: 10, y1: 22, t: 'Requirements' },
+    { p: 1, x0: 180, x1: 240, y0: 10, y1: 22, t: 'Year 1: Fall' }, { p: 1, x0: 380, x1: 450, y0: 10, y1: 22, t: 'Year 1: Spring' },
+    { p: 1, x0: 230, x1: 330, y0: 24, y1: 34, t: 'YEARLONG INTERNSHIP' },
+  ];
+  let y = 38;
+  const notes = ['Benchmark 1 Requirements:', 'ENGL101 must be', 'completed with a C-'];
+  for (let i = 0; i < 5; i++) {
+    const cls = ['ENGL101 (FSAW)', 'MATH140 (FSMA)', 'CHEM135', 'UNIV100', 'Elective'][i];
+    // The PDF's text joins the note and the class into one run; word positions say where the class starts.
+    if (notes[i]) cells.push({ p: 1, x0: 20, x1: 150 + cls.length * 5, y0: y, y1: y + 11, t: `${notes[i]} ${cls}`, w: [...notes[i].split(' ').map((_, k) => 20 + k * 30), ...cls.split(' ').map((_, k) => 150 + k * 45)] });
+    else cells.push({ p: 1, x0: 150, x1: 150 + cls.length * 5, y0: y, y1: y + 11, t: cls, w: [150] });
+    cells.push({ p: 1, x0: 300, x1: 306, y0: y, y1: y + 11, t: '3' });
+    cells.push({ p: 1, x0: 350, x1: 350 + 40, y0: y, y1: y + 11, t: ['BSCI170', 'SPHL100', 'FMSC260', 'STAT100', 'Elective'][i], w: [350] });
+    cells.push({ p: 1, x0: 500, x1: 506, y0: y, y1: y + 11, t: '3' });
+    // A box right of Spring's credits: "Total credits by the end of this year: 30".
+    if (i === 3) cells.push({ p: 1, x0: 515, x1: 560, y0: y, y1: y + 11, t: 'Total' }, { p: 1, x0: 562, x1: 572, y0: y, y1: y + 11, t: '30' });
+    y += 14;
+  }
+  cells.push({ p: 1, x0: 230, x1: 280, y0: y, y1: y + 11, t: 'Total' }, { p: 1, x0: 300, x1: 306, y0: y, y1: y + 11, t: '15' });
+  cells.push({ p: 1, x0: 430, x1: 480, y0: y, y1: y + 11, t: 'Total' }, { p: 1, x0: 500, x1: 506, y0: y, y1: y + 11, t: '15' });
+  const r = parsePlan(cells, UNIT.pdf);
+  assert.deepEqual(r.terms.map(t => [t.label, t.items.map(i => i.text), t.total]), [
+    ['Year 1 Fall', ['ENGL101 (FSAW)', 'MATH140 (FSMA)', 'CHEM135', 'UNIV100', 'Elective'], 15],
+    ['Year 1 Spring', ['BSCI170', 'SPHL100', 'FMSC260', 'STAT100', 'Elective'], 15],
+  ]);
 });
 
 test('copied plans: served one major at a time, listed with the majors', async () => {

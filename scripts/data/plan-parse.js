@@ -13,17 +13,20 @@
 
 const SEASON = /^(?:(?:year\s*(\d|one|two|three|four|five)\s*[:\-–]?\s*)|(?:(first|second|third|fourth|freshman|sophomore|junior|senior)(?:\s+year)?\s*[:\-–]?\s*))?(fall|spring|winter|summer)(?:\s+(?:semester|term))?(?:\s*\(?(?:optional|\d{4})\)?)?\s*(\d)?:?$/i;
 const SEM_N = /^semester\s*(\d{1,2})$/i;
-const YEAR = /^(?:year\s*(\d|one|two|three|four|five)|(first|second|third|fourth|freshman|sophomore|junior|senior)(?:\s+year)?)\s*:?$/i;
+const YEAR = /^(?:year\s*(\d|one|two|three|four|five)|(first|second|third|fourth|freshman|sophomore|junior|senior)(?:\s+year)?)\s*\**\s*:?$/i;
 const WORD_N = { one: 1, two: 2, three: 3, four: 4, five: 5, first: 1, second: 2, third: 3, fourth: 4, freshman: 1, sophomore: 2, junior: 3, senior: 4 };
 const yearNum = (a, b) => (a ? (/^\d$/.test(a) ? +a : WORD_N[a.toLowerCase()]) : b ? WORD_N[b.toLowerCase()] : null);
 
 const CREDIT = /^(?:\d{1,2}(?:\.\d)?|\d{1,2}\s*-\s*\d{1,2}|\d\s*\/\s*\d(?:\s*\/\s*\d)*|\d\s*(?:&|\+|or)\s*\d|\(\d\))$/i;
-const SKIP = /^(?:course(?:s|\s*#|\s*number|\s*title)?|credits?|cr\.?|crs\.?|grade|course\s+credits?|course\s+credit\s+grade|credit\s+grade|sem\.?|term|completed|notes?:?|required benchmarks|benchmarks?)$/i;
+const SKIP = /^(?:course(?:s|\s*#|\s*numbers?|\s*title)?|credits?|credit\(s\)|cr\.?|crs\.?|grade|course\s+credits?|course\s+credit\s+grade|credit\s+grade|sem\.?|term|completed|notes?:?|required benchmarks|benchmarks?)$/i;
 const TOTAL = /^(?:semester\s+)?total(?:\s+(?:semester\s+)?(?:credits?|hours))?(?:\s+(?:for\s+)?(?:the\s+)?semester)?:?\s*(\d{1,2}(?:\s*-\s*\d{1,2})?)?$|^(?:credits?|total)\s*[:=]\s*(\d{1,2})$|^credit\s+total:?$/i;
 const STOP = /^(?:;|[^a-z]*\d+\s+credits\s+must\s+be|total\s+(?:credits?\s+)?(?:for\s+)?(?:the\s+)?degree|final\s+credit\s+total|total\s+degree\s+credits|total\s+credits?\s*(?:=|:)?\s*1[0-4]\d|minimum\s+(?:of\s+)?1[0-4]\d|notes?:|general\s+education\s+requirements|requirements\s+for\s+graduation|\*|²)/i;
 
 // A line that starts a new class or slot (a course code, an elective, a Gen Ed), never the rest of the line before.
 const NEW_LINE = /^(?:[A-Z]{4}\s?\d|[A-Z]{4}\s+(?:\d|[A-Z][a-z]|[A-Z]{2,4}\b)|elective|gen\s?ed|upper|lower|natural|humanities|history|oral|professional|scholarship|math)/i;
+
+// A banner across a semester ("YEARLONG INTERNSHIP"), not a class.
+const BANNER = /^(?:year\s*-?\s*long(?:\s+internship)?|internship)$/i;
 
 const norm = s => String(s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -40,7 +43,9 @@ function headers(cells) {
     m = t.match(YEAR);
     if (m) years.push({ ...c, year: yearNum(m[1], m[2]) });
   }
-  return { seasons, years };
+  // Plain "Fall"/"Spring" headings with one dated "Spring 2024" among them: the dated one is a legend, not a semester.
+  const dated = seasons.filter(x => /\d{4}/.test(x.t)), plain = seasons.filter(x => !/\d{4}/.test(x.t));
+  return { seasons: plain.length >= 4 && dated.length <= 1 ? plain : seasons, years };
 }
 
 const mid = c => (c.y0 + c.y1) / 2;
@@ -72,7 +77,8 @@ export function parsePlan(cells, unit = UNIT.pdf) {
   const bands = [];
   rows.forEach((r, i) => {
     const next = rows[i + 1];
-    const top = Math.max(...r.cells.map(c => c.y1));
+    // Below the header's middle (a tall header box can overlap the first row of classes by a point or two).
+    const top = Math.max(...r.cells.map(c => mid(c) + unit.lineTol / 4));
     const bottom = next && next.p === r.p ? Math.min(...next.cells.map(c => c.y0)) : Infinity;
     // The year: in the header itself, else a "Year N" label on the header's line or just above it.
     let year = r.cells.find(c => c.year)?.year || null;
@@ -112,7 +118,10 @@ export function parsePlan(cells, unit = UNIT.pdf) {
     const cols = [];
     heads.forEach((h, k) => {
       const hMid = (h.x0 + h.x1) / 2;
-      const prevEdge = k ? cols[k - 1].edge : -Infinity;
+      // The first column starts right of a label on the header's line ("Year 1", "Requirements"): the side column
+      // under it holds notes.
+      const yearLeft = k ? [] : cells.filter(y => y.p === h.p && sameRow(y, h, unit.lineTol * 1.5) && y.x1 < h.x0 - unit.edgeTol && /^[A-Za-z][A-Za-z\s\d:]{2,30}$/.test(y.t)).map(y => y.x1);
+      const prevEdge = k ? cols[k - 1].edge : yearLeft.length ? Math.max(...yearLeft) : -Infinity;
       const prevMid = k ? (heads[k - 1].x0 + heads[k - 1].x1) / 2 : -Infinity;
       const counts = new Map();
       for (const g of group) {
@@ -163,13 +172,29 @@ export function parsePlan(cells, unit = UNIT.pdf) {
     const headTop = Math.max(...heads.map(h => h.y0));
     const span = cols.length > 1 ? cols[1].edge - cols[0].edge : Infinity;
     const stopY = Math.min(...inBand.filter(c => c.y0 > headTop + unit.lineTol / 4 && !headers([c]).seasons.length
-      && (/^notes?\s*:?$/i.test(c.t) || (unit.wraps && c.x1 - c.x0 > span * 1.15))).map(c => c.y0));
+      && (/^notes?\s*:?$/i.test(c.t) || (unit.wraps && c.x1 - c.x0 > span * 1.15 && c.x1 > cols[0].edge + span / 2))).map(c => c.y0));
 
     for (const col of cols) {
       const own = pieces.filter(c => c !== col.h && c.x0 >= col.edge - unit.edgeTol / 2 && c.x0 < col.right && c.y0 > col.h.y0 + unit.lineTol / 4 && c.y0 < stopY - unit.lineTol / 4)
         .sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+      // Where classes are written left of their credits, text right of the credits is a side note ("Total credits by
+      // the end of this year"), not part of this semester.
+      const numsAll = own.filter(c => CREDIT.test(c.t));
+      if (numsAll.length >= 3) {
+        const xs = numsAll.map(n => n.x1).sort((a, b) => a - b), credX = xs[Math.floor(xs.length / 2)];
+        const words = own.filter(c => !CREDIT.test(c.t));
+        // Text-then-credit layout: most credits have their class on the same line, to the left.
+        const leftOf = numsAll.filter(n => words.some(w => w.x1 <= n.x0 && sameRow(w, n, unit.lineTol))).length;
+        if (leftOf >= numsAll.length * 0.7) {
+          // (A semester's total can sit further right: numbers on a "Total" line that starts in the column stay.)
+          const totals = words.filter(w => TOTAL.test(w.t) && w.x0 <= credX);
+          for (let k = own.length - 1; k >= 0; k--) {
+            const c = own[k];
+            if (c.x0 > credX + unit.edgeTol / 2 && !(CREDIT.test(c.t) && totals.some(w => sameRow(w, c, unit.lineTol * 1.5)))) own.splice(k, 1);
+          }
+        }
+      }
       const nums = own.filter(c => CREDIT.test(c.t));
-      const creditBeside = cell => nums.some(n => n.x0 > cell.x0 && sameRow(n, cell, unit.lineTol * 1.5));
       const items = [];
       let total = null, lastY = null, end = Infinity;
       for (const c of own) {
@@ -195,8 +220,13 @@ export function parsePlan(cells, unit = UNIT.pdf) {
           prev.text = `${prev.text} ${c.t}`; prev.cell = { ...prev.cell, x1: c.x1 }; continue;
         }
         // A wrapped line: no credits beside the line before or this one, and it reads as the rest of that line.
-        const wrapped = unit.wraps && prev && !creditBeside(c) && c.y0 - prev.cell.y1 < unit.line * 0.8
-          && (/[&,(\-/:]$|\b(or|and|of|in|to|the|for|with)$/i.test(prev.text) || /^[a-z)]/.test(c.t) || (unbalanced(prev.text) && !NEW_LINE.test(c.t))
+        // A credit "beside" this line only counts when it's nearer this line than the one above (a credit centred on a
+        // two-line class sits between them).
+        const ownCredit = prev && nums.some(n => n.x0 > c.x0 && sameRow(n, c, unit.lineTol * 1.5) && Math.abs(mid(n) - mid(c)) < Math.abs(mid(n) - mid(prev.lines[prev.lines.length - 1])));
+        const wrapped = unit.wraps && prev && !ownCredit && c.y0 - prev.cell.y1 < unit.line * 0.8
+          && (/[&,(\-/:]$|\b(or|and|of|in|to|the|for|with)$/i.test(prev.text) || /^[a-z)]/.test(c.t) || /^\([^()]*\)\**$/.test(c.t)
+            // "Scholarship & Practice Outside" / "Major (DSSP)": the code that ends the class, on its own line
+            || (/\([A-Z]{2,5}\)\**$/.test(c.t) && !/\(|[A-Z]{4}\s?\d/.test(prev.text) && !NEW_LINE.test(c.t) && nums.some(n => sameRow(n, prev.lines[0], unit.lineTol)) && !nums.some(n => sameRow(n, c, unit.lineTol * 1.5) && n.x0 > c.x0)) || (unbalanced(prev.text) && !NEW_LINE.test(c.t))
             // a credit set halfway between the two lines: one class written on two lines
             || nums.some(n => mid(n) > mid(prev.lines[prev.lines.length - 1]) + 1 && mid(n) < mid(c) - 1 && n.x0 > c.x0));
         if (wrapped) { prev.text = `${prev.text} ${c.t}`; prev.cell = { ...prev.cell, y1: c.y1 }; prev.lines.push(c); lastY = c.y1; continue; }
@@ -212,11 +242,11 @@ export function parsePlan(cells, unit = UNIT.pdf) {
           const d = Math.min(Math.abs(mid(it.cell) - mid(n)), ...it.lines.map(l => Math.abs(mid(l) - mid(n))));
           if (d <= unit.creditTol && (!best || d < best.d)) best = { it, d };
         }
-        if (best && best.it.credits == null) best.it.credits = n.t.replace(/\s+/g, '');
+        if (best && best.it.credits == null) best.it.credits = n.t.replace(/\s*(or|&|\+)\s*/gi, ' $1 ').replace(/\s*([-/])\s*/g, '$1').replace(/\s+/g, ' ').trim();
       }
       const season = col.h.season || (col.h.sem ? null : null);
       const year = col.h.year || b.year;
-      terms.push({ year, season, sem: col.h.sem || null, items: items.map(({ text, credits }) => ({ text: tidy(text), credits })).filter(i => i.text), total });
+      terms.push({ year, season, sem: col.h.sem || null, items: items.map(({ text, credits }) => ({ text: tidy(text), credits })).filter(i => i.text && !(i.credits == null && BANNER.test(i.text))), total });
     }
   }
 
@@ -240,7 +270,7 @@ export function parsePlan(cells, unit = UNIT.pdf) {
   if (extra.length) problems.push(`unexpected ${extra.map(t => t.label).join(', ')}`);
   for (const t of main) if (t.items.length < 3 || t.items.length > 9) problems.push(`${t.label} has ${t.items.length} lines`);
   // Side notes that belong to another column (benchmark lists, year labels) mean the columns were misread.
-  for (const t of out) for (const i of t.items) if (/benchmark\s*(\d|i+)?\s*requirements?|must be completed|^year\s*\d\b|^(fall|spring)$/i.test(i.text)) problems.push(`${t.label} has "${i.text.slice(0, 40)}"`);
+  for (const t of out) for (const i of t.items) if (/benchmark\s*(\d|i+)?\s*requirements?|must be completed|gateway requirements?|successfully complete|directly admitted|requirements include|^year\s*\d\b|^(fall|spring)$/i.test(i.text)) problems.push(`${t.label} has "${i.text.slice(0, 40)}"`);
   // A plan that lists credits: nearly every line has them, and the four years add up to a degree.
   // (Skipped when every semester states its total and the lines match it: the copy is exact, even where the plan
   // itself leaves credits blank.)
