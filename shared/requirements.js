@@ -66,8 +66,10 @@ export function parseSlot(s) {
     return { type: 'genEd', parts: b.split('+').map(p => p.split('|')), credits: credits ?? 3, raw: s };
   }
   if (body.startsWith('#')) {
-    const [group, sub] = body.slice(1).split('/');
-    return { type: 'group', group, area: sub && sub !== 'lab' ? sub : null, lab: sub === 'lab', credits: credits ?? 3, raw: s };
+    // '#hist-intro@DSHS': a course from that requirement that is also that Gen Ed (tags joined by +).
+    const [ref, tags] = body.slice(1).split('@');
+    const [group, sub] = ref.split('/');
+    return { type: 'group', group, area: sub && sub !== 'lab' ? sub : null, lab: sub === 'lab', ...(tags ? { genEd: tags.split('+') } : {}), credits: credits ?? 3, raw: s };
   }
   if (body.startsWith('~')) return { type: 'elective', credits: credits ?? (+body.slice(1) || 3), upper, raw: s };
   return { type: 'course', alts: parseItem(body), credits, raw: s };
@@ -114,7 +116,7 @@ function buildEntries(program, plan, facts) {
       } else {
         const e = { kind: slot.type, term: ti, pos: ii, credits: slot.credits, slot, usedBy: [], genEdFor: [] };
         if (slot.type === 'genEd') e.genEd = slot.any ? [] : [...new Set(slot.parts.flat())];
-        if (slot.type === 'group') { e.group = slot.group; e.genEd = groupGenEd(program.groups.find(g => g.id === slot.group), facts); }
+        if (slot.type === 'group') { e.group = slot.group; e.genEd = [...new Set([...groupGenEd(program.groups.find(g => g.id === slot.group), facts), ...(slot.genEd || [])])]; }
         entries.push(e);
       }
     });
@@ -163,7 +165,7 @@ function groupDept(g) {
 }
 
 function makeCtx(program, entries, option) {
-  const groups = program.groups.filter(g => !g.option || g.option === option);
+  const groups = program.groups.filter(g => !g.option || [].concat(g.option).includes(option));
   const byId = Object.fromEntries(program.groups.map(g => [g.id, g]));
   const canUse = (e, g) => e.usedBy.every(u => (g.overlap || []).includes(u) || (byId[u]?.overlap || []).includes(g.id));
   const greedy = new Set((program.rules || []).filter(r => r.type === 'combined').flatMap(r => r.groups));
@@ -191,7 +193,7 @@ function checkAll(g, ctx, terms) {
 /** Candidate "units" for a pick group: a course (or a lecture+lab pair) in the plan that the group accepts. */
 function candidates(g, ctx) {
   const units = [], seen = new Set();
-  const excluded = code => (g.exclude || []).includes(code) || (g.excludeDept || []).includes(dept(code));
+  const excluded = code => (g.exclude || []).some(x => matchesPattern(code, x)) || (g.excludeDept || []).includes(dept(code));
   const passesWhere = e => {
     if (!g.where) return true;
     if (!e.info.known) return false;

@@ -32,7 +32,7 @@ export function requirementFacts(id) {
   const sample = [];
   let mathCount = 0;
   for (const g of r.groups) {
-    const only = g.option ? ` (${(r.options || []).find(o => o.id === g.option)?.name || g.option} only)` : '';
+    const only = g.option ? ` (${[].concat(g.option).map(id => (r.options || []).find(o => o.id === id)?.name || id).join(", ")} only)` : '';
     if (g.kind === 'all') {
       for (const item of g.items || []) {
         if (isMathItem(item)) {
@@ -47,6 +47,17 @@ export function requirementFacts(id) {
       math.push({ text: g.title + only, title: null });
       if (!g.option) mathCount += g.count || 1;
     }
+  }
+  // Majors made mostly of choices (English, History) name few set courses: add the first course of each choice that is
+  // one named course, even a lettered topic (HIST208* is HIST208, any topic).
+  for (const g of r.groups) {
+    if (sample.length >= 3) break;
+    if (g.kind === 'all' || (g.from || []).every(isMathPattern)) continue;
+    const first = (g.from || [])[0] || '';
+    const m = first.match(/^([A-Z]{4}\d{3})\*?$/);
+    if (!m || sample.some(s => s.code === m[1])) continue;
+    const name = title(m[1]) || g.title.replace(/^[A-Z]{4}\d{3}[A-Z]?,\s*/, '');
+    sample.push({ code: m[1], alts: g.title, title: name });
   }
   const gateway = (r.benchmarks || [])[0];
   return {

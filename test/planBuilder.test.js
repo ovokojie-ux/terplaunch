@@ -32,9 +32,10 @@ test('every major builds a complete, valid plan, with and without interests', ()
     const list = codes(plan).concat(opts.prior || []);
     assert.equal(new Set(list).size, list.length, `${id} repeats a course`);
     for (const c of list) for (const x of catalog.get(c)?.crossListed || []) assert.ok(!list.includes(x), `${id}: ${c} and ${x} are the same class`);
-    // Nothing from Honors/Scholars, and no internship or independent-study credit.
+    // Nothing from Honors/Scholars, and no internship or independent-study credit unless the major requires it
+    // (Journalism's core has JOUR396, a 2-credit internship).
     for (const c of list) assert.ok(!/^(HONR|HNUH|CPS)/.test(c), `${id} suggests ${c}`);
-    for (const i of items(plan)) assert.ok(!/internship|experiential learning|independent study/i.test(i.title || ''), `${id} suggests ${i.value}`);
+    for (const i of items(plan).filter(i => i.status !== 'required')) assert.ok(!/internship|experiential learning|independent study/i.test(i.title || ''), `${id} suggests ${i.value}`);
   }
 });
 

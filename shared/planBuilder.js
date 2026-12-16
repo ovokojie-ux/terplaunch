@@ -158,7 +158,7 @@ export function buildPlan(args) {
 
 function build({ program, option, catalog, interests = [], career = null, prior = [], priorCredits: otherCredits = 0, swaps = {} }, dropElectives) {
   const opt = option || program.options?.find(o => o.default)?.id || null;
-  const groups = Object.fromEntries(program.groups.filter(g => !g.option || g.option === opt).map(g => [g.id, g]));
+  const groups = Object.fromEntries(program.groups.filter(g => !g.option || [].concat(g.option).includes(opt)).map(g => [g.id, g]));
   const labs = new Set([...(program.labs || []), ...Object.values(groups).flatMap(g => g.labs || [])]);
   const priorCodes = prior.map(p => (typeof p === 'string' ? p : p.code));
   const priorSet = new Set(priorCodes);
@@ -381,6 +381,8 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     if (g.chooseFrom && !(g.from || []).length && !g.areas) { s.status = 'open'; s.why = [`Pick one from ${g.chooseFrom}. Your advisor can confirm it counts.`]; s.done = true; return; }
     const st = (groupState[g.id] ??= { picks: [], items: new Set(), areaCount: {}, dept: null });
     let cands = groupCandidates(g, s.slot);
+    // '#group@DSHS': only courses that also carry that Gen Ed (the plan counts on it).
+    if (s.slot.genEd?.length) cands = cands.filter(c => s.slot.genEd.every(x => c.courses.some(k => (k.genEd || []).includes(x))));
     // Area rules (CS: 3+ areas, at most 3 per area; Biology: one from each category).
     const rule = g.areaRule || {};
     const left = remaining(g.id);
@@ -437,6 +439,19 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     // A course another requirement also wants could end up counted there instead; prefer ones only this group takes.
     const rivals = Object.values(groups).filter(o => o.id !== g.id && !(g.overlap || []).includes(o.id) && !(o.overlap || []).includes(g.id));
     const contested = c => rivals.some(o => acceptsCode(o).has(c.unit[0]));
+    // Don't take the last course another requirement still has a later slot for (Communication: COMM311 is one of
+    // two applied courses a student can actually take, so the slot that follows needs it). Small lists only.
+    const reserved = new Set();
+    for (const o of rivals) {
+      const acc = acceptsCode(o);
+      if (acc.size > 12 || !ok.some(c => acc.has(c.unit[0]))) continue;
+      const pending = terms.reduce((n, t) => n + t.slots.filter(x => x !== s && !x.done && x.slot.type === 'group' && x.slot.group === o.id).length, 0);
+      if (!pending) continue;
+      const left = groupCandidates(o, {}).filter(c => c.courses.every(x => !blocked(x, ctx)) && c.courses.reduce((m, x) => m + x.credits, 0) >= 3);
+      if (left.length <= pending) left.forEach(c => reserved.add(c.unit[0]));
+    }
+    const free = ok.filter(c => !reserved.has(c.unit[0]));
+    if (free.length) ok = free;
     const ranked = rank(ok.map(c => ({ ...c.courses[0], _c: c })), ctx, { credits: s.slot.credits, extra: x => (x._c.bonus || 0) - (contested(x._c) ? 4 : 0) });
     if (!ranked.length) { s.status = 'open'; s.why = ['No course fits this slot this semester with the prerequisites planned so far; pick one with your advisor.']; s.done = true; return; }
     const pick = ranked[0];
@@ -462,7 +477,7 @@ function build({ program, option, catalog, interests = [], career = null, prior 
   function groupCandidates(g, slot) {
     const list = slot.area ? g.areas[slot.area] : g.areas ? [...new Set(Object.values(g.areas).flat())] : g.from || g.items || [];
     const out = new Map();
-    const ok = c => c && !(g.exclude || []).includes(c.id) && !(g.excludeDept || []).includes(c.dept) && passesWhere(g, c);
+    const ok = c => c && !(g.exclude || []).some(x => matchesPattern(c.id, x)) && !(g.excludeDept || []).includes(c.dept) && passesWhere(g, c);
     const add = (key, unit) => { if (!out.has(key)) out.set(key, unit); };
     for (const it of list) {
       // Each choice of a line ("BMGT321|BMGT428*"); a pattern choice (BMGT428*) brings every course it matches.

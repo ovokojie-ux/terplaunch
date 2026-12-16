@@ -242,3 +242,28 @@ test('one Scholarship in Practice course has to be outside the major', () => {
   const outside = validatePlan(gvpt, edit(gvpt, { 'Year 3 Spring': ['@DSSP', 'INST327'] }), { facts });
   assert.equal(genEd(outside, 'DSSP-2').status, 'met');
 });
+
+test("a group slot can carry a Gen Ed ('#hist-intro@DSHS'), and it counts for that Gen Ed", () => {
+  assert.deepEqual(parseSlot('#hist-intro@DSHS'), { type: 'group', group: 'hist-intro', area: null, lab: false, genEd: ['DSHS'], credits: 3, raw: '#hist-intro@DSHS' });
+  assert.deepEqual(parseSlot('#hist-intro@DSHS+DVUP').genEd, ['DSHS', 'DVUP']);
+  assert.equal(parseSlot('#hist-intro').genEd, undefined, 'no tag, no genEd key');
+  // History's plan has no other History and Social Sciences slots: the two tagged HIST slots fill both.
+  const check = validatePlan(p('history'), samplePlan(p('history')), { facts });
+  for (const id of ['DSHS-1', 'DSHS-2']) assert.equal(genEd(check, id).used?.code, '#hist-intro@DSHS', id);
+});
+
+test('a group can belong to several degree options (Communication)', () => {
+  const comm = p('communication');
+  const ids = option => validatePlan(comm, samplePlan(comm, option), { facts, option }).groups.map(g => g.id);
+  assert.ok(ids('health').includes('comm-lsc') && !ids('health').includes('comm-lsc-media'));
+  assert.ok(ids('media').includes('comm-lsc-media') && !ids('media').includes('comm-lsc'));
+  assert.ok(!ids('pr').includes('comm-applied-1'), 'PR has its own applied courses');
+});
+
+test('exclude takes patterns: no ENGL398 topic counts as an English elective', () => {
+  const engl = p('english');
+  const plan = edit(engl, { 'Year 3 Fall': ['#engl-electives', 'ENGL398A'] });
+  const g = group(validatePlan(engl, plan, { facts }), 'engl-electives');
+  assert.notEqual(g.status, 'met');
+  assert.ok(!g.used.some(u => u.code === 'ENGL398A'));
+});

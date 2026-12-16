@@ -10,14 +10,14 @@
 //   groups     the major's requirements, checked in order:
 //     { id, title, kind: 'all', items: [item] }                 every item is needed
 //     { id, title, kind: 'pick', count?, credits?, from?: [item or pattern], areas?, ... }   choose from a list
-//       exclude [codes]        never counts         excludeDept [subjects]   subjects that never count
+//       exclude [codes]        never counts (patterns too: 'ENGL398*')        excludeDept [subjects]   subjects that never count
 //       where { prereq, notCrossListed }            checked against Testudo's course facts
 //       areas { key: [items] } + areaTitles + areaRule { minAreas?, maxPerArea?, minPerArea?, only? }
 //       limits [{ from, max }]  at most `max` picks from a sub-list
 //       labs [codes], minLabs   lab courses within the group, and how many are needed
 //       sameDept                every pick from one subject (CS upper-level concentration)
 //       overlap [group ids]     may reuse courses those groups already counted
-//       option                  only for that degree option (e.g. 'bs')
+//       option                  only for that degree option (e.g. 'bs'), or a list of options
 //       needsApproval [patterns], concentrations { name: [codes] }, minGrade, afterCredits, note
 //       chooseFrom 'the department’s list of …'   the source says to pick from a list it doesn't print; with no
 //                               `from`, the plan leaves the slot for you and says where the list is (never guessed)
@@ -35,6 +35,7 @@
 // A sample-plan slot is an item, or a placeholder the plan builder fills in later:
 //   '@DSHU'            a Gen Ed course (tags: '@DSHU+SCIS', '@DVUP|DVCC'; '@any' = any Gen Ed still needed)
 //   '#cs-areas'        a course from that requirement group ('#psyc-themes/III' names an area, '/lab' needs a lab)
+//   '#hist-intro@DSHS' a course from that group that is also that Gen Ed (the department's plan counts on it)
 //   '~3', '~3:upper'   a free elective of 3 credits (upper = 300-400 level)
 //   ':4' at the end of any slot sets its credits.
 import computerScience from './computer-science.js';
@@ -59,12 +60,21 @@ import informationScience from './information-science.js';
 // School of Public Health
 import kinesiology from './kinesiology.js';
 import publicHealthScience from './public-health-science.js';
+// College of Arts and Humanities
+import communication from './communication.js';
+import english from './english.js';
+import history from './history.js';
+// More social sciences, journalism and public policy
+import sociology from './sociology.js';
+import journalism from './journalism.js';
+import publicPolicy from './public-policy.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
     computerScience, psychology, finance, biologicalSciences, mechanicalEngineering,
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
+    communication, english, history, sociology, journalism, publicPolicy,
   ].map(p => [p.id, p]),
 );
 
