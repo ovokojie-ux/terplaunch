@@ -24,12 +24,12 @@ test('compare: math load and sample classes come from the requirements', () => {
 test('compare: majors side by side, with overlap per pair', () => {
   assert.equal(compareMajors(['computer-science']), null);
   assert.equal(compareMajors(['computer-science', 'not-a-major']), null);
-  const c = compareMajors(['computer-science', 'information-science', 'mechanical-engineering', 'finance']);
+  const c = compareMajors(['computer-science', 'social-data-science', 'mechanical-engineering', 'finance']);
   assert.equal(c.majors.length, 3, 'three at most');
   assert.equal(c.pairs.length, 3);
   const [csInfo, csMe, infoMe] = c.pairs;
   assert.deepEqual(csInfo.fields, ['Computing and Data']);
-  assert.equal(csInfo.courses, null, 'Information Science has no requirement data, so no shared-class claim');
+  assert.equal(csInfo.courses, null, 'Social Data Science has no requirement data, so no shared-class claim');
   assert.equal(csInfo.careers[0].title, 'Software Developers', 'most common job first');
   assert.deepEqual(csMe.courses.map(x => x.code), ['MATH140', 'MATH141']);
   assert.equal(infoMe.courses, null);

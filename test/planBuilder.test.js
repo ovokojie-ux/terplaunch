@@ -160,3 +160,13 @@ test('Scholarship in Practice slots go outside the major, and Smith plans keep 4
     }
   }
 });
+
+test('a 4-credit Gen Ed slot gets a 4-credit course, so the plan keeps the department’s total', () => {
+  // Criminology's sample plan adds up to exactly 120 with a 4-credit lab science (DSNL).
+  for (const interest of ['security', 'health', 'space']) {
+    const plan = build('criminology-and-criminal-justice', { interests: [interest] });
+    const lab = items(plan).find(i => i.slot === '@DSNL:4');
+    assert.ok(lab.credits >= 4, `${interest}: ${lab.value} has ${lab.credits} credits`);
+    assert.ok(plan.check.credits >= 120, `${interest}: ${plan.check.credits} credits`);
+  }
+});

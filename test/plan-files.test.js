@@ -148,13 +148,13 @@ test('copied plans: served one major at a time, listed with the majors', async (
   const server = createApp().listen(0);
   const base = `http://127.0.0.1:${server.address().port}/api`;
   try {
-    const r = await (await fetch(`${base}/plan-files/economics`)).json();
+    const r = await (await fetch(`${base}/plan-files/social-data-science`)).json();
     assert.ok(r.plans.length >= 1 && r.read);
     assert.equal(r.plans[0].terms.length >= 8, true);
     assert.equal((await fetch(`${base}/plan-files/constructor`)).status, 404);
     assert.equal((await fetch(`${base}/plan-files/not-a-major`)).status, 404);
     const req = await (await fetch(`${base}/requirements`)).json();
-    assert.ok(req.others.find(o => o.id === 'economics').copied >= 1);
+    assert.ok(req.others.find(o => o.id === 'social-data-science').copied >= 1);
   } finally { server.close(); }
 });
 

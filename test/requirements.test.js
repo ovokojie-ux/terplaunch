@@ -216,3 +216,29 @@ test('a line with choices counts once, and a choice can be a lettered topic (BMG
   assert.equal(group(topic).status, 'met');
   assert.ok(group(topic).used.some(u => u.code === 'BMGT428J'));
 });
+
+test('a benchmark can belong to one degree option (Economics B.A. vs B.S.)', () => {
+  const econ = p('economics');
+  const ba = validatePlan(econ, samplePlan(econ, 'ba'), { facts, option: 'ba' });
+  const bs = validatePlan(econ, samplePlan(econ, 'bs'), { facts, option: 'bs' });
+  assert.deepEqual(ba.benchmarks.map(b => b.items.map(i => i.item)), [['ECON200', 'ECON201', 'MATH120|MATH140']]);
+  assert.deepEqual(bs.benchmarks.map(b => b.items.map(i => i.item)), [['ECON200', 'ECON201', 'MATH140', 'ECON300']]);
+  // The B.S. sample takes ECON300 in Year 1 Spring; moved to Year 3 it misses the two-semester deadline.
+  const plan = samplePlan(econ, 'bs');
+  plan.terms[1].items.splice(plan.terms[1].items.indexOf('ECON300'), 1, '~3');
+  plan.terms[4].items.splice(plan.terms[4].items.indexOf('~3'), 1, 'ECON300');
+  assert.equal(validatePlan(econ, plan, { facts, option: 'bs' }).benchmarks[0].status, 'late');
+});
+
+test('one Scholarship in Practice course has to be outside the major', () => {
+  // Government and Politics: GVPT201 and GVPT241 are both Scholarship in Practice, but they're in the major.
+  const gvpt = p('government-and-politics');
+  const ok = validatePlan(gvpt, samplePlan(gvpt), { facts });
+  assert.equal(genEd(ok, 'DSSP-2').status, 'planned', 'the sample plan’s non-major DSSP slot');
+  const inMajor = validatePlan(gvpt, edit(gvpt, { 'Year 3 Spring': ['@DSSP', '~3'] }), { facts });
+  assert.equal(genEd(inMajor, 'DSSP-1').status, 'met');
+  assert.equal(genEd(inMajor, 'DSSP-2').status, 'missing');
+  // A Scholarship in Practice course from another subject meets it.
+  const outside = validatePlan(gvpt, edit(gvpt, { 'Year 3 Spring': ['@DSSP', 'INST327'] }), { facts });
+  assert.equal(genEd(outside, 'DSSP-2').status, 'met');
+});

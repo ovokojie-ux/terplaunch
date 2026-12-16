@@ -497,7 +497,11 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     const ok = cands.filter(c => !blocked(c, ctx, { strictPrereq: true }));
     const overlay = ['SCIS', 'DVUP', 'DVCC'].filter(x => !parts.flat().includes(x));
     const ranked = rank(ok, ctx, { credits: s.slot.credits, extra: c => overlay.filter(x => c.genEd.includes(x)).length * 0.75 + (ctx.year <= 2 && c.level <= 200 ? 0.5 : 0) });
-    const good = ranked.filter(r => r.total > 0.5 + (r.c.credits === s.slot.credits ? 0.5 : 0) || taste.empty);
+    const liked = ranked.filter(r => r.total > 0.5 + (r.c.credits === s.slot.credits ? 0.5 : 0) || taste.empty);
+    // A 4-credit lab slot filled with a 3-credit course would leave the plan short of its total: keep full-credit
+    // courses when there are any.
+    const full = liked.filter(r => r.c.credits >= s.slot.credits);
+    const good = full.length ? full : liked;
     if (!good.length) { s.status = 'open'; s.why = ['Pick any course with this Gen Ed; nothing stood out for your interests.']; s.alternatives = ranked.slice(0, 5).map(alt); s.done = true; return; }
     const pick = good[0];
     const extras = overlay.filter(x => pick.c.genEd.includes(x)).map(x => `also counts as ${GEN_ED_TITLES[x]}`);

@@ -31,7 +31,7 @@ export const GEN_ED_SLOTS = [
   { id: 'DSHU-1', title: 'Humanities', codes: ['DSHU'], family: 'DS' },
   { id: 'DSHU-2', title: 'Humanities (second)', codes: ['DSHU'], family: 'DS' },
   { id: 'DSSP-1', title: 'Scholarship in Practice', codes: ['DSSP'], family: 'DS' },
-  { id: 'DSSP-2', title: 'Scholarship in Practice (second, outside your major)', codes: ['DSSP'], family: 'DS' },
+  { id: 'DSSP-2', title: 'Scholarship in Practice (second, outside your major)', codes: ['DSSP'], family: 'DS', outside: true },
   { id: 'SCIS-1', title: 'Big Question', codes: ['SCIS'], family: 'SCIS' },
   { id: 'SCIS-2', title: 'Big Question (second)', codes: ['SCIS'], family: 'SCIS' },
   { id: 'DVUP', title: 'Understanding Plural Societies', codes: ['DVUP'], family: 'DV' },
@@ -167,7 +167,7 @@ function makeCtx(program, entries, option) {
   const byId = Object.fromEntries(program.groups.map(g => [g.id, g]));
   const canUse = (e, g) => e.usedBy.every(u => (g.overlap || []).includes(u) || (byId[u]?.overlap || []).includes(g.id));
   const greedy = new Set((program.rules || []).filter(r => r.type === 'combined').flatMap(r => r.groups));
-  return { groups, byId, entries, canUse, greedy };
+  return { groups, byId, entries, canUse, greedy, subjects: program.subjects || [] };
 }
 
 function checkAll(g, ctx, terms) {
@@ -342,7 +342,9 @@ function match(slots, entries, fits) {
 }
 
 function checkGenEd(ctx, terms) {
-  const fits = (s, e) => e.genEd.some(c => s.codes.includes(c));
+  // A slot marked `outside` (UMD's second Scholarship in Practice) can't be met by a course in the major's own subjects.
+  const inMajor = e => (ctx.subjects || []).includes(entryDept(e, ctx));
+  const fits = (s, e) => e.genEd.some(c => s.codes.includes(c)) && !(s.outside && inMajor(e));
   const result = new Map();
   const families = [...new Set(GEN_ED_SLOTS.map(s => s.family))];
   // Real courses are offered first, so they win ties; the matching still fills as many slots as it can overall
@@ -450,8 +452,8 @@ function checkRules(program, ctx, terms) {
   return out;
 }
 
-function checkBenchmarks(program, ctx, terms) {
-  return (program.benchmarks || []).map(b => {
+function checkBenchmarks(program, ctx, terms, opt) {
+  return (program.benchmarks || []).filter(b => !b.option || b.option === opt).map(b => {
     const items = b.items.map(it => {
       if (it.startsWith('#')) {
         const gid = it.slice(1);
@@ -487,7 +489,7 @@ export function validatePlan(program, plan, { facts, option } = {}) {
   for (const e of entries) if (e.kind === 'group' && !ctx.byId[e.group]) warnings.push({ type: 'unknownGroup', text: `${e.slot.raw} names a requirement this major doesn't have.` });
   const genEd = checkGenEd(ctx, terms);
   const rules = checkRules(program, ctx, terms);
-  const benchmarks = checkBenchmarks(program, ctx, terms).map(b => {
+  const benchmarks = checkBenchmarks(program, ctx, terms, opt).map(b => {
     // Due "by 45 credits": the course has to be in a semester that starts before you reach 45.
     b.items = b.items.map(i => (i.creditsBefore != null && i.creditsBefore >= b.by ? { ...i, status: 'late' } : i));
     b.status = b.items.some(i => i.status === 'missing') ? 'missing' : b.items.some(i => i.status === 'late') ? 'late' : 'met';

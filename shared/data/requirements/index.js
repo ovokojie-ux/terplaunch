@@ -21,7 +21,7 @@
 //       needsApproval [patterns], concentrations { name: [codes] }, minGrade, afterCredits, note
 //       chooseFrom 'the department’s list of …'   the source says to pick from a list it doesn't print; with no
 //                               `from`, the plan leaves the slot for you and says where the list is (never guessed)
-//   benchmarks [{ by: credits, items, minGrade?, note }]   courses due by a credit count
+//   benchmarks [{ by: credits, items, minGrade?, option?, note }]   courses due by a credit count (option: that degree only)
 //   rules      [{ type: 'totalCredits'|'upperLevelCredits'|'deptCredits'|'courseCount'|'maxPerTerm'|
 //                       'maxCreditsPerTerm'|'combined'|'note', ... }]
 //   labs?      every lab course in the major (for per-semester lab limits)
@@ -50,11 +50,21 @@ import management from './management.js';
 import marketing from './marketing.js';
 import operationsManagement from './operations-management-and-business-analytics.js';
 import supplyChainManagement from './supply-chain-management.js';
+// College of Behavioral and Social Sciences
+import economics from './economics.js';
+import criminology from './criminology-and-criminal-justice.js';
+import governmentAndPolitics from './government-and-politics.js';
+// College of Information
+import informationScience from './information-science.js';
+// School of Public Health
+import kinesiology from './kinesiology.js';
+import publicHealthScience from './public-health-science.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
     computerScience, psychology, finance, biologicalSciences, mechanicalEngineering,
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
+    economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
   ].map(p => [p.id, p]),
 );
 
