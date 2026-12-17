@@ -1,5 +1,14 @@
-# TerpLaunch — Project Context File
-_Last updated: 2026-11-14 · Team: [names] · Verified by: [name(s) who checked this file]_
+# DMV New-Grad Job Comparison Tool (NewGradJobs), now TerpLaunch — Project Context File
+_Last updated: 2026-11-14 · Team: Victor Okojie, Matt Strahan, Morgan Kushner · Verified by: [name(s) who checked this file]_
+
+Earlier snapshot: 2026-10-16_NewGradJobs_Context.md (the proposal, submitted separately; not in this folder).
+
+## What changed since the proposal (Oct 16)
+- **Output:** the proposal planned a research report, then a neutral page comparing 5–6 DC/Maryland/Virginia entry-level jobs on more than salary. By Nov 14 it had become a working website, TerpLaunch, that runs on our laptop: a job hub for UMD seniors and new grads.
+- **AI roles:** under the proposal's "adapting" rule (swap or reassign an AI if a task needs a capability neither has, such as building the site), we added Claude Code to write and test the site.
+- **Sources:** the proposal listed "which sources we're allowed to reuse" as an open question. The answer: LinkedIn, Indeed and Handshake can't be scraped, so we use licensed APIs and deep links instead (see below).
+- **Kept from the proposal:** no fake data.
+- **Not done yet:** testing with students.
 
 ## Goal and intended outcome
 A central job hub for University of Maryland, College Park seniors and new grads. A student enters their major, target cities and role interests and gets:
@@ -41,7 +50,7 @@ The site is unofficial and not affiliated with UMD.
 - **"Entry level"** means new grad, entry or early career. Senior and mid-level roles are filtered out.
 
 ## Human and AI roles
-- **Humans ([names]):**
+- **Humans (Victor Okojie, Matt Strahan, Morgan Kushner):**
   - set the requirements and the target user (UMD grads)
   - ran the site on our own Windows laptop
   - questioned how the resume checker works

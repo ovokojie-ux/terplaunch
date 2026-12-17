@@ -1,7 +1,7 @@
-# TerpLaunch — Project Context File
-_Last updated: 2026-12-16 · Team: [names] · Verified by: [name(s) who checked this file]_
+# DMV New-Grad Job Comparison Tool (NewGradJobs), now TerpLaunch — Project Context File
+_Last updated: 2026-12-16 · Team: Victor Okojie, Matt Strahan, Morgan Kushner · Verified by: [name(s) who checked this file]_
 
-Earlier snapshots: [2026-11-14](2026-11-14_TerpLaunch_Context.md) (progress report 1), [2026-12-07](2026-12-07_TerpLaunch_Context.md). The running log of every step is [BUILD_PLAN.md](../BUILD_PLAN.md).
+Earlier snapshots: [2026-11-14](2026-11-14_NewGradJobs_Context.md) (progress report 1, which also compares with the Oct 16 proposal), [2026-12-07](2026-12-07_NewGradJobs_Context.md). The running log of every step is [BUILD_PLAN.md](../BUILD_PLAN.md).
 
 ## Goal and intended outcome
 One free site that follows a University of Maryland, College Park student from choosing a major to landing a first job. The top bar has tabs for Jobs, Schedule, Four-year plan, Majors, Events and Other features. They cover:
@@ -36,7 +36,7 @@ Every number comes from a named public source with a date. When the site doesn't
 - **Hosting on Railway:** pushes to `main` deploy automatically; the database lives on a Railway volume.
 
 ## Human and AI roles
-- **Humans ([names]):**
+- **Humans (Victor Okojie, Matt Strahan, Morgan Kushner):**
   - set the direction and the rules (no made-up data, privacy, free first)
   - test as real students and report exact problems (a tutorial covering a menu, a picked schedule disappearing)
   - make the value calls and own the accounts (domain, GitHub, Google sign-in, keys)

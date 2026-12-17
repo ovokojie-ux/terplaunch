@@ -1,7 +1,7 @@
-# TerpLaunch — Project Context File
-_Last updated: 2026-12-07 · Team: [names] · Verified by: [name(s) who checked this file]_
+# DMV New-Grad Job Comparison Tool (NewGradJobs), now TerpLaunch — Project Context File
+_Last updated: 2026-12-07 · Team: Victor Okojie, Matt Strahan, Morgan Kushner · Verified by: [name(s) who checked this file]_
 
-Earlier snapshot: [2026-11-14](2026-11-14_TerpLaunch_Context.md). The running log of every step is [BUILD_PLAN.md](../BUILD_PLAN.md).
+Earlier snapshot: [2026-11-14](2026-11-14_NewGradJobs_Context.md). The running log of every step is [BUILD_PLAN.md](../BUILD_PLAN.md).
 
 ## Goal and intended outcome
 One free route through the University of Maryland, College Park, from choosing a major to landing a first job, in three modes:
@@ -30,7 +30,7 @@ Every number comes from a named public source with a date. When the site doesn't
 - **Hosting on Railway** (Dec 7): pushes to `main` deploy automatically; the database lives on a Railway volume.
 
 ## Human and AI roles
-- **Humans ([names]):**
+- **Humans (Victor Okojie, Matt Strahan, Morgan Kushner):**
   - set the direction and the rules (no fake data, privacy, free first)
   - test as real students and report concrete problems (class year ignored in job matching; resume tense advice wrong for current roles)
   - make the value calls (anonymous reviews, which paid services to skip)
