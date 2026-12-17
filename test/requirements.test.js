@@ -79,7 +79,7 @@ test("every department's own sample plan passes its checklist", () => {
     const problems = [...r.groups, ...r.genEd, ...r.rules, ...r.benchmarks].filter(x => ['missing', 'violation', 'late'].includes(x.status));
     assert.deepEqual(problems.map(x => x.id || x.title), [], `${prog.id} ${option || ''}`);
     assert.equal(r.ok, true);
-    assert.equal(r.credits, credits[prog.id] ?? prog.sampleCredits, `${prog.id} adds up to the department's total`);
+    assert.equal(r.credits, credits[prog.id] ?? prog.options?.find(o => o.id === option)?.sampleCredits ?? prog.sampleCredits, `${prog.id} ${option || ''} adds up to the department's total`);
     assert.deepEqual(r.warnings, [], `${prog.id} has no warnings`);
   }
 });

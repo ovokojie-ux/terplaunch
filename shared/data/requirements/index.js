@@ -5,7 +5,7 @@
 //   id, name, degree, college, track?, read? (date we copied it; else REQUIREMENTS_READ), effective, sources[{ title, url }],
 //   totalCredits, sampleCredits? (the sample plan's total, for the tests)
 //   subjects   the major's own subject codes (['BMGT']); Gen Ed slots that must be outside the major skip them
-//   options?   [{ id, name, default?, adds?: [group ids], sample? }]  e.g. Psychology B.A. or B.S.; a track with its own
+//   options?   [{ id, name, default?, adds?: [group ids], sample?, sampleCredits? }]  e.g. Psychology B.A. or B.S.; a track with its own
 //              official plan gives its own `sample` (Accounting's CPA and Advisory tracks)
 //   groups     the major's requirements, checked in order:
 //     { id, title, kind: 'all', items: [item] }                 every item is needed
@@ -68,6 +68,12 @@ import history from './history.js';
 import sociology from './sociology.js';
 import journalism from './journalism.js';
 import publicPolicy from './public-policy.js';
+import m_anthropology from './anthropology.js';
+import m_american_studies from './american-studies.js';
+import m_philosophy from './philosophy.js';
+import m_linguistics from './linguistics.js';
+import m_african_american_studies from './african-american-studies.js';
+import m_geographical_sciences from './geographical-sciences.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
@@ -75,6 +81,7 @@ export const REQUIREMENTS = Object.fromEntries(
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
     communication, english, history, sociology, journalism, publicPolicy,
+    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences,
   ].map(p => [p.id, p]),
 );
 

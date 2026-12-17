@@ -18,7 +18,7 @@ test('compare: math load and sample classes come from the requirements', () => {
   assert.equal(requirementFacts('finance').mathLoad, 'light');
   assert.equal(requirementFacts('biological-sciences').mathLoad, 'medium');
   assert.equal(requirementFacts('social-data-science'), null, 'no requirement data, no claims');
-  for (const id of Object.keys(REQUIREMENTS)) { const r = requirementFacts(id); assert.ok(r.sample.length >= 2, id); assert.ok(r.source?.url, id); } // English names only ENGL301 and ARHU158; the rest is choices
+  for (const id of Object.keys(REQUIREMENTS)) { const r = requirementFacts(id); assert.ok(r.sample.length >= 1, id); assert.ok(r.source?.url, id); } // Philosophy names only ARHU158; the rest is choices
 });
 
 test('compare: majors side by side, with overlap per pair', () => {

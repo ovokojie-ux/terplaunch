@@ -439,16 +439,15 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     // A course another requirement also wants could end up counted there instead; prefer ones only this group takes.
     const rivals = Object.values(groups).filter(o => o.id !== g.id && !(g.overlap || []).includes(o.id) && !(o.overlap || []).includes(g.id));
     const contested = c => rivals.some(o => acceptsCode(o).has(c.unit[0]));
-    // Don't take the last course another requirement still has a later slot for (Communication: COMM311 is one of
-    // two applied courses a student can actually take, so the slot that follows needs it). Small lists only.
+    // Leave alone the courses of a short list another requirement still has a later slot for, when this slot has
+    // other choices (Communication: COMM311 is one of two applied courses a student can actually take; Anthropology:
+    // the few field methods courses taught in spring shouldn't go to an ANTH elective). Small lists only.
     const reserved = new Set();
     for (const o of rivals) {
       const acc = acceptsCode(o);
       if (acc.size > 12 || !ok.some(c => acc.has(c.unit[0]))) continue;
       const pending = terms.reduce((n, t) => n + t.slots.filter(x => x !== s && !x.done && x.slot.type === 'group' && x.slot.group === o.id).length, 0);
-      if (!pending) continue;
-      const left = groupCandidates(o, {}).filter(c => c.courses.every(x => !blocked(x, ctx)) && c.courses.reduce((m, x) => m + x.credits, 0) >= 3);
-      if (left.length <= pending) left.forEach(c => reserved.add(c.unit[0]));
+      if (pending) acc.forEach(c => reserved.add(c));
     }
     const free = ok.filter(c => !reserved.has(c.unit[0]));
     if (free.length) ok = free;
