@@ -290,9 +290,12 @@ function build({ program, option, catalog, interests = [], career = null, prior 
   function take(s, codes, { status, why = [], alternatives = [] }, ctx) {
     const courses = codes.map(c => catalog.get(c));
     s.codes = codes;
-    s.value = codes.join('+') + (codes.length === 1 && s.slot.credits && !catalog.get(codes[0]) ? `:${s.slot.credits}` : '');
+    // A variable-credit course (CINE499, 1-3 credits) takes the credits the plan gives its slot, when they're allowed.
+    const varies = codes.length === 1 && s.slot.credits && courses[0] && s.slot.credits !== courses[0].credits
+      && s.slot.credits >= courses[0].credits && s.slot.credits <= courses[0].maxCredits;
+    s.value = codes.join('+') + (codes.length === 1 && s.slot.credits && (!catalog.get(codes[0]) || varies) ? `:${s.slot.credits}` : '');
     s.title = courses.map(c => c?.title).filter(Boolean).join(' + ') || null;
-    s.credits = codes.reduce((n, c) => n + credit(c), 0);
+    s.credits = varies ? s.slot.credits : codes.reduce((n, c) => n + credit(c), 0);
     s.status = status;
     s.why = why;
     s.alternatives = alternatives;

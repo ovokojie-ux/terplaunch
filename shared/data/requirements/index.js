@@ -74,6 +74,17 @@ import m_philosophy from './philosophy.js';
 import m_linguistics from './linguistics.js';
 import m_african_american_studies from './african-american-studies.js';
 import m_geographical_sciences from './geographical-sciences.js';
+import m_art_history from './art-history.js';
+import m_classics from './classics.js';
+import m_chinese from './chinese.js';
+import m_japanese from './japanese.js';
+import m_arabic_studies from './arabic-studies.js';
+import m_persian_studies from './persian-studies.js';
+import m_cinema_and_media_studies from './cinema-and-media-studies.js';
+import m_french_language_and_literature from './french-language-and-literature.js';
+import m_german_studies from './german-studies.js';
+import m_italian_studies from './italian-studies.js';
+import m_russian_language_and_literature from './russian-language-and-literature.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
@@ -81,7 +92,7 @@ export const REQUIREMENTS = Object.fromEntries(
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
     communication, english, history, sociology, journalism, publicPolicy,
-    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences,
+    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature,
   ].map(p => [p.id, p]),
 );
 
