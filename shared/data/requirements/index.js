@@ -85,6 +85,14 @@ import m_french_language_and_literature from './french-language-and-literature.j
 import m_german_studies from './german-studies.js';
 import m_italian_studies from './italian-studies.js';
 import m_russian_language_and_literature from './russian-language-and-literature.js';
+import m_spanish_language_literatures_and_culture from './spanish-language-literatures-and-culture.js';
+import m_jewish_studies from './jewish-studies.js';
+import m_religions_of_the_ancient_middle_east from './religions-of-the-ancient-middle-east.js';
+import m_romance_languages from './romance-languages.js';
+import m_women_gender_and_sexuality_studies from './women-gender-and-sexuality-studies.js';
+import m_studio_art from './studio-art.js';
+import m_dance from './dance.js';
+import m_theatre from './theatre.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
@@ -92,7 +100,7 @@ export const REQUIREMENTS = Object.fromEntries(
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
     communication, english, history, sociology, journalism, publicPolicy,
-    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature,
+    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre,
   ].map(p => [p.id, p]),
 );
 
