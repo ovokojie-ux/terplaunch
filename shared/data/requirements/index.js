@@ -109,6 +109,11 @@ import m_cyber_physical_systems_engineering from './cyber-physical-systems-engin
 import m_fire_protection_engineering from './fire-protection-engineering.js';
 import m_materials_science_and_engineering from './materials-science-and-engineering.js';
 import m_mechatronics_engineering from './mechatronics-engineering.js';
+import m_astronomy from './astronomy.js';
+import m_atmospheric_and_oceanic_science from './atmospheric-and-oceanic-science.js';
+import m_chemistry from './chemistry.js';
+import m_biochemistry from './biochemistry.js';
+import m_geology from './geology.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
@@ -116,7 +121,7 @@ export const REQUIREMENTS = Object.fromEntries(
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
     communication, english, history, sociology, journalism, publicPolicy,
-    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre, m_immersive_media_design, m_philosophy_politics_and_economics, m_global_and_foreign_policy, m_social_data_science, m_technology_and_information_design, m_aerospace_engineering, m_bioengineering, m_biocomputational_engineering, m_chemical_engineering, m_civil_engineering, m_computer_engineering, m_electrical_engineering, m_cyber_physical_systems_engineering, m_fire_protection_engineering, m_materials_science_and_engineering, m_mechatronics_engineering,
+    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre, m_immersive_media_design, m_philosophy_politics_and_economics, m_global_and_foreign_policy, m_social_data_science, m_technology_and_information_design, m_aerospace_engineering, m_bioengineering, m_biocomputational_engineering, m_chemical_engineering, m_civil_engineering, m_computer_engineering, m_electrical_engineering, m_cyber_physical_systems_engineering, m_fire_protection_engineering, m_materials_science_and_engineering, m_mechatronics_engineering, m_astronomy, m_atmospheric_and_oceanic_science, m_chemistry, m_biochemistry, m_geology,
   ].map(p => [p.id, p]),
 );
 
