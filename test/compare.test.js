@@ -17,7 +17,7 @@ test('compare: math load and sample classes come from the requirements', () => {
   assert.equal(cs.gateway.by, 45);
   assert.equal(requirementFacts('finance').mathLoad, 'light');
   assert.equal(requirementFacts('biological-sciences').mathLoad, 'medium');
-  assert.equal(requirementFacts('social-data-science'), null, 'no requirement data, no claims');
+  assert.equal(requirementFacts('individual-studies-program'), null, 'no requirement data, no claims');
   for (const id of Object.keys(REQUIREMENTS)) { const r = requirementFacts(id); assert.ok(r.sample.length >= 1, id); assert.ok(r.source?.url, id); } // Philosophy names only ARHU158; the rest is choices
 });
 
@@ -29,13 +29,15 @@ test('compare: majors side by side, with overlap per pair', () => {
   assert.equal(c.pairs.length, 3);
   const [csInfo, csMe, infoMe] = c.pairs;
   assert.deepEqual(csInfo.fields, ['Computing and Data']);
-  assert.equal(csInfo.courses, null, 'Social Data Science has no requirement data, so no shared-class claim');
+  assert.deepEqual(csInfo.courses, [], 'both have requirement data and share no required class');
   assert.equal(csInfo.careers[0].title, 'Software Developers', 'most common job first');
   assert.deepEqual(csMe.courses.map(x => x.code), ['MATH140', 'MATH141']);
-  assert.equal(infoMe.courses, null);
-  const info = c.majors[1];
-  assert.equal(info.requirements, null);
-  assert.ok(info.plans.length && info.plans[0].url.startsWith('https://'), 'links the department’s plan instead');
+  assert.deepEqual(infoMe.courses, []);
+  assert.ok(c.majors[1].requirements);
+  // A major with no requirement data (Individual Studies: students design their own) makes no shared-class claim.
+  const isp = compareMajors(['computer-science', 'individual-studies-program']);
+  assert.equal(isp.pairs[0].courses, null);
+  assert.equal(isp.majors[1].requirements, null);
   assert.ok(c.majors[0].earnings.oneYear > 0);
   assert.ok(c.majors[0].careers.length <= 5 && c.majors[0].careerCount >= c.majors[0].careers.length);
   assert.ok(!c.majors[0].careers.some(x => /, All Other$/.test(x.title)), 'catch-all groups go last');

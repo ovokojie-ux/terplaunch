@@ -42,7 +42,7 @@ test('hs prep: a major’s required classes keep their alternatives', () => {
   assert.equal(psyc.codes.MATH140.item, 'one of MATH120, MATH136 or MATH140');
   const me = requiredFor('mechanical-engineering');
   assert.ok(me.codes.CHEM131, 'a class inside a pair (CHEM131 + CHEM134) is not dropped');
-  assert.equal(requiredFor('social-data-science'), null);
+  assert.equal(requiredFor('individual-studies-program'), null, 'students design their own: no fixed requirements');
 });
 
 test('hs prep: score words', () => {
@@ -54,8 +54,8 @@ test('hs prep: score words', () => {
 });
 
 test('hs prep: AP and IB exams that cover the liked majors’ required classes, from the charts', () => {
-  const { exams, noData } = examsForMajors(['computer-science', 'social-data-science'], []);
-  assert.deepEqual(noData, ['social-data-science']);
+  const { exams, noData } = examsForMajors(['computer-science', 'individual-studies-program'], []);
+  assert.deepEqual(noData, ['individual-studies-program']);
   const bc = exams.find(x => x.id === 'ap:math-calculus-bc');
   assert.deepEqual(bc.rows.map(r => [r.text, r.codes]), [['a 4 or 5', ['MATH140', 'MATH141']]]);
   assert.equal(bc.oneOf, 'calculus');

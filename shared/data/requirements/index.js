@@ -93,6 +93,11 @@ import m_women_gender_and_sexuality_studies from './women-gender-and-sexuality-s
 import m_studio_art from './studio-art.js';
 import m_dance from './dance.js';
 import m_theatre from './theatre.js';
+import m_immersive_media_design from './immersive-media-design.js';
+import m_philosophy_politics_and_economics from './philosophy-politics-and-economics.js';
+import m_global_and_foreign_policy from './global-and-foreign-policy.js';
+import m_social_data_science from './social-data-science.js';
+import m_technology_and_information_design from './technology-and-information-design.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
@@ -100,7 +105,7 @@ export const REQUIREMENTS = Object.fromEntries(
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
     communication, english, history, sociology, journalism, publicPolicy,
-    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre,
+    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre, m_immersive_media_design, m_philosophy_politics_and_economics, m_global_and_foreign_policy, m_social_data_science, m_technology_and_information_design,
   ].map(p => [p.id, p]),
 );
 

@@ -154,7 +154,9 @@ test('copied plans: served one major at a time, listed with the majors', async (
     assert.equal((await fetch(`${base}/plan-files/constructor`)).status, 404);
     assert.equal((await fetch(`${base}/plan-files/not-a-major`)).status, 404);
     const req = await (await fetch(`${base}/requirements`)).json();
-    assert.ok(req.others.find(o => o.id === 'social-data-science').copied >= 1);
+    assert.ok(req.majors.find(o => o.id === 'social-data-science'), 'a major with requirement data is listed with them');
+    assert.equal(req.others.find(o => o.id === 'individual-studies-program').copied, 0);
+    assert.ok(req.others.every(o => Number.isInteger(o.copied)));
   } finally { server.close(); }
 });
 
