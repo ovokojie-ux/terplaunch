@@ -9,6 +9,7 @@ import { MAJOR_BY_ID } from '/shared/umd.js';
 import { matchMajors } from '/shared/majorMatch.js';
 import { plansFor } from '/shared/fourYearPlans.js';
 import { escapeHtml as esc } from '/shared/text.js';
+import { REQUIREMENT_NOTICES } from '/shared/data/requirement-notices.js';
 import { currentProfile, updateProfile } from '../state/profile.js';
 import { comparePicks, setComparePicks } from './compare.js';
 import { majorSelect } from '../ui/fields.js';
@@ -166,6 +167,8 @@ export function renderNextClasses(main) {
     found.exams.sort((a, b) => dup(a) - dup(b));
     const box = $('[data-exams]');
     const noData = found.noData.map(id => {
+      const nt = REQUIREMENT_NOTICES[id];
+      if (nt) return `<li><b>${esc(MAJOR_BY_ID[id].name)}:</b> ${esc(nt.text)} <a href="${esc(nt.links[0].url)}" target="_blank" rel="noopener">${esc(nt.links[0].label)} ↗</a></li>`;
       const pl = plansFor(id);
       const link = pl?.plans[0] || pl?.colleges[0];
       return `<li><b>${esc(MAJOR_BY_ID[id].name)}:</b> we don’t have its required classes as data yet${link ? `. See its <a href="${esc(link.url)}" target="_blank" rel="noopener">official 4-year plan ↗</a> to see which classes come first.` : '.'}</li>`;

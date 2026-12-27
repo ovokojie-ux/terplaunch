@@ -89,8 +89,10 @@ function buildEntries(program, plan, facts) {
   const addCourse = (code, term, credits, slot, pos = null) => {
     const i = info(code);
     if (!i.known) warnings.push({ type: 'unknownCourse', code, text: `${code} isn't in our copy of Testudo or PlanetTerp. Check the course code.` });
-    // The same class twice (or under its cross-listed code, like ENGL250 and WGSS255) only counts once.
-    const twin = chosen.has(code) ? code : i.crossListed.find(c => chosen.has(c));
+    // The same class twice (or under its cross-listed code, like ENGL250 and WGSS255) only counts once, unless the
+    // major repeats it (a music ensemble every semester).
+    const again = (program.repeatable || []).some(p => matchesPattern(code, p));
+    const twin = again ? null : chosen.has(code) ? code : i.crossListed.find(c => chosen.has(c));
     if (twin) {
       warnings.push({ type: 'repeat', code, text: twin === code ? `${code} is in the plan twice; it only counts once.` : `${code} and ${twin} are the same class (cross-listed); it only counts once.` });
       entries.push({ kind: 'repeat', code, term, pos, credits: 0, genEd: [], info: i, usedBy: [], genEdFor: [], slot });
@@ -169,7 +171,8 @@ function makeCtx(program, entries, option) {
   const byId = Object.fromEntries(program.groups.map(g => [g.id, g]));
   const canUse = (e, g) => e.usedBy.every(u => (g.overlap || []).includes(u) || (byId[u]?.overlap || []).includes(g.id));
   const greedy = new Set((program.rules || []).filter(r => r.type === 'combined').flatMap(r => r.groups));
-  return { groups, byId, entries, canUse, greedy, subjects: program.subjects || [] };
+  const repeatable = code => (program.repeatable || []).some(p => matchesPattern(code, p));
+  return { groups, byId, entries, canUse, greedy, repeatable, subjects: program.subjects || [] };
 }
 
 function checkAll(g, ctx, terms) {
@@ -207,10 +210,10 @@ function candidates(g, ctx) {
   const avail = ctx.entries.filter(e => e.kind === 'course' && ctx.canUse(e, g));
   for (const item of lists) {
     const alts = parseItem(item);
-    // A lone pattern (CMSC4xx): every matching course counts on its own.
-    if (alts.length === 1 && alts[0].length === 1 && isPattern(item)) {
-      for (const e of avail) if (matchesPattern(e.code, item) && !excluded(e.code) && passesWhere(e) && !seen.has(e.code)) {
-        seen.add(e.code);
+    // A lone pattern (CMSC4xx): every matching course counts on its own. A course the major repeats counts each time.
+    if (alts.length === 1 && alts[0].length === 1 && (isPattern(item) || ctx.repeatable(item))) {
+      for (const e of avail) if (matchesPattern(e.code, item) && !excluded(e.code) && passesWhere(e) && !seen.has(ctx.repeatable(e.code) ? e : e.code)) {
+        seen.add(ctx.repeatable(e.code) ? e : e.code);
         units.push({ item, entries: [e], areas: areaKeys(item) });
       }
       continue;

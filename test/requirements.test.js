@@ -292,3 +292,33 @@ test('Mathematics: eight 400-level courses per track, and the depth sequence reu
   const short = edit(math, { 'Year 4 Spring': ['#math-t-elec', '~3'] });
   assert.equal(validatePlan(math, short, { facts }).rules.find(x => x.type === 'combined').status, 'missing');
 });
+
+test('Notices explain the majors we can’t plan, and go away once a major has requirements', async () => {
+  const { REQUIREMENT_NOTICES, noticeHtml } = await import('../shared/data/requirement-notices.js');
+  assert.ok(Object.keys(REQUIREMENT_NOTICES).length > 0);
+  for (const [id, n] of Object.entries(REQUIREMENT_NOTICES)) {
+    assert.ok(MAJOR_BY_ID[id], `${id} is a UMD major`);
+    assert.ok(!REQUIREMENTS[id], `${id} has requirements now, so its notice should be removed`);
+    assert.ok(n.short && n.title && n.text.length > 40 && n.links.length && n.links.every(l => /^https:\/\//.test(l.url)), id);
+  }
+  const html = noticeHtml('artificial-intelligence-computational-structures-for-ai-systems', s => String(s).replace(/</g, '&lt;'));
+  assert.match(html, /Fall 2027/);
+  assert.equal(noticeHtml('computer-science', s => s), '');
+});
+
+test('Music: an ensemble every semester counts each time, and lessons are 2 credits', () => {
+  const mus = p('music-liberal-arts-program');
+  for (const o of mus.options) {
+    const r = validatePlan(mus, samplePlan(mus, o.id), { facts, option: o.id });
+    assert.ok(r.ok, `${o.name}: ${JSON.stringify([...r.groups, ...r.rules].filter(x => ['missing', 'violation'].includes(x.status)).map(x => x.id || x.title))}`);
+    assert.equal(r.credits, 120, o.name);
+  }
+  // The same ensemble five semesters: all five count, none is flagged as a repeat.
+  const plan = { terms: ['Year 1 Fall', 'Year 1 Spring', 'Year 2 Fall', 'Year 2 Spring', 'Year 3 Fall'].map(label => ({ label, items: ['MUSC229A'] })) };
+  const r = validatePlan(mus, plan, { facts, option: 'strings' });
+  assert.equal(group(r, 'mus-ba-ens').status, 'met');
+  assert.ok(!r.warnings.some(w => w.type === 'repeat'));
+  // Outside the major's repeatable list, a second copy still counts once.
+  const twice = validatePlan(p('computer-science'), { terms: [{ label: 'Year 1 Fall', items: ['CMSC131'] }, { label: 'Year 1 Spring', items: ['CMSC131'] }] }, { facts });
+  assert.ok(twice.warnings.some(w => w.type === 'repeat'));
+});

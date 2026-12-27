@@ -6,6 +6,7 @@ import { MAJOR_BY_ID } from '/shared/umd.js';
 import { matchMajors } from '/shared/majorMatch.js';
 import { currentProfile } from '../state/profile.js';
 import { escapeHtml as esc } from '/shared/text.js';
+import { REQUIREMENT_NOTICES } from '/shared/data/requirement-notices.js';
 import { majorSelect } from '../ui/fields.js';
 import { careerPanels } from '../ui/careerPanels.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
@@ -101,7 +102,7 @@ export function renderCompare(main) {
     const ms = d.majors;
     const none = '<span class="muted">Not in our data</span>';
     const planLinks = m => m.plans.length ? `<ul class="cmp-links">${m.plans.slice(0, 2).map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.label)} ↗</a></li>`).join('')}</ul>` : '';
-    const noReq = m => `<p class="muted small">We don’t have this major’s requirements as data yet.</p>${planLinks(m) ? `<p class="small">See the department’s plan:</p>${planLinks(m)}` : ''}`;
+    const noReq = m => REQUIREMENT_NOTICES[m.id] ? `<p class="small"><b>${esc(REQUIREMENT_NOTICES[m.id].title)}.</b> ${esc(REQUIREMENT_NOTICES[m.id].text)}</p>` : `<p class="muted small">We don’t have this major’s requirements as data yet.</p>${planLinks(m) ? `<p class="small">See the department’s plan:</p>${planLinks(m)}` : ''}`;
     const head = ms.map(m => `<div class="cmp-cell cmp-head">
         <h2 class="t-head3"><button type="button" class="mj-name" data-major="${esc(m.id)}">${esc(m.name)}</button></h2>
         <p class="mj-meta">${esc(m.college)}</p>

@@ -9,6 +9,7 @@ import { examList, estimate, lookup } from '/shared/examCredit.js';
 import { readTranscript } from '/shared/transcript.js';
 import { fileToText } from '../ui/resumeFile.js';
 import { escapeHtml as esc } from '/shared/text.js';
+import { noticeHtml } from '/shared/data/requirement-notices.js';
 import { openModal, closeModal } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
 import { sheet } from '../ui/sheet.js';
@@ -202,7 +203,7 @@ export function renderFourYear(main) {
     // Every UMD major, grouped by school or college, A to Z. Ones we haven't copied yet say so in their name.
     const all = [...majors, ...others];
     const colleges = [...new Set(all.map(m => m.collegeName))].sort();
-    const opt = m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}${m.plans ? ' (department’s plan)' : ''}</option>`;
+    const opt = m => `<option value="${esc(m.id)}" ${m.id === state.major ? 'selected' : ''}>${esc(m.name)}${m.notice ? ` (${esc(m.notice.short)})` : m.plans ? ' (department’s plan)' : ''}</option>`;
     majorSel.innerHTML = `<option value="">Choose your major…</option>${colleges.map(c => `<optgroup label="${esc(c)}">${all.filter(m => m.collegeName === c).sort((a, b) => a.name.localeCompare(b.name)).map(opt).join('')}</optgroup>`).join('')}`;
     majorHint.textContent = `All ${all.length} UMD majors. ${majors.length} have a plan you can build and change here; for the rest we link to the department’s own plan.`;
     majorSel._ddSync?.();
@@ -639,6 +640,10 @@ export function renderFourYear(main) {
       ${m.collegePage ? `<p class="small">All of ${esc(m.collegeName)}’s plans: <a href="${esc(m.collegePage)}" target="_blank" rel="noopener">college plans page ↗</a></p>` : ''}
       ${!m.plans.length && !m.collegePage && m.programUrl ? `<p><a href="${esc(m.programUrl)}" target="_blank" rel="noopener">The program’s page ↗</a></p>` : ''}`;
     const linksOnly = () => {
+      if (m.notice) {
+        result.innerHTML = `<div class="sticky fy-dept" style="--r:-.4deg"><span class="label">${esc(m.collegeName)}</span>${noticeHtml(m.id, esc)}</div>`;
+        return;
+      }
       result.innerHTML = `<div class="sticky fy-dept" style="--r:-.4deg">
         <span class="label">${esc(m.collegeName)}</span>
         <h2 class="t-head3">${esc(m.name)}: use the department’s plan for now</h2>

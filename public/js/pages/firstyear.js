@@ -11,6 +11,7 @@ import { rankFields } from '/shared/aboutYou.js';
 import { estimate } from '/shared/examCredit.js';
 import { currentProfile } from '../state/profile.js';
 import { escapeHtml as esc } from '/shared/text.js';
+import { noticeHtml, REQUIREMENT_NOTICES } from '/shared/data/requirement-notices.js';
 import { majorSelect } from '../ui/fields.js';
 import { comparePicks } from './compare.js';
 
@@ -86,9 +87,9 @@ export function renderFirstYear(main) {
     if (!REQUIREMENTS[m.id]) {
       termsBox.innerHTML = `<div class="card fy1-none" style="--r:-.2deg"><span class="tape"></span><div class="body">
         <h2 class="t-head2">${esc(m.name)}: your first two semesters</h2>
-        <p>We don’t have ${esc(m.name)}’s requirements as data yet, so we can’t lay out your semesters class by class without guessing. The department’s own plan shows them:</p>
-        ${linkList || `<p><a href="${esc(m.url || 'https://www.4yearplans.umd.edu/')}" target="_blank" rel="noopener">The department’s page ↗</a></p>`}
-        <p class="small muted">We have semester-by-semester plans for ${Object.values(REQUIREMENTS).map(r => esc(r.name)).join(', ')}. More majors are coming.</p>
+        ${noticeHtml(m.id, esc, 'h3') || `<p>We don’t have ${esc(m.name)}’s requirements as data yet, so we can’t lay out your semesters class by class without guessing. The department’s own plan shows them:</p>
+        ${linkList || `<p><a href="${esc(m.url || 'https://www.4yearplans.umd.edu/')}" target="_blank" rel="noopener">The department’s page ↗</a></p>`}`}
+        ${REQUIREMENT_NOTICES[m.id] ? '' : `<p class="small muted">We have semester-by-semester plans for ${Object.values(REQUIREMENTS).map(r => esc(r.name)).join(', ')}. More majors are coming.</p>`}
       </div></div>`;
       return;
     }

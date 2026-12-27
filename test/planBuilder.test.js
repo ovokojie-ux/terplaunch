@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { REQUIREMENTS } from '../shared/requirements.js';
+import { REQUIREMENTS, matchesPattern } from '../shared/requirements.js';
 import { catalogFrom } from '../shared/courseFacts.js';
 import { buildPlan, makeTaste, tasteScore, restrictionBlocks } from '../shared/planBuilder.js';
 
@@ -28,8 +28,10 @@ test('every major builds a complete, valid plan, with and without interests', ()
     assert.equal(plan.check.ok, true, `${id} ${JSON.stringify(opts.interests || [])}: ${JSON.stringify(plan.check.problems)}`);
     assert.equal(plan.check.warnings.length, 0, `${id}: ${plan.check.warnings.map(w => w.text).join('; ')}`);
     assert.ok(plan.check.credits >= 120, `${id} reaches 120 credits`);
-    // No course twice, and never both halves of a cross-listed pair.
-    const list = codes(plan).concat(opts.prior || []);
+    // No course twice (except ones the major repeats, like a music ensemble), and never both halves of a
+    // cross-listed pair.
+    const again = c => (REQUIREMENTS[id].repeatable || []).some(r => matchesPattern(c, r));
+    const list = codes(plan).concat(opts.prior || []).filter(c => !again(c));
     assert.equal(new Set(list).size, list.length, `${id} repeats a course`);
     for (const c of list) for (const x of catalog.get(c)?.crossListed || []) assert.ok(!list.includes(x), `${id}: ${c} and ${x} are the same class`);
     // Nothing from Honors/Scholars, and no internship or independent-study credit unless the major requires it

@@ -20,6 +20,7 @@ import { analyzeJob } from '../../shared/jobAnalysis.js';
 import { detectUmdTies, findMajor, matchCities, locationMatchesCities, CITIES, milesFromCampus, findUmdEmployer, COLLEGES, MAJORS } from '../../shared/umd.js';
 import { FOUR_YEAR_PLANS, COLLEGE_PLAN_PAGES } from '../../shared/data/four-year-plans.js';
 import { PLAN_FILES, PLAN_FILES_READ } from '../../shared/data/plan-files.js';
+import { REQUIREMENT_NOTICES } from '../../shared/data/requirement-notices.js';
 import { PROGRAM_BY_ID, scholarsPrograms } from '../../shared/data/schedule-programs.js';
 import { careerPhrases, titleMatches } from '../../shared/careerTitles.js';
 import { keywordMatcher } from '../../shared/search.js';
@@ -698,7 +699,7 @@ api.get('/requirements', wrap(async (req, res) => {
     // Every other UMD major: listed so students can find theirs, with the department's own plans until we copy its rules.
     others: MAJORS.filter(m => !REQUIREMENTS[m.id]).map(m => {
       const college = m.colleges?.[0] || '';
-      return { id: m.id, name: m.name, college, collegeName: COLLEGES[college]?.short || 'Other programs', plans: FOUR_YEAR_PLANS[m.id] || [], copied: (PLAN_FILES[m.id] || []).length, collegePage: COLLEGE_PLAN_PAGES[college] || null, programUrl: m.url || null };
+      return { id: m.id, name: m.name, college, collegeName: COLLEGES[college]?.short || 'Other programs', plans: FOUR_YEAR_PLANS[m.id] || [], copied: (PLAN_FILES[m.id] || []).length, collegePage: COLLEGE_PLAN_PAGES[college] || null, programUrl: m.url || null, notice: REQUIREMENT_NOTICES[m.id] || null };
     }),
   });
 }));

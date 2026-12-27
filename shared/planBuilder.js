@@ -312,7 +312,7 @@ function build({ program, option, catalog, interests = [], career = null, prior 
     if (!c || !c.title) return 'not in the schedule';
     if (PROGRAM_ONLY.test(c.dept) && !majorNames.includes(c.dept)) return 'for students in a special program (Honors, Scholars...)';
     if (ARRANGED.test(c.title)) return 'set up one-on-one with a professor or employer, not a regular class';
-    if (!allowUsed && used.has(c.id)) return 'already in the plan';
+    if (!allowUsed && used.has(c.id) && !(program.repeatable || []).some(r => matchesPattern(c.id, r))) return 'already in the plan';
     if (ctx.season && c.seasons.length && !c.seasons.includes(ctx.season)) return `not offered in ${ctx.season} (Fall 2026/Spring 2027 schedules)`;
     if (!c.seasons.length) return 'not on recent schedules';
     const p = prereqStatus(c.prereq, ctx.done, ctx.now);

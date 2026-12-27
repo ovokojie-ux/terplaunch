@@ -10,6 +10,7 @@ import { generate, sectionBlocks, untimed, fromMinutes, DAY_NAMES } from '/share
 import { eventWeek, fitEvents, weekFacts } from '/shared/weekAtUmd.js';
 import { encodeSchedule } from '/shared/share.js';
 import { escapeHtml as esc } from '/shared/text.js';
+import { noticeHtml } from '/shared/data/requirement-notices.js';
 import { currentProfile } from '../state/profile.js';
 import { majorSelect } from '../ui/fields.js';
 import { comparePicks } from './compare.js';
@@ -72,8 +73,8 @@ export function renderWeekAtUmd(main) {
       const links = FOUR_YEAR_PLANS[m.id] || [];
       box.innerHTML = `<div class="card wa-none" style="--r:-.2deg"><span class="tape"></span><div class="body">
         <h2 class="t-head2">${esc(m.name)}</h2>
-        <p>We don’t have ${esc(m.name)}’s requirements as data yet, so we can’t pick its first-semester classes without guessing. The department’s plan lists them:</p>
-        ${links.length ? `<ul class="cmp-links">${links.slice(0, 3).map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>` : `<p><a href="${esc(m.url || 'https://www.4yearplans.umd.edu/')}" target="_blank" rel="noopener">The department’s page ↗</a></p>`}
+        ${noticeHtml(m.id, esc, 'h3') || `<p>We don’t have ${esc(m.name)}’s requirements as data yet, so we can’t pick its first-semester classes without guessing. The department’s plan lists them:</p>
+        ${links.length ? `<ul class="cmp-links">${links.slice(0, 3).map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>` : `<p><a href="${esc(m.url || 'https://www.4yearplans.umd.edu/')}" target="_blank" rel="noopener">The department’s page ↗</a></p>`}`}
         <p>Then put those classes on a real week in the <a href="/plan/schedule" data-link>schedule maker</a>.</p>
       </div></div>`;
       return;
