@@ -46,7 +46,7 @@ export function renderStart(main, { navigate }) {
   main.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => {
     const stage = b.dataset.stage;
     updateProfile({ stage });
-    if (stage === 'browsing') { navigate('/'); return; }
+    if (stage === 'browsing') { navigate('/home'); return; }
     renderQuestions(main, stage, b.dataset.section, navigate);
   }));
 }
@@ -74,8 +74,8 @@ function renderQuestions(main, stage, section, navigate) {
       const major = form.elements.major.value;
       updateProfile({ school: { majorIds: major ? [major] : [], gradTerm: form.elements.gradTerm.value } });
     }
-    navigate('/');
+    navigate('/home');
   });
-  form.querySelector('[data-skip]').addEventListener('click', () => navigate('/'));
+  form.querySelector('[data-skip]').addEventListener('click', () => navigate('/home'));
   form.querySelector('[data-back]').addEventListener('click', () => renderStart(main, { navigate }));
 }

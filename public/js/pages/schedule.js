@@ -400,6 +400,9 @@ export function renderSchedule(main) {
   search.addEventListener('blur', () => setTimeout(closeResults, 120));
   function closeResults() { results.hidden = true; search.setAttribute('aria-expanded', 'false'); search.removeAttribute('aria-activedescendant'); }
 
+  // Common first-year classes, offered as one-tap starts when the plan is empty.
+  const QUICK = ['ENGL101', 'MATH140', 'CMSC131', 'PSYC100', 'COMM107', 'ECON200'];
+  const landing = new Set(); // classes just added: their blocks get a short "landing" animation
   async function addCourse(raw) {
     const id = String(raw || '').replace(/\s+/g, '').toUpperCase();
     if (!/^[A-Z]{4}\d{3}[A-Z]?$/.test(id)) { if (raw) toast('Pick a class from the list, or type a code like CMSC131.'); return; }
@@ -409,6 +412,7 @@ export function renderSchedule(main) {
     if (p.courses.includes(id)) { toast(`${id} is already on your list.`); return; }
     if (p.courses.length >= MAX_COURSES) { toast(`Up to ${MAX_COURSES} classes per plan.`); return; }
     p.courses.push(id);
+    landing.add(id); setTimeout(() => landing.delete(id), 1500); // its blocks settle into the grid once
     options = null;
     save();
     drawTabs(); drawChips(); // the chip shows right away, marked "loading…"
@@ -429,7 +433,11 @@ export function renderSchedule(main) {
     const box = $('[data-chips]');
     const pending = p.courses.filter(id => !data[id]);
     if (!list.length && !addedIds().length && !pending.length) {
-      box.innerHTML = `<p class="muted sc-empty">No classes yet. Add the ones you want to take in ${esc(termLabel())}${p.courses.length ? '…' : ' with the box above. Your four-year plan has a “Make this semester’s schedule” link too.'}</p>`;
+      box.innerHTML = p.courses.length ? `<p class="muted sc-empty">Loading your classes for ${esc(termLabel())}…</p>`
+        : `<div class="sc-start"><p><b>Start with a class.</b> Type a code or a topic in the box above, or try a common one:</p>
+          <div class="sc-quick">${QUICK.map(id => `<button type="button" class="btn small line" data-quick-add="${id}">+ ${id}</button>`).join('')}</div>
+          <p class="muted small">Your four-year plan has a “Make this semester’s schedule” link too.</p></div>`;
+      box.querySelectorAll('[data-quick-add]').forEach(b => b.addEventListener('click', () => addCourse(b.dataset.quickAdd)));
       return;
     }
     const color = colorOf();
@@ -640,7 +648,7 @@ export function renderSchedule(main) {
           return b.ghost
             ? `<div class="sc-block ghost" style="${style}" title="${esc(label)}">${inner}</div>`
             : extra[b.id] && !plan().courses.includes(b.id) ? `<button type="button" class="sc-block suggested${bad ? ' clash' : ''}" style="${style}" data-suggested="${esc(b.id)}" title="${esc(label)} (suggested)" aria-label="${esc(label)}, suggested. Read about it.">${inner}</button>`
-            : `<button type="button" class="sc-block${bad ? ' clash' : ''}" style="${style}" data-open="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}. Open its sections.">${inner}</button>`;
+            : `<button type="button" class="sc-block${bad ? ' clash' : ''}${landing.has(b.id) ? ' new' : ''}" style="${style}" data-open="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}. Open its sections.">${inner}</button>`;
         }).join('')}
       </div>`;
     }).join('');

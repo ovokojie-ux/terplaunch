@@ -56,7 +56,9 @@ import { autoEnhance } from './ui/dropdown.js';
 const main = document.getElementById('main');
 
 const ROUTES = [
-  { re: /^\/$/, title: 'My route', render: (m, ctx) => renderHome(m, ctx) },
+  // The schedule builder opens first (asked Dec 27); the old home page (next step, events, new jobs) is /home.
+  { re: /^\/$/, title: 'Semester schedule', render: m => renderSchedule(m) },
+  { re: /^\/home$/, title: 'Home', render: (m, ctx) => renderHome(m, ctx) },
   { re: /^\/start$/, title: 'Where are you right now?', render: (m, ctx) => renderStart(m, ctx) },
   { re: /^\/me$/, title: 'Me', render: (m, ctx) => renderMe(m, ctx) },
   { re: /^\/me\/routes$/, title: 'My routes', render: m => renderRoutes(m) },
@@ -119,7 +121,7 @@ function render() {
     if ((location.pathname.replace(/\/+$/, '') || '/') !== path) return; // the page redirected
     const t = typeof r.title === 'function' ? r.title(m) : r.title;
     document.title = `${t} · TerpLaunch`;
-    markTab(path);
+    markTab(path === '/' ? '/plan/schedule' : path);
     closeMenu({ focus: false, instant: true });
     if (!first) { main.querySelector('h1')?.focus({ preventScroll: true }); if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); else window.scrollTo(0, 0); }
     else if (location.hash) setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 50);
@@ -197,7 +199,7 @@ function openHelp() {
 // After signing in, the account's saved profile may have replaced this browser's: redraw the page,
 // and skip "Where are you right now?" if the account already knows.
 export function afterSignIn({ changed } = {}) {
-  if (location.pathname === '/start' && currentProfile()?.stage) navigate('/', { replace: true });
+  if (location.pathname === '/start' && currentProfile()?.stage) navigate('/home', { replace: true });
   else if (changed) render();
 }
 

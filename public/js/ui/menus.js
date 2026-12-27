@@ -34,6 +34,7 @@ function otherMenu() {
     <div class="mgrid">${otherTools().map(f => item(f, i++)).join('')}</div>
     ${hidden ? `<div class="mgrid narrow-tabs">${hidden}</div>` : ''}
     <div class="mfoot">
+      <a class="mi" role="menuitem" href="/home" data-link style="--i:${Math.min(i++, 8)}"><b>Home</b><small>Your next step, what’s coming up on campus, and new jobs.</small></a>
       <a class="mi" role="menuitem" href="/tools" data-link style="--i:${Math.min(i++, 8)}"><b>Every tool on one page</b><small>Grouped by what you’re doing, plus what’s coming soon.</small></a>
       <a class="mi" role="menuitem" href="/about" data-link style="--i:${Math.min(i++, 8)}"><b>About TerpLaunch</b><small>Who made it, and where the data comes from.</small></a>
       <button type="button" class="mi" role="menuitem" data-tour-site style="--i:${Math.min(i++, 8)}"><b>Take the tour</b><small>A quick walk around the site.</small></button>
@@ -178,7 +179,7 @@ export function close({ focus = true, instant = false } = {}) {
 /** Mark the header tab the page is under: the tab whose menu has this tool, or Other features. */
 export function markTab(path) {
   const f = toolForPath(path);
-  const tab = f ? tabForTool(f.id) : ['/tools', '/about'].includes(path) ? 'all' : null;
+  const tab = f ? tabForTool(f.id) : ['/tools', '/about', '/home'].includes(path) ? 'all' : null;
   document.querySelectorAll('.menus [data-tool]').forEach(m => {
     const on = m.dataset.tool === tab;
     m.classList.toggle('current', on);

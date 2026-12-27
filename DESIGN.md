@@ -17,6 +17,18 @@ is still in Settings → Appearance.
 - **One loud button per screen.** Buttons inside list rows are quiet outlines.
 - **Real data only.** Counts, events and jobs come from the database; samples are labeled.
 
+## Depth and motion (round 2)
+- **The opening page is the schedule builder.** The old home page (your next step, coming-up events, new jobs,
+  tools) is at `/home`, linked from Other features and the footer. An empty schedule offers one-tap common classes.
+- **A lit desk, not a flat page:** a warm lamp-light from the top left and a faint wash of the ink color.
+- **Panels where things belong together:** each day of events, the job results, and the home sections sit on
+  one framed sheet (14px corners). Rows inside stay ruled rows, so there are still no boxes inside boxes.
+- **Tear-off date tiles** on the home page's events, topped with the ink color.
+- **Motion that says something happened:** a new page rises into place in order; list rows cascade in; rows
+  highlight under the pointer; tool tiles lift; buttons press; the current tab's underline draws in; a class
+  you just added settles into the week grid. All of it stops with Settings → Motion → Off or the device's
+  reduce-motion setting.
+
 ## What we avoid: the "made by AI" tells
 Checked against published lists (Dec 27, 2026): Supercharge Design's "60+ signs of AI slop in UI design",
 the pixelslop "AI slop pattern catalog", 925 Studios' "AI slop web design" guide and "fonts and gradients"

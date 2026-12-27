@@ -14,6 +14,8 @@ import { loadEvents, api } from '../state/launch.js';
 import { isOngoing } from '/shared/countdown.js';
 
 const day = d => new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const mon = d => new Date(d).toLocaleDateString('en-US', { month: 'short' });
+const wk = d => new Date(d).toLocaleDateString('en-US', { weekday: 'short' });
 const time = d => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 /** The two live lists on the home page: the next events (skipping semester-long programs) and the newest jobs. */
@@ -21,14 +23,14 @@ function feeds(main) {
   const ev = main.querySelector('[data-home-events]'), jb = main.querySelector('[data-home-jobs]');
   loadEvents().then(d => {
     const items = d.items.filter(e => !isOngoing(e.startsAt, e.endsAt)).slice(0, 6);
-    ev.innerHTML = items.length ? `<ul class="feed">${items.map(e => `<li><span class="feed-when">${day(e.startsAt)}<br>${time(e.startsAt)}</span>
-      <span class="feed-what">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}<small>${esc([e.organization, e.location].filter(Boolean).join(', '))}</small></span></li>`).join('')}</ul>
-      <p class="feed-more"><a href="/plan/calendar" data-link>All ${d.total} upcoming events</a></p>` : '<p class="muted">No upcoming events have been loaded yet.</p>';
+    main.querySelector('[data-ev-all]').textContent = `All ${d.total} events`;
+    ev.innerHTML = items.length ? `<ul class="feed">${items.map((e, i) => `<li style="--i:${i}"><span class="tearoff" aria-hidden="true"><small>${mon(e.startsAt)}</small><b>${new Date(e.startsAt).getDate()}</b></span>
+      <span class="feed-what">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}<small><span class="sr-only">${day(e.startsAt)}, </span>${wk(e.startsAt)} ${time(e.startsAt)}${e.organization ? ` · ${esc(e.organization)}` : ''}</small></span></li>`).join('')}</ul>` : '<p class="muted">No upcoming events have been loaded yet.</p>';
   }).catch(() => { ev.innerHTML = '<p class="muted">Events couldn’t load. <a href="/plan/calendar" data-link>Open the calendar</a>.</p>'; });
   api('/jobs?sort=newest&page=1').then(d => {
     const items = d.items.slice(0, 6);
-    jb.innerHTML = items.length ? `<ul class="feed">${items.map(({ job }) => `<li><span class="feed-what"><a href="/launch/jobs/${encodeURIComponent(job.id)}" data-link>${esc(job.title)}</a><small>${esc([job.company, job.location].filter(Boolean).join(', '))}</small></span></li>`).join('')}</ul>
-      <p class="feed-more"><a href="/launch/jobs" data-link>All ${d.total.toLocaleString()} open jobs</a></p>` : '<p class="muted">No jobs have been loaded yet.</p>';
+    main.querySelector('[data-jb-all]').textContent = `All ${d.total.toLocaleString()} jobs`;
+    jb.innerHTML = items.length ? `<ul class="feed">${items.map(({ job }, i) => `<li style="--i:${i}"><span class="feed-what"><a href="/launch/jobs/${encodeURIComponent(job.id)}" data-link>${esc(job.title)}</a><small><b>${esc(job.company)}</b>${job.location ? ` · ${esc(job.location)}` : ''}</small></span></li>`).join('')}</ul>` : '<p class="muted">No jobs have been loaded yet.</p>';
   }).catch(() => { jb.innerHTML = '<p class="muted">Jobs couldn’t load. <a href="/launch/jobs" data-link>Open the jobs board</a>.</p>'; });
 }
 
@@ -81,7 +83,7 @@ export function renderHome(main) {
   let top;
   if (known) {
     const [step, later] = route(p.stage, savedWork(), p.school?.hsGrade);
-    top = `<section class="home-next" aria-labelledby="hero-h">
+    top = `<section class="panel home-next" aria-labelledby="hero-h">
       <div class="home-next-main">
         <h2 class="t-head2" id="hero-h"><span class="home-next-k">Next:</span> ${esc(step.head)}</h2>
         <p class="hero-text">${esc(step.text)}</p>
@@ -105,19 +107,18 @@ export function renderHome(main) {
     </div>
     ${top}
     <div class="home-cols">
-      <section class="home-feed" aria-labelledby="wk-h">
-        <h2 class="t-head2" id="wk-h">Coming up on campus</h2>
+      <section class="panel home-feed home-events" aria-labelledby="wk-h">
+        <div class="panel-head"><h2 class="t-head3" id="wk-h">Coming up on campus</h2><a href="/plan/calendar" data-link data-ev-all>All events</a></div>
         <div data-home-events><p class="muted">Loading events…</p></div>
       </section>
-      <section class="home-feed" aria-labelledby="nj-h">
-        <h2 class="t-head2" id="nj-h">New jobs and internships</h2>
+      <section class="panel home-feed" aria-labelledby="nj-h">
+        <div class="panel-head"><h2 class="t-head3" id="nj-h">New jobs and internships</h2><a href="/launch/jobs" data-link data-jb-all>All jobs</a></div>
         <div data-home-jobs><p class="muted">Loading jobs…</p></div>
       </section>
     </div>
     <section class="home-popular" aria-labelledby="pop-h">
-      <h2 class="t-head2" id="pop-h">Tools people use most</h2>
-      <div class="tools-grid">${popularCards()}</div>
-      <p class="home-all"><a href="/tools" data-link>All ${tools} tools</a></p>
+      <div class="panel-head bare"><h2 class="t-head2" id="pop-h">Tools people use most</h2><a href="/tools" data-link>All ${tools} tools</a></div>
+      <div class="tools-grid tiles">${popularCards()}</div>
     </section>`;
   feeds(main);
 

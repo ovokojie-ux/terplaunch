@@ -341,3 +341,108 @@
 :root[data-look="graphite"][data-ink="yellow"] { --pen: #E9CF6E; --pen-light: #F3E2A3; --btn: #E9CF6E; --btn-ink: #221B05; --accent-ink: #221B05; --focus: #F3E2A3; --hl: rgba(233, 207, 110, .2); --star-bg: rgba(233, 207, 110, .13); --done: rgba(233, 207, 110, .3); --warn: #F29A5C; }
 :root[data-look="graphite"][data-ink="clay"] { --pen: #DE9473; --pen-light: #EBB79F; --btn: #DE9473; --btn-ink: #24130B; --accent-ink: #24130B; --focus: #EBB79F; --hl: rgba(222, 148, 115, .2); --star-bg: rgba(222, 148, 115, .13); --done: rgba(222, 148, 115, .3); --pen-dark: #FF7468; --bad: #FF7468; }
 :root[data-look="graphite"][data-ink="white"] { --pen: #EEEAE3; --pen-light: #FFFFFF; --btn: #EEEAE3; --btn-ink: #131211; --accent-ink: #131211; --focus: #FFFFFF; --hl: rgba(238, 234, 227, .16); --star-bg: rgba(238, 234, 227, .1); --done: rgba(238, 234, 227, .25); }
+
+/* ================================================================== depth and motion (Dec 27, round 2)
+   "Make it more appealing": a lit desk instead of a flat page, framed panels where things belong together,
+   and motion that says something happened. Turned off by Settings → Motion → Off and by the device's
+   reduce-motion setting (notebook.css stops every animation and transition then). */
+
+/* the desk: a warm lamp from the top left and a faint wash of the ink color from the top right */
+:root[data-look="graphite"] body {
+  background:
+    radial-gradient(1100px 620px at 8% -8%, rgba(255, 210, 150, .075), transparent 62%),
+    radial-gradient(900px 560px at 100% -4%, color-mix(in srgb, var(--pen) 7%, transparent), transparent 64%),
+    var(--bg);
+  background-attachment: fixed;
+}
+:root[data-look="graphite"] .site-head { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+
+/* panels: things that belong together sit on one framed sheet, lit slightly from above */
+:root[data-look="graphite"] { --panel: linear-gradient(180deg, rgba(255, 255, 255, .028), rgba(255, 255, 255, 0) 140px), var(--card); }
+:root[data-look="graphite"] .panel, :root[data-look="graphite"] .card:not(.lj-card):not(.ev-card) { background: var(--panel); border: 1px solid var(--G); border-radius: 14px; }
+.panel { padding: 1.1rem 1.3rem 1.2rem; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--card-border); }
+.panel-head > a { font-weight: 700; font-size: .92rem; white-space: nowrap; }
+.panel-head.bare { border-bottom: 0; padding-bottom: .4rem; }
+
+/* home */
+:root[data-look="graphite"] .home-next { border: 1px solid var(--G); padding: 1.4rem 1.6rem; background: linear-gradient(120deg, color-mix(in srgb, var(--pen) 10%, transparent), transparent 55%), var(--panel); }
+.home-cols { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem; margin-top: 2.2rem; }
+.home-feed .feed li:last-child { border-bottom: 0; padding-bottom: 0; }
+.home-feed > .t-head2 { border: 0; }
+.feed li { align-items: center; }
+.feed-what small b { color: var(--ink-soft); }
+/* a tear-off calendar page for each event's date */
+.tearoff { flex: none; width: 3.1rem; display: grid; justify-items: center; border-radius: 8px; overflow: hidden; background: var(--raised); border: 1px solid var(--card-border); }
+.tearoff small { width: 100%; text-align: center; font: 700 .7rem/1.5 var(--f-body); background: var(--pen); color: var(--accent-ink); }
+.tearoff b { font: 700 1.35rem/1.45 var(--f-slab, inherit); color: var(--ink); }
+
+/* tools as tiles; the first two (jobs board, schedule) are wide so the grid isn't a row of twins */
+.tools-grid.tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-top: .6rem; }
+.tools-grid.tiles .tool-card { padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--card-border); border-radius: 12px; background: var(--panel, var(--card)); }
+.tools-grid.tiles .tool-card:nth-child(-n+2) { grid-column: span 2; background: linear-gradient(135deg, color-mix(in srgb, var(--pen) 12%, transparent), transparent 60%), var(--panel, var(--card)); }
+.tools-grid.tiles .tool-card:nth-child(-n+2) > b { font-size: 1.3rem; }
+.tools-grid.tiles .tool-card > b::after { content: " →"; color: var(--pen); opacity: 0; transition: opacity .18s, margin-left .18s; margin-left: -.2rem; }
+.tools-grid.tiles .tool-card:hover > b::after { opacity: 1; margin-left: 0; }
+.tools-grid.tiles .tool-card:hover > b { text-decoration: none; }
+
+/* events: each day is one panel; jobs: the results sit on one panel */
+:root[data-look="graphite"] .ev-day { background: var(--panel); border: 1px solid var(--G); border-radius: 14px; padding: 1rem 1.3rem .2rem; margin-top: 1.4rem; }
+:root[data-look="graphite"] .ev-day .lj-list { border-top: 0; }
+:root[data-look="graphite"] .ev-day .ev-card:last-child { border-bottom: 0; }
+:root[data-look="graphite"] .ev-dayhead { border-bottom: 1px solid var(--G); }
+:root[data-look="graphite"] [data-results].lj-list { background: var(--panel); border: 1px solid var(--G); border-radius: 14px; padding: 0 1.3rem; }
+:root[data-look="graphite"] [data-results].lj-list > .lj-card:last-child { border-bottom: 0; }
+:root[data-look="graphite"] .ev-ongoing .lj-list { border-top: 0; }
+
+/* rows answer the pointer: a soft highlight that bleeds past the text, so the row reads as one target */
+:root[data-look="graphite"] .lj-card, :root[data-look="graphite"] .ev-card, .feed li { position: relative; }
+:root[data-look="graphite"] .lj-card::before, :root[data-look="graphite"] .ev-card::before, .feed li::before { content: ""; position: absolute; inset: 0 -.7rem; border-radius: 10px; background: color-mix(in srgb, var(--pen) 6%, transparent); opacity: 0; transition: opacity .2s ease; pointer-events: none; }
+:root[data-look="graphite"] .lj-card:hover::before, :root[data-look="graphite"] .ev-card:hover::before, .feed li:hover::before { opacity: 1; }
+
+/* things you can press move a little */
+:root[data-look="graphite"] .btn, :root[data-look="graphite"] .choice-chip, .tools-grid.tiles .tool-card { transition: transform .18s cubic-bezier(.2, .8, .2, 1), background-color .18s, border-color .18s, filter .18s; }
+:root[data-look="graphite"] .btn:active, :root[data-look="graphite"] .choice-chip:active { transform: translateY(1px) scale(.98); }
+.tools-grid.tiles .tool-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--pen) 55%, var(--card-border)); }
+:root[data-look="graphite"] .btn:not(.line):hover { filter: brightness(1.08); }
+
+/* the current tab's underline draws in from the middle; hovering another tab previews it faintly */
+:root[data-look="graphite"] .menu.tab::after, :root[data-look="graphite"] .menu.tab-other::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: -.62rem; height: 2px; border-radius: 2px; background: var(--pen); transform: scaleX(0); opacity: .45; transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+:root[data-look="graphite"] .menu.tab, :root[data-look="graphite"] .menu.tab-other { position: relative; }
+:root[data-look="graphite"] .menu:hover::after { transform: scaleX(.6); }
+:root[data-look="graphite"] .menu.current::after { transform: scaleX(1); opacity: 1; animation: tl-draw .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tl-draw { from { transform: scaleX(0); } }
+
+/* a new page slides up into place, its parts one after another; list rows follow in a quick cascade */
+@keyframes tl-rise { from { opacity: 0; transform: translateY(12px); } }
+:root[data-look="graphite"] #main > *, :root[data-look="graphite"] #main > div > :is(.page-head, .page-lede, .lj-bar, .panel, .home-cols, .home-popular, .home-next) { animation: tl-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+:root[data-look="graphite"] #main > *:nth-child(2), :root[data-look="graphite"] #main > div > :nth-child(2) { animation-delay: .05s; }
+:root[data-look="graphite"] #main > *:nth-child(3), :root[data-look="graphite"] #main > div > :nth-child(3) { animation-delay: .1s; }
+:root[data-look="graphite"] #main > *:nth-child(4), :root[data-look="graphite"] #main > div > :nth-child(4) { animation-delay: .15s; }
+:root[data-look="graphite"] #main > *:nth-child(n+5), :root[data-look="graphite"] #main > div > :nth-child(n+5) { animation-delay: .2s; }
+.feed li, :root[data-look="graphite"] .lj-list > .card:nth-child(-n+8), :root[data-look="graphite"] .ev-day:nth-of-type(-n+4) { animation: tl-rise .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 45ms + .1s); }
+:root[data-look="graphite"] .lj-list > .card:nth-child(2), :root[data-look="graphite"] .ev-day:nth-of-type(2) { --i: 1; }
+:root[data-look="graphite"] .lj-list > .card:nth-child(3), :root[data-look="graphite"] .ev-day:nth-of-type(3) { --i: 2; }
+:root[data-look="graphite"] .lj-list > .card:nth-child(4), :root[data-look="graphite"] .ev-day:nth-of-type(4) { --i: 3; }
+:root[data-look="graphite"] .lj-list > .card:nth-child(5) { --i: 4; }
+:root[data-look="graphite"] .lj-list > .card:nth-child(6) { --i: 5; }
+:root[data-look="graphite"] .lj-list > .card:nth-child(7) { --i: 6; }
+:root[data-look="graphite"] .lj-list > .card:nth-child(8) { --i: 7; }
+
+/* schedule: a class block lands with a small settle when it's added */
+@keyframes tl-land { from { opacity: 0; transform: scale(.94); } }
+:root[data-look="graphite"] .sc-block.new { animation: tl-land .32s cubic-bezier(.2, .9, .3, 1.2) both; }
+
+@media (max-width: 900px) {
+  .home-cols { grid-template-columns: 1fr; }
+  .tools-grid.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .tools-grid.tiles { grid-template-columns: 1fr; }
+  .tools-grid.tiles .tool-card:nth-child(-n+2) { grid-column: auto; }
+  .panel, :root[data-look="graphite"] .ev-day, :root[data-look="graphite"] [data-results].lj-list { padding-left: 1rem; padding-right: 1rem; }
+}
+/* schedule, empty: a short start with one-tap common classes */
+.sc-start { display: grid; gap: .55rem; }
+.sc-quick { display: flex; flex-wrap: wrap; gap: .45rem; }
+:root[data-look="graphite"] .sc-quick .btn { font-variant-numeric: tabular-nums; }
