@@ -2,6 +2,7 @@
 // trust and skill stickers, the match circle, dates, and the "Remind me" dialog.
 import { escapeHtml as esc, timeAgo, formatMoney, dateFormat } from '/shared/text.js';
 import { LEVEL_LABELS } from '/shared/jobAnalysis.js';
+import { countdown } from '/shared/countdown.js';
 import { store, saveStore, api, jobProfile, resumeSkills, stageLabel, track, untrack, getMeta } from '../state/launch.js';
 import { openModal, closeModal } from './modal.js';
 import { toast } from './toast.js';
@@ -119,6 +120,7 @@ export function eventCard(e, rel) {
   return `<article class="card ev-card">
     <div class="ev-date"><span class="label">${fmtDate(e.startsAt, { month: 'short' })}</span><b>${fmtDate(e.startsAt, { day: 'numeric' })}</b><span class="label">${fmtDate(e.startsAt, { weekday: 'short' })}</span></div>
     <div class="ev-main">
+      ${(cd => cd ? `<span class="tminus ${cd.tone}">${cd.text}</span>` : '')(countdown(e.startsAt, e.endsAt))}
       <h3 class="t-head3">${esc(e.name)}${e.demo ? ' <span class="lj-tag plain">Sample data</span>' : ''}</h3>
       <p class="lj-meta"><span>${fmtTime(e.startsAt)}${e.endsAt ? '–' + (sameDay ? fmtTime(e.endsAt) : fmtDate(e.endsAt) + ' ' + fmtTime(e.endsAt)) : ''}</span>${e.location ? `<span>${esc(e.location)}</span>` : ''}${e.organization ? `<span>${esc(e.organization)}</span>` : ''}</p>
       ${e.description ? `<p class="lj-sum">${esc(e.description)}</p>` : ''}

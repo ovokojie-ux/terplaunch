@@ -88,8 +88,8 @@ export const HEADER_TABS = [
   { id: 'jobs', label: 'Jobs', tab: 'tab3' },
   { id: 'P11', label: 'Schedule', tab: 'tab2' },
   { id: 'P3', label: 'Four-year plan', short: '4-year plan', tab: 'tab2', extra: true },
-  { id: 'E3', label: 'Majors', tab: 'tab1' },
-  { id: 'events', label: 'Events', tab: 'tab3', extra: true },
+  { id: 'E3', label: 'Majors', tab: 'tab1', extra: true },
+  { id: 'events', label: 'Events', tab: 'tab3' },
 ];
 export const POPULAR = ['jobs', 'P11', 'P3', 'E3', 'resume', 'events', 'P1', 'clubs'];
 

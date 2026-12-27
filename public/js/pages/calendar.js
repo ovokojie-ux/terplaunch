@@ -3,6 +3,7 @@
 import { findMajor } from '/shared/umd.js';
 import { eventRelevance } from '/shared/recommend.js';
 import { keywordScorer } from '/shared/search.js';
+import { isOngoing } from '/shared/countdown.js';
 import { store, api, jobProfile, loadEvents, getMeta } from '../state/launch.js';
 import { esc, timeAgo, fmtDate, TAG_LABELS, eventCard, eventReminder, openReminder } from '../ui/launch.js';
 import { popButton, bindPop } from '../ui/popmenu.js';
@@ -66,11 +67,17 @@ export async function renderCalendar(main) {
     const list = root.querySelector('[data-list]');
     if (!items.length) { list.innerHTML = `<div class="card empty"><p>${!data.total ? 'No upcoming events have been loaded yet.' : q ? `No upcoming events match “${esc(q)}”. Try a broader word, or “or” for more than one topic.` : 'No events match. Try turning off a filter.'}</p></div>`; return; }
     if (q) { list.innerHTML = `<div class="lj-list">${items.map(x => eventCard(x.e, { why: [`Matches because ${x.hit.why}.`] })).join('')}</div>`; return; }
+    // Semester-long club programs that started weeks ago would otherwise sit at the top under an old date;
+    // they go in their own folded list at the bottom so this week's events come first.
+    const ongoing = items.filter(x => isOngoing(x.e.startsAt, x.e.endsAt));
+    items = items.filter(x => !isOngoing(x.e.startsAt, x.e.endsAt));
     const byDay = new Map();
     for (const x of items) { const k = new Date(x.e.startsAt).toDateString(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x); }
     const today = new Date().toDateString(), tomorrow = new Date(Date.now() + 86400000).toDateString();
     list.innerHTML = [...byDay.entries()].map(([k, xs]) => `<section class="ev-day"><h2 class="ev-dayhead"><span class="t-head3">${k === today ? 'Today' : k === tomorrow ? 'Tomorrow' : fmtDate(xs[0].e.startsAt, { weekday: 'long' })}</span> <span class="label">${fmtDate(xs[0].e.startsAt, { month: 'long', day: 'numeric' })}</span></h2>
-      <div class="lj-list">${xs.map(x => eventCard(x.e, forMe ? x.rel : null)).join('')}</div></section>`).join('');
+      <div class="lj-list">${xs.map(x => eventCard(x.e, forMe ? x.rel : null)).join('')}</div></section>`).join('')
+      + (ongoing.length ? `<details class="ev-ongoing"><summary><span class="t-head3">Running now</span> <span class="label">${ongoing.length} ongoing club program${ongoing.length === 1 ? '' : 's'}</span></summary>
+        <div class="lj-list">${ongoing.map(x => eventCard(x.e, forMe ? x.rel : null)).join('')}</div></details>` : '');
   };
   draw();
   root.addEventListener('click', e => {

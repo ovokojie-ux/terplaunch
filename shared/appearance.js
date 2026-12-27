@@ -1,6 +1,7 @@
 // Allowed Appearance settings. Used by the server to clean synced settings (the browser's
 // /js/appearance-boot.js keeps its own copy of the defaults so it can run before anything loads).
 export const APPEARANCE_OPTIONS = {
+  look: ['graphite', 'notebook'],
   paper: ['grid', 'lined', 'dots', 'plain'],
   theme: ['auto', 'paper', 'chalk'],
   hand: ['more', 'some', 'none'],
@@ -11,7 +12,7 @@ export const APPEARANCE_OPTIONS = {
   cursor: ['pencil', 'pen', 'highlighter', 'crayon', 'rocket', 'candycane', 'system'],
   holiday: ['auto', 'off', 'christmas', 'newyear', 'valentines', 'stpatricks', 'july4', 'halloween', 'thanksgiving'],
 };
-export const APPEARANCE_DEFAULTS = { paper: 'grid', theme: 'auto', hand: 'some', palette: 'classic', size: 'm', tilt: 'on', motion: 'auto', cursor: 'pencil', holiday: 'auto' };
+export const APPEARANCE_DEFAULTS = { look: 'graphite', paper: 'grid', theme: 'auto', hand: 'some', palette: 'classic', size: 'm', tilt: 'on', motion: 'auto', cursor: 'pencil', holiday: 'auto' };
 
 export function sanitizeAppearance(input) {
   const a = input && typeof input === 'object' ? input : {};

@@ -1,0 +1,197 @@
+/* TerpLaunch "Graphite" look (the default): dark charcoal, one mint accent, flat surfaces, plain type.
+   Loaded after every other stylesheet. Everything is scoped to :root[data-look="graphite"], which
+   /js/appearance-boot.js sets before first paint, so picking "Notebook" in Settings brings back the classic look untouched.
+   The boot script also forces theme=chalk, paper=plain, hand=none and tilt=off for this look, so the
+   existing dark-mode fixes in other files still apply and only the tokens and paper objects change here. */
+
+:root[data-look="graphite"][data-theme] {
+  color-scheme: dark;
+  --bg: #111214; --card: #1A1C1F; --raised: #202327; --card-border: #2A2D32; --line: transparent; --margin-line: transparent;
+  --ink: #F1F2F4; --ink-soft: #C9CDD3; --pencil: #9AA0A9; --rule: #2A2D32; --shadow: transparent;
+  --pen: #5EE6B0; --pen-dark: #FF8A8A; --pen-light: #8AF0C8; /* --pen-dark marks problems across the site (full, missing, errors), so it stays a red */ --accent-ink: #0B1A14;
+  --hl: rgba(94, 230, 176, .2); --tape: transparent;
+  --tab1: transparent; --tab2: transparent; --tab3: transparent;
+  --sticky: #202327; --sticky-alt: #202327; --sticky-ink: #F1F2F4;
+  --star-bg: rgba(94, 230, 176, .12); --done: rgba(94, 230, 176, .3); --stop: #1A1C1F;
+  --btn: #5EE6B0; --btn-ink: #0B1A14; --focus: #8AB8FF;
+  --ok: #5EE6B0; --warn: #F5C26B; --bad: #FF7A7A;
+  --margin-x: 0px; --tilt: 0;
+  --f-type: var(--f-body); --f-hand: var(--f-body);
+  --f-head: var(--f-body); --s-head: 2rem; --s-head2: 1.5rem;
+  --f-note: var(--f-body); --w-note: 700; --st-note: normal; --s-note: 1rem;
+  --f-grade: var(--f-body); --s-grade: 2.4rem;
+  --paper: linear-gradient(transparent, transparent);
+  --tour-dim: rgba(0, 0, 0, .55);
+}
+
+/* ------------------------------------------------------------------ base */
+:root[data-look="graphite"] body { background: var(--bg); }
+:root[data-look="graphite"] a { text-decoration-color: color-mix(in srgb, var(--pen) 70%, transparent); text-decoration-thickness: 1.5px; }
+:root[data-look="graphite"] a:hover { color: var(--pen-light); }
+:root[data-look="graphite"] .wrap { padding: 0 32px; }
+:root[data-look="graphite"] .label { font: 700 .75rem/1.3 var(--f-body); letter-spacing: .07em; color: var(--pencil); }
+:root[data-look="graphite"] .typed, :root[data-look="graphite"] .code { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+:root[data-look="graphite"] .t-head { letter-spacing: -.015em; }
+:root[data-look="graphite"] .t-note { color: var(--pen); }
+:root[data-look="graphite"] .hl { background: var(--hl); color: var(--ink); border-radius: 4px; }
+:root[data-look="graphite"] .muted, :root[data-look="graphite"] .empty { color: var(--pencil); }
+
+/* ------------------------------------------------------------------ surfaces (the notebook's paper objects, flattened) */
+:root[data-look="graphite"] .card { border-radius: 12px; box-shadow: none; transform: none; }
+:root[data-look="graphite"] .card > .head { border-bottom: 1px solid var(--card-border); }
+:root[data-look="graphite"] .card.ruled > .body { background: none; }
+:root[data-look="graphite"] .lift:hover { transform: none; box-shadow: none; border-color: color-mix(in srgb, var(--pen) 45%, var(--card-border)); }
+:root[data-look="graphite"] .sticky, :root[data-look="graphite"] .sticky.alt { background: var(--raised); color: var(--ink); border: 1px solid var(--card-border); border-radius: 12px; box-shadow: none; transform: none; }
+:root[data-look="graphite"] .sticky::before { display: none; }
+:root[data-look="graphite"] .sticky .label { color: var(--pencil); }
+:root[data-look="graphite"] .sticky a { color: var(--ink); }
+:root[data-look="graphite"] .sticky .btn { --btn: #5EE6B0; --btn-ink: #0B1A14; }
+:root[data-look="graphite"] .sticky .btn.line, :root[data-look="graphite"] .sticky a.btn.line { background: transparent; color: var(--ink); border-color: var(--card-border); }
+:root[data-look="graphite"] .sticky .check .when { color: var(--pen); }
+:root[data-look="graphite"][data-theme] .sticky, :root[data-look="graphite"][data-theme] .toast { filter: none; }
+:root[data-look="graphite"] .tape, :root[data-look="graphite"] .md-sticker { display: none; }
+
+/* chips */
+:root[data-look="graphite"] .chip { border-radius: 6px; border-width: 1px; }
+:root[data-look="graphite"] .star { border-radius: 6px; border: 1px solid color-mix(in srgb, var(--pen) 35%, transparent); color: var(--ink); }
+:root[data-look="graphite"] .star svg { color: var(--pen); }
+:root[data-look="graphite"] .todo { border: 1px dashed var(--pencil); border-radius: 6px; }
+
+/* buttons */
+:root[data-look="graphite"] .btn { border-radius: 8px; border-width: 1px; }
+:root[data-look="graphite"] .btn:hover { filter: brightness(1.08); }
+:root[data-look="graphite"] .btn.line { background: transparent; color: var(--ink); border-color: var(--card-border); }
+:root[data-look="graphite"] .btn.line:hover { background: var(--raised); border-color: var(--pencil); color: var(--ink); }
+:root[data-look="graphite"] .pill-btn { border: 1px solid var(--card-border); border-radius: 8px; background: transparent; }
+:root[data-look="graphite"] .pill-btn:hover, :root[data-look="graphite"] .pill-btn[aria-current] { background: var(--raised); }
+
+/* the red-pen grade becomes a plain score */
+:root[data-look="graphite"] .grade svg { display: none; }
+:root[data-look="graphite"] .grade b { transform: none; color: var(--pen); }
+
+/* checklists */
+:root[data-look="graphite"] .box { transform: none; border: 1.5px solid var(--pencil); border-radius: 5px; background: transparent; }
+:root[data-look="graphite"] .check input:checked + .box { background: var(--pen); border-color: var(--pen); }
+:root[data-look="graphite"] .box svg { left: .05rem; top: .02rem; width: 1.1rem; height: 1.1rem; }
+:root[data-look="graphite"] .box svg path { stroke: var(--accent-ink); stroke-width: 3; }
+:root[data-look="graphite"] .check input:checked ~ .t { text-decoration-color: var(--pencil); text-decoration-thickness: 1.5px; }
+:root[data-look="graphite"] .check .when { color: var(--pen); }
+
+/* form fields: boxed inputs instead of fill-in-the-blank lines */
+:root[data-look="graphite"] .blank, :root[data-look="graphite"] .dd-button { border: 1px solid var(--card-border); border-radius: 8px; background: #141518; padding: .55rem .75rem; font-size: 1rem; }
+:root[data-look="graphite"] .blank:focus, :root[data-look="graphite"] .dd-button:focus-visible, :root[data-look="graphite"] .dd-button[aria-expanded="true"] { border-color: var(--pen); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pen) 22%, transparent); border-radius: 8px; }
+:root[data-look="graphite"] select.blank { padding-right: 2rem; }
+:root[data-look="graphite"] textarea.blank { line-height: 1.5; }
+:root[data-look="graphite"] .dd-pop { border-radius: 10px; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .7); }
+:root[data-look="graphite"] .dd-filter { border-bottom: 1px solid var(--card-border); }
+:root[data-look="graphite"] .dd-opt[data-active] { background: var(--raised); }
+:root[data-look="graphite"] .dd-group-label { font-family: var(--f-body); }
+:root[data-look="graphite"] .choice-chip { border: 1px solid var(--card-border); border-radius: 8px; background: transparent; }
+:root[data-look="graphite"] .choice-chip:hover { background: var(--raised); }
+:root[data-look="graphite"] .choice-chip[aria-pressed="true"] { border-color: var(--pen); box-shadow: none; background: var(--star-bg); color: var(--ink); }
+
+/* progress bars */
+:root[data-look="graphite"] .hbar .track { height: .5rem; border: none; background: #24272B; border-radius: 999px; overflow: hidden; }
+:root[data-look="graphite"] .hbar .track i { background: var(--pen); border-radius: 999px; }
+
+/* road map */
+:root[data-look="graphite"] .route .road { stroke: #3A3E44; }
+:root[data-look="graphite"] .route .stop { stroke: #5A5F67; }
+:root[data-look="graphite"] .route .stop.done { fill: var(--done); stroke: var(--pen); }
+:root[data-look="graphite"] .route .stop.now { fill: var(--pen); stroke: var(--pen); }
+:root[data-look="graphite"] .route .num.now { fill: var(--accent-ink); }
+
+/* overlays */
+:root[data-look="graphite"] .scrim { background: rgba(0, 0, 0, .55); }
+:root[data-look="graphite"] .drawer { box-shadow: -12px 0 32px rgba(0, 0, 0, .5); }
+:root[data-look="graphite"] .drawer .dhead { border-bottom: 1px solid var(--card-border); }
+:root[data-look="graphite"] .drawer .choice { border: 1px solid var(--card-border); border-radius: 8px; }
+:root[data-look="graphite"] .drawer .choice[aria-checked="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
+.sw.graphite { background: radial-gradient(circle at 70% 35%, #5EE6B0 0 4px, transparent 5px), #111214; }
+:root[data-look="graphite"] .modal { transform: translate(-50%, -50%); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
+:root[data-look="graphite"] .toast { transform: translateX(-50%); background: var(--raised); color: var(--ink); border: 1px solid color-mix(in srgb, var(--pen) 45%, var(--card-border)); border-radius: 10px; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7); }
+:root[data-look="graphite"] .tour-note .steps i { border-color: var(--pencil); }
+:root[data-look="graphite"] .tour-note .steps i.on { background: var(--pen); border-color: var(--pen); }
+:root[data-look="graphite"] .tour-note .t-head3, :root[data-look="graphite"] .tour-note .tour-skip { color: var(--ink); }
+:root[data-look="graphite"] .tour-mark { border-radius: 12px; outline: 2px solid var(--pen); outline-offset: 2px; }
+:root[data-look="graphite"] .tour-mark svg { display: none; }
+
+/* ------------------------------------------------------------------ header: a plain top bar with text tabs */
+:root[data-look="graphite"] .site-head { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--card-border); box-shadow: none; }
+:root[data-look="graphite"] .site-head.scrolled { box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .9); }
+:root[data-look="graphite"] .head-inner { padding: .55rem 32px; align-items: center; min-height: 4rem; }
+:root[data-look="graphite"] .logo { padding-bottom: 0; }
+:root[data-look="graphite"] .logo .rocket { width: 2.1rem; height: 2.3rem; }
+:root[data-look="graphite"] .logo .word { font: 700 1.3rem/1 var(--f-body); letter-spacing: -.01em; }
+:root[data-look="graphite"] .logo .tagline { font: 700 .62rem/1.2 var(--f-body); letter-spacing: .1em; }
+:root[data-look="graphite"] .menus { align-self: center; gap: .15rem; }
+:root[data-look="graphite"] .menu.tab, :root[data-look="graphite"] .menu.tab-other { border-radius: 8px; margin: 0 !important; box-shadow: none; }
+:root[data-look="graphite"] .menu-btn, :root[data-look="graphite"] .menu-btn.tab-all { background: transparent; color: var(--pencil); border: none; border-radius: 8px; padding: .5rem .7rem; transform: none !important; box-shadow: none; filter: none !important; }
+:root[data-look="graphite"] .menu.tab > .menu-btn { border-radius: 8px 0 0 8px; padding-right: .25rem; }
+:root[data-look="graphite"] .tab-drop { background: transparent; border: none; border-radius: 0 8px 8px 0; color: var(--pencil); filter: none !important; padding: 0 .5rem 0 .25rem; }
+:root[data-look="graphite"] .menu:hover > .menu-btn, :root[data-look="graphite"] .menu:hover > .tab-drop, :root[data-look="graphite"] .menu-btn[aria-expanded="true"], :root[data-look="graphite"] .tab-drop[aria-expanded="true"] { background: var(--raised); color: var(--ink); }
+:root[data-look="graphite"] .menu.current > .menu-btn, :root[data-look="graphite"] .menu.current > .tab-drop, :root[data-look="graphite"] .menu-btn[aria-current="page"] { color: var(--ink); }
+/* the current tab gets a short mint "launch trail" underneath */
+:root[data-look="graphite"] .menu.current { position: relative; }
+:root[data-look="graphite"] .menu.current::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: -.62rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--pen) 30%, var(--pen)); }
+:root[data-look="graphite"] .tab-badge { display: none !important; }
+:root[data-look="graphite"] .menu-pop, :root[data-look="graphite"] .menu.tab .menu-pop { border: 1px solid var(--card-border); border-radius: 12px; box-shadow: 0 22px 50px -16px rgba(0, 0, 0, .85); top: calc(100% + 10px); }
+:root[data-look="graphite"] .menu-pop .mgroup-h { color: var(--pencil); }
+:root[data-look="graphite"] .mi { border-radius: 8px; }
+:root[data-look="graphite"] .mi::before { background: var(--pen); }
+:root[data-look="graphite"] .mi:hover, :root[data-look="graphite"] .mi:focus-visible { background: var(--raised); }
+:root[data-look="graphite"] .mi:hover b, :root[data-look="graphite"] .mi:focus-visible b { text-decoration: none; }
+:root[data-look="graphite"] .mi[aria-current="page"] .mi-n { color: var(--accent-ink); }
+:root[data-look="graphite"] .settings-btn { border: 1px solid var(--card-border); border-radius: 8px; background: transparent; }
+:root[data-look="graphite"] .settings-btn:hover, :root[data-look="graphite"] .settings-btn[aria-expanded="true"] { background: var(--raised); }
+:root[data-look="graphite"] .settings-btn .who { color: var(--accent-ink); }
+
+/* ------------------------------------------------------------------ countdown badges ("in 3 days") used on events and deadlines */
+.tminus { display: inline-flex; align-items: center; gap: .3rem; font: 700 .75rem/1 var(--f-body); color: var(--pen); background: var(--star-bg); border-radius: 6px; padding: .28rem .5rem; white-space: nowrap; }
+.tminus.soon { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.tminus.now { color: var(--accent-ink); background: var(--pen); }
+
+/* ------------------------------------------------------------------ page touches */
+/* plain solid dividers instead of the notebook's dashed pencil lines (dashed stays where it means "suggested" or "not checked") */
+:root[data-look="graphite"] :is(.site-foot, .or-line::before, .or-line::after, .lj-or, .sc-sheet-foot, .sc-about-wrap) { border-top-style: solid; border-top-width: 1px; border-top-color: var(--card-border); }
+:root[data-look="graphite"] :is(.soon-list li, .lj-links li, .sc-fill, .sc-profs, .sc-when, .sc-programs, .sc-about-wrap, .dj-row, .cf-row) { border-bottom-style: solid; border-bottom-width: 1px; border-bottom-color: var(--card-border); }
+:root[data-look="graphite"] :is(.rv-item, .wk-row, .cj-list li + li, .cj-table th, .cj-table td, .rc-item, .pj-emps li + li) { border-top-style: solid; border-top-width: 1px; border-top-color: var(--card-border); }
+:root[data-look="graphite"] .when-tag { border: 1px solid var(--card-border); font-family: var(--f-body); }
+/* schedule: plan tabs become a segmented control, the week grid gets quiet lines */
+:root[data-look="graphite"] .sc-plans-wrap { align-self: center; }
+:root[data-look="graphite"] .sc-plan { border: 1px solid var(--card-border); border-radius: 8px; background: transparent; color: var(--pencil); padding: .5rem .9rem; box-shadow: none; }
+:root[data-look="graphite"] .sc-plan:hover { background: var(--raised); color: var(--ink); }
+:root[data-look="graphite"] .sc-plan[aria-selected="true"] { background: var(--raised); color: var(--ink); border-color: var(--pen); box-shadow: inset 0 -2px 0 var(--pen); }
+:root[data-look="graphite"] .sc-plan-add, :root[data-look="graphite"] .sc-plan-more { background: transparent; }
+:root[data-look="graphite"] .sc-corner, :root[data-look="graphite"] .sc-dayname { border-bottom: 1px solid var(--card-border); }
+:root[data-look="graphite"] .sc-dayname, :root[data-look="graphite"] .sc-hours span { font-family: var(--f-body); }
+/* class blocks: a dark tint of the class color with a bright edge, so text stays readable and the grid stays calm */
+:root[data-look="graphite"] .sc-block { background: color-mix(in srgb, var(--cc) 30%, var(--card)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--cc) 45%, transparent); border-left: 3px solid var(--cc); border-radius: 6px; box-shadow: none; }
+:root[data-look="graphite"] button.sc-block:hover, :root[data-look="graphite"] button.sc-block:focus-visible { background: color-mix(in srgb, var(--cc) 34%, var(--card)); box-shadow: 0 0 0 1px var(--cc); }
+:root[data-look="graphite"] .sc-block.clash { border: 1px solid var(--bad); border-left: 3px solid var(--bad); background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--cc) 24%, var(--card)) 0 7px, color-mix(in srgb, var(--bad) 22%, var(--card)) 7px 10px); }
+:root[data-look="graphite"] .sc-block.suggested { border: 1px dashed var(--cc); background: color-mix(in srgb, var(--cc) 14%, var(--card)); }
+:root[data-look="graphite"] .sc-block.ghost { border: 1px dashed var(--ink); }
+:root[data-look="graphite"] .sc-mini-b { background: color-mix(in srgb, var(--cc) 55%, var(--card)); }
+:root[data-look="graphite"] .sc-swatch { border-radius: 3px; }
+:root[data-look="graphite"] .sc-chip { border-width: 1px; box-shadow: none; }
+:root[data-look="graphite"] .sc-chip.on { border-color: var(--pen); box-shadow: 0 0 0 1px var(--pen); }
+:root[data-look="graphite"] .sc-chip.clash { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+:root[data-look="graphite"] .sc-chip-x { border-left: 1px solid var(--card-border); }
+:root[data-look="graphite"] .sc-chip-x:hover, :root[data-look="graphite"] .sc-chip-x:focus-visible { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+:root[data-look="graphite"] .sc-warn { color: var(--bad); }
+:root[data-look="graphite"] .sc-sec.on { background: color-mix(in srgb, var(--cc) 16%, transparent); }
+/* the few places the red pen meant "good" or "yours", not "problem", take the mint accent */
+:root[data-look="graphite"] :is(.lj-tag.umd, .stage-card .go, .il-you, .sc-alert-btn.on, .fy-why) { color: var(--pen); }
+:root[data-look="graphite"] .lj-tag.trust-flagged { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+:root[data-look="graphite"] .lj-warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); }
+:root[data-look="graphite"] .lj-reasons li.bad::before { color: var(--bad); }
+:root[data-look="graphite"] .lj-match b { transform: none; }
+/* events: the countdown sits above the title; ongoing programs fold away at the bottom */
+.ev-main > .tminus { margin-bottom: .35rem; align-self: flex-start; width: fit-content; }
+.ev-ongoing { margin-top: 1.6rem; }
+.ev-ongoing > summary { cursor: var(--cur-go, pointer); padding: .6rem 0; border-bottom: 1px solid var(--card-border); list-style-position: inside; }
+.ev-ongoing > summary .label { margin-left: .4rem; }
+.ev-ongoing[open] > summary { margin-bottom: .8rem; }
+:root[data-look="graphite"] .ev-dayhead { border-bottom-width: 1px; border-bottom-color: var(--card-border); }
+:root[data-look="graphite"] .ev-date { border: 1px solid var(--card-border); border-radius: 10px; background: var(--raised); }
+:root[data-look="graphite"] .ev-date b { color: var(--ink); }

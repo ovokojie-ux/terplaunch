@@ -44,15 +44,32 @@ test('holiday looks switch on around each holiday', () => {
 });
 
 test('settings pick the holiday, the cursor, or turn holidays off', () => {
-  assert.equal(boot({}).root.dataset.cursor, 'pencil');
-  assert.equal(boot({ cursor: 'rocket' }).root.dataset.cursor, 'rocket');
+  assert.equal(boot({ look: 'notebook' }).root.dataset.cursor, 'pencil');
+  assert.equal(boot({ look: 'notebook', cursor: 'rocket' }).root.dataset.cursor, 'rocket');
   assert.equal(boot({ holiday: 'halloween' }).root.dataset.holiday, 'halloween');
   assert.equal(boot({ holiday: 'off' }).root.dataset.holiday, undefined);
-  const { api, root } = boot({});
+  const { api, root } = boot({ look: 'notebook' });
   api.set('holiday', 'valentines');
   assert.equal(root.dataset.holiday, 'valentines');
   api.set('cursor', 'system');
   assert.equal(root.dataset.cursor, 'system');
+});
+
+test('Graphite is the default look: always dark, flat, normal cursor', () => {
+  const { api, root } = boot({ theme: 'paper', paper: 'lined', hand: 'more', tilt: 'on', cursor: 'rocket' });
+  assert.equal(root.dataset.look, 'graphite');
+  assert.equal(root.dataset.theme, 'chalk');
+  assert.equal(root.dataset.paper, 'plain');
+  assert.equal(root.dataset.hand, 'none');
+  assert.equal(root.dataset.tilt, 'off');
+  assert.equal(root.dataset.cursor, 'system');
+  api.set('look', 'notebook');
+  assert.equal(root.dataset.look, 'notebook');
+  assert.equal(root.dataset.theme, 'paper', 'the notebook look keeps the saved notebook settings');
+  assert.equal(root.dataset.paper, 'lined');
+  assert.equal(root.dataset.cursor, 'rocket');
+  assert.equal(sanitizeAppearance({}).look, 'graphite');
+  assert.equal(sanitizeAppearance({ look: 'neon' }).look, 'graphite');
 });
 
 test('synced settings are cleaned on the server', () => {

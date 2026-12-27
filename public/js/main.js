@@ -127,7 +127,7 @@ function render() {
     scheduleTour(path);
     return;
   }
-  main.innerHTML = `<div class="empty"><h1 class="t-head2" tabindex="-1">This page isn’t in the notebook</h1><p style="margin-top:.6rem"><a href="/" data-link>Go home</a> or see <a href="/tools" data-link>all tools</a></p></div>`;
+  main.innerHTML = `<div class="empty"><h1 class="t-head2" tabindex="-1">We couldn’t find that page</h1><p style="margin-top:.6rem"><a href="/" data-link>Go home</a> or see <a href="/tools" data-link>all tools</a></p></div>`;
   document.title = 'Not found · TerpLaunch';
 }
 
