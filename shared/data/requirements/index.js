@@ -23,7 +23,7 @@
 //                               `from`, the plan leaves the slot for you and says where the list is (never guessed)
 //   benchmarks [{ by: credits, items, minGrade?, option?, note }]   courses due by a credit count (option: that degree only)
 //   rules      [{ type: 'totalCredits'|'upperLevelCredits'|'deptCredits'|'courseCount'|'maxPerTerm'|
-//                       'maxCreditsPerTerm'|'combined'|'note', ... }]
+//                       'maxCreditsPerTerm'|'combined'|'note', option?, ... }]   option: only for that degree option (or a list)
 //   labs?      every lab course in the major (for per-semester lab limits)
 //   unverified? { code: reason }  codes the source names that aren't in Testudo or PlanetTerp (kept as written)
 //   sample     [{ label, items: [slot] }]   the department's sample plan, semester by semester
@@ -139,6 +139,9 @@ import m_secondary_education_world_languages from './secondary-education-world-l
 import m_family_health from './family-health.js';
 import m_global_health from './global-health.js';
 import m_public_health_practice from './public-health-practice.js';
+import m_hearing_and_speech_sciences from './hearing-and-speech-sciences.js';
+import m_human_development from './human-development.js';
+import m_mathematics from './mathematics.js';
 
 export const REQUIREMENTS = Object.fromEntries(
   [
@@ -146,7 +149,7 @@ export const REQUIREMENTS = Object.fromEntries(
     accounting, informationSystems, internationalBusiness, management, marketing, operationsManagement, supplyChainManagement,
     economics, criminology, governmentAndPolitics, informationScience, kinesiology, publicHealthScience,
     communication, english, history, sociology, journalism, publicPolicy,
-    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre, m_immersive_media_design, m_philosophy_politics_and_economics, m_global_and_foreign_policy, m_social_data_science, m_technology_and_information_design, m_aerospace_engineering, m_bioengineering, m_biocomputational_engineering, m_chemical_engineering, m_civil_engineering, m_computer_engineering, m_electrical_engineering, m_cyber_physical_systems_engineering, m_fire_protection_engineering, m_materials_science_and_engineering, m_mechatronics_engineering, m_astronomy, m_atmospheric_and_oceanic_science, m_chemistry, m_biochemistry, m_geology, m_physics, m_agricultural_and_resource_economics, m_agricultural_science_and_technology, m_animal_science, m_environmental_science_and_technology, m_nutrition_and_food_science, m_fermentation_science, m_plant_science, m_landscape_architecture, m_architecture, m_real_estate_and_the_built_environment, m_environmental_science_and_policy, m_elementary_education, m_early_childhood_and_early_childhood_special_education, m_art_education, m_middle_school_education_mathematics_and_science, m_elementary_middle_special_education, m_secondary_education_english, m_secondary_education_mathematics, m_secondary_education_science, m_secondary_education_social_studies, m_secondary_education_world_languages, m_family_health, m_global_health, m_public_health_practice,
+    m_anthropology, m_american_studies, m_philosophy, m_linguistics, m_african_american_studies, m_geographical_sciences, m_art_history, m_classics, m_chinese, m_japanese, m_arabic_studies, m_persian_studies, m_cinema_and_media_studies, m_french_language_and_literature, m_german_studies, m_italian_studies, m_russian_language_and_literature, m_spanish_language_literatures_and_culture, m_jewish_studies, m_religions_of_the_ancient_middle_east, m_romance_languages, m_women_gender_and_sexuality_studies, m_studio_art, m_dance, m_theatre, m_immersive_media_design, m_philosophy_politics_and_economics, m_global_and_foreign_policy, m_social_data_science, m_technology_and_information_design, m_aerospace_engineering, m_bioengineering, m_biocomputational_engineering, m_chemical_engineering, m_civil_engineering, m_computer_engineering, m_electrical_engineering, m_cyber_physical_systems_engineering, m_fire_protection_engineering, m_materials_science_and_engineering, m_mechatronics_engineering, m_astronomy, m_atmospheric_and_oceanic_science, m_chemistry, m_biochemistry, m_geology, m_physics, m_agricultural_and_resource_economics, m_agricultural_science_and_technology, m_animal_science, m_environmental_science_and_technology, m_nutrition_and_food_science, m_fermentation_science, m_plant_science, m_landscape_architecture, m_architecture, m_real_estate_and_the_built_environment, m_environmental_science_and_policy, m_elementary_education, m_early_childhood_and_early_childhood_special_education, m_art_education, m_middle_school_education_mathematics_and_science, m_elementary_middle_special_education, m_secondary_education_english, m_secondary_education_mathematics, m_secondary_education_science, m_secondary_education_social_studies, m_secondary_education_world_languages, m_family_health, m_global_health, m_public_health_practice, m_hearing_and_speech_sciences, m_human_development, m_mathematics,
   ].map(p => [p.id, p]),
 );
 

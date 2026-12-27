@@ -176,7 +176,8 @@ function checkAll(g, ctx, terms) {
   const items = g.items.map(it => {
     const alts = parseItem(it);
     for (const alt of alts) {
-      const found = alt.map(c => ctx.entries.find(e => e.kind === 'course' && matchesPattern(e.code, c) && ctx.canUse(e, g)));
+      // Each part is a different course (AOSC200+AOSC201+AOSC4xx+AOSC4xx needs two 400-level courses).
+      const found = alt.reduce((got, c) => [...got, ctx.entries.find(e => e.kind === 'course' && !got.includes(e) && matchesPattern(e.code, c) && ctx.canUse(e, g))], []);
       if (found.every(Boolean)) {
         found.forEach(e => e.usedBy.push(g.id));
         return { item: it, status: 'met', used: found.map(e => ({ code: e.code, where: where(e, terms) })) };
@@ -216,7 +217,7 @@ function candidates(g, ctx) {
     }
     // An item with choices (BMGT485|INST453, BMGT321|BMGT428*) counts once, for the first choice in the plan.
     for (const alt of alts) {
-      const found = alt.map(c => avail.find(e => matchesPattern(e.code, c) && (!isPattern(c) || (!excluded(e.code) && passesWhere(e)))));
+      const found = alt.reduce((got, c) => [...got, avail.find(e => !got.includes(e) && matchesPattern(e.code, c) && (!isPattern(c) || (!excluded(e.code) && passesWhere(e))))], []);
       const key = found.every(Boolean) && found.map(e => e.code).join('+');
       if (key && !found.some(e => excluded(e.code)) && !seen.has(key)) {
         seen.add(key);
@@ -405,11 +406,11 @@ const entryMatches = (e, ctx, patterns, exclude = []) => {
   return false;
 };
 
-function checkRules(program, ctx, terms) {
+function checkRules(program, ctx, terms, opt) {
   const out = [];
   const total = ctx.entries.reduce((n, e) => n + e.credits, 0);
   const termEntries = ti => ctx.entries.filter(e => e.term === ti);
-  for (const r of program.rules || []) {
+  for (const r of (program.rules || []).filter(x => !x.option || [].concat(x.option).includes(opt))) {
     if (r.type === 'note') { out.push({ type: 'note', title: r.text, status: 'info' }); continue; }
     if (r.type === 'totalCredits') { out.push({ type: r.type, title: `${r.min} credits in all`, status: total >= r.min ? 'met' : 'missing', have: total }); continue; }
     if (r.type === 'upperLevelCredits') {
@@ -490,7 +491,7 @@ export function validatePlan(program, plan, { facts, option } = {}) {
   // Placeholders for groups that aren't part of this option (e.g. B.S. courses in a B.A. plan) are free electives.
   for (const e of entries) if (e.kind === 'group' && !ctx.byId[e.group]) warnings.push({ type: 'unknownGroup', text: `${e.slot.raw} names a requirement this major doesn't have.` });
   const genEd = checkGenEd(ctx, terms);
-  const rules = checkRules(program, ctx, terms);
+  const rules = checkRules(program, ctx, terms, opt);
   const benchmarks = checkBenchmarks(program, ctx, terms, opt).map(b => {
     // Due "by 45 credits": the course has to be in a semester that starts before you reach 45.
     b.items = b.items.map(i => (i.creditsBefore != null && i.creditsBefore >= b.by ? { ...i, status: 'late' } : i));

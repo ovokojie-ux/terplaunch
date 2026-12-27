@@ -267,3 +267,28 @@ test('exclude takes patterns: no ENGL398 topic counts as an English elective', (
   assert.notEqual(g.status, 'met');
   assert.ok(!g.used.some(u => u.code === 'ENGL398A'));
 });
+
+test('A sequence needs a different course for each part, and a rule can belong to one track', () => {
+  const prog = {
+    id: 'x', name: 'X', subjects: ['AOSC'], options: [{ id: 'a', name: 'A', default: true }, { id: 'b', name: 'B' }],
+    groups: [{ id: 'seq', title: 'Sequence', kind: 'pick', count: 1, from: ['AOSC200+AOSC201+AOSC4xx+AOSC4xx'] }],
+    rules: [{ type: 'totalCredits', min: 1 }, { type: 'note', option: 'b', text: 'Only for B' }],
+  };
+  const plan = courses => ({ terms: [{ label: 'Year 1 Fall', items: courses }] });
+  const one = validatePlan(prog, plan(['AOSC200', 'AOSC201', 'AOSC401']), { facts });
+  assert.notEqual(group(one, 'seq').status, 'met', 'one AOSC4xx course can’t fill both 400-level parts');
+  const two = validatePlan(prog, plan(['AOSC200', 'AOSC201', 'AOSC401', 'AOSC420']), { facts });
+  assert.equal(group(two, 'seq').status, 'met');
+  assert.ok(!two.rules.some(r => r.title === 'Only for B'), 'option B’s rule is skipped for option A');
+  assert.ok(validatePlan(prog, plan(['AOSC200']), { facts, option: 'b' }).rules.some(r => r.title === 'Only for B'));
+});
+
+test('Mathematics: eight 400-level courses per track, and the depth sequence reuses MATH410', () => {
+  const math = p('mathematics');
+  const r = validatePlan(math, samplePlan(math), { facts });
+  assert.equal(group(r, 'math-t-depth').status, 'met');
+  assert.equal(r.rules.filter(x => x.type === 'combined').length, 1);
+  // Drop one elective slot: seven 400-level courses isn't enough.
+  const short = edit(math, { 'Year 4 Spring': ['#math-t-elec', '~3'] });
+  assert.equal(validatePlan(math, short, { facts }).rules.find(x => x.type === 'combined').status, 'missing');
+});
