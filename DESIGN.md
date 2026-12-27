@@ -58,6 +58,13 @@ Also kept in the browser's own surfaces: text selection, the caret and scrollbar
 Type: Zilla Slab 600/700 for headings, the logo and big dates (`--f-slab`); Atkinson Hyperlegible for
 everything else. Title 2.5rem, section heading 1.5rem, row title 1.16rem, body 1rem.
 
+## Ink colors
+Students pick the ink in Settings → Appearance → Ink color: Ballpoint blue (default), Eraser pink,
+Highlighter yellow, Clay or Chalk white. The choice sets `data-ink` on the page, and graphite.css swaps
+`--pen`, `--pen-light`, `--btn`, `--hl`, `--star-bg` and `--done` together. Two inks also move a status color
+so they never look alike: pink and clay make problems a stronger red, and yellow makes cautions orange.
+
 ## Changing it
-Everything is scoped to `:root[data-look="graphite"]`, so the Notebook look is untouched. To try another ink
-color, change `--pen`, `--pen-light`, `--btn`, `--hl`, `--star-bg` and `--done` together.
+Everything is scoped to `:root[data-look="graphite"]`, so the Notebook look is untouched. To add an ink, add it
+to `ink` in `shared/appearance.js`, the drawer list in `public/js/ui/appearance.js`, and a `data-ink` block in
+graphite.css.

@@ -1,6 +1,6 @@
 // Runs before first paint (loaded without defer in <head>) so the page never flashes the wrong theme.
 (function () {
-  var DEFAULTS = { look: 'graphite', paper: 'grid', theme: 'auto', hand: 'some', palette: 'classic', size: 'm', tilt: 'on', motion: 'auto', cursor: 'pencil', holiday: 'auto' };
+  var DEFAULTS = { look: 'graphite', ink: 'blue', paper: 'grid', theme: 'auto', hand: 'some', palette: 'classic', size: 'm', tilt: 'on', motion: 'auto', cursor: 'pencil', holiday: 'auto' };
   // Holiday looks switch on by themselves around these dates (local time), unless turned off.
   function holidayOn(now) {
     var m = now.getMonth() + 1, d = now.getDate(), y = now.getFullYear();
@@ -26,6 +26,7 @@
     // Graphite (the default look) is always dark, flat and typeset; the notebook settings apply only to the Notebook look.
     var g = c.look !== 'notebook';
     r.dataset.look = g ? 'graphite' : 'notebook';
+    if (g) r.dataset.ink = c.ink; else delete r.dataset.ink; // Graphite's one accent color
     r.dataset.theme = g ? 'chalk' : c.theme === 'auto' ? (mq && mq.matches ? 'chalk' : 'paper') : c.theme;
     r.dataset.paper = g ? 'plain' : c.paper; r.dataset.hand = g ? 'none' : c.hand; r.dataset.palette = g ? 'classic' : c.palette;
     r.dataset.size = c.size; r.dataset.tilt = g ? 'off' : c.tilt;

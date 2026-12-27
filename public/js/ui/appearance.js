@@ -1,6 +1,7 @@
-// Appearance drawer: look (Graphite or Notebook), then for the notebook look: paper, theme, handwriting, colors, text size, tilt, motion.
+// Appearance drawer: look (Graphite or Notebook), Graphite's ink color, then for the notebook look: paper, theme, handwriting, colors, text size, tilt, motion.
 const OPTIONS = [
   ['look', 'Look', [['graphite', 'Graphite (dark)', '<span class="sw graphite"></span>'], ['notebook', 'Notebook (classic)', '<span class="sw grid"></span>']]],
+  ['ink', 'Ink color', [['blue', 'Ballpoint blue', '<span class="swatches"><i style="background:#8DB0EE"></i></span>'], ['pink', 'Eraser pink', '<span class="swatches"><i style="background:#EBA3B0"></i></span>'], ['yellow', 'Highlighter yellow', '<span class="swatches"><i style="background:#E9CF6E"></i></span>'], ['clay', 'Clay', '<span class="swatches"><i style="background:#DE9473"></i></span>'], ['white', 'Chalk white', '<span class="swatches"><i style="background:#EEEAE3"></i></span>']]],
   ['paper', 'Paper', [['grid', 'Grid', '<span class="sw grid"></span>'], ['lined', 'Lined', '<span class="sw lined"></span>'], ['dots', 'Dots', '<span class="sw dots"></span>'], ['plain', 'Plain', '<span class="sw"></span>']]],
   ['theme', 'Theme', [['auto', 'Match device', '<span class="sw auto"></span>'], ['paper', 'Paper', '<span class="sw"></span>'], ['chalk', 'Chalkboard', '<span class="sw chalk"></span>']]],
   ['hand', 'Handwriting', [['more', 'More', '<span class="aa" style="font-family:Caveat;font-weight:700;font-size:1.6rem">Aa</span>'], ['some', 'Some', '<span class="aa"><b>A</b><span style="font-family:Caveat;font-weight:700;font-size:1.6rem">a</span></span>'], ['none', 'None', '<span class="aa"><b>Aa</b></span>']]],
@@ -15,13 +16,15 @@ const OPTIONS = [
 
 // Settings that only change the Notebook look; Graphite hides them.
 const NOTEBOOK_ONLY = new Set(['paper', 'theme', 'hand', 'palette', 'tilt', 'cursor']);
+// Settings that only change the Graphite look; Notebook hides them.
+const GRAPHITE_ONLY = new Set(['ink']);
 
 let drawer, scrim, lastFocus;
 
 function render() {
   const cfg = window.TLAppearance.get();
   return `<div class="dhead"><h2 class="t-head3" id="ap-title">Appearance</h2><span class="t-note">make it yours</span></div>
-    ${OPTIONS.filter(([k]) => cfg.look === 'notebook' || !NOTEBOOK_ONLY.has(k)).map(([k, label, opts]) => `<div class="opt" role="radiogroup" aria-label="${label}"><span class="label">${label}</span><div class="choices">${opts.map(([v, name, sw]) =>
+    ${OPTIONS.filter(([k]) => (cfg.look === 'notebook' ? !GRAPHITE_ONLY.has(k) : !NOTEBOOK_ONLY.has(k))).map(([k, label, opts]) => `<div class="opt" role="radiogroup" aria-label="${label}"><span class="label">${label}</span><div class="choices">${opts.map(([v, name, sw]) =>
       `<button type="button" class="choice" role="radio" aria-checked="${cfg[k] === v}" data-k="${k}" data-v="${v}">${sw}${name}</button>`).join('')}</div></div>`).join('')}
     <div class="dfoot"><p>Saved on this device. Sign in to keep it on all your devices.</p>
       <p class="row" style="margin-top:.6rem"><button type="button" class="btn small line" data-ap-reset>Reset to default</button><button type="button" class="btn small" data-ap-close>Done</button></p></div>`;

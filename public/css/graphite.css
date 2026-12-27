@@ -118,7 +118,7 @@
 :root[data-look="graphite"] .drawer .dhead { border-bottom: 1px solid var(--card-border); }
 :root[data-look="graphite"] .drawer .choice { border: 1px solid var(--card-border); border-radius: 8px; }
 :root[data-look="graphite"] .drawer .choice[aria-checked="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
-.sw.graphite { background: linear-gradient(transparent 62%, #8DB0EE 62% 70%, transparent 70%), #131211; }
+.sw.graphite { background: linear-gradient(transparent 62%, var(--pen, #8DB0EE) 62% 70%, transparent 70%), #131211; }
 :root[data-look="graphite"] .modal { transform: translate(-50%, -50%); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
 :root[data-look="graphite"] .toast { transform: translateX(-50%); background: var(--raised); color: var(--ink); border: 1px solid color-mix(in srgb, var(--pen) 45%, var(--card-border)); border-radius: 10px; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7); }
 :root[data-look="graphite"] .tour-note .steps i { border-color: var(--pencil); }
@@ -334,3 +334,10 @@
 :root[data-look="graphite"] .sheet { border-left: 1px solid var(--G); box-shadow: -18px 0 40px -24px rgba(0, 0, 0, .8); }
 :root[data-look="graphite"] .sh-head { border-bottom: 1px solid var(--G); }
 :root[data-look="graphite"] .sh-x { border: 1px solid var(--G); border-radius: 8px; }
+
+/* ink colors (Settings → Appearance → Ink color). Blue is the default set above. Each one also moves any
+   status color it would be confused with: pink makes problems a stronger red, yellow makes cautions orange. */
+:root[data-look="graphite"][data-ink="pink"] { --pen: #EBA3B0; --pen-light: #F4C6CF; --btn: #EBA3B0; --btn-ink: #2A1016; --accent-ink: #2A1016; --focus: #F4C6CF; --hl: rgba(235, 163, 176, .2); --star-bg: rgba(235, 163, 176, .13); --done: rgba(235, 163, 176, .3); --pen-dark: #FF6B57; --bad: #FF6B57; }
+:root[data-look="graphite"][data-ink="yellow"] { --pen: #E9CF6E; --pen-light: #F3E2A3; --btn: #E9CF6E; --btn-ink: #221B05; --accent-ink: #221B05; --focus: #F3E2A3; --hl: rgba(233, 207, 110, .2); --star-bg: rgba(233, 207, 110, .13); --done: rgba(233, 207, 110, .3); --warn: #F29A5C; }
+:root[data-look="graphite"][data-ink="clay"] { --pen: #DE9473; --pen-light: #EBB79F; --btn: #DE9473; --btn-ink: #24130B; --accent-ink: #24130B; --focus: #EBB79F; --hl: rgba(222, 148, 115, .2); --star-bg: rgba(222, 148, 115, .13); --done: rgba(222, 148, 115, .3); --pen-dark: #FF7468; --bad: #FF7468; }
+:root[data-look="graphite"][data-ink="white"] { --pen: #EEEAE3; --pen-light: #FFFFFF; --btn: #EEEAE3; --btn-ink: #131211; --accent-ink: #131211; --focus: #FFFFFF; --hl: rgba(238, 234, 227, .16); --star-bg: rgba(238, 234, 227, .1); --done: rgba(238, 234, 227, .25); }

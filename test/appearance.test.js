@@ -72,6 +72,20 @@ test('Graphite is the default look: always dark, flat, normal cursor', () => {
   assert.equal(sanitizeAppearance({ look: 'neon' }).look, 'graphite');
 });
 
+test('Graphite has an ink color you can pick; Notebook ignores it', () => {
+  const { api, root } = boot({});
+  assert.equal(root.dataset.ink, 'blue', 'blue is the default ink');
+  for (const ink of ['pink', 'yellow', 'clay', 'white']) { api.set('ink', ink); assert.equal(root.dataset.ink, ink); }
+  api.set('look', 'notebook');
+  assert.equal(root.dataset.ink, undefined);
+  assert.equal(sanitizeAppearance({ ink: 'clay' }).ink, 'clay');
+  assert.equal(sanitizeAppearance({ ink: 'neon' }).ink, 'blue');
+  const css = fs.readFileSync(new URL('../public/css/graphite.css', import.meta.url), 'utf8');
+  for (const ink of ['pink', 'yellow', 'clay', 'white']) assert.match(css, new RegExp(`data-ink="${ink}"`));
+  const drawer = fs.readFileSync(new URL('../public/js/ui/appearance.js', import.meta.url), 'utf8');
+  assert.match(drawer, /\['ink', 'Ink color'/);
+});
+
 test('synced settings are cleaned on the server', () => {
   const a = sanitizeAppearance({ cursor: 'laser', holiday: 'christmas', theme: 'chalk' });
   assert.equal(a.cursor, 'pencil');
