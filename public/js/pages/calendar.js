@@ -21,7 +21,7 @@ export async function renderCalendar(main) {
     <div class="page-head"><h1 class="t-head" tabindex="-1">Campus calendar</h1><span class="label">Clubs, departments, and career events</span></div>
     <p class="lj-counts muted" data-fresh></p>
     <form class="lj-bar" role="search" data-search>
-      <label class="field lj-q"><span class="label">Search by topic, club or place</span><input class="blank" type="search" name="q" placeholder="Try accounting, sales, research, free food…" autocomplete="off"></label>
+      <label class="field lj-q"><span class="label">Search events</span><input class="blank" type="search" name="q" placeholder="Topic, club or place" autocomplete="off"></label>
       <div class="row lj-actions">${popButton('more', 'More', { cls: 'btn line', align: 'right' })}</div>
     </form>
     <p class="small muted ev-hint" data-hint aria-live="polite"></p>
@@ -62,7 +62,7 @@ export async function renderCalendar(main) {
         .filter(x => x.hit.score > 0)
         .sort((a, b) => b.hit.score - a.hit.score || new Date(a.e.startsAt) - new Date(b.e.startsAt));
     }
-    root.querySelector('[data-hint]').textContent = q ? `${items.length} event${items.length === 1 ? ' matches' : 's match'} “${q}”, best matches first.` : 'Results update as you type. Search a topic, like coding, free food or mental health. Use “or” for more than one: accounting or sales.';
+    root.querySelector('[data-hint]').textContent = q ? `${items.length} event${items.length === 1 ? ' matches' : 's match'} “${q}”, best matches first.` : 'Try a topic, like coding, free food or mental health. Use “or” for more than one.';
     if (forMe) items = items.filter(x => x.rel.score > 0);
     const list = root.querySelector('[data-list]');
     if (!items.length) { list.innerHTML = `<div class="card empty"><p>${!data.total ? 'No upcoming events have been loaded yet.' : q ? `No upcoming events match “${esc(q)}”. Try a broader word, or “or” for more than one topic.` : 'No events match. Try turning off a filter.'}</p></div>`; return; }
@@ -74,7 +74,7 @@ export async function renderCalendar(main) {
     const byDay = new Map();
     for (const x of items) { const k = new Date(x.e.startsAt).toDateString(); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x); }
     const today = new Date().toDateString(), tomorrow = new Date(Date.now() + 86400000).toDateString();
-    list.innerHTML = [...byDay.entries()].map(([k, xs]) => `<section class="ev-day"><h2 class="ev-dayhead"><span class="t-head3">${k === today ? 'Today' : k === tomorrow ? 'Tomorrow' : fmtDate(xs[0].e.startsAt, { weekday: 'long' })}</span> <span class="label">${fmtDate(xs[0].e.startsAt, { month: 'long', day: 'numeric' })}</span></h2>
+    list.innerHTML = [...byDay.entries()].map(([k, xs]) => `<section class="ev-day"><h2 class="ev-dayhead"><span class="t-head3">${k === today ? 'Today' : k === tomorrow ? 'Tomorrow' : fmtDate(xs[0].e.startsAt, { weekday: 'long' })}</span> <span class="ev-dayhead-date">${fmtDate(xs[0].e.startsAt, { month: 'long', day: 'numeric' })}</span></h2>
       <div class="lj-list">${xs.map(x => eventCard(x.e, forMe ? x.rel : null)).join('')}</div></section>`).join('')
       + (ongoing.length ? `<details class="ev-ongoing"><summary><span class="t-head3">Running now</span> <span class="label">${ongoing.length} ongoing club program${ongoing.length === 1 ? '' : 's'}</span></summary>
         <div class="lj-list">${ongoing.map(x => eventCard(x.e, forMe ? x.rel : null)).join('')}</div></details>` : '');

@@ -1,25 +1,35 @@
-/* TerpLaunch "Graphite" look (the default): dark charcoal, one mint accent, flat surfaces, plain type.
+/* TerpLaunch "Graphite" look (the default): a student planner after dark. Warm graphite paper, slab-serif
+   headings like a printed planner, hairline rules instead of boxes, and one ballpoint-blue ink.
    Loaded after every other stylesheet. Everything is scoped to :root[data-look="graphite"], which
    /js/appearance-boot.js sets before first paint, so picking "Notebook" in Settings brings back the classic look untouched.
    The boot script also forces theme=chalk, paper=plain, hand=none and tilt=off for this look, so the
-   existing dark-mode fixes in other files still apply and only the tokens and paper objects change here. */
+   existing dark-mode fixes in other files still apply and only the tokens and paper objects change here.
+   What this file avoids on purpose (the common "made by AI" tells, see DESIGN.md): uppercase labels with wide
+   letter spacing, a neon accent on black, every item in its own rounded box, boxes inside boxes, pill badges,
+   a colored stripe down one side of a box, glows and blur, a big button on every row. */
+@import url("/fonts/zilla-slab/600.css");
+@import url("/fonts/zilla-slab/700.css");
 
 :root[data-look="graphite"][data-theme] {
   color-scheme: dark;
-  --bg: #111214; --card: #1A1C1F; --raised: #202327; --card-border: #2A2D32; --line: transparent; --margin-line: transparent;
-  --ink: #F1F2F4; --ink-soft: #C9CDD3; --pencil: #9AA0A9; --rule: #2A2D32; --shadow: transparent;
-  --pen: #5EE6B0; --pen-dark: #FF8A8A; --pen-light: #8AF0C8; /* --pen-dark marks problems across the site (full, missing, errors), so it stays a red */ --accent-ink: #0B1A14;
-  --hl: rgba(94, 230, 176, .2); --tape: transparent;
+  /* warm graphite, not blue-black: the page is a planner left open on a desk at night */
+  --bg: #131211; --card: #1A1917; --raised: #23211E; --card-border: #312E2A; --line: transparent; --margin-line: transparent;
+  --ink: #EEEAE3; --ink-soft: #CFC9BF; --pencil: #A39C91; --rule: #312E2A; --shadow: transparent;
+  /* one ink color, ballpoint blue, for links, the current tab and the main button. --pen-dark marks problems
+     across the site (full, missing, errors), so it stays a red. */
+  --pen: #8DB0EE; --pen-dark: #F08A80; --pen-light: #B3CBF5; --accent-ink: #0F1A2C;
+  --hl: rgba(141, 176, 238, .2); --tape: transparent;
   --tab1: transparent; --tab2: transparent; --tab3: transparent;
-  --sticky: #202327; --sticky-alt: #202327; --sticky-ink: #F1F2F4;
-  --star-bg: rgba(94, 230, 176, .12); --done: rgba(94, 230, 176, .3); --stop: #1A1C1F;
-  --btn: #5EE6B0; --btn-ink: #0B1A14; --focus: #8AB8FF;
-  --ok: #5EE6B0; --warn: #F5C26B; --bad: #FF7A7A;
+  --sticky: #23211E; --sticky-alt: #23211E; --sticky-ink: #EEEAE3;
+  --star-bg: rgba(141, 176, 238, .13); --done: rgba(141, 176, 238, .3); --stop: #1A1917;
+  --btn: #8DB0EE; --btn-ink: #0F1A2C; --focus: #B3CBF5;
+  --ok: #8FCB9B; --warn: #E8B865; --bad: #F08A80;
   --margin-x: 0px; --tilt: 0;
+  --f-slab: "Zilla Slab", Rockwell, Georgia, serif;
   --f-type: var(--f-body); --f-hand: var(--f-body);
-  --f-head: var(--f-body); --s-head: 2rem; --s-head2: 1.5rem;
+  --f-head: var(--f-slab); --w-head: 700; --s-head: 2.5rem; --s-head2: 1.5rem;
   --f-note: var(--f-body); --w-note: 700; --st-note: normal; --s-note: 1rem;
-  --f-grade: var(--f-body); --s-grade: 2.4rem;
+  --f-grade: var(--f-slab); --s-grade: 2.4rem;
   --paper: linear-gradient(transparent, transparent);
   --tour-dim: rgba(0, 0, 0, .55);
 }
@@ -29,9 +39,10 @@
 :root[data-look="graphite"] a { text-decoration-color: color-mix(in srgb, var(--pen) 70%, transparent); text-decoration-thickness: 1.5px; }
 :root[data-look="graphite"] a:hover { color: var(--pen-light); }
 :root[data-look="graphite"] .wrap { padding: 0 32px; }
-:root[data-look="graphite"] .label { font: 700 .75rem/1.3 var(--f-body); letter-spacing: .07em; color: var(--pencil); }
+:root[data-look="graphite"] .label { font: 700 .86rem/1.3 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--pencil); }
 :root[data-look="graphite"] .typed, :root[data-look="graphite"] .code { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
-:root[data-look="graphite"] .t-head { letter-spacing: -.015em; }
+:root[data-look="graphite"] :is(.t-head, .t-head2) { letter-spacing: -.01em; }
+:root[data-look="graphite"] .t-head3 { font-family: var(--f-slab); font-weight: 700; font-size: 1.16rem; letter-spacing: 0; }
 :root[data-look="graphite"] .t-note { color: var(--pen); }
 :root[data-look="graphite"] .hl { background: var(--hl); color: var(--ink); border-radius: 4px; }
 :root[data-look="graphite"] .muted, :root[data-look="graphite"] .empty { color: var(--pencil); }
@@ -45,7 +56,7 @@
 :root[data-look="graphite"] .sticky::before { display: none; }
 :root[data-look="graphite"] .sticky .label { color: var(--pencil); }
 :root[data-look="graphite"] .sticky a { color: var(--ink); }
-:root[data-look="graphite"] .sticky .btn { --btn: #5EE6B0; --btn-ink: #0B1A14; }
+
 :root[data-look="graphite"] .sticky .btn.line, :root[data-look="graphite"] .sticky a.btn.line { background: transparent; color: var(--ink); border-color: var(--card-border); }
 :root[data-look="graphite"] .sticky .check .when { color: var(--pen); }
 :root[data-look="graphite"][data-theme] .sticky, :root[data-look="graphite"][data-theme] .toast { filter: none; }
@@ -107,7 +118,7 @@
 :root[data-look="graphite"] .drawer .dhead { border-bottom: 1px solid var(--card-border); }
 :root[data-look="graphite"] .drawer .choice { border: 1px solid var(--card-border); border-radius: 8px; }
 :root[data-look="graphite"] .drawer .choice[aria-checked="true"] { border-color: var(--pen); box-shadow: inset 0 0 0 1px var(--pen); }
-.sw.graphite { background: radial-gradient(circle at 70% 35%, #5EE6B0 0 4px, transparent 5px), #111214; }
+.sw.graphite { background: linear-gradient(transparent 62%, #8DB0EE 62% 70%, transparent 70%), #131211; }
 :root[data-look="graphite"] .modal { transform: translate(-50%, -50%); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .8); }
 :root[data-look="graphite"] .toast { transform: translateX(-50%); background: var(--raised); color: var(--ink); border: 1px solid color-mix(in srgb, var(--pen) 45%, var(--card-border)); border-radius: 10px; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7); }
 :root[data-look="graphite"] .tour-note .steps i { border-color: var(--pencil); }
@@ -117,13 +128,13 @@
 :root[data-look="graphite"] .tour-mark svg { display: none; }
 
 /* ------------------------------------------------------------------ header: a plain top bar with text tabs */
-:root[data-look="graphite"] .site-head { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--card-border); box-shadow: none; }
-:root[data-look="graphite"] .site-head.scrolled { box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .9); }
+:root[data-look="graphite"] .site-head { background: var(--bg); border-bottom: 1px solid var(--card-border); box-shadow: none; }
+
 :root[data-look="graphite"] .head-inner { padding: .55rem 32px; align-items: center; min-height: 4rem; }
 :root[data-look="graphite"] .logo { padding-bottom: 0; }
 :root[data-look="graphite"] .logo .rocket { width: 2.1rem; height: 2.3rem; }
-:root[data-look="graphite"] .logo .word { font: 700 1.3rem/1 var(--f-body); letter-spacing: -.01em; }
-:root[data-look="graphite"] .logo .tagline { font: 700 .62rem/1.2 var(--f-body); letter-spacing: .1em; }
+:root[data-look="graphite"] .logo .word { font: 700 1.45rem/1 var(--f-slab); letter-spacing: 0; }
+:root[data-look="graphite"] .logo .tagline { display: none; }
 :root[data-look="graphite"] .menus { align-self: center; gap: .15rem; }
 :root[data-look="graphite"] .menu.tab, :root[data-look="graphite"] .menu.tab-other { border-radius: 8px; margin: 0 !important; box-shadow: none; }
 :root[data-look="graphite"] .menu-btn, :root[data-look="graphite"] .menu-btn.tab-all { background: transparent; color: var(--pencil); border: none; border-radius: 8px; padding: .5rem .7rem; transform: none !important; box-shadow: none; filter: none !important; }
@@ -131,9 +142,9 @@
 :root[data-look="graphite"] .tab-drop { background: transparent; border: none; border-radius: 0 8px 8px 0; color: var(--pencil); filter: none !important; padding: 0 .5rem 0 .25rem; }
 :root[data-look="graphite"] .menu:hover > .menu-btn, :root[data-look="graphite"] .menu:hover > .tab-drop, :root[data-look="graphite"] .menu-btn[aria-expanded="true"], :root[data-look="graphite"] .tab-drop[aria-expanded="true"] { background: var(--raised); color: var(--ink); }
 :root[data-look="graphite"] .menu.current > .menu-btn, :root[data-look="graphite"] .menu.current > .tab-drop, :root[data-look="graphite"] .menu-btn[aria-current="page"] { color: var(--ink); }
-/* the current tab gets a short mint "launch trail" underneath */
+/* the current tab is underlined in ink, flush with the bar's bottom rule */
 :root[data-look="graphite"] .menu.current { position: relative; }
-:root[data-look="graphite"] .menu.current::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: -.62rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--pen) 30%, var(--pen)); }
+:root[data-look="graphite"] .menu.current::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: -.62rem; height: 2px; border-radius: 2px; background: var(--pen); }
 :root[data-look="graphite"] .tab-badge { display: none !important; }
 :root[data-look="graphite"] .menu-pop, :root[data-look="graphite"] .menu.tab .menu-pop { border: 1px solid var(--card-border); border-radius: 12px; box-shadow: 0 22px 50px -16px rgba(0, 0, 0, .85); top: calc(100% + 10px); }
 :root[data-look="graphite"] .menu-pop .mgroup-h { color: var(--pencil); }
@@ -147,9 +158,9 @@
 :root[data-look="graphite"] .settings-btn .who { color: var(--accent-ink); }
 
 /* ------------------------------------------------------------------ countdown badges ("in 3 days") used on events and deadlines */
-.tminus { display: inline-flex; align-items: center; gap: .3rem; font: 700 .75rem/1 var(--f-body); color: var(--pen); background: var(--star-bg); border-radius: 6px; padding: .28rem .5rem; white-space: nowrap; }
-.tminus.soon { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
-.tminus.now { color: var(--accent-ink); background: var(--pen); }
+.tminus { font-weight: 700; color: var(--pen); white-space: nowrap; }
+.tminus.soon { color: var(--warn); }
+.tminus.now { color: var(--ok); }
 
 /* ------------------------------------------------------------------ page touches */
 /* plain solid dividers instead of the notebook's dashed pencil lines (dashed stays where it means "suggested" or "not checked") */
@@ -166,9 +177,9 @@
 :root[data-look="graphite"] .sc-corner, :root[data-look="graphite"] .sc-dayname { border-bottom: 1px solid var(--card-border); }
 :root[data-look="graphite"] .sc-dayname, :root[data-look="graphite"] .sc-hours span { font-family: var(--f-body); }
 /* class blocks: a dark tint of the class color with a bright edge, so text stays readable and the grid stays calm */
-:root[data-look="graphite"] .sc-block { background: color-mix(in srgb, var(--cc) 30%, var(--card)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--cc) 45%, transparent); border-left: 3px solid var(--cc); border-radius: 6px; box-shadow: none; }
+:root[data-look="graphite"] .sc-block { background: color-mix(in srgb, var(--cc) 30%, var(--card)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--cc) 60%, transparent); border-radius: 6px; box-shadow: none; }
 :root[data-look="graphite"] button.sc-block:hover, :root[data-look="graphite"] button.sc-block:focus-visible { background: color-mix(in srgb, var(--cc) 34%, var(--card)); box-shadow: 0 0 0 1px var(--cc); }
-:root[data-look="graphite"] .sc-block.clash { border: 1px solid var(--bad); border-left: 3px solid var(--bad); background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--cc) 24%, var(--card)) 0 7px, color-mix(in srgb, var(--bad) 22%, var(--card)) 7px 10px); }
+:root[data-look="graphite"] .sc-block.clash { border: 1.5px solid var(--bad); background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--cc) 24%, var(--card)) 0 7px, color-mix(in srgb, var(--bad) 22%, var(--card)) 7px 10px); }
 :root[data-look="graphite"] .sc-block.suggested { border: 1px dashed var(--cc); background: color-mix(in srgb, var(--cc) 14%, var(--card)); }
 :root[data-look="graphite"] .sc-block.ghost { border: 1px dashed var(--ink); }
 :root[data-look="graphite"] .sc-mini-b { background: color-mix(in srgb, var(--cc) 55%, var(--card)); }
@@ -180,18 +191,146 @@
 :root[data-look="graphite"] .sc-chip-x:hover, :root[data-look="graphite"] .sc-chip-x:focus-visible { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 :root[data-look="graphite"] .sc-warn { color: var(--bad); }
 :root[data-look="graphite"] .sc-sec.on { background: color-mix(in srgb, var(--cc) 16%, transparent); }
-/* the few places the red pen meant "good" or "yours", not "problem", take the mint accent */
+/* the few places the red pen meant "good" or "yours", not "problem", take the ink color */
 :root[data-look="graphite"] :is(.lj-tag.umd, .stage-card .go, .il-you, .sc-alert-btn.on, .fy-why) { color: var(--pen); }
 :root[data-look="graphite"] .lj-tag.trust-flagged { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
-:root[data-look="graphite"] .lj-warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, transparent); }
+
 :root[data-look="graphite"] .lj-reasons li.bad::before { color: var(--bad); }
 :root[data-look="graphite"] .lj-match b { transform: none; }
 /* events: the countdown sits above the title; ongoing programs fold away at the bottom */
-.ev-main > .tminus { margin-bottom: .35rem; align-self: flex-start; width: fit-content; }
 .ev-ongoing { margin-top: 1.6rem; }
 .ev-ongoing > summary { cursor: var(--cur-go, pointer); padding: .6rem 0; border-bottom: 1px solid var(--card-border); list-style-position: inside; }
 .ev-ongoing > summary .label { margin-left: .4rem; }
 .ev-ongoing[open] > summary { margin-bottom: .8rem; }
 :root[data-look="graphite"] .ev-dayhead { border-bottom-width: 1px; border-bottom-color: var(--card-border); }
-:root[data-look="graphite"] .ev-date { border: 1px solid var(--card-border); border-radius: 10px; background: var(--raised); }
 :root[data-look="graphite"] .ev-date b { color: var(--ink); }
+
+/* ================================================================== de-AI layer (Dec 27)
+   Each block below removes one of the published "made by AI" tells. DESIGN.md lists them with sources. */
+:root[data-look="graphite"] { --G: var(--card-border); }
+
+/* 1. No uppercase, widely spaced labels anywhere: labels, tags, day names and badges are sentence case. */
+:root[data-look="graphite"] body :is(.label, .lj-tag, .when-tag, .tag-src, .finding .pill, .nx-yrs, .nx-lep, .tr-badge, .mi .old, .lj-match small, .lj-src, .rs-tag, .ci-status, .dd-group-label, .cj-table tbody th, .il-you, .rc-badge, .sc-dayname, .sc-about-wrap > summary, .sc-added-info > summary, .or-line, .ac-table th, .filters h4, .date-block .m, .launch .msg) { text-transform: none; letter-spacing: 0; }
+:root[data-look="graphite"] .sc-dayname { font: 700 .9rem/1 var(--f-body); color: var(--ink-soft); }
+
+/* 2. Page titles: a slab heading with an optional plain sentence under it, not a little caps label beside it. */
+:root[data-look="graphite"] .page-head { display: block; margin-bottom: .5rem; }
+:root[data-look="graphite"] .page-head > .label { display: block; margin-top: .3rem; font: 400 1.05rem/1.45 var(--f-body); color: var(--ink-soft); }
+:root[data-look="graphite"] .page-head > .label::first-letter { text-transform: uppercase; }
+:root[data-look="graphite"] .page-lede { font-size: 1.05rem; }
+:root[data-look="graphite"] main { padding-top: 2.2rem; }
+
+/* 3. Lists are rows on a ruled page, not a stack of boxes. A thin rule between rows, more space between days. */
+:root[data-look="graphite"] .lj-list { gap: 0; border-top: 1px solid var(--G); }
+:root[data-look="graphite"] .lj-list > .card, :root[data-look="graphite"] .lj-card, :root[data-look="graphite"] .ev-card { background: none; border: 0; border-bottom: 1px solid var(--G); border-radius: 0; padding: 1.15rem 0 1.25rem; }
+:root[data-look="graphite"] #main .lj-card:hover, :root[data-look="graphite"] #main .ev-card:hover { background: none; }
+:root[data-look="graphite"] .lj-card h3 a { color: var(--ink); text-decoration: none; }
+:root[data-look="graphite"] .lj-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--pen); }
+:root[data-look="graphite"] .lj-co { font-weight: 700; color: var(--ink-soft); margin-top: .1rem; }
+:root[data-look="graphite"] .lj-sum { color: var(--ink-soft); max-width: 68ch; }
+:root[data-look="graphite"] .lj-meta { gap: .1rem 1.2rem; color: var(--pencil); }
+
+/* events: the date is printed in the margin like a planner, not drawn as a box inside the box */
+:root[data-look="graphite"] .ev-card { grid-template-columns: 3.6rem minmax(0, 1fr) auto; gap: 1.2rem; }
+:root[data-look="graphite"] .ev-date { border: 0; background: none; padding: .1rem 0 0; gap: 0; justify-items: start; }
+:root[data-look="graphite"] .ev-date b { font: 700 2.1rem/1 var(--f-slab); color: var(--ink); order: 2; }
+:root[data-look="graphite"] .ev-date .label { font-size: .85rem; color: var(--pencil); font-weight: 700; }
+:root[data-look="graphite"] .ev-date .label:first-child { order: 1; }
+:root[data-look="graphite"] .ev-date .label:last-child { order: 3; font-weight: 400; }
+:root[data-look="graphite"] .ev-day { margin-top: 2.4rem; }
+:root[data-look="graphite"] .ev-dayhead { border-bottom: 0; margin-bottom: .2rem; padding-bottom: .5rem; gap: .6rem; }
+:root[data-look="graphite"] .ev-dayhead .t-head3 { font-size: 1.45rem; }
+:root[data-look="graphite"] .ev-dayhead-date { color: var(--pencil); font-size: 1rem; }
+:root[data-look="graphite"] .ev-act { align-items: flex-end; gap: .6rem; }
+:root[data-look="graphite"] .ev-link { font-size: .95rem; font-weight: 700; }
+:root[data-look="graphite"] .lj-from { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin-top: .5rem; }
+:root[data-look="graphite"] .ev-tags-line { color: var(--ink-soft); }
+:root[data-look="graphite"] .ev-ongoing > summary .label { margin-left: .5rem; }
+
+/* 4. No pill badges: skills, tags and checks are words. Status keeps its color and a check or "!" in front. */
+:root[data-look="graphite"] .lj-card .chips { display: block; margin-top: .45rem; font-size: .92rem; color: var(--ink-soft); }
+:root[data-look="graphite"] .lj-card .chips > * { display: inline; border: 0; background: none; padding: 0; border-radius: 0; font-size: inherit; }
+:root[data-look="graphite"] .lj-card .chips > *:not(:last-child)::after { content: ","; margin-right: .35em; color: var(--pencil); }
+:root[data-look="graphite"] .lj-card .chips .star { color: var(--ink); font-weight: 700; }
+:root[data-look="graphite"] .lj-card .chips .star svg { width: .85em; height: .85em; margin-right: .15em; vertical-align: -.05em; }
+:root[data-look="graphite"] .lj-card .chips .todo { color: var(--pencil); }
+:root[data-look="graphite"] .lj-tag { border: 0; background: none; padding: 0; border-radius: 0; font: 700 .9rem/1.3 var(--f-body); color: var(--ink-soft); }
+:root[data-look="graphite"] .lj-tag.trust-verified, :root[data-look="graphite"] .lj-tag.who-ok { color: var(--ok); }
+:root[data-look="graphite"] .lj-tag.trust-likely { color: var(--ink-soft); }
+:root[data-look="graphite"] .lj-tag.trust-unverified { color: var(--warn); }
+:root[data-look="graphite"] .lj-tag.trust-flagged, :root[data-look="graphite"] .lj-tag.who-no { color: var(--bad); border: 0; background: none; }
+:root[data-look="graphite"] .lj-tag.umd { color: var(--pen); }
+:root[data-look="graphite"] .lj-tag.plain { color: var(--pencil); font-weight: 400; }
+:root[data-look="graphite"] .lj-tags { gap: .2rem 1.1rem; margin-top: .45rem; }
+:root[data-look="graphite"] .when-tag { border: 0; padding: 0; background: none; color: var(--pencil); font-weight: 700; }
+
+/* filters stay buttons (they do something), but square-cornered and quiet; only the picked ones take ink */
+:root[data-look="graphite"] .choice-chip { border-radius: 6px; padding: .35rem .65rem; color: var(--ink-soft); font-weight: 700; }
+:root[data-look="graphite"] .choice-chip .muted { font-weight: 400; }
+:root[data-look="graphite"] .choice-chip[aria-pressed="true"] { background: var(--pen); color: var(--accent-ink); border-color: var(--pen); }
+:root[data-look="graphite"] .choice-chip[aria-pressed="true"] .muted { color: var(--accent-ink); }
+
+/* 5. No colored stripe down one side of a box: notes get a quiet full background instead. */
+:root[data-look="graphite"] :is(.lj-note, .lj-warn, .rv-rules, .sc-prog-note) { border: 0; border-radius: 8px; padding: .7rem .9rem; background: var(--raised); }
+:root[data-look="graphite"] .lj-warn { background: color-mix(in srgb, var(--warn) 12%, var(--card)); }
+:root[data-look="graphite"] .sc-added li { border-left: 0; padding-left: 0; }
+:root[data-look="graphite"] .fx-item { border-left-width: 1px; }
+
+/* 6. One loud button per screen. Buttons inside rows are quiet outlines; corners differ by size (6px small, 8px normal). */
+:root[data-look="graphite"] .btn.small { border-radius: 6px; }
+:root[data-look="graphite"] .lj-list .btn:not(.line) { background: var(--raised); color: var(--ink); border-color: var(--G); }
+:root[data-look="graphite"] .lj-side { justify-content: flex-start; }
+
+/* 7. Home: a plain title, then what's actually happening (events, new jobs), then the tools as a list. No hero box, no card grid. */
+:root[data-look="graphite"] .home-top { max-width: 46rem; }
+:root[data-look="graphite"] .home-top .t-head { font-size: clamp(2rem, 4.4vw, 2.9rem); line-height: 1.08; }
+.home-lede { margin-top: .6rem; font-size: 1.1rem; color: var(--ink-soft); max-width: 44rem; }
+.home-next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); gap: 1rem 3rem; margin-top: 2rem; padding: 1.4rem 0; border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); }
+.home-next-main { display: grid; gap: .6rem; }
+.home-next-k { color: var(--pen); }
+.home-then ol { margin: .5rem 0 0; padding-left: 1.2rem; }
+.home-then li { margin: .35rem 0; }
+.home-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem 3.5rem; margin-top: 2.6rem; }
+.home-feed > .t-head2, .home-popular > .t-head2 { padding-bottom: .55rem; border-bottom: 1px solid var(--card-border); }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: flex; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--card-border); }
+.feed-when { flex: none; width: 6.2rem; font-size: .88rem; line-height: 1.35; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.feed-when::first-line { color: var(--ink-soft); font-weight: 700; }
+.feed-what { display: grid; gap: .15rem; min-width: 0; }
+.feed-what > a { color: var(--ink); font-weight: 700; text-decoration: none; }
+.feed-what > a:hover { text-decoration: underline; text-decoration-color: var(--pen); }
+.feed-what small { color: var(--pencil); font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-more, .home-all { margin-top: .8rem; font-weight: 700; }
+.home-popular { margin-top: 3rem; }
+
+/* tools (home and /tools): a two-column list of names and one-line descriptions */
+.tools-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 0 3.5rem; margin-top: 0; }
+.tool-card { display: grid; align-content: start; gap: .15rem; padding: .8rem 0; border-bottom: 1px solid var(--card-border); text-decoration: none; color: var(--ink); }
+.tool-card > b { font-weight: 700; }
+.tool-card > span { color: var(--ink-soft); font-size: .95rem; line-height: 1.4; }
+.tool-card:hover > b { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+:root[data-look="graphite"] .tool-card > b { font: 700 1.1rem/1.25 var(--f-slab); }
+:root[data-look="graphite"] .tools-group { margin-top: 2.4rem; }
+:root[data-look="graphite"] .tools-group > .t-head2 { padding-bottom: .55rem; border-bottom: 1px solid var(--G); }
+
+/* 8. Themed browser surfaces: text selection, caret and scrollbars in the same inks. */
+:root[data-look="graphite"] ::selection { background: color-mix(in srgb, var(--pen) 40%, transparent); color: var(--ink); }
+:root[data-look="graphite"] input, :root[data-look="graphite"] textarea { caret-color: var(--pen); }
+:root[data-look="graphite"] { scrollbar-color: #4A4640 var(--bg); }
+
+@media (max-width: 760px) {
+  .home-next, .home-cols { grid-template-columns: 1fr; }
+  :root[data-look="graphite"] .ev-card { grid-template-columns: 3rem minmax(0, 1fr); }
+  :root[data-look="graphite"] .ev-act { grid-column: 2; flex-direction: row; align-items: center; }
+}
+
+/* schedule leftovers: sentence-case section buttons, the picked section gets a tint and a full outline (no side stripe) */
+:root[data-look="graphite"] .sc-hide { text-transform: none; letter-spacing: 0; font: 700 .82rem var(--f-body); border-radius: 6px; }
+:root[data-look="graphite"] .sc-sec { border-left: 0; padding-left: .5rem; border-radius: 6px; }
+:root[data-look="graphite"] .sc-sec.on { border-left: 0; background: color-mix(in srgb, var(--cc) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc) 70%, transparent); }
+:root[data-look="graphite"] .sc-chip-main .sc-swatch { width: .7rem; height: .7rem; border-radius: 50%; align-self: center; }
+:root[data-look="graphite"] .sc-swatch { border-radius: 3px; }
+/* side sheets: a plain panel edge and header rule, a quiet close button */
+:root[data-look="graphite"] .sheet { border-left: 1px solid var(--G); box-shadow: -18px 0 40px -24px rgba(0, 0, 0, .8); }
+:root[data-look="graphite"] .sh-head { border-bottom: 1px solid var(--G); }
+:root[data-look="graphite"] .sh-x { border: 1px solid var(--G); border-radius: 8px; }

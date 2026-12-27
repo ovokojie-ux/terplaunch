@@ -1,5 +1,5 @@
 // Home. If you told us where you are: your next step, with one button, and what comes after. For everyone:
-// the popular tools as big cards, and a link to every tool (D6: nobody has to pick a stage to find them).
+// what's coming up on campus, the newest jobs, the popular tools as a list, and a link to every tool (D6: nobody has to pick a stage to find them).
 // What you told us sits behind a button in a side sheet.
 import { currentProfile, STAGES } from '../state/profile.js';
 import { escapeHtml as esc } from '/shared/text.js';
@@ -10,6 +10,27 @@ import { sheet } from '../ui/sheet.js';
 import { savedWork, popularCards } from './tools.js';
 import { toolGroups } from '../features.js';
 import { savedRoutes, currentRoute } from '../state/routes.js';
+import { loadEvents, api } from '../state/launch.js';
+import { isOngoing } from '/shared/countdown.js';
+
+const day = d => new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const time = d => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+/** The two live lists on the home page: the next events (skipping semester-long programs) and the newest jobs. */
+function feeds(main) {
+  const ev = main.querySelector('[data-home-events]'), jb = main.querySelector('[data-home-jobs]');
+  loadEvents().then(d => {
+    const items = d.items.filter(e => !isOngoing(e.startsAt, e.endsAt)).slice(0, 6);
+    ev.innerHTML = items.length ? `<ul class="feed">${items.map(e => `<li><span class="feed-when">${day(e.startsAt)}<br>${time(e.startsAt)}</span>
+      <span class="feed-what">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)}</a>` : esc(e.name)}<small>${esc([e.organization, e.location].filter(Boolean).join(', '))}</small></span></li>`).join('')}</ul>
+      <p class="feed-more"><a href="/plan/calendar" data-link>All ${d.total} upcoming events</a></p>` : '<p class="muted">No upcoming events have been loaded yet.</p>';
+  }).catch(() => { ev.innerHTML = '<p class="muted">Events couldn’t load. <a href="/plan/calendar" data-link>Open the calendar</a>.</p>'; });
+  api('/jobs?sort=newest&page=1').then(d => {
+    const items = d.items.slice(0, 6);
+    jb.innerHTML = items.length ? `<ul class="feed">${items.map(({ job }) => `<li><span class="feed-what"><a href="/launch/jobs/${encodeURIComponent(job.id)}" data-link>${esc(job.title)}</a><small>${esc([job.company, job.location].filter(Boolean).join(', '))}</small></span></li>`).join('')}</ul>
+      <p class="feed-more"><a href="/launch/jobs" data-link>All ${d.total.toLocaleString()} open jobs</a></p>` : '<p class="muted">No jobs have been loaded yet.</p>';
+  }).catch(() => { jb.innerHTML = '<p class="muted">Jobs couldn’t load. <a href="/launch/jobs" data-link>Open the jobs board</a>.</p>'; });
+}
 
 // Each step: what to do, why, and where the button goes.
 const STEP = {
@@ -60,20 +81,15 @@ export function renderHome(main) {
   let top;
   if (known) {
     const [step, later] = route(p.stage, savedWork(), p.school?.hsGrade);
-    top = `<section class="hero" aria-labelledby="hero-h">
-      <div class="card hero-card" style="--r:-.4deg">
-        <span class="tape"></span>
-        <div class="body">
-          <span class="label">Your next step</span>
-          <h2 class="t-head2" id="hero-h">${esc(step.head)}</h2>
-          <p class="hero-text">${esc(step.text)}</p>
-          <div class="row hero-go"><a class="btn" href="${esc(step.href)}"${step.old ? '' : ' data-link'}>${esc(step.go)}</a></div>
-        </div>
+    top = `<section class="home-next" aria-labelledby="hero-h">
+      <div class="home-next-main">
+        <h2 class="t-head2" id="hero-h"><span class="home-next-k">Next:</span> ${esc(step.head)}</h2>
+        <p class="hero-text">${esc(step.text)}</p>
+        <div class="row hero-go"><a class="btn" href="${esc(step.href)}"${step.old ? '' : ' data-link'}>${esc(step.go)}</a></div>
       </div>
-      <div class="sticky hero-then" style="--r:1.3deg">
-        <span class="tape"></span>
-        <span class="label">After that</span>
-        <ol class="t-sticky">${later.map(l => `<li>${laterItem(l)}</li>`).join('')}</ol>
+      <div class="home-then">
+        <h3 class="t-head3">After that</h3>
+        <ol>${later.map(l => `<li>${laterItem(l)}</li>`).join('')}</ol>
       </div>
     </section>
     <div class="hero-more">
@@ -81,26 +97,29 @@ export function renderHome(main) {
       ${(n => (n || currentRoute() ? `<a href="/me/routes" data-link>My routes${n ? ` (${n} saved)` : ''}</a>` : ''))(savedRoutes().length)}
       <a href="/start" data-link>Change where I am</a>
     </div>`;
-  } else {
-    top = `<section class="hero home-intro" aria-labelledby="hero-h">
-      <div class="card hero-card" style="--r:-.4deg">
-        <span class="tape"></span>
-        <div class="body">
-          <h2 class="t-head2" id="hero-h">Majors, classes, careers and jobs at UMD, in one place</h2>
-          <p class="hero-text">Free tools for anyone: high schoolers, transfer students, Terps, and grads. Jump into any tool below. No account needed.</p>
-          <div class="row hero-go"><a class="btn line" href="/start" data-link>Suggest where I should start</a></div>
-        </div>
-      </div>
-    </section>`;
-  }
+  } else top = '';
   main.innerHTML = `
-    <div class="page-head"><h1 class="t-head" tabindex="-1">${known ? `My route${p.name ? `, ${esc(p.name)}` : ''}` : 'Welcome to TerpLaunch'}</h1><span class="label">${known ? esc((STAGES[p.stage] || STAGES.browsing).label) : 'Unofficial · made by students'}</span></div>
+    <div class="home-top">
+      <h1 class="t-head" tabindex="-1">${known ? `My route${p.name ? `, ${esc(p.name)}` : ''}` : 'Classes, events and jobs for Terps'}</h1>
+      <p class="home-lede">${known ? `${esc((STAGES[p.stage] || STAGES.browsing).label)}. ` : ''}Free and unofficial, made by UMD students. No account needed.${known ? '' : ' <a href="/start" data-link>Not sure where to start?</a>'}</p>
+    </div>
     ${top}
+    <div class="home-cols">
+      <section class="home-feed" aria-labelledby="wk-h">
+        <h2 class="t-head2" id="wk-h">Coming up on campus</h2>
+        <div data-home-events><p class="muted">Loading events…</p></div>
+      </section>
+      <section class="home-feed" aria-labelledby="nj-h">
+        <h2 class="t-head2" id="nj-h">New jobs and internships</h2>
+        <div data-home-jobs><p class="muted">Loading jobs…</p></div>
+      </section>
+    </div>
     <section class="home-popular" aria-labelledby="pop-h">
-      <h2 class="t-head2" id="pop-h">Popular tools</h2>
+      <h2 class="t-head2" id="pop-h">Tools people use most</h2>
       <div class="tools-grid">${popularCards()}</div>
-      <p class="home-all"><a class="btn line" href="/tools" data-link>See all ${tools} tools</a></p>
+      <p class="home-all"><a href="/tools" data-link>All ${tools} tools</a></p>
     </section>`;
+  feeds(main);
 
   if (!known) return;
   const sh = sheet({ title: 'What you told us', kicker: 'About you' });

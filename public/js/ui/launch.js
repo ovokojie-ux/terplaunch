@@ -117,20 +117,20 @@ export function bindSave(root, jobsById) {
 export function eventCard(e, rel) {
   const sameDay = e.endsAt && new Date(e.endsAt).toDateString() === new Date(e.startsAt).toDateString();
   const src = [...new Set(e.sources.map(x => ({ terplink: 'TerpLink', 'umd-calendar': 'calendar.umd.edu', tribe: 'Department website', ics: 'Club calendar', submitted: 'Submitted by organizer' }[x.source] || x.source)))].join(', ');
+  const cd = countdown(e.startsAt, e.endsAt);
+  const tags = e.tags.slice(0, 5).map(t => esc(TAG_LABELS[t] || t));
   return `<article class="card ev-card">
     <div class="ev-date"><span class="label">${fmtDate(e.startsAt, { month: 'short' })}</span><b>${fmtDate(e.startsAt, { day: 'numeric' })}</b><span class="label">${fmtDate(e.startsAt, { weekday: 'short' })}</span></div>
     <div class="ev-main">
-      ${(cd => cd ? `<span class="tminus ${cd.tone}">${cd.text}</span>` : '')(countdown(e.startsAt, e.endsAt))}
       <h3 class="t-head3">${esc(e.name)}${e.demo ? ' <span class="lj-tag plain">Sample data</span>' : ''}</h3>
-      <p class="lj-meta"><span>${fmtTime(e.startsAt)}${e.endsAt ? '–' + (sameDay ? fmtTime(e.endsAt) : fmtDate(e.endsAt) + ' ' + fmtTime(e.endsAt)) : ''}</span>${e.location ? `<span>${esc(e.location)}</span>` : ''}${e.organization ? `<span>${esc(e.organization)}</span>` : ''}</p>
+      <p class="lj-meta">${cd ? `<span class="tminus ${cd.tone}">${cd.text}</span>` : ''}<span>${fmtTime(e.startsAt)}${e.endsAt ? '–' + (sameDay ? fmtTime(e.endsAt) : fmtDate(e.endsAt) + ' ' + fmtTime(e.endsAt)) : ''}</span>${e.location ? `<span>${esc(e.location)}</span>` : ''}${e.organization ? `<span>${esc(e.organization)}</span>` : ''}</p>
       ${e.description ? `<p class="lj-sum">${esc(e.description)}</p>` : ''}
-      <div class="chips">${e.tags.slice(0, 5).map(t => `<span class="chip">${esc(TAG_LABELS[t] || t)}</span>`).join('')}</div>
       ${rel?.why?.length ? `<p class="t-note ev-why">${esc(rel.why[0])}</p>` : ''}
-      <p class="lj-from">From ${esc(src)}</p>
+      <p class="lj-from">${tags.length ? `<span class="ev-tags-line">${tags.join(', ')}</span>` : ''}<span>From ${esc(src)}</span></p>
     </div>
     <div class="ev-act">
-      <button type="button" class="btn small" data-remind="${esc(e.id)}">Remind me</button>
-      ${e.url ? `<a class="btn small line" href="${esc(e.url)}" target="_blank" rel="noopener">Details ↗</a>` : ''}
+      <button type="button" class="btn small line" data-remind="${esc(e.id)}">Remind me</button>
+      ${e.url ? `<a class="ev-link" href="${esc(e.url)}" target="_blank" rel="noopener">Details<span class="sr-only"> (opens in a new tab)</span></a>` : ''}
     </div>
   </article>`;
 }

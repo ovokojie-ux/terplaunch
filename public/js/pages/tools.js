@@ -18,24 +18,24 @@ export function savedWork() {
 const OLD_SECTION = { find: 'majors', plan: 'classes', launch: 'jobs' };
 const tilt = i => ['-.35deg', '.3deg', '-.2deg', '.4deg', '-.3deg'][i % 5];
 
-/** A tool as a card. Used here and on the home page. */
+/** A tool as one row of a list: its name, then what it does. Used here and on the home page. */
 export function toolCard(f, i = 0, { big = false } = {}) {
-  return `<a class="card lift tool-card${big ? ' big' : ''}" href="${esc(f.href)}" data-link style="--r:${tilt(i)}"><span class="body"><b class="t-head3">${esc(f.title)}</b><span>${esc(f.blurb)}</span></span></a>`;
+  return `<a class="tool-card${big ? ' big' : ''}" href="${esc(f.href)}" data-link style="--r:${tilt(i)}"><b>${esc(f.title)}</b><span>${esc(f.blurb)}</span></a>`;
 }
 
-/** The popular tools, as big cards. */
+/** The popular tools. */
 export const popularCards = () => POPULAR.map(id => TOOL_BY_ID[id]).filter(f => f?.now).map((f, i) => toolCard(f, i, { big: true })).join('');
 
 export function renderTools(main, from) {
   const groups = toolGroups();
   const ready = groups.reduce((n, g) => n + g.ready.length, 0);
   main.innerHTML = `<div class="tools-page">
-    <div class="page-head"><h1 class="t-head" tabindex="-1">All tools</h1><span class="label">${ready} ready · free · for anyone</span></div>
-    <p class="page-lede">In high school, at UMD, transferring, or already graduated: use whatever helps. Nothing here needs an account.</p>
+    <div class="page-head"><h1 class="t-head" tabindex="-1">All tools</h1></div>
+    <p class="page-lede">${ready} free tools. In high school, at UMD, transferring, or already graduated: use whatever helps. Nothing here needs an account.</p>
     ${groups.map(g => `<section class="tools-group" id="${g.id}" aria-labelledby="tg-${g.id}">
       <h2 class="t-head2" id="tg-${g.id}">${esc(g.name)}</h2>
       ${g.ready.length ? `<div class="tools-grid">${g.ready.map((f, i) => toolCard(f, i)).join('')}</div>` : ''}
-      ${g.soon.length ? `<p class="tools-soon"><span class="label">Coming soon</span> ${g.soon.map(f => `<span class="tools-soon-item" title="${esc(f.blurb)}">${esc(f.title)}</span>`).join(' · ')}</p>` : ''}
+      ${g.soon.length ? `<p class="tools-soon">Coming soon: ${g.soon.map(f => `<span class="tools-soon-item" title="${esc(f.blurb)}">${esc(f.title)}</span>`).join(', ')}</p>` : ''}
     </section>`).join('')}
   </div>`;
   const target = OLD_SECTION[from];

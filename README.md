@@ -142,7 +142,7 @@ Students review classes (and, if they like, the professor who taught them) on Te
 
 ## Sign-in (optional)
 
-The site has two looks, picked in Settings → Appearance. **Graphite** (the default) is dark, flat and plain: charcoal surfaces, one mint accent, countdown badges on events ("in 3 days"). **Notebook** is the original paper look, with its paper, theme, handwriting and cursor options. Graphite's styles are all in `public/css/graphite.css`; the design notes are in [DESIGN.md](DESIGN.md).
+The site has two looks, picked in Settings → Appearance. **Graphite** (the default) is dark and plain, themed as a student planner after dark: warm graphite, slab-serif headings, lists on ruled lines instead of boxes, one blue ink color, and countdowns on events ("in 3 days"). It avoids the common "made by AI" design tells (listed in DESIGN.md). **Notebook** is the original paper look, with its paper, theme, handwriting and cursor options. Graphite's styles are all in `public/css/graphite.css`; the design notes are in [DESIGN.md](DESIGN.md).
 
 Students can sign in with Google or with a 6-digit code sent to their email. Signing in syncs their profile and Appearance settings across devices; everything else works without an account. Setup (free) is in [docs/SIGN_IN_SETUP.md](docs/SIGN_IN_SETUP.md). Without email set up, the code is printed in the server window on a developer's computer.
 
