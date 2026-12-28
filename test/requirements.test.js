@@ -353,3 +353,20 @@ test('Music Education: 137 credits, B-or-better gates, and student teaching alon
   assert.equal(me.groups.find(g => g.id === 'bme-320').minGrade, 'B');
   assert.ok(!me.groups.some(g => g.id === 'arhu-158'), 'MUED186 stands in for ARHU158');
 });
+
+test('Neuroscience: 15 track credits with 9 in your own track and a lab, research outside the tracks', () => {
+  const n = p('neuroscience');
+  for (const o of n.options) {
+    const r = validatePlan(n, samplePlan(n, o.id), { facts, option: o.id });
+    assert.ok(r.ok, `${o.name}: ${JSON.stringify([...r.groups, ...r.rules].filter(x => ['missing', 'violation'].includes(x.status)).map(x => x.id || x.title))}`);
+    assert.equal(r.credits, 120);
+    assert.match(o.note, /TerpLaunch’s layout/);
+  }
+  // Three Behavioral and Cognitive courses don't make the Molecular track's 9 credits.
+  const base = samplePlan(n, 'mcp');
+  base.terms[5].items = base.terms[5].items.map(x => x === 'BCHM463' ? 'PSYC310' : x);
+  base.terms[6].items = base.terms[6].items.map(x => x === 'BSCI446' ? 'PSYC355' : x === 'BSCI453' ? 'PHIL366' : x);
+  const r = validatePlan(n, base, { facts, option: 'mcp' });
+  assert.notEqual(group(r, 'neur-mcp').status, 'met');
+  assert.ok(!n.groups.find(g => g.id === 'neur-mcp').from.some(c => c.startsWith('NEUR')), 'research credits count toward no track');
+});
