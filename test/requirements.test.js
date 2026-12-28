@@ -339,3 +339,17 @@ test('Bachelor of Music: every track passes, and the parts that differ by track 
   // The Senior Recital counts as the second Scholarship in Practice course, as the plans have it.
   assert.equal(strings.genEd.filter(s => /DSSP/.test(s.id) && ['met', 'planned'].includes(s.status)).length, 2);
 });
+
+test('Music Education: 137 credits, B-or-better gates, and student teaching alone in the last semester', () => {
+  const me = p('music-education');
+  for (const o of me.options) {
+    const plan = samplePlan(me, o.id);
+    const r = validatePlan(me, plan, { facts, option: o.id });
+    assert.ok(r.ok, `${o.name}: ${JSON.stringify([...r.groups, ...r.rules, ...r.genEd].filter(x => ['missing', 'violation'].includes(x.status)).map(x => x.id || x.title))}`);
+    assert.equal(r.credits, 137, o.name);
+    assert.deepEqual(plan.terms.at(-1).items, ['MUED484', 'MUED494'], 'nothing else in the student-teaching semester');
+  }
+  assert.equal(me.groups.find(g => g.id === 'bme-333').minGrade, 'B');
+  assert.equal(me.groups.find(g => g.id === 'bme-320').minGrade, 'B');
+  assert.ok(!me.groups.some(g => g.id === 'arhu-158'), 'MUED186 stands in for ARHU158');
+});
