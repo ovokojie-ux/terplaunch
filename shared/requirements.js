@@ -459,7 +459,7 @@ function checkRules(program, ctx, terms, opt) {
 }
 
 function checkBenchmarks(program, ctx, terms, opt) {
-  return (program.benchmarks || []).filter(b => !b.option || b.option === opt).map(b => {
+  return (program.benchmarks || []).filter(b => !b.option || [].concat(b.option).includes(opt)).map(b => {
     const items = b.items.map(it => {
       if (it.startsWith('#')) {
         const gid = it.slice(1);

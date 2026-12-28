@@ -322,3 +322,20 @@ test('Music: an ensemble every semester counts each time, and lessons are 2 cred
   const twice = validatePlan(p('computer-science'), { terms: [{ label: 'Year 1 Fall', items: ['CMSC131'] }, { label: 'Year 1 Spring', items: ['CMSC131'] }] }, { facts });
   assert.ok(twice.warnings.some(w => w.type === 'repeat'));
 });
+
+test('Bachelor of Music: every track passes, and the parts that differ by track stay with that track', () => {
+  const bm = p('music-professional-program');
+  for (const o of bm.options) {
+    const r = validatePlan(bm, samplePlan(bm, o.id), { facts, option: o.id });
+    assert.ok(r.ok, `${o.name}: ${JSON.stringify([...r.groups, ...r.rules, ...r.benchmarks].filter(x => ['missing', 'violation', 'late'].includes(x.status)).map(x => x.id || x.title || x.by))}`);
+    assert.ok(r.credits >= 120, o.name);
+  }
+  const theory = validatePlan(bm, samplePlan(bm, 'theory'), { facts, option: 'theory' });
+  assert.ok(!theory.groups.some(g => ['bm-recital', 'bm-conduct', 'bm-lessons'].includes(g.id)), 'Theory has no senior recital, conducting or B.M. lesson series');
+  assert.ok(theory.rules.some(r => /portfolio/.test(r.title || '')));
+  const strings = validatePlan(bm, samplePlan(bm, 'strings'), { facts, option: 'strings' });
+  assert.ok(!strings.rules.some(r => /portfolio/.test(r.title || '')), 'the Theory application note stays with Theory');
+  assert.ok(!bm.groups.some(g => g.id === 'arhu-global'), 'B.M. majors are exempt from Global Engagement');
+  // The Senior Recital counts as the second Scholarship in Practice course, as the plans have it.
+  assert.equal(strings.genEd.filter(s => /DSSP/.test(s.id) && ['met', 'planned'].includes(s.status)).length, 2);
+});

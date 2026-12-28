@@ -6,7 +6,7 @@
 // class piano, form and analysis, 6 music elective credits) and points to the school's plans for the details, so the
 // groups follow the plans. Notes:
 //   - Lessons (MUSP) are arranged with your teacher and don't appear on Testudo's schedule; PlanetTerp lists them.
-//     Each is 2 credits (the plans' first benchmark is "4 credits of lessons" for MUSP109 and MUSP110). The letter is
+//     Each is 2 credits (the school's 2026-2027 handbook: "all lessons are taken for two credits each semester"). The letter is
 //     your instrument (A piano, B voice), so the groups accept any letter.
 //   - Ensembles (MUSC229 for instruments, MUSC329 for choirs) and MUSC099 repeat every semester, so they're
 //     `repeatable` and count each time.
@@ -92,6 +92,7 @@ export default {
   effective: '2026-2027 Undergraduate Catalog',
   sources: [
     { title: 'Music Major, 2026-2027 Undergraduate Catalog', url: CATALOG },
+    { title: 'School of Music Academic Handbook 2026-2027, undergraduate policies', url: 'https://sites.google.com/umd.edu/som-academic-handbook26-27/part-ii-undergraduate-studies/academic-policies-for-all-undergraduate-degrees' },
     ARHU_SOURCE,
     { title: 'Music B.A. four-year plan, Jazz Studies (School of Music, Google Drive)', url: 'https://drive.google.com/file/d/1g8J24Bz68wwqpZDqN_O19lIzJwle4FkX/view?usp=drive_link' },
     { title: 'Music B.A. four-year plan, Piano (School of Music, Google Drive)', url: 'https://drive.google.com/file/d/1w2YlzMQT2kVfHveaxuIsWW0K2WCqseIL/view?usp=drive_link' },
@@ -116,7 +117,7 @@ export default {
     {
       id: 'mus-ba-lessons', title: 'Private lessons (five semesters)', kind: 'all', minGrade: 'C-',
       items: ['MUSP109*', 'MUSP110*', 'MUSP207*', 'MUSP208*', 'MUSP305*'],
-      note: '2 credits each, with your studio teacher; the letter is your instrument. Your senior recital comes in your last semester of lessons. Lessons aren’t on Testudo’s schedule; the School of Music arranges them.',
+      note: '2 credits each, with your studio teacher; the letter is your instrument. A recital usually isn’t required for the B.A. Lessons aren’t on Testudo’s schedule; the School of Music arranges them.',
     },
     {
       id: 'mus-ba-ens', title: 'Ensemble (five semesters)', kind: 'pick', count: 5, minGrade: 'C-', from: ['MUSC229*', 'MUSC329*'],
